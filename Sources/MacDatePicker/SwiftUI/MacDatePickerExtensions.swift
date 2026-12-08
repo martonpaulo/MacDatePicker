@@ -20,6 +20,7 @@ struct MacDatePickerExtensions {
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
     var allowsMonthYearJump = false
+    var allowsDeselectingDate = false
     /// The selected segment of the field, read and written by the view.
     var selectedElement: Binding<MacDatePickerElement?>?
 
@@ -51,6 +52,9 @@ struct MacDatePickerExtensions {
             control.roundsToMinuteInterval = roundsToMinuteInterval
         }
         if control.allowsMonthYearJump != allowsMonthYearJump { control.allowsMonthYearJump = allowsMonthYearJump }
+        if control.allowsDeselectingDate != allowsDeselectingDate {
+            control.allowsDeselectingDate = allowsDeselectingDate
+        }
         // Two closures cannot be compared, so a rule is given again on each update of the view that
         // the person did not cause, and the month asks again for the days it shows. Without a
         // rule nothing is set.
@@ -165,5 +169,11 @@ extension View {
     /// and years, as `MacDatePickerControl.allowsMonthYearJump`.
     public func macDatePickerMonthYearJump(_ isAllowed: Bool = true) -> some View {
         macDatePickerExtension { $0.allowsMonthYearJump = isAllowed }
+    }
+
+    /// Lets a click on the selected day of an optional date in the pickers inside this view clear
+    /// the date, as `MacDatePickerControl.allowsDeselectingDate`. Off by default.
+    public func macDatePickerDateDeselection(_ isAllowed: Bool = true) -> some View {
+        macDatePickerExtension { $0.allowsDeselectingDate = isAllowed }
     }
 }

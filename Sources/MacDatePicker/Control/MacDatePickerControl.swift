@@ -519,6 +519,16 @@ open class MacDatePickerControl: NSControl {
         set { graphical.monthView.model.jumps = newValue }
     }
 
+    /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
+    /// second tap does on `UICalendarView` when its single-date delegate lets `nil` be selected.
+    /// Off by default, as there: a click on the selected day then changes nothing. The click
+    /// sends the action once. Delete clears the date either way, and in the other kinds the
+    /// switch does nothing.
+    public var allowsDeselectingDate: Bool {
+        get { graphical.monthView.model.deselects }
+        set { graphical.monthView.model.deselects = newValue }
+    }
+
     private func applyDayRules() {
         let rules = MonthView.DayRules(canSelect: canSelectDate, mark: dayMark)
         graphical.monthView.dayRules = rules
