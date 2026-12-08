@@ -474,8 +474,12 @@ public final class MacDatePickerControl: NSControl {
     }
 
     private var extras = SelectionExtension()
-    /// The present instant, which a field with no date starts from. A test sets it.
-    var now: () -> Date = { .now }
+    /// The present instant: the one source of today, which the month marks, and of the date a
+    /// field with no date starts from. A test sets it
+    /// ([#47](https://github.com/martonpaulo/MacDatePicker/issues/47)).
+    var now: () -> Date = { .now } {
+        didSet { applyModel() }
+    }
 
     private func removeSelectedDatesOutsideLimits() {
         guard allowed != nil, !extras.days.days.isEmpty else { return }
@@ -596,8 +600,20 @@ public final class MacDatePickerControl: NSControl {
         }
         stepper.onStep = { [weak self] step in self?.field.step(step) }
         overlay.onLeave = { [weak self] forward in self?.leaveOverlay(forward: forward) }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(calendarDayChanged(_:)), name: .NSCalendarDayChanged, object: nil)
         applyModel()
         applyAppearance()
+    }
+
+    /// The calendar day changed while the control lives, such as at midnight: the month and the
+    /// overlay mark the new today. The system can post it on any thread.
+    @objc nonisolated private func calendarDayChanged(_ notification: Notification) {
+        guard Thread.isMainThread else {
+            Task { @MainActor in self.applyModel() }
+            return
+        }
+        MainActor.assumeIsolated { self.applyModel() }
     }
 
     @available(*, unavailable)
@@ -776,6 +792,7 @@ public final class MacDatePickerControl: NSControl {
         model.selectsRange = datePickerMode == .range && extras.kind == .native
         model.extras = extras
         model.allowed = allowed
+        model.today = now()
         model.calendar = resolvedCalendar
         model.locale = resolvedLocale
         graphical.model = model
@@ -827,7 +844,7 @@ public final class MacDatePickerControl: NSControl {
         // A field with no date marks no day and shows the month of the date it starts from.
         overlay.present(
             date: field.model.isEmpty ? field.model.date : dateValue, isEmpty: field.model.isEmpty, allowed: allowed,
-            calendar: resolvedCalendar, locale: resolvedLocale, under: field)
+            today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
 
     /// Whether the person closed the overlay with Escape. It then stays closed while the same

@@ -21,9 +21,16 @@ var targets: [Target] = [
     ),
 ]
 
-// The control needs AppKit and SwiftUI, so its targets exist only when the package is resolved on
-// a Mac. A Linux build sees the rules alone.
+// The control needs AppKit and SwiftUI, so its product and targets exist on a Mac, and also when
+// the Swift Package Index reads the manifest (`SPI_PROCESSING` set), which it does on Linux: its
+// page then lists the library product (#29). Any other Linux build sees the rules alone.
 #if os(macOS)
+    let declaresControl = true
+#else
+    let declaresControl = Context.environment["SPI_PROCESSING"] != nil
+#endif
+
+if declaresControl {
     products.append(.library(name: "MacDatePicker", targets: ["MacDatePicker"]))
     targets += [
         .target(
@@ -61,7 +68,7 @@ var targets: [Target] = [
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
         ),
     ]
-#endif
+}
 
 let package = Package(
     name: "MacDatePicker",

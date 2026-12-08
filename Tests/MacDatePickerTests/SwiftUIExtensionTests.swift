@@ -17,6 +17,9 @@ import Testing
         extensions: MacDatePickerExtensions = MacDatePickerExtensions(), minDate: Date? = nil
     ) -> MacDatePickerControl {
         let control = MacDatePickerControl(frame: .zero)
+        // The picker opens on today, which each test sets (#47).
+        control.now = { noon }
+        control.dateValue = noon
         configure(control, value, style: style, extensions: extensions, minDate: minDate)
         return control
     }
@@ -172,9 +175,11 @@ import Testing
 
     /// https://github.com/martonpaulo/MacDatePicker/issues/19
     @Test func aBindingOfDaysReadFromTheCalendarMarksEveryDay() {
-        // The month of several days opens on today, so the days are of this month.
-        let calendar = Calendar(identifier: .gregorian)
-        let month = calendar.dateComponents([.year, .month], from: .now)
+        // The month of several days opens on today, the test's noon, so the days are of its month
+        // in the control's zone (#47).
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let month = calendar.dateComponents([.year, .month], from: Self.noon)
         let days = [8, 9, 24].compactMap {
             calendar.date(from: DateComponents(year: month.year, month: month.month, day: $0))
         }
