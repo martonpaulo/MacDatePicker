@@ -23,8 +23,12 @@ struct MeetingForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .hourAndMinute)
-            .macDatePickerMinuteInterval(15)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .hourAndMinute
+        )
+        .macDatePickerMinuteInterval(15)
     }
 }
 ```

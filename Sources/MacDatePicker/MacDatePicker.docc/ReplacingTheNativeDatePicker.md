@@ -18,8 +18,13 @@ struct ReplacedForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, in: Date.now..., displayedComponents: .date)
-            .macDatePickerStyle(.compact)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            in: Date.now...,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.compact)
     }
 }
 ```
@@ -36,8 +41,16 @@ struct ReplacedForm: View {
 | `GraphicalDatePickerStyle` and `.graphical` | ``MacGraphicalDatePickerStyle`` and `.graphical` |
 | `View.datePickerStyle(_:)` | `macDatePickerStyle(_:)`: an exception, see below |
 
-The calendar, the locale, the time zone, the enabled state, the tint, the control size, the font
-and the layout direction come from the environment, as they do for `DatePicker`.
+The environment acts on the control as it acts on `DatePicker`, measured on macOS 27.2:
+
+- **Followed:** the calendar, the locale, the time zone, the enabled state, the colour scheme,
+  `labelsHidden()`, and the control size of the text styles.
+- **Ignored, as natively:** the font and the dynamic type size, which change only the label; the
+  layout direction, as the order of the parts comes from the locale; the control size of the
+  graphical style; and `focusable(false)`.
+- **Added:** the selection follows the tint, which the native control ignores.
+- **Not measured:** `focused(_:)` and `help(_:)` need a shown window, and the native control was
+  measured with none. Both act as they act on any view.
 
 ### AppKit
 
@@ -58,6 +71,18 @@ default, and the style, mode and element types are AppKit's own:
 
 The Cocoa bindings of `NSDatePicker` work too: <doc:CocoaBindings>.
 
+### Nibs, subclasses and the delegate
+
+- **A nib or a storyboard.** Set the class of a custom view to ``MacDatePickerControl`` and leave
+  its module empty: the class's Objective-C name is `MacDatePickerControl`, with no module, as an
+  AppKit class's. It loads with the default values. The archive keeps only what `NSControl`
+  stores, such as the frame, so set the date picker's own properties in code, in
+  `awakeFromNib()`. This differs from `NSDatePicker`: Interface Builder shows no attribute of
+  the date picker, and a nib's `NSDatePicker` whose class is changed keeps none of its settings.
+- **A subclass.** The class is `open`, as `NSDatePicker` can be subclassed, and each of its
+  properties and methods can be overridden.
+- **The delegate.** Its one method is optional, as in `NSDatePickerCellDelegate`.
+
 ### The five exceptions
 
 These members are not offered, each for the reason given:
@@ -67,5 +92,5 @@ These members are not offered, each for the reason given:
 | `NSDatePickerCell` | The control is drawn by views and has no cell. | Every property of the cell is on ``MacDatePickerControl``, with the same name. |
 | `NSDatePickerCell.init(coder:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
 | `NSDatePickerCell.init(textCell:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
-| `NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)` | There is no cell to pass. | ``MacDatePickerDelegate``, whose method takes the control and the proposed values as `inout`. |
+| `NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)` | There is no cell to pass. | ``MacDatePickerDelegate``, whose method takes the control and the proposed values as `inout`. It is optional, as natively: a delegate that does not implement it keeps every value. |
 | `View.datePickerStyle(_:)` | A second `datePickerStyle(_:)` would make `.datePickerStyle(.graphical)` ambiguous for a native `DatePicker` in the same app. | `macDatePickerStyle(_:)`. |
