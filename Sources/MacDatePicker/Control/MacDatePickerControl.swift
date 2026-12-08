@@ -195,6 +195,8 @@ public final class MacDatePickerControl: NSControl {
     /// `UICalendarSelectionSingleDate.selectedDate`. Setting `nil` clears the selection and keeps
     /// `dateValue`; setting a date sets `dateValue`. In the other kinds it reads `dateValue`.
     ///
+    /// The person clears it with Delete or forward Delete in the month, as in a Mac field, and
+    /// assistive technology has the Delete action on the selected day.
     /// A new `minDate` or `maxDate` that leaves the date outside clears it, as on iOS.
     public var selectedDate: Date? {
         get { extras.kind == .optionalDate && extras.isEmpty ? nil : dateValue }
@@ -204,16 +206,11 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
-    /// Whether a second click on the selected day of the `optionalDate` kind, or Space or Return,
-    /// clears it. Off by default, as on iOS, where the delegate must allow it.
-    public var clearsSelectedDateOnSecondClick: Bool {
-        get { extras.clearsOnSecondPress }
-        set { extras.clearsOnSecondPress = newValue }
-    }
-
     /// The days of the `multipleDates` kind, each as the era, year, month and day of the control's
-    /// calendar, as SwiftUI's `MultiDatePicker` holds them. A click, or Space or Return on the
-    /// focused day, adds a day or removes it.
+    /// calendar, as SwiftUI's `MultiDatePicker` holds them. The month picks them as a Mac list
+    /// picks its rows: a click selects only that day, Command with a click adds or removes a day,
+    /// and Shift with a click adds every day from the last picked day to it. Space or Return adds
+    /// or removes the focused day.
     ///
     /// Each day is kept once, and a day outside `minDate` and `maxDate` is removed, when it is set
     /// and when a limit changes. A day that `canSelectDate` refuses stays when code sets it.

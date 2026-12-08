@@ -26,9 +26,9 @@ import Testing
         month.grid.days.firstIndex { $0.isInDisplayedMonth && $0.label == String(day) } ?? 0
     }
 
-    private static func press(_ day: Int, in harness: Harness) {
+    private static func press(_ day: Int, _ pick: DaySelection.Days.Pick = .only, in harness: Harness) {
         let month = harness.control.graphical.monthView
-        month.press(dayAt: index(ofDay: day, in: month))
+        month.press(dayAt: index(ofDay: day, in: month), pick)
     }
 
     private static func selectedLabels(_ harness: Harness) -> [String] {
@@ -41,19 +41,74 @@ import Testing
 
     // MARK: Several days
 
-    @Test func aPressAddsADayAndASecondPressRemovesIt() {
+    @Test func aCommandClickAddsADayAndASecondOneRemovesIt() {
         let harness = Self.harness(.multipleDates)
 
-        Self.press(8, in: harness)
-        Self.press(21, in: harness)
+        Self.press(8, .toggle, in: harness)
+        Self.press(21, .toggle, in: harness)
         #expect(harness.control.selectedDates == [Self.day(8), Self.day(21)])
         #expect(Self.selectedLabels(harness) == ["8", "21"])
         #expect(harness.control.dateValue == Harness.date(2026, 12, 21))
 
-        Self.press(21, in: harness)
+        Self.press(21, .toggle, in: harness)
         #expect(harness.control.selectedDates == [Self.day(8)])
         #expect(harness.receiver.actions == 3)
         #expect(harness.control.timeInterval == 0)
+    }
+
+    @Test func aPlainClickSelectsOnlyThatDay() {
+        let harness = Self.harness(.multipleDates)
+        harness.control.selectedDates = [Self.day(3), Self.day(8), Self.day(24)]
+
+        Self.press(10, in: harness)
+        #expect(harness.control.selectedDates == [Self.day(10)])
+        #expect(harness.receiver.actions == 1)
+
+        // The only selected day stays selected, and nothing is sent.
+        Self.press(10, in: harness)
+        #expect(harness.control.selectedDates == [Self.day(10)])
+        #expect(harness.receiver.actions == 1)
+    }
+
+    @Test func aShiftClickAddsTheDaysFromTheLastPickedDayAndLeavesOutARefusedDay() {
+        let harness = Self.harness(.multipleDates)
+        harness.control.canSelectDate = { $0 != Harness.date(2026, 12, 10, 0, 0, 0) }
+
+        // No day is picked yet, so Shift picks the one day.
+        Self.press(3, .extend, in: harness)
+        #expect(harness.control.selectedDates == [Self.day(3)])
+
+        Self.press(8, .toggle, in: harness)
+        Self.press(12, .extend, in: harness)
+        #expect(Self.selectedLabels(harness) == ["3", "8", "9", "11", "12"])
+
+        Self.press(6, .extend, in: harness)
+        #expect(Self.selectedLabels(harness) == ["3", "6", "7", "8", "9", "11", "12"])
+        #expect(harness.receiver.actions == 4)
+    }
+
+    @Test func theModifierKeysOfAClickChooseThePick() throws {
+        let harness = Self.harness(.multipleDates)
+        let month = harness.control.graphical.monthView
+        let window = Offscreen.window(holding: harness.control)
+        func click(_ day: Int, _ flags: NSEvent.ModifierFlags) throws {
+            let rect = month.dayRect(at: Self.index(ofDay: day, in: month))
+            let event = try #require(
+                NSEvent.mouseEvent(
+                    with: .leftMouseDown, location: month.convert(CGPoint(x: rect.midX, y: rect.midY), to: nil),
+                    modifierFlags: flags, timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                    eventNumber: 0, clickCount: 1, pressure: 1))
+            month.mouseDown(with: event)
+        }
+
+        try click(8, [])
+        try click(10, .command)
+        try click(12, .shift)
+        #expect(Self.selectedLabels(harness) == ["8", "10", "11", "12"])
+        try click(8, .command)
+        #expect(Self.selectedLabels(harness) == ["10", "11", "12"])
+        try click(21, [])
+        #expect(Self.selectedLabels(harness) == ["21"])
     }
 
     @Test func spaceAndReturnToggleTheFocusedDayAndTheArrowsOnlyMoveTheFocus() {
@@ -106,24 +161,52 @@ import Testing
 
     // MARK: An optional date
 
-    @Test func aSecondPressClearsTheDateOnlyWhenTheSwitchIsOn() {
+    @Test(arguments: [false, true])
+    func deleteClearsTheDateAndASecondPressDoesNot(forward: Bool) {
         let harness = Self.harness(.optionalDate)
+        let month = harness.control.graphical.monthView
 
         Self.press(17, in: harness)
         #expect(harness.control.selectedDate == Harness.date(2026, 12, 17))
         #expect(harness.receiver.actions == 0)
 
-        harness.control.clearsSelectedDateOnSecondClick = true
-        harness.control.dateValue = Harness.date(2026, 12, 17)
-        Self.press(17, in: harness)
+        if forward { month.deleteForward(nil) } else { month.deleteBackward(nil) }
         #expect(harness.control.selectedDate == nil)
         #expect(Self.selectedLabels(harness).isEmpty)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
         #expect(harness.receiver.actions == 1)
 
+        // With no date there is nothing to clear, and no action is sent.
+        #expect(!month.clearOptionalDate())
+        #expect(harness.receiver.actions == 1)
+
         Self.press(17, in: harness)
         #expect(harness.control.selectedDate == Harness.date(2026, 12, 17))
         #expect(harness.receiver.actions == 2)
+    }
+
+    @Test func assistiveTechnologyClearsTheDateFromTheSelectedDayOnly() throws {
+        let harness = Self.harness(.optionalDate)
+        let month = harness.control.graphical.monthView
+        let days = Array((month.accessibilityChildren() as? [NSAccessibilityElement] ?? []).dropFirst(3))
+        let selected = try #require(days.first { $0.isAccessibilitySelected() })
+        let other = try #require(days.first { !$0.isAccessibilitySelected() })
+        let delete = #selector(NSAccessibilityElement.accessibilityPerformDelete)
+
+        #expect(!other.isAccessibilitySelectorAllowed(delete) && !other.accessibilityPerformDelete())
+        #expect(selected.isAccessibilitySelectorAllowed(delete))
+        #expect(selected.accessibilityPerformDelete())
+        #expect(harness.control.selectedDate == nil)
+        #expect(harness.receiver.actions == 1)
+    }
+
+    @Test func deleteIsNotTheMonthsKeyInTheOtherKinds() {
+        for kind in [MacDatePickerSelectionKind.native, .multipleDates, .weekOfYear] {
+            let harness = Self.harness(kind)
+            harness.control.selectedDates = [Self.day(8)]
+            #expect(!harness.control.graphical.monthView.clearOptionalDate())
+            #expect(harness.control.selectedDates == [Self.day(8)])
+        }
     }
 
     @Test func codeClearsTheDateAndSetsItAgain() {
@@ -203,7 +286,18 @@ import Testing
         let week = Self.harness(.weekOfYear)
         let suffix = dark ? "-dark" : ""
 
+        // A click, then Command-clicks, then a Shift-click and one Command-click that removes.
+        let clicked = Self.harness(.multipleDates)
+        for (day, pick) in [
+            (3, DaySelection.Days.Pick.only), (8, .toggle), (22, .toggle), (25, .extend), (23, .toggle),
+        ] {
+            Self.press(day, pick, in: clicked)
+        }
+        #expect(Self.selectedLabels(clicked) == ["3", "8", "22", "24", "25"])
+
         try Snapshot.write(several.control.graphical.monthView, named: "month-several-days\(suffix)", dark: dark)
+        try Snapshot.write(
+            clicked.control.graphical.monthView, named: "month-several-days-command-clicks\(suffix)", dark: dark)
         try Snapshot.write(week.control.graphical.monthView, named: "month-week\(suffix)", dark: dark)
     }
 }

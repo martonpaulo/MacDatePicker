@@ -18,12 +18,47 @@ package enum DaySelection {
         return day
     }
 
-    /// Several separate days, as `UICalendarSelectionMultiDate` and `MultiDatePicker`: a press on a
-    /// day adds it, and a press on a selected day removes it.
+    /// Several separate days, as `UICalendarSelectionMultiDate` and `MultiDatePicker` hold them,
+    /// picked as the rows of a Mac list are.
     package struct Days: Equatable, Sendable {
+        /// How a press picks a day, by the Mac list convention: a plain click selects only that
+        /// day, Command with a click adds or removes it, and Shift with a click adds every day
+        /// from the last picked day to it.
+        package enum Pick: Sendable {
+            case only
+            case toggle
+            case extend
+        }
+
+        /// The most days one Shift-click adds: a year, so a far anchor cannot ask the app's rule
+        /// about thousands of days.
+        package static let longestExtension = 366
+
         package private(set) var days: Set<DateComponents>
 
         package init(_ days: Set<DateComponents> = []) { self.days = days }
+
+        /// Picks the day of `date`.
+        /// - Parameters:
+        ///   - anchor: The day picked last. Shift extends from it only while it is selected.
+        ///   - canSelect: Whether a day between the two can be selected; a refused day is left out.
+        package mutating func pick(
+            _ date: Date, _ pick: Pick, from anchor: Date? = nil, calendar: Calendar,
+            canSelect: (Date) -> Bool = { _ in true }
+        ) {
+            switch pick {
+            case .only: days = [DaySelection.day(of: date, calendar: calendar)]
+            case .toggle: toggle(date, calendar: calendar)
+            case .extend:
+                days.insert(DaySelection.day(of: date, calendar: calendar))
+                guard let anchor, contains(anchor, calendar: calendar) else { return }
+                var day = calendar.startOfDay(for: min(anchor, date))
+                for _ in 0..<Self.longestExtension where day <= max(anchor, date) {
+                    if canSelect(day) { days.insert(DaySelection.day(of: day, calendar: calendar)) }
+                    day = calendar.date(byAdding: .day, value: 1, to: day) ?? .distantFuture
+                }
+            }
+        }
 
         /// Adds the day of `date`, or removes it when it is already selected.
         package mutating func toggle(_ date: Date, calendar: Calendar) {

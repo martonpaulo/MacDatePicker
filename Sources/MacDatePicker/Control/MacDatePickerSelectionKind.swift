@@ -24,6 +24,4 @@ struct SelectionExtension: Equatable {
     var days = DaySelection.Days()
     /// Whether the `optionalDate` kind has no date.
     var isEmpty = false
-    /// Whether a second press on the selected day of the `optionalDate` kind clears it.
-    var clearsOnSecondPress = false
 }

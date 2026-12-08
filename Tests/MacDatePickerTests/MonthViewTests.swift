@@ -133,7 +133,7 @@ import Testing
         view.model.selectsRange = true
 
         view.press(dayAt: 24)
-        view.press(dayAt: 8, extending: true)
+        view.press(dayAt: 8, .extend)
 
         #expect(view.model.selection == Self.date(2026, 12, 8)...Self.date(2026, 12, 24))
     }

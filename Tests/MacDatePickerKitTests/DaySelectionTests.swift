@@ -23,6 +23,46 @@ import Testing
         #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 24)])
     }
 
+    @Test func aPlainPickKeepsOnlyThatDayAndCommandAddsOrRemoves() {
+        var selection = DaySelection.Days()
+        selection.pick(Fixtures.date(2026, 12, 8), .toggle, calendar: calendar)
+        selection.pick(Fixtures.date(2026, 12, 24), .toggle, calendar: calendar)
+        #expect(selection.days.count == 2)
+
+        selection.pick(Fixtures.date(2026, 12, 24), .toggle, calendar: calendar)
+        #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 8)])
+
+        selection.pick(Fixtures.date(2026, 12, 3, 9), .toggle, calendar: calendar)
+        selection.pick(Fixtures.date(2026, 12, 20, 9), .only, calendar: calendar)
+        #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 20)])
+    }
+
+    @Test func shiftExtendsFromASelectedAnchorInEitherDirectionAndSkipsRefusedDays() {
+        let anchor = Fixtures.date(2026, 12, 30, 15)
+        var selection = DaySelection.Days()
+        // The anchor is not selected: only the day itself is picked.
+        selection.pick(Fixtures.date(2026, 12, 28), .extend, from: anchor, calendar: calendar)
+        #expect(selection.days.compactMap(\.day) == [28])
+
+        selection.pick(anchor, .toggle, calendar: calendar)
+        selection.pick(Fixtures.date(2027, 1, 2, 8), .extend, from: anchor, calendar: calendar) {
+            $0 != Fixtures.date(2026, 12, 31)
+        }
+        #expect(selection.days.compactMap(\.day).sorted() == [1, 2, 28, 30])
+
+        selection.pick(Fixtures.date(2026, 12, 27), .extend, from: anchor, calendar: calendar)
+        #expect(selection.days.compactMap(\.day).sorted() == [1, 2, 27, 28, 29, 30])
+    }
+
+    @Test func oneExtensionAddsAtMostAYearOfDays() {
+        let anchor = Fixtures.date(2020, 1, 1)
+        var selection = DaySelection.Days()
+        selection.pick(anchor, .only, calendar: calendar)
+        selection.pick(Fixtures.date(2026, 12, 8), .extend, from: anchor, calendar: calendar)
+
+        #expect(selection.days.count == DaySelection.Days.longestExtension + 1)
+    }
+
     @Test func aDayIsSelectedAtEveryInstantOfIt() {
         let selection = DaySelection.Days([DateComponents(era: 1, year: 2026, month: 12, day: 8)])
 

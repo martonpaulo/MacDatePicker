@@ -9,7 +9,6 @@ struct MacDatePickerExtensions {
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
     var allowsMonthYearJump = false
-    var clearsSelectedDateOnSecondClick = false
 
     func apply(to control: MacDatePickerControl) {
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
@@ -17,9 +16,6 @@ struct MacDatePickerExtensions {
             control.roundsToMinuteInterval = roundsToMinuteInterval
         }
         if control.allowsMonthYearJump != allowsMonthYearJump { control.allowsMonthYearJump = allowsMonthYearJump }
-        if control.clearsSelectedDateOnSecondClick != clearsSelectedDateOnSecondClick {
-            control.clearsSelectedDateOnSecondClick = clearsSelectedDateOnSecondClick
-        }
         // Two closures cannot be compared, so a rule is given again on each update of the view and
         // the month asks again for the days it shows. Without a rule nothing is set.
         if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
@@ -65,11 +61,5 @@ extension View {
     /// and years, as `MacDatePickerControl.allowsMonthYearJump`.
     public func macDatePickerMonthYearJump(_ isAllowed: Bool = true) -> some View {
         macDatePickerExtension { $0.allowsMonthYearJump = isAllowed }
-    }
-
-    /// Lets a second click on the selected day clear a picker bound to an optional date, as
-    /// `MacDatePickerControl.clearsSelectedDateOnSecondClick`.
-    public func macDatePickerClearsOnSecondClick(_ clears: Bool = true) -> some View {
-        macDatePickerExtension { $0.clearsSelectedDateOnSecondClick = clears }
     }
 }

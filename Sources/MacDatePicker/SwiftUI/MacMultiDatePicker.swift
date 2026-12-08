@@ -3,8 +3,9 @@ import SwiftUI
 /// A picker of several separate days, with the parameters of SwiftUI's `MultiDatePicker`, which
 /// macOS lacks.
 ///
-/// It shows the month, where a click, or Space or Return on the focused day, adds a day or removes
-/// it. Each day is the era, year, month and day of the calendar in the environment. A range takes
+/// It shows the month, where a click selects only that day, Command with a click adds or removes a
+/// day, Shift with a click adds the days up to it, and Space or Return adds or removes the focused
+/// day. Each day is the era, year, month and day of the calendar in the environment. A range takes
 /// every form `MultiDatePicker` takes (`a..<b`, `a...` and `..<b`), and the closed forms too.
 public struct MacMultiDatePicker<Label: View>: View {
     private let picker: MacDatePicker<Label>

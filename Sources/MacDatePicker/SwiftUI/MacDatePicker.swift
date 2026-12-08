@@ -93,8 +93,8 @@ extension MacDatePicker {
 
 extension MacDatePicker {
     /// A picker of a date that can be absent, as `UICalendarSelectionSingleDate`. It shows the
-    /// month in every style, because a field cannot show no date. `nil` selects no day;
-    /// `macDatePickerClearsOnSecondClick()` lets the person clear it.
+    /// month in every style, because a field cannot show no date. `nil` selects no day, and
+    /// Delete in the month clears the date.
     public init(
         selection: Binding<Date?>,
         displayedComponents: Components = [.hourAndMinute, .date],

@@ -67,7 +67,7 @@ problem, or a custom calendar that loses the native control's behaviour.
   - Jump to a month and year from the month title, and a true year-and-month mode. Built:
     `allowsMonthYearJump`, a menu on the title; the mode is the native `.yearMonth` element set.
   - An optional date: no date selected, and a way to clear it. Built: the `optionalDate` kind of
-    `selectionKind`, with `selectedDate` and `clearsSelectedDateOnSecondClick`.
+    `selectionKind`, with `selectedDate`; Delete clears it.
   - Unavailable days: single days that cannot be selected, shown dimmed. Built: `canSelectDate`.
   - A minute interval for the time, with rounding to it. Built: `minuteInterval` and
     `roundsToMinuteInterval`.

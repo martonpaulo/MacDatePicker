@@ -6,11 +6,24 @@ import MacDatePickerKit
 /// AppKit declares the element outside the main actor and calls it on the main thread.
 nonisolated final class MonthAccessibilityButton: NSAccessibilityElement {
     nonisolated(unsafe) var press: (@MainActor () -> Void)?
+    /// Clears the day, for the selected day of an optional date. `nil` offers no Delete action.
+    nonisolated(unsafe) var delete: (@MainActor () -> Void)?
 
     override func accessibilityPerformPress() -> Bool {
         guard let press else { return false }
         MainActor.assumeIsolated { press() }
         return true
+    }
+
+    override func accessibilityPerformDelete() -> Bool {
+        guard let delete else { return false }
+        MainActor.assumeIsolated { delete() }
+        return true
+    }
+
+    override func isAccessibilitySelectorAllowed(_ selector: Selector) -> Bool {
+        if selector == #selector(accessibilityPerformDelete) { return delete != nil }
+        return super.isAccessibilitySelectorAllowed(selector)
     }
 }
 
@@ -45,7 +58,11 @@ extension MonthView {
             if case let mark?? = marks[day.date], let words = mark.accessibilityLabel { label += ", " + words }
             let element = button(label: label, rect: dayRect(at: index)) { [weak self] in
                 guard let self else { return }
-                if model.extras.kind == .native { select(day.date...day.date) } else { press(dayAt: index) }
+                // A press has no modifier key, so among several days it adds or removes the day.
+                if model.extras.kind == .native { select(day.date...day.date) } else { press(dayAt: index, .toggle) }
+            }
+            if model.extras.kind == .optionalDate, day.rangePosition != nil {
+                element.delete = { [weak self] in _ = self?.clearOptionalDate() }
             }
             element.setAccessibilityEnabled(day.isSelectable)
             element.setAccessibilitySelected(day.rangePosition != nil)

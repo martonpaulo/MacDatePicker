@@ -36,14 +36,20 @@ import Testing
         #expect(!month.grid.days.contains { $0.mark != nil })
         #expect(harness.control.selectedDates.isEmpty)
         #expect(harness.control.selectedDate == harness.control.dateValue)
-        #expect(!harness.control.clearsSelectedDateOnSecondClick)
 
         // A second press keeps the date, and Space and Return are not the month's keys.
         month.press(dayAt: 18)
         #expect(!month.toggleFocusedDay())
+        #expect(!month.clearOptionalDate())
         #expect(month.grid.days.filter { $0.rangePosition != nil }.map(\.label) == ["17"])
         #expect(!month.grid.days.contains { !$0.isSelectable })
         #expect(harness.receiver.actions == 0)
+
+        // Command and Shift mean nothing to the native single date: each click selects one day.
+        month.press(dayAt: 20, .toggle)
+        month.press(dayAt: 22, .extend)
+        #expect(month.grid.days.filter { $0.rangePosition != nil }.map(\.label) == ["21"])
+        #expect(harness.control.selectedDates.isEmpty)
     }
 
     @Test func theSizesAreThoseOfTheControlWithoutExtensions() {

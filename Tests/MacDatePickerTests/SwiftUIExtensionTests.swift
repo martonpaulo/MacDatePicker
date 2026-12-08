@@ -53,7 +53,7 @@ import Testing
 
         #expect(extensions.minuteInterval == 1 && extensions.roundsToMinuteInterval)
         #expect(extensions.canSelectDate == nil && extensions.dayMark == nil)
-        #expect(!extensions.allowsMonthYearJump && !extensions.clearsSelectedDateOnSecondClick)
+        #expect(!extensions.allowsMonthYearJump)
         #expect(control.selectionKind == .native && control.datePickerStyle == .textFieldAndStepper)
         #expect(control.minuteInterval == 1 && control.canSelectDate == nil && control.dayMark == nil)
     }
@@ -63,13 +63,12 @@ import Testing
         extensions.minuteInterval = 15
         extensions.roundsToMinuteInterval = false
         extensions.allowsMonthYearJump = true
-        extensions.clearsSelectedDateOnSecondClick = true
         extensions.canSelectDate = { $0 != Self.noon }
         extensions.dayMark = { _ in .dot() }
         let control = Self.control(.date(.constant(Self.noon)), style: .graphical, extensions: extensions)
 
         #expect(control.minuteInterval == 15 && !control.roundsToMinuteInterval)
-        #expect(control.allowsMonthYearJump && control.clearsSelectedDateOnSecondClick)
+        #expect(control.allowsMonthYearJump)
         #expect(control.canSelectDate != nil && control.dayMark != nil)
         #expect(!control.graphical.monthView.grid.days.contains { $0.mark != .dot })
 
@@ -85,7 +84,6 @@ import Testing
             .macDatePickerSelectableDates { $0 > Self.noon }
             .macDatePickerDayMarks { _ in .dot(color: .systemRed, size: .small) }
             .macDatePickerMonthYearJump()
-            .macDatePickerClearsOnSecondClick()
     }
 
     @Test func severalDaysBindToASetAndShowTheMonthInEveryStyle() {
