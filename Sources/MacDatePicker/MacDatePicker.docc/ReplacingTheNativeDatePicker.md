@@ -36,8 +36,10 @@ struct ReplacedForm: View {
 | `GraphicalDatePickerStyle` and `.graphical` | ``MacGraphicalDatePickerStyle`` and `.graphical` |
 | `View.datePickerStyle(_:)` | `macDatePickerStyle(_:)`: an exception, see below |
 
-The calendar, the locale, the time zone, the enabled state, the tint, the control size, the font
-and the layout direction come from the environment, as they do for `DatePicker`.
+The calendar, the locale, the time zone, the enabled state and the tint come from the
+environment, as they do for `DatePicker`. A layout direction moves nothing, as natively: the order
+of the parts comes from the locale. The control does not read the control size or the font of the
+environment.
 
 ### AppKit
 

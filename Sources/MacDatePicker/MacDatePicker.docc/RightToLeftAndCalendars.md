@@ -13,8 +13,11 @@ Japanese calendar.
 - **The field** follows the writing direction of the locale. In a right-to-left language, its
   segments are drawn from the right, and the left and right arrow keys move between them in the
   order they are drawn.
-- **The month** follows the layout direction of its view: from the right in a right-to-left layout,
-  with the arrows of the month title mirrored.
+- **The month** follows the writing direction of the locale too: in a right-to-left language, its
+  days run from the right, with the arrows of the month title mirrored.
+
+The layout direction of the view moves nothing, as natively: the order of the parts comes from the
+locale alone ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).
 
 ```swift
 func makeHijriPicker() -> MacDatePickerControl {
@@ -28,8 +31,9 @@ func makeHijriPicker() -> MacDatePickerControl {
 
 ### In SwiftUI
 
-``MacDatePicker/MacDatePicker`` takes the calendar, the locale and the layout direction from the
-environment, as `DatePicker` does:
+``MacDatePicker/MacDatePicker`` takes the calendar and the locale from the environment, as
+`DatePicker` does. The layout direction in the sample changes nothing; the Hebrew locale alone puts
+the month from the right:
 
 ```swift
 struct HebrewCalendarForm: View {

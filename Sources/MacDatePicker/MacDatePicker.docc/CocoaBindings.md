@@ -26,4 +26,5 @@ null placeholder. In the ``MacDatePickerSelectionKind/optionalDate`` kind, the `
 
 ``MacDatePickerControl/dateValue``, ``MacDatePickerControl/timeInterval``,
 ``MacDatePickerControl/minDate`` and ``MacDatePickerControl/maxDate`` are key-value observing
-compliant. An observer is told once for each change, by code or by the person.
+compliant, as natively. So are ``MacDatePickerControl/duration`` and the key `selectedElement`,
+whose value is the raw value of ``MacDatePickerControl/selectedElement`` as a number. An observer is told once for each change, by code or by the person.

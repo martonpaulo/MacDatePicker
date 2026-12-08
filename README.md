@@ -101,7 +101,7 @@ change nothing until the person uses them.
 | Minute interval | `minuteInterval`, `roundsToMinuteInterval` | `macDatePickerMinuteInterval(_:rounds:)` | off (1 minute) |
 | A length of time | `selectionKind = .duration`, `duration`, `maxDuration` | `MacDatePicker(duration:)` | off |
 | Field format | `fieldFormat` | `macDatePickerFieldFormat(_:)` | off (the native layout) |
-| Selected segment of the field | `selectedElement`, `selectedElementDidChange` | `macDatePickerSelectedElement(_:)` | none set |
+| Selected segment of the field | `selectedElement`, `selectedElementDidChange` | `macDatePickerSelectedElement(_:)` | the first segment in reading order |
 | Copy, Paste and Cut | `allowsCopyAndPaste` | `macDatePickerCopyAndPaste(_:)` | **on** |
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has: the seconds
@@ -134,7 +134,7 @@ git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker &
 
 | Command | What it does |
 | :--- | :--- |
-| `make check` | Runs build, lint, tests, the documentation build and the repository checks; the gate before every commit. |
+| `make check` | Runs build, lint, tests, the demo app's self-check, the documentation build, the repository checks, the speed check and the size check; the gate before every commit. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
 | `make docs` | Builds the DocC catalog and fails on a warning in it or a new one in the Swift sources. |
