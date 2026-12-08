@@ -18,3 +18,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The day selections of the iOS extensions: several separate days, an optional day that can be cleared, and a whole week by its week of the year. Off by default.
 - Unavailable days of the iOS extensions: a rule that refuses single days inside the allowed range, and arrow keys that skip refused days and stop at the range's end. Off by default.
 - The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.
+- The countdown duration of the iOS extensions: 0 to 23 hours 59 minutes in seconds, its hours and minutes, and stepping on the minute interval. Off by default.
