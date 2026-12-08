@@ -63,7 +63,8 @@ import Testing
     /// The popover on a screen: a person's click, through `NSApplication.sendEvent`, reaches the
     /// overlay's event monitor and closes the popover.
     @Test(.enabled(if: NSScreen.main != nil)) func aClickOutsideAShownPopoverClosesIt() throws {
-        // A popover is shown only by an app that finished launching.
+        // A popover is shown only by an app that finished launching and may own windows.
+        NSApp.setActivationPolicy(.accessory)
         NSApp.finishLaunching()
         let (harness, window, spy) = Self.compact()
         window.setFrameOrigin(NSScreen.main?.visibleFrame.origin ?? .zero)
@@ -71,6 +72,11 @@ import Testing
         defer { window.orderOut(nil) }
         try #require(window.isVisible)
         harness.press(.right)
+        // timing-independent: a poll with a deadline; the popover is shown by the run loop.
+        let deadline = Date.now.addingTimeInterval(5)
+        while !harness.control.overlay.isShown, Date.now < deadline {
+            RunLoop.current.run(mode: .default, before: .now.addingTimeInterval(0.05))
+        }
         #expect(harness.control.overlay.isShown)
 
         NSApp.sendEvent(try Self.press(at: Self.outside(spy), in: window))
