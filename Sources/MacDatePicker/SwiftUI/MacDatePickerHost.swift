@@ -2,9 +2,11 @@ import AppKit
 import SwiftUI
 
 /// What a SwiftUI picker binds to: the date of `DatePicker`, or the value of one of the selection
-/// kinds that the iOS controls have.
+/// kinds that the iOS controls have. It is `indirect`: each value is one reference, so the
+/// structs that hold it copy and destroy it in a few instructions, which saves about 9 KB of an
+/// app (#122).
 @usableFromInline
-nonisolated enum MacDatePickerValue {
+nonisolated indirect enum MacDatePickerValue {
     case date(Binding<Date>)
     case optionalDate(Binding<Date?>)
     case dates(Binding<Set<DateComponents>>)
