@@ -220,6 +220,7 @@ package struct DateFieldSegments: Equatable, Sendable {
             let fewest = fields.contains(.era) ? Self.yearDigits.besideAnEra : Self.yearDigits.plain
             return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewest)
         case .era:
+            if calendar.identifier == .japanese { return modernJapaneseEraNames().union([segment.text]) }
             let eras = calendar.maximumRange(of: .era) ?? 0..<0
             dates = eras.compactMap { calendar.date(from: DateComponents(era: $0, year: 1, month: 1, day: 1)) }
         case .day, .month, .hour, .minute, .second, .dayPeriod, .weekday:
@@ -229,6 +230,34 @@ package struct DateFieldSegments: Equatable, Sendable {
         }
         return Set(dates.map(formatter.string(from:))).union([segment.text])
     }
+
+    /// The texts the era of the Japanese calendar is measured with: the names of the eras since
+    /// Meiji, in Japanese, which are two ideographs each, whatever the locale. The native field
+    /// keeps that room, measured on macOS 27.2 in `ja_JP` and in `en_US`, and not the room of the
+    /// widest of all the eras, whose names have up to four ideographs
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)). The eras since Meiji are
+    /// the ones whose narrow name is one letter; an older era's narrow name is its whole name.
+    ///
+    /// Each era is read on the last day of its first year: an era starts during its first year,
+    /// so its first of January can still be in the era before, as Reiwa's is in Heisei.
+    private func modernJapaneseEraNames() -> Set<String> {
+        let eras = calendar.maximumRange(of: .era) ?? 0..<0
+        let dates = eras.compactMap { era in
+            calendar.date(from: DateComponents(era: era, year: 1, month: Self.lastMonth, day: Self.lastDay))
+        }
+        let japanese = Locale(languageCode: .japanese)
+        let narrow = DateFormatter.picker(calendar: calendar, locale: japanese)
+        narrow.dateFormat = Self.narrowEra
+        let name = DateFormatter.picker(calendar: calendar, locale: japanese)
+        name.dateFormat = Self.abbreviatedEra
+        return Set(dates.filter { narrow.string(from: $0).count == 1 }.map(name.string(from:)))
+    }
+
+    private static let narrowEra = "GGGGG"
+    private static let abbreviatedEra = "G"
+    /// The last day of a year of the Japanese calendar, whose months are the Gregorian ones.
+    private static let lastMonth = 12
+    private static let lastDay = 31
 
     // MARK: - Copy and paste
 

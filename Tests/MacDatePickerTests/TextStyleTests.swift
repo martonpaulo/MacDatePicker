@@ -11,12 +11,15 @@ import Testing
 
     private static let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinute]
 
-    private static func native(_ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style) -> NSDatePicker {
-        var calendar = Calendar(identifier: .gregorian)
+    private static func native(
+        _ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style, locale: String = "en_US",
+        calendar identifier: Calendar.Identifier = .gregorian
+    ) -> NSDatePicker {
+        var calendar = Calendar(identifier: identifier)
         calendar.timeZone = .gmt
         let native = NSDatePicker(frame: .zero)
         native.calendar = calendar
-        native.locale = Locale(identifier: "en_US")
+        native.locale = Locale(identifier: locale)
         native.datePickerStyle = style
         native.datePickerElements = elements
         native.sizeToFit()
@@ -36,6 +39,26 @@ import Testing
 
             #expect(harness.control.intrinsicContentSize == Self.native(elements, .textField).frame.size)
         }
+    }
+
+    /// A field with an era keeps the room the native field keeps for it: two ideographs for the
+    /// Japanese calendar in every locale, and the widest era for the Republic of China (#42).
+    @Test(arguments: [
+        ("ja_JP", Calendar.Identifier.japanese, NSDatePicker.ElementFlags.yearMonthDay),
+        ("ja_JP", .japanese, .yearMonth),
+        ("ja_JP", .japanese, [.yearMonthDay, .hourMinute]),
+        ("en_US", .japanese, .yearMonthDay),
+        ("ja_JP", .gregorian, .yearMonthDay),
+        ("zh_TW", .republicOfChina, .yearMonthDay),
+    ])
+    func aFieldWithAnEraFitsTheSizeOfTheNativeField(
+        locale: String, calendar: Calendar.Identifier, elements: NSDatePicker.ElementFlags
+    ) {
+        let harness = Harness(elements, locale: locale, calendar: calendar, forcedClock: .twentyFourHour)
+        harness.control.datePickerStyle = .textField
+        let native = Self.native(elements, .textField, locale: locale, calendar: calendar)
+
+        #expect(harness.control.intrinsicContentSize == native.frame.size, "\(locale), \(calendar)")
     }
 
     @Test func theStepperStyleFitsTheSizeOfTheNativeOneAtEveryControlSize() {
