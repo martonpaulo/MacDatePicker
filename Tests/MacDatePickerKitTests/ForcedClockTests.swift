@@ -75,4 +75,18 @@ import Testing
         // The native control takes no text for the setting, measured with a process argument.
         #expect(Clock.forced(twelveHour: "YES", twentyFourHour: "YES") == nil)
     }
+
+    /// The seam of the rule above: the formatter's locale is built again from the locale's
+    /// components and the calendar, so the person's own preferences, which `Locale.current`
+    /// carries on a Mac, never reach the pattern. Taking the locale as it is fails here
+    /// ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
+    @Test(arguments: [Locale.current, Locale(identifier: "en_US"), Locale(identifier: "ja_JP@hours=h12")])
+    func theFormattersLocaleIsBuiltAgainFromTheLocalesComponents(locale: Locale) {
+        let calendar = Fixtures.calendar()
+        var components = Locale.Components(locale: locale)
+        components.calendar = calendar.identifier
+
+        #expect(DateFormatter.picker(calendar: calendar, locale: locale).locale == Locale(components: components))
+        #expect(DateFormatter.picker(calendar: calendar, locale: locale).locale.calendar.identifier == .gregorian)
+    }
 }
