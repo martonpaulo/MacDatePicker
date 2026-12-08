@@ -48,6 +48,7 @@ enum DemoText {
         static let background = "Background colour"
         static let textColor = "Text colour"
         static let tint = "Tint"
+        static let duration = "Duration"
         static let bindings = "Bound model"
         static let table = "Inside a table row"
         static let menuItem = "Inside a menu item"
@@ -60,6 +61,7 @@ enum DemoText {
         static let unavailableDates = "The days of the weekend cannot be selected."
         static let dayMarks = "A dot under the days of the weekend and a star under the first day of the month."
         static let monthYearJump = "Click the month title to open the menu of months and years."
+        static let duration = "Hours, minutes and seconds with no date. A step carries and stops at 23:59:59."
         static let fieldFormat = "Leading zeros with a weekday, a 12-hour clock, a 24-hour clock, the year alone."
         static let copyAndPaste = "Use the Edit menu, the keys or the context menu. The second text is refused."
         static let selectedElement =

@@ -82,8 +82,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      - In SwiftUI: a modifier for each, `MacDatePicker` initializers for the optional date and
        the week, and `MacMultiDatePicker`.
      - Not built: a custom view as a mark, a font design and animated setters.
-     - Not adopted: the countdown duration. The owner removed it as the weakest fit on the Mac
-       ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)).
+     - Not adopted: the countdown duration of iOS, which stops at minutes. The owner removed it
+       ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)); the duration field of the
+       third kind takes its place.
   3. **What developers ask for and neither control offers.** Off by default. One enters only with
      evidence of real demand, recorded in a research note
      ([what the Mac date picker lacks](research/2026-12-missing-capabilities.md)).
@@ -98,6 +99,10 @@ problem, or a custom calendar that loses the native control's behaviour.
        `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
        `macDatePickerSelectedElement` in SwiftUI
        ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
+     - A duration field: the `duration` kind shows `duration`, a length of time from 0 to
+       `maxDuration`, as hours, minutes and seconds in the field with its stepper, with no date
+       and no AM or PM. In SwiftUI, `MacDatePicker(duration:)` binds a `TimeInterval` or a
+       `Duration` ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)).
 - **Gives every iOS capability a Mac form.** An extension takes what the iOS control can do, not
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the

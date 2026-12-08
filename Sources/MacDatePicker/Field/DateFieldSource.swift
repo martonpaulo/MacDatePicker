@@ -78,11 +78,6 @@ struct DateFieldSource: FieldSource {
         case .minute: (unit, one.minute) = (.minute, 1)
         case .second: (unit, one.second) = (.second, 1)
         }
-        let formatter = DateComponentsFormatter()
-        formatter.calendar = model.calendar
-        formatter.unitsStyle = .full
-        formatter.allowedUnits = unit
-        // «1 day» without its number is the unit's name.
-        return formatter.string(from: one)?.filter { !$0.isNumber }.trimmingCharacters(in: .whitespaces)
+        return name(of: unit, one: one, calendar: model.calendar)
     }
 }
