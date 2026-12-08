@@ -53,7 +53,7 @@ enum PickerStyle {
         static var field: NSFont { .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) }
         /// The arrows of the stepper, which grow with the control size.
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
-            NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .bold)
+            NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .heavy)
         }
         /// The arrows and the dot of the month's title row.
         static var glyph: NSImage.SymbolConfiguration {
