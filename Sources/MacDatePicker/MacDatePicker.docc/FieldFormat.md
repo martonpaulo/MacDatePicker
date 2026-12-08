@@ -34,7 +34,10 @@ func makeDueDateField() -> MacDatePickerControl {
     let picker = MacDatePickerControl(frame: .zero)
     picker.datePickerElements = [.yearMonthDay, .hourMinute]
     picker.fieldFormat = MacDatePickerFieldFormat(
-        leadingZeros: true, weekday: .abbreviated, hourCycle: .twentyFourHour)
+        leadingZeros: true,
+        weekday: .abbreviated,
+        hourCycle: .twentyFourHour
+    )
     picker.selectionKind = .optionalDate
     picker.selectedDate = nil
     return picker
@@ -49,10 +52,15 @@ format:
 ```swift
 struct DueDateForm: View {
     @State private var due: Date?
+    private let format = MacDatePickerFieldFormat(leadingZeros: true)
 
     var body: some View {
-        MacDatePicker("Due", selection: $due, displayedComponents: .date)
-            .macDatePickerFieldFormat(MacDatePickerFieldFormat(leadingZeros: true))
+        MacDatePicker(
+            "Due",
+            selection: $due,
+            displayedComponents: .date
+        )
+        .macDatePickerFieldFormat(format)
     }
 }
 ```

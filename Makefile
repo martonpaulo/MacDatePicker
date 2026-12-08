@@ -40,6 +40,7 @@ format: ## Rewrite the sources with swift-format (the only target that edits sou
 
 validate: ## Repository invariants and the text, link, DRY, sleep and shortcut checks; no compiler, seconds
 	@scripts/validate.sh
+	@python3 -B scripts/import_check.py
 	@python3 scripts/text_check.py .
 	@python3 scripts/issue_links.py .
 	@python3 scripts/dry_check.py >/dev/null
