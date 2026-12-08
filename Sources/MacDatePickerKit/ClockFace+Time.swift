@@ -52,6 +52,19 @@ extension ClockFace {
         return self.date(date, settingHour: hour, minute: time.minute ?? 0, calendar: calendar)
     }
 
+    /// The same wall-clock time in the half of the day whose AM or PM symbol starts with a letter,
+    /// capital or not, as the iOS time control takes the letters (#92). The symbols are the
+    /// calendar's, in its locale. A date already in that half comes back as it is; any other
+    /// character, or a locale whose two symbols start alike, gives `nil`.
+    package static func date(_ date: Date, typingDayPeriod character: Character, calendar: Calendar) -> Date? {
+        let initials = [calendar.amSymbol, calendar.pmSymbol].map { $0.first?.lowercased() }
+        guard initials[0] != initials[1], let half = initials.firstIndex(of: character.lowercased()) else {
+            return nil
+        }
+        let isAfternoon = calendar.component(.hour, from: date) >= hourCount
+        return (half == 1) == isAfternoon ? date : dateTogglingDayPeriod(date, calendar: calendar)
+    }
+
     /// The date with its wall-clock hour and minute set. The era, the day, the second and the
     /// nanosecond stay, so a date of an earlier Japanese era keeps its era.
     package static func date(_ date: Date, settingHour hour: Int, minute: Int, calendar: Calendar) -> Date? {
