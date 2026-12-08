@@ -54,6 +54,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Fixed
 
+- A twelve-hour field whose hour counts from 0, as Japanese writes it (`aK:mm`), takes a typed 0 to 11 and refuses 12. It took 1 to 12, so a typed 0 set nothing and a typed 12 showed as 0 ([#62](https://github.com/martonpaulo/MacDatePicker/issues/62)).
 - The analogue clock of the graphical style shows the AM/PM word in every locale and under every system clock setting, as the native clock does: with a 24-hour clock it showed none, so a time on the twelve-hour face did not say which half of the day it was. A click on the word changes the half of the day. The field keeps the clock of the locale ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
 - In SwiftUI, each text style shows the calendar in a pop-up for a date part, as the `NSDatePicker` that SwiftUI makes for the native style: the automatic, field and stepper field styles too, not only the compact one. In AppKit, `presentsCalendarOverlay` stays off until the app turns it on ([#31](https://github.com/martonpaulo/MacDatePicker/issues/31)).
 - A 12-hour or 24-hour clock that the person's system setting forces now reaches the field and the clock in every locale an app gives the control, as natively. `fieldFormat.hourCycle` still wins ([#32](https://github.com/martonpaulo/MacDatePicker/issues/32)).

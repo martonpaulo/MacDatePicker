@@ -327,6 +327,11 @@ package struct DateFieldSegments: Equatable, Sendable {
         }
     }
 
+    /// Whether the hour segment is a twelve-hour clock that counts from 0, the `K` symbol.
+    var countsHoursFromZero: Bool {
+        segments.first { $0.field == .hour }?.symbol?.first == "K"
+    }
+
     var hoursPerCycle: Int {
         usesTwelveHourClock ? ClockFace.hourCount : calendar.maximumRange(of: .hour)?.count ?? ClockFace.hourCount * 2
     }
