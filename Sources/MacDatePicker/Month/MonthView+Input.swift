@@ -129,23 +129,17 @@ extension MonthView {
             if abs(days) == 1 { return moveSelection(forward ? .dayForward : .dayBackward) }
             return moveSelection(forward ? .weekForward : .weekBackward)
         }
-        guard isEnabled, let end = model.calendar.date(byAdding: .day, value: days, to: current.upperBound) else {
-            return
-        }
-        guard model.allowed?.contains(end) ?? true, end >= current.lowerBound else { return }
-        select(current.lowerBound...end, follow: false, keepsTimeOfDay: false)
+        guard isEnabled else { return }
+        let extended = SelectionRules.extending(current, byDays: days, allowed: model.allowed, calendar: model.calendar)
+        guard let extended else { return }
+        select(extended, follow: false, keepsTimeOfDay: false)
     }
 
     /// An arrow key. With unavailable days it goes to the nearest day that can be selected.
     func moveSelection(_ move: DayAvailability.Move) {
         guard isEnabled else { return }
         let from = model.selection?.lowerBound ?? model.today
-        if dayRules.canSelect != nil {
-            guard let target = availability.moving(from, move, calendar: model.calendar) else { return }
-            return select(target...target, keepsTimeOfDay: false)
-        }
-        guard let target = model.calendar.date(byAdding: .day, value: move.days, to: from) else { return }
-        guard model.allowed?.contains(target) ?? true else { return }
+        guard let target = availability.moving(from, move, calendar: model.calendar) else { return }
         select(target...target, keepsTimeOfDay: false)
     }
 
@@ -173,10 +167,7 @@ extension MonthView {
     ) {
         var selection = days
         if keepsTimeOfDay, let current = model.selection?.lowerBound {
-            let time = model.calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: current)
-            let lower = model.calendar.date(byAdding: time, to: days.lowerBound) ?? days.lowerBound
-            let upper = model.calendar.date(byAdding: time, to: days.upperBound) ?? days.upperBound
-            selection = lower...max(lower, upper)
+            selection = SelectionRules.days(days, atTimeOf: current, calendar: model.calendar)
         }
         // One assignment, so the view reloads once.
         var changed = model

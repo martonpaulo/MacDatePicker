@@ -96,8 +96,7 @@ final class CalendarOverlay {
             onSelect?(day)
             return
         }
-        let time = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: start)
-        onSelect?(calendar.date(byAdding: time, to: day) ?? day)
+        onSelect?(SelectionRules.date(on: day, atTimeOf: start, calendar: calendar))
     }
 
     private func makePopover(holding month: MonthView) -> NSPopover {

@@ -79,4 +79,15 @@ package enum SelectionRules {
         let upper = date(on: days.upperBound, atTimeOf: time, calendar: calendar)
         return lower...max(lower, upper)
     }
+
+    /// A range of days with its end moved by a count of days, as Shift with an arrow does: the
+    /// start stays. `nil` when the new end is not allowed or would come before the start, so the
+    /// range stays as it is.
+    package static func extending(
+        _ range: ClosedRange<Date>, byDays days: Int, allowed: ClosedRange<Date>? = nil, calendar: Calendar
+    ) -> ClosedRange<Date>? {
+        guard let end = calendar.date(byAdding: .day, value: days, to: range.upperBound) else { return nil }
+        guard allowed?.contains(end) ?? true, end >= range.lowerBound else { return nil }
+        return range.lowerBound...end
+    }
 }
