@@ -115,7 +115,7 @@ import Testing
         #expect(month.focusRingMaskBounds == month.markRect(at: seventeenth))
 
         month.navigate(.next)
-        let first = try #require(days().firstIndex(where: \.isInDisplayedMonth))
+        let first = try #require(days().firstIndex { $0.isInDisplayedMonth })
         #expect(month.focusRingMaskBounds == month.markRect(at: first))
 
         month.navigate(.previous)
