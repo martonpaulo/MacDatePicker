@@ -50,7 +50,11 @@ import Testing
     @Test func aPrintedDateIsInUTCAndAFormatterWithTheZoneReadsThePickedTime() {
         let meeting = Fixtures.date(2026, 12, 8, 14, 30, in: Fixtures.newYork)
 
-        #expect(meeting.description == "2026-12-08 19:30:00 +0000")
+        // The hour of `description` follows the Mac's 12-hour or 24-hour clock setting
+        // ("19:30:00" or "7:30:00 PM"), so the test reads only the parts no setting changes.
+        #expect(meeting.description.hasPrefix("2026-12-08 "))
+        #expect(meeting.description.hasSuffix(" +0000"))
+        #expect(meeting.ISO8601Format() == "2026-12-08T19:30:00Z")
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = Fixtures.newYork

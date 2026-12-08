@@ -59,9 +59,9 @@ hour from 23 to 0 in New York gives the next day in New York, whatever day it is
 ### Mistake 1: reading the printed date
 
 `print(date)` and `date.description` always write the instant in UTC. A time of 14:30 picked in
-New York prints as `2026-12-08 19:30:00 +0000`. The picker did not change the time: the printed
-text is in another time zone. To show or log the picked time, format it with the same time zone as
-the picker:
+New York prints as `2026-12-08 19:30:00 +0000`, or as `2026-12-08 7:30:00 PM +0000` on a Mac set
+to the 12-hour clock. The picker did not change the time: the printed text is in another time zone.
+To show or log the picked time, format it with the same time zone as the picker:
 
 ```swift
 let formatter = DateFormatter()
