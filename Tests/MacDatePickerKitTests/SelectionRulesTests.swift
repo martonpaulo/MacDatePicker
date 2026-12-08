@@ -91,4 +91,36 @@ import Testing
 
         #expect(selection.range == Fixtures.date(2026, 12, 20)...high)
     }
+
+    // MARK: - Keeping the time of day
+
+    @Test func aPickedDayTakesTheTimeOfDayOfTheSelection() {
+        let selected = Fixtures.date(2026, 12, 8, 14, 30, 15)
+
+        #expect(
+            SelectionRules.date(on: Fixtures.date(2026, 12, 20), atTimeOf: selected, calendar: Fixtures.calendar())
+                == Fixtures.date(2026, 12, 20, 14, 30, 15))
+        #expect(
+            SelectionRules.days(
+                Fixtures.date(2026, 12, 20)...Fixtures.date(2026, 12, 22), atTimeOf: selected,
+                calendar: Fixtures.calendar())
+                == Fixtures.date(2026, 12, 20, 14, 30, 15)...Fixtures.date(2026, 12, 22, 14, 30, 15))
+    }
+
+    /// The clocks of New York move forward on 8 March 2026 and back on 1 November: a day picked
+    /// on either keeps 14:30, and so does the next day.
+    @Test(arguments: [(3, 7, 8), (10, 31, 1)])
+    func aDayOfADaylightSavingChangeKeepsTheHour(month: Int, before: Int, changeDay: Int) throws {
+        try #require(Fixtures.newYork != .gmt, "The zone is missing from the system's time zone data.")
+        let calendar = Fixtures.calendar(timeZone: Fixtures.newYork)
+        let selected = Fixtures.date(2026, month, before, 14, 30, in: Fixtures.newYork)
+        let changeMonth = changeDay < before ? month + 1 : month
+        let change = calendar.startOfDay(for: Fixtures.date(2026, changeMonth, changeDay, 12, in: Fixtures.newYork))
+        let picked = SelectionRules.date(on: change, atTimeOf: selected, calendar: calendar)
+        let next = SelectionRules.date(
+            on: calendar.startOfDay(for: picked.addingTimeInterval(86_400)), atTimeOf: picked, calendar: calendar)
+
+        #expect(calendar.dateComponents([.hour, .minute], from: picked) == DateComponents(hour: 14, minute: 30))
+        #expect(calendar.dateComponents([.hour, .minute], from: next) == DateComponents(hour: 14, minute: 30))
+    }
 }
