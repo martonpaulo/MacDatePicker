@@ -104,6 +104,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
+     - Undo and Redo of each change the person makes: `allowsUndo`, as `NSTextView.allowsUndo`,
+       and `macDatePickerUndo` in SwiftUI. Off by default
+       ([#85](https://github.com/martonpaulo/MacDatePicker/issues/85)).
      - The selected segment of the field, read and set by code: `selectedElement`, a
        `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
        `macDatePickerSelectedElement` in SwiftUI
