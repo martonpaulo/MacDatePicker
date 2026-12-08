@@ -29,8 +29,9 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 ## Patterns
 
 - **A rule that needs no view lives in `MacDatePickerKit`.** The control target draws and wires, and
-  decides nothing about dates. Guard: `scripts/validate.sh` fails when the rules target imports
-  anything but Foundation.
+  decides nothing about dates. Guard: `scripts/import_check.py` fails when a file of the rules
+  target, in any subfolder, imports anything but Foundation, in any form of an import
+  ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 - **The control's product and targets exist only on a Mac, or when the Swift Package Index reads
   the manifest.** `Package.swift` declares them under one condition: `os(macOS)`, or the
   environment variable `SPI_PROCESSING` set. The index reads the manifest on Linux with that
