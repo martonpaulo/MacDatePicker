@@ -14,11 +14,12 @@
 - Copyright: 2026 Marton Paulo
 - Development language: English.
 - Product copy: English only for the package's own text (README, documentation comments). The control holds no interface word of its own: every visible word comes from a Foundation formatter, in the user's locale and calendar.
-- Branch policy: work directly on `main`. Use a branch and pull request only when the owner asks for one; Dependabot pull requests still merge through GitHub.
+- Branch policy: work directly on `main`. Use a branch and pull request only when the owner asks for one; a cloud session always uses one, as the push policy says, and Dependabot pull requests still merge through GitHub.
 - Commit policy: automatic. When a task is complete and its validation has passed, commit it without being asked, one commit per concern, signed. Never commit an unfinished, unvalidated or failing task.
-- Push policy: automatic. Push to `origin/main` right after creating those commits. `main` drives CI, so never push a red or unvalidated tree, and never force-push.
+- Push policy: automatic. Push to `origin/main` right after creating those commits. `main` drives CI, so never push a red or unvalidated tree, and never force-push. A cloud session never pushes `main`: it pushes its own branch and opens a pull request, which the `Validate` workflow checks on GitHub's Linux and macOS runners; on green CI the agent merges it by the merge policy, and on red it leaves it open until a fix is pushed. The Mac takes no part in that (owner, 2026-12-08).
+- Cloud setup command: `bash scripts/cloud-setup.sh` (a cloud run's start)
 - Product versioning: SemVer `MAJOR.MINOR.PATCH`. The canonical source is the Git tag `X.Y.Z`, which SwiftPM and the Swift Package Index read; `CHANGELOG.md` names the same version. No version exists yet: the first is `0.1.0`, made only when the owner asks for a release. Increments are never automatic; ordinary tasks add to `## [Unreleased]`.
-- Merge policy: merge commits only, every commit of the branch preserved; squash and rebase are disabled on GitHub. This applies to Dependabot and outside pull requests and does not authorize branches for ordinary work.
+- Merge policy: merge commits only, every commit of the branch preserved; squash and rebase are disabled on GitHub. This applies to a cloud session's, Dependabot and outside pull requests and does not authorize branches for ordinary work on the Mac.
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`, never the pull request's.
 - Delete branches after merge: enabled
 - Release, signing, and secret-storage policy: source only, through SwiftPM: a release is a signed `X.Y.Z` tag on `main` with its `CHANGELOG.md` section and a GitHub Release, made by `bench-release` on the owner's ask. `.spi.yml` configures the Swift Package Index documentation build; the package is not submitted there yet. No binary, no signing identity and no stored secret.
