@@ -35,8 +35,8 @@ problem, or a custom calendar that loses the native control's behaviour.
 
 ## What it does
 
-- **Parameter parity.** The package exposes exactly the native picker's parameters: all of them
-  and nothing more, with the same names and defaults. The full list is read from the SDK headers
+- **Parameter parity.** The package exposes every parameter of the native picker, with the same
+  names and defaults, and beyond them only the four extensions listed below. The full list is read from the SDK headers
   when the work starts, never from memory.
   - SwiftUI: every `DatePicker` initializer (the title or label, `selection`, `in:` with closed
     and partial ranges, `displayedComponents`).
@@ -55,8 +55,16 @@ problem, or a custom calendar that loses the native control's behaviour.
     Differentiate Without Colour.
 - **Native layout.** Spacing, sizes, alignment and arrangement come from the system's own metrics
   for each control size, so it reads as a system control.
-- **Leaves the typing field native.** The typing field is the native `NSDatePicker` text field,
-  untouched in behaviour. The package gives it a capsule shape only.
+- **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
+  stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
+  redraws only their spacing, corners and type. The iOS capsule shape was compared and not chosen.
+- **Adds four extensions, each off by default.** With none of them set, the control behaves as
+  the native one, so a plain replacement changes nothing. Each is an added parameter with a
+  default, never a changed native one.
+  - Jump to a month and year from the month title.
+  - An optional date: no date selected, and a way to clear it.
+  - Unavailable days: single days that cannot be selected, shown dimmed.
+  - A minute interval for the time.
 - **Draws only the month grid.** The month grid opens in a native popover, in the look of the iOS
   calendar. Each day is a circle, the tint is the accent colour, and the month title is bold.
 - **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
@@ -72,7 +80,7 @@ Each of the three parities is checked by a test wherever a test can check it.
 | Never | Reason | Reopens when |
 | :--- | :--- | :--- |
 | iOS or any platform other than macOS | The native iOS picker is already good; the owner wants macOS only. | Never, by the owner's choice. |
-| A new control, field or option beyond what `NSDatePicker` and SwiftUI `DatePicker` offer, not even an optional one | The owner's only complaint about the native control is its look. | Never, by the owner's choice. |
+| A new control, field or option beyond the native ones and the four listed extensions | A plain replacement must stay plain. The owner allowed those four on 2026-12-08. | The owner names another extension. |
 | A capability the native control lacks, turned on by default | It is a drop-in replacement. | Never, by the owner's choice. |
 | A dependency | Other developers embed the component. | Never, by the owner's choice. |
 | Its own colour or font assets | It uses system tokens only, to feel native. | Never, by the owner's choice. |
@@ -100,6 +108,8 @@ baseline or target number exists yet.
 | Package dependencies | 0 | `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Disabled look | The whole control dims: title, weekdays, days and clock. The native graphical style dims only the title. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Graphical size | Larger than native: 13 pt text and 30 pt day cells, against the native 139 by 148 pt month. Date and time share one surface. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
+| Text styles | Field and stepper, as on the Mac (option B of the comparison sheet) | the text views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
+| Extensions beyond native | 4: month and year jump, optional date, unavailable days, minute interval. Each off by default. | the parity allowlist of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
 
