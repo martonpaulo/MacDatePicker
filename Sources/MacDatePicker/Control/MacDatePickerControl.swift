@@ -59,6 +59,9 @@ public final class MacDatePickerControl: NSControl {
 
     /// Whether a text style shows the graphical calendar in a pop-up while a day, month or year
     /// segment is selected. Off by default, as natively.
+    ///
+    /// Escape, in the field or in the calendar, closes the pop-up, keeps the value and leaves
+    /// the keys with the field. The pop-up opens again when another segment is selected.
     public var presentsCalendarOverlay = false {
         didSet { updateOverlay() }
     }
@@ -507,8 +510,12 @@ public final class MacDatePickerControl: NSControl {
         }
         field.onChange = changeDate
         overlay.onSelect = changeDate
+        field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
+        overlay.onCancel = { [weak self] in _ = self?.dismissOverlay() }
         field.onSelectionChange = { [weak self] in
             guard let self else { return }
+            // Another segment, a press or the focus coming back shows the overlay again.
+            isOverlayDismissed = false
             updateOverlay()
             noteSelectedElement(byPerson: !isSelectingByCode)
         }
@@ -713,13 +720,27 @@ public final class MacDatePickerControl: NSControl {
     private func updateOverlay() {
         let dateParts: [DateFieldPart] = [.day, .month, .year, .weekday]
         let wanted =
-            presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused
+            presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused && !isOverlayDismissed
             && field.selectedPart.map(dateParts.contains) ?? false
         guard wanted else { return overlay.close() }
         // A field with no date marks no day and shows the month of the date it starts from.
         overlay.present(
             date: field.model.isEmpty ? field.model.date : dateValue, isEmpty: field.model.isEmpty, allowed: allowed,
             calendar: resolvedCalendar, locale: resolvedLocale, under: field)
+    }
+
+    /// Whether the person closed the overlay with Escape. It then stays closed while the same
+    /// segment is stepped or typed into.
+    private var isOverlayDismissed = false
+
+    /// Escape, in the field or in the overlay's month: the overlay closes, the value stays, and
+    /// the keys are the field's again. `false` when no overlay is open, so the key goes on.
+    private func dismissOverlay() -> Bool {
+        guard overlay.monthView != nil else { return false }
+        isOverlayDismissed = true
+        updateOverlay()
+        window?.makeKey()
+        return true
     }
 
     /// Tab in the overlay: the focus goes back to the field's window and moves on from the field.

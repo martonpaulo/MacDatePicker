@@ -69,6 +69,9 @@ final class DateFieldView: PickerPartView {
     var onChange: ((Date) -> Void)?
     /// Called when the person clears the date. The owner sets the model.
     var onClear: (() -> Void)?
+    /// Called for Escape. `false` when the owner has nothing to close: the key then goes to the
+    /// next responder, as natively.
+    var onCancel: (() -> Bool)?
     /// Called when another segment is selected, on a press, and when focus arrives or leaves.
     var onSelectionChange: (() -> Void)?
     /// Whether Copy, Paste and Cut work in the field. On by default: they do nothing until the
