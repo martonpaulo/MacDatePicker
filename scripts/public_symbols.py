@@ -23,6 +23,7 @@ from pathlib import Path
 LIST = Path(__file__).resolve().parent.parent / "docs" / "public-symbols.txt"
 MODULE = "MacDatePicker"
 PUBLIC = {"public", "open"}
+SYNTHESIZED = "::SYNTHESIZED::"
 HEADER = (
     "# The public symbols of the module MacDatePicker, one per line: kind, path, declaration.\n"
     "# Written by `scripts/public_symbols.py write` from the symbol graphs of `make docs`; the gate\n"
@@ -37,6 +38,12 @@ def graph_files(directory: Path) -> list[Path]:
         for path in directory.glob("*.symbols.json")
         if path.name == f"{MODULE}.symbols.json" or path.name.startswith(f"{MODULE}@")
     )
+
+
+def is_own(symbol: dict) -> bool:
+    """A public symbol the module declares: not a member it inherits from SwiftUI or AppKit, which
+    the symbol graph repeats on each type with a synthesized identifier and which the SDK owns."""
+    return symbol.get("accessLevel") in PUBLIC and SYNTHESIZED not in symbol["identifier"]["precise"]
 
 
 def symbol_line(symbol: dict) -> str:
@@ -54,7 +61,7 @@ def symbols(directory: Path) -> list[str]:
     lines: set[str] = set()
     for path in files:
         graph = json.loads(path.read_text(encoding="utf-8"))
-        lines.update(symbol_line(symbol) for symbol in graph.get("symbols", []) if symbol.get("accessLevel") in PUBLIC)
+        lines.update(symbol_line(symbol) for symbol in graph.get("symbols", []) if is_own(symbol))
     return sorted(lines)
 
 
