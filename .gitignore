@@ -1,0 +1,29 @@
+# SwiftPM
+.build/
+.build.noindex/
+.swiftpm/
+/Packages
+
+# Xcode (when the package is opened in Xcode)
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Local credentials
+.env
+.netrc
+*.p12
+*.pem
+
+# Agent-local settings, disposable experiments and handoff notes
+.claude/settings.local.json
+.scratch/
