@@ -18,8 +18,13 @@ struct ReplacedForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, in: Date.now..., displayedComponents: .date)
-            .macDatePickerStyle(.compact)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            in: Date.now...,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.compact)
     }
 }
 ```
