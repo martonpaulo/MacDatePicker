@@ -77,6 +77,24 @@ extension ClockView {
         if let moved { commit(moved) }
     }
 
+    /// The first letter of the AM or PM symbol sets that half of the day, as in the field and in
+    /// the iOS time control (#92). Any other text stays the next responder's.
+    override func insertText(_ insertString: Any) {
+        guard let text = insertString as? String, text.count == 1, let letter = text.first, typeDayPeriod(letter) else {
+            return super.insertText(insertString)
+        }
+    }
+
+    /// `false` for a letter of no half of the day. The half already set changes nothing.
+    func typeDayPeriod(_ letter: Character) -> Bool {
+        guard isEnabled else { return false }
+        var calendar = model.calendar
+        calendar.locale = model.locale
+        guard let moved = ClockFace.date(model.date, typingDayPeriod: letter, calendar: calendar) else { return false }
+        commit(moved)
+        return true
+    }
+
     func toggleDayPeriod() {
         guard isEnabled else { return }
         if let moved = ClockFace.dateTogglingDayPeriod(model.date, calendar: model.calendar) { commit(moved) }
