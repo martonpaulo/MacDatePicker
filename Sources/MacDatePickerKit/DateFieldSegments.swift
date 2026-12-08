@@ -102,6 +102,8 @@ package struct DateFieldSegments: Equatable, Sendable {
     package let isRightToLeft: Bool
     /// Whether the hour segment counts on a twelve-hour clock beside an AM/PM segment.
     package let usesTwelveHourClock: Bool
+    /// The date format pattern the segments were made from, which a pasted text is read with.
+    let pattern: String
     let date: Date
     let calendar: Calendar
 
@@ -124,22 +126,27 @@ package struct DateFieldSegments: Equatable, Sendable {
         if template.isEmpty {
             segments = []
             usesTwelveHourClock = false
+            pattern = ""
             return
         }
         formatter.setLocalizedDateFormatFromTemplate(template)
-        let pattern = formatter.dateFormat ?? ""
-        usesTwelveHourClock = DateFormatter.usesTwelveHourClock(pattern)
-        segments = DatePatternToken.tokens(of: pattern).map { token in
+        let localized = formatter.dateFormat ?? ""
+        usesTwelveHourClock = DateFormatter.usesTwelveHourClock(localized)
+        var applied = ""
+        segments = DatePatternToken.tokens(of: localized).map { token in
             switch token {
             case .literal(let text):
+                applied += "'" + text.replacing("'", with: "''") + "'"
                 return Segment(field: nil, text: text, symbol: nil)
             case .symbol(let written):
                 let symbol = format.applied(to: written)
+                applied += symbol
                 formatter.dateFormat = symbol
                 let field = symbol.first.flatMap { Self.fields[$0] }
                 return Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)
             }
         }
+        pattern = applied
     }
 
     /// The date with one field moved a step up or down.
@@ -197,6 +204,51 @@ package struct DateFieldSegments: Equatable, Sendable {
             dates = (0..<count).compactMap { calendar.date(byAdding: unit, value: $0, to: date) }
         }
         return Set(dates.map(formatter.string(from:))).union([segment.text])
+    }
+
+    // MARK: - Copy and paste
+
+    /// The whole text the field shows, which Copy gives.
+    package var text: String { segments.map(\.text).joined() }
+
+    /// The date a pasted text gives, or `nil` when the text is no date.
+    ///
+    /// The text is read in the field's own format, as Copy writes it, and as ISO 8601: a date
+    /// (`2026-12-08`) or a date and time with a time zone (`2026-12-08T14:30:00Z`). Only the
+    /// parts the field shows change: a date pasted into a field of a date alone keeps the time.
+    /// The caller moves the result inside its limits.
+    package func date(pasting text: String) -> Date? {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !segments.isEmpty else { return nil }
+        let shown = Set(fields.map(Self.unit(of:)))
+        let formatter = DateFormatter.picker(calendar: calendar, locale: calendar.locale ?? .current)
+        formatter.dateFormat = pattern
+        if let own = formatter.date(from: text) { return taking(shown, from: own) }
+        let iso = ISO8601DateFormatter()
+        iso.timeZone = calendar.timeZone
+        for options: ISO8601DateFormatter.Options in [
+            [.withInternetDateTime, .withFractionalSeconds], .withInternetDateTime,
+        ] {
+            iso.formatOptions = options
+            if let instant = iso.date(from: text) { return taking(shown, from: instant) }
+        }
+        iso.formatOptions = .withFullDate
+        return iso.date(from: text).map { taking(shown.intersection(DaySelection.dayUnits), from: $0) }
+    }
+
+    /// The field's date with the units given taken from another date. A day the new month lacks
+    /// becomes that month's last day.
+    private func taking(_ units: Set<Calendar.Component>, from other: Date) -> Date {
+        let all: Set<Calendar.Component> = [.era, .year, .month, .day, .hour, .minute, .second, .nanosecond]
+        var parts = calendar.dateComponents(all, from: date)
+        let pasted = calendar.dateComponents(units, from: other)
+        for unit in units { parts.setValue(pasted.value(for: unit), for: unit) }
+        if !units.contains(.day), let day = parts.day {
+            parts.day = 1
+            let days = calendar.date(from: parts).flatMap { calendar.range(of: .day, in: .month, for: $0) }
+            parts.day = min(day, (days?.upperBound ?? day + 1) - 1)
+        }
+        return calendar.date(from: parts) ?? other
     }
 
     // MARK: - No date

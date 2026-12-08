@@ -71,6 +71,13 @@ final class DateFieldView: PickerPartView {
     var onClear: (() -> Void)?
     /// Called when another segment is selected, on a press, and when focus arrives or leaves.
     var onSelectionChange: (() -> Void)?
+    /// Whether Copy, Paste and Cut work in the field. On by default: they do nothing until the
+    /// person asks for them.
+    var allowsPasteboard = true
+    /// Where Copy writes and Paste reads. A test gives a pasteboard of its own.
+    var pasteboard = NSPasteboard.general
+    /// Tells the person that a pasted text is no date. A test counts the calls.
+    var refuse: () -> Void = { NSSound.beep() }
     /// Runs the delay after which a typed digit becomes final.
     var scheduler = PickerScheduler.timer
     /// Whether the selected segment is marked while the window is not the key window. The native

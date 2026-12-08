@@ -12,6 +12,7 @@ struct MacDatePickerExtensions {
     /// The colour of the text of the text styles, or `nil` for the control's own.
     var textColor: NSColor?
     var fieldFormat: MacDatePickerFieldFormat?
+    var allowsCopyAndPaste = true
     var minuteInterval = 1
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
@@ -30,6 +31,7 @@ struct MacDatePickerExtensions {
         let text = textColor ?? PickerStyle.Color.controlText
         if control.textColor != text { control.textColor = text }
         if control.fieldFormat != fieldFormat { control.fieldFormat = fieldFormat }
+        if control.allowsCopyAndPaste != allowsCopyAndPaste { control.allowsCopyAndPaste = allowsCopyAndPaste }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
         if control.roundsToMinuteInterval != roundsToMinuteInterval {
             control.roundsToMinuteInterval = roundsToMinuteInterval
@@ -85,6 +87,12 @@ extension View {
     /// `MacDatePickerControl.fieldFormat`. `nil` gives the native layout.
     public func macDatePickerFieldFormat(_ format: MacDatePickerFieldFormat?) -> some View {
         macDatePickerExtension { $0.fieldFormat = format }
+    }
+
+    /// Sets whether the text styles of the `MacDatePicker` views inside this view take Copy,
+    /// Paste and Cut, as `MacDatePickerControl.allowsCopyAndPaste`. They do by default.
+    public func macDatePickerCopyAndPaste(_ isAllowed: Bool = true) -> some View {
+        macDatePickerExtension { $0.allowsCopyAndPaste = isAllowed }
     }
 
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as

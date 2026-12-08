@@ -262,6 +262,20 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
+    /// Whether the text styles take Copy, Paste and Cut: Command with C, V and X, the app's Edit
+    /// menu and a context menu on the field. On by default, unlike the other capabilities that
+    /// neither native control has: they change nothing until the person asks for them.
+    ///
+    /// Copy writes the date as text, as the field shows it. Paste reads a text in that format or
+    /// in ISO 8601 (`2026-12-08` or `2026-12-08T14:30:00Z`) and changes only the parts the field
+    /// shows; the date is moved inside `minDate` and `maxDate`, the delegate is asked, and the
+    /// action is sent when the value changed. A text that is no date changes nothing and the
+    /// system's alert sound plays. Cut copies and clears, so it exists only in the
+    /// `optionalDate` kind. No pasteboard type for a date exists, so only text is written.
+    public var allowsCopyAndPaste = true {
+        didSet { field.allowsPasteboard = allowsCopyAndPaste }
+    }
+
     /// How the text styles write the date where the native layout is not what the app wants:
     /// leading zeros, a weekday, the clock of the hour, or the year alone. `nil`, the default, is
     /// exactly the native layout, and the graphical style ignores it.
