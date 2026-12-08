@@ -134,8 +134,11 @@ final class GraphicalPickerView: PickerPartView {
     }
 
     private func commit(date: Date, timeInterval: TimeInterval) {
-        model.date = date
-        model.timeInterval = timeInterval
+        // One assignment, so the parts update once.
+        var changed = model
+        changed.date = date
+        changed.timeInterval = timeInterval
+        model = changed
         onChange?(date, timeInterval)
     }
 

@@ -108,8 +108,11 @@ extension MonthView {
             let upper = model.calendar.date(byAdding: time, to: days.upperBound) ?? days.upperBound
             selection = lower...max(lower, upper)
         }
-        model.selection = selection
-        if follow { model.displayedMonth = selection.lowerBound }
+        // One assignment, so the view reloads once.
+        var changed = model
+        changed.selection = selection
+        if follow { changed.displayedMonth = selection.lowerBound }
+        model = changed
         onSelect?(selection)
     }
 }

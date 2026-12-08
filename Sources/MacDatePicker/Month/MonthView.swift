@@ -15,7 +15,7 @@ final class MonthView: PickerPartView {
     }
 
     var model: Model {
-        didSet { if model != oldValue { reload() } }
+        didSet { if model != oldValue { reload(previous: oldValue) } }
     }
 
     var isEnabled = true {
@@ -39,15 +39,20 @@ final class MonthView: PickerPartView {
     /// Called when the person picks a day or a range of days.
     var onSelect: ((ClosedRange<Date>) -> Void)?
 
+    private let gridCache = MonthGridCache()
     private(set) var grid: MonthGrid
+    /// Whether the accessibility children no longer match the grid. They are built when asked for,
+    /// never on a change, so a drag pays nothing for them.
+    var accessibilityIsStale = true
     /// The first day of a range while the pointer drags.
     var dragAnchor: Date?
 
     init(model: Model) {
         self.model = model
-        grid = Self.grid(for: model)
+        grid = Self.grid(for: model, from: gridCache)
         super.init(frame: CGRect(origin: .zero, size: MonthMetrics.size))
-        rebuildAccessibility()
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
     }
 
     override var intrinsicContentSize: NSSize { MonthMetrics.size }
@@ -55,8 +60,8 @@ final class MonthView: PickerPartView {
 
     var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
 
-    private static func grid(for model: Model) -> MonthGrid {
-        MonthGrid(
+    private static func grid(for model: Model, from cache: MonthGridCache) -> MonthGrid {
+        cache.grid(
             displaying: model.displayedMonth,
             selection: model.selection,
             today: model.today,
@@ -66,11 +71,13 @@ final class MonthView: PickerPartView {
         )
     }
 
-    private func reload() {
-        grid = Self.grid(for: model)
+    private func reload(previous: Model) {
+        // The cache formats a month once, so a new selection or a month seen before costs no words.
+        grid = Self.grid(for: model, from: gridCache)
+        if model.calendar != previous.calendar || model.locale != previous.locale { forgetDrawnText() }
         needsDisplay = true
         noteFocusRingMaskChanged()
-        rebuildAccessibility()
+        accessibilityIsStale = true
     }
 
     // MARK: Geometry

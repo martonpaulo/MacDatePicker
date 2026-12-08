@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint format validate check clean
+.PHONY: help build test lint format validate speed size check clean
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -37,7 +37,13 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 scripts/sleep_guard.py .
 	@python3 scripts/shortcut_check.py .
 
-check: build lint test validate ## Everything a commit needs, stopping at the first failure
+speed: ## Compare the time of a change and its redraw with the native control's
+	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) --filter SpeedTests
+
+size: ## Build in release and fail when the compiled package is over its size budget
+	@scripts/size_check.sh
+
+check: build lint test validate speed size ## Everything a commit needs, stopping at the first failure
 
 clean: ## Remove the SwiftPM build folders
 	rm -rf $(SWIFT_SCRATCH) .build

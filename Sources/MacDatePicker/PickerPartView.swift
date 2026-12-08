@@ -1,7 +1,23 @@
 import AppKit
 
 /// The base of every view of the control: created in code only, with its origin at the top left.
+/// It draws text through a cache of laid-out lines, so a redraw lays out no text again.
 class PickerPartView: NSView {
+    private struct LineKey: Hashable {
+        let text: String
+        let font: NSFont
+    }
+
+    private struct Line {
+        let line: CTLine
+        let width: CGFloat
+        /// From the vertical centre of the text down to its baseline.
+        let baselineOffset: CGFloat
+    }
+
+    private var lines: [LineKey: Line] = [:]
+    private var symbols: [String: NSImage] = [:]
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
     }
@@ -12,4 +28,81 @@ class PickerPartView: NSView {
     }
 
     override var isFlipped: Bool { true }
+
+    /// Forgets the laid-out text and symbols. A view calls it when its words or digits change.
+    func forgetDrawnText() {
+        lines.removeAll(keepingCapacity: true)
+        symbols.removeAll(keepingCapacity: true)
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        forgetDrawnText()
+        needsDisplay = true
+    }
+
+    private func line(for text: String, font: NSFont) -> Line {
+        let key = LineKey(text: text, font: font)
+        if let line = lines[key] { return line }
+        // The colour comes from the context, so one line serves every state of a day.
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: font,
+            NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
+        ]
+        let laidOut = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
+        let width = CTLineGetTypographicBounds(laidOut, &ascent, &descent, nil)
+        let line = Line(line: laidOut, width: width, baselineOffset: (ascent - descent) / 2)
+        lines[key] = line
+        return line
+    }
+
+    /// The width of a text in a font, from the cache.
+    func width(of text: String, font: NSFont) -> CGFloat {
+        line(for: text, font: font).width
+    }
+
+    /// Draws one line of text with its centre at a point.
+    func draw(_ text: String, font: NSFont, color: NSColor, centeredAt center: CGPoint) {
+        let line = line(for: text, font: font)
+        draw(line, color: color, at: CGPoint(x: center.x - line.width / 2, y: center.y + line.baselineOffset))
+    }
+
+    /// Draws one line of text that starts at `x`, centred vertically on `centerY`.
+    func draw(_ text: String, font: NSFont, color: NSColor, startingAt x: CGFloat, centerY: CGFloat) {
+        let line = line(for: text, font: font)
+        draw(line, color: color, at: CGPoint(x: x, y: centerY + line.baselineOffset))
+    }
+
+    private func draw(_ line: Line, color: NSColor, at baseline: CGPoint) {
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
+        color.setFill()
+        // The view is flipped and Core Text is not, so the text is mirrored back.
+        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+        context.textPosition = baseline
+        CTLineDraw(line.line, context)
+    }
+
+    /// Draws a system symbol with its centre at a point. The configured image is kept.
+    func draw(symbol name: String, color: NSColor, centeredAt center: CGPoint) {
+        let image: NSImage
+        if let kept = symbols[name] {
+            image = kept
+        } else {
+            let configuration = PickerStyle.Font.glyph.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+            guard
+                let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                    .withSymbolConfiguration(configuration)
+            else { return }
+            symbols[name] = made
+            image = made
+        }
+        let size = image.size
+        let target = CGRect(
+            x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        image.draw(
+            in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
+            respectFlipped: true, hints: nil)
+    }
 }

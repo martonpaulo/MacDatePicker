@@ -19,7 +19,7 @@ final class ClockView: PickerPartView {
     }
 
     var model: Model {
-        didSet { if model != oldValue { reload() } }
+        didSet { if model != oldValue { reload(previous: oldValue) } }
     }
 
     var isEnabled = true {
@@ -56,7 +56,8 @@ final class ClockView: PickerPartView {
         self.model = model
         face = Self.face(for: model)
         super.init(frame: CGRect(origin: .zero, size: ClockMetrics.size))
-        rebuildAccessibility()
+        setAccessibilityElement(true)
+        setAccessibilityRole(.incrementor)
     }
 
     override var intrinsicContentSize: NSSize { ClockMetrics.size }
@@ -72,11 +73,18 @@ final class ClockView: PickerPartView {
         )
     }
 
-    private func reload() {
-        face = Self.face(for: model)
+    private func reload(previous: Model) {
+        // Another time on the same clock keeps its numerals and symbols: only the hands move.
+        var sameClock = previous
+        sameClock.date = model.date
+        if sameClock == model {
+            face = face.showing(model.date, calendar: model.calendar)
+        } else {
+            face = Self.face(for: model)
+            forgetDrawnText()
+        }
         needsDisplay = true
         noteFocusRingMaskChanged()
-        rebuildAccessibility()
     }
 
     // MARK: Geometry

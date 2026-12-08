@@ -15,11 +15,18 @@ nonisolated final class MonthAccessibilityButton: NSAccessibilityElement {
 }
 
 extension MonthView {
+    override func accessibilityLabel() -> String? { grid.title }
+
+    override func accessibilityChildren() -> [Any]? {
+        if accessibilityIsStale {
+            rebuildAccessibility()
+            accessibilityIsStale = false
+        }
+        return super.accessibilityChildren()
+    }
+
     /// Rebuilds the accessibility children: three navigation buttons, then one button per day.
-    func rebuildAccessibility() {
-        setAccessibilityElement(true)
-        setAccessibilityRole(.group)
-        setAccessibilityLabel(grid.title)
+    private func rebuildAccessibility() {
 
         let formatter = DateFormatter()
         formatter.calendar = model.calendar

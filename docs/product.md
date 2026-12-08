@@ -123,6 +123,10 @@ baseline or target number exists yet.
 | Disabled look | The whole control dims: title, weekdays, days and clock. The native graphical style dims only the title. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Graphical size | Larger than native: 13 pt text and 30 pt day cells, against the native 139 by 148 pt month. Date and time share one surface. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Text styles | Field and stepper, as on the Mac (option B of the comparison sheet) | the text views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
+| Speed | As fast and fluid as the native control. A change costs no formatting and no accessibility rebuild, and a change with its redraw takes at most 1.5 times what the native control takes for the same. | `SpeedTests` and `ResponsivenessTests`, run by `make speed` and `make test` | owner, 2026-12-08; the factor is the agent's proposal | current |
+| Size on disk | As small as it can be: no bundled image, font or other resource, no dependency, and at most 512 KiB of compiled code and data (166 KiB on 2026-12-08). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08; the budget is the agent's proposal | current |
+| Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
+| Audit before the first release | A whole-project audit at the high level, in every area, before the `0.1.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
 | Extensions beyond native macOS | Every member of the native iOS date controls that macOS lacks. Each off by default. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps

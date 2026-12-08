@@ -89,6 +89,31 @@ package struct MonthGrid: Equatable, Sendable {
         }
     }
 
+    /// The same month with another selection. No word or digit is formatted again, so it is cheap
+    /// enough to run on every step of a drag.
+    package func selecting(_ selection: ClosedRange<Date>?, calendar: Calendar) -> MonthGrid {
+        let selected = selection.map {
+            calendar.startOfDay(for: $0.lowerBound)...calendar.startOfDay(for: $0.upperBound)
+        }
+        let days = days.map { day in
+            Day(
+                date: day.date,
+                label: day.label,
+                isInDisplayedMonth: day.isInDisplayedMonth,
+                isToday: day.isToday,
+                isSelectable: day.isSelectable,
+                rangePosition: selected.flatMap { Self.position(of: day.date, in: $0) }
+            )
+        }
+        return MonthGrid(title: title, weekdaySymbols: weekdaySymbols, days: days)
+    }
+
+    private init(title: String, weekdaySymbols: [String], days: [Day]) {
+        self.title = title
+        self.weekdaySymbols = weekdaySymbols
+        self.days = days
+    }
+
     /// The native control shows at most two letters for a weekday and falls back to one.
     private static let longestShortSymbol = 2
 

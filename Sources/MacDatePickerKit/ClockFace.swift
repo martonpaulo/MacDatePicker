@@ -18,31 +18,59 @@ package struct ClockFace: Equatable, Sendable {
     /// The AM or PM symbol for the instant, or `nil` when the locale uses a 24-hour clock.
     package let dayPeriodSymbol: String?
 
+    /// The AM and PM symbols of the locale, or `nil` when it uses a 24-hour clock.
+    private let dayPeriodSymbols: [String]?
+    private let showsSeconds: Bool
+
     package init(date: Date, showsSeconds: Bool, calendar: Calendar, locale: Locale, timeZone: TimeZone) {
         var calendar = calendar
         calendar.locale = locale
         calendar.timeZone = timeZone
         let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
 
-        let time = calendar.dateComponents([.hour, .minute, .second], from: date)
-        let second = Double(time.second ?? 0)
-        let minute = Double(time.minute ?? 0) + second / Self.secondsPerMinute
-        let hour = Double((time.hour ?? 0) % Self.hourCount) + minute / Self.secondsPerMinute
-        hourAngle = hour / Double(Self.hourCount) * Self.degreesPerTurn
-        minuteAngle = minute / Self.secondsPerMinute * Self.degreesPerTurn
-        secondAngle = showsSeconds ? second / Self.secondsPerMinute * Self.degreesPerTurn : nil
-
         formatter.setLocalizedDateFormatFromTemplate("j")
         let twelveHour = DateFormatter.usesTwelveHourClock(formatter.dateFormat)
-        formatter.dateFormat = "a"
-        dayPeriodSymbol = twelveHour ? formatter.string(from: date) : nil
+        let symbols = twelveHour ? [formatter.amSymbol ?? "", formatter.pmSymbol ?? ""] : nil
 
         // The numerals are hours of one fixed day in UTC, which has no daylight-saving gap.
         formatter.timeZone = .gmt
         formatter.dateFormat = "h"
-        hourNumerals = (0..<Self.hourCount).map { hour in
+        let numerals = (0..<Self.hourCount).map { hour in
             formatter.string(from: Date(timeIntervalSinceReferenceDate: Double(hour) * Self.secondsPerHour))
         }
+        self.init(
+            date: date, showsSeconds: showsSeconds, hourNumerals: numerals, dayPeriodSymbols: symbols,
+            calendar: calendar)
+    }
+
+    /// The same clock at another instant. No numeral or symbol is formatted again, so it is cheap
+    /// enough to run on every step of a drag. The calendar carries the time zone.
+    package func showing(_ date: Date, calendar: Calendar) -> ClockFace {
+        ClockFace(
+            date: date, showsSeconds: showsSeconds, hourNumerals: hourNumerals,
+            dayPeriodSymbols: dayPeriodSymbols, calendar: calendar)
+    }
+
+    private init(
+        date: Date,
+        showsSeconds: Bool,
+        hourNumerals: [String],
+        dayPeriodSymbols: [String]?,
+        calendar: Calendar
+    ) {
+        let time = calendar.dateComponents([.hour, .minute, .second], from: date)
+        let second = Double(time.second ?? 0)
+        let minute = Double(time.minute ?? 0) + second / Self.secondsPerMinute
+        let hour = Double((time.hour ?? 0) % Self.hourCount) + minute / Self.secondsPerMinute
+
+        hourAngle = hour / Double(Self.hourCount) * Self.degreesPerTurn
+        minuteAngle = minute / Self.secondsPerMinute * Self.degreesPerTurn
+        secondAngle = showsSeconds ? second / Self.secondsPerMinute * Self.degreesPerTurn : nil
+        self.hourNumerals = hourNumerals
+        self.dayPeriodSymbols = dayPeriodSymbols
+        self.showsSeconds = showsSeconds
+        let isAfternoon = (time.hour ?? 0) >= Self.hourCount
+        dayPeriodSymbol = dayPeriodSymbols.map { $0[isAfternoon ? 1 : 0] }
     }
 
     private static let degreesPerTurn = 360.0

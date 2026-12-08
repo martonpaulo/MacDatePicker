@@ -1,6 +1,13 @@
 import AppKit
 import MacDatePickerKit
 
+/// The fonts of the day numbers for one drawing pass.
+private struct DayFonts {
+    let day: NSFont
+    let selected: NSFont
+    let today: NSFont
+}
+
 extension MonthView {
     override func draw(_ dirtyRect: NSRect) {
         drawSurface()
@@ -8,7 +15,10 @@ extension MonthView {
         drawNavigation()
         drawWeekdays()
         drawRangeBands()
-        for index in grid.days.indices { drawDay(at: index) }
+        // The fonts are read once for the 42 days.
+        let fonts = DayFonts(
+            day: PickerStyle.Font.day, selected: PickerStyle.Font.selectedDay, today: PickerStyle.Font.today)
+        for index in grid.days.indices { drawDay(at: index, fonts: fonts) }
     }
 
     private func drawSurface() {
@@ -18,45 +28,31 @@ extension MonthView {
     }
 
     private func drawTitle() {
-        let title = NSAttributedString(
-            string: grid.title,
-            attributes: [.font: PickerStyle.Font.title, .foregroundColor: PickerStyle.Color.text])
-        let size = title.size()
+        let font = PickerStyle.Font.title
         let leading = MonthMetrics.padding + MonthMetrics.titleInset
-        let x = isRightToLeft ? bounds.maxX - leading - size.width : leading
-        title.draw(at: CGPoint(x: x, y: MonthMetrics.padding + (MonthMetrics.headerHeight - size.height) / 2))
+        let x = isRightToLeft ? bounds.maxX - leading - width(of: grid.title, font: font) : leading
+        draw(
+            grid.title, font: font, color: PickerStyle.Color.text, startingAt: x,
+            centerY: MonthMetrics.padding + MonthMetrics.headerHeight / 2)
     }
 
     /// The arrows and the dot are system symbols, so their weight and size follow the system.
     private func drawNavigation() {
-        let configuration = PickerStyle.Font.glyph.applying(
-            NSImage.SymbolConfiguration(paletteColors: [PickerStyle.Color.secondaryText]))
         for control in MonthNavigationControl.allCases {
-            let name = control.symbolName(rightToLeft: isRightToLeft)
-            guard
-                let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-                    .withSymbolConfiguration(configuration)
-            else { continue }
             let rect = navigationRect(control)
-            let size = symbol.size
-            let target = CGRect(
-                x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height)
-            symbol.draw(
-                in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
-                respectFlipped: true, hints: nil)
+            draw(
+                symbol: control.symbolName(rightToLeft: isRightToLeft), color: PickerStyle.Color.secondaryText,
+                centeredAt: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
 
     private func drawWeekdays() {
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: PickerStyle.Font.weekday,
-            .foregroundColor: PickerStyle.Color.secondaryText,
-        ]
+        let font = PickerStyle.Font.weekday
+        let centerY = MonthMetrics.weekdayTop + MonthMetrics.weekdayHeight / 2
         for (column, symbol) in grid.weekdaySymbols.enumerated() {
-            let rect = CGRect(
-                x: columnX(column), y: MonthMetrics.weekdayTop, width: MonthMetrics.cell,
-                height: MonthMetrics.weekdayHeight)
-            draw(symbol, attributes: attributes, centeredIn: rect)
+            draw(
+                symbol, font: font, color: PickerStyle.Color.secondaryText,
+                centeredAt: CGPoint(x: columnX(column) + MonthMetrics.cell / 2, y: centerY))
         }
     }
 
@@ -76,27 +72,22 @@ extension MonthView {
         }
     }
 
-    private func drawDay(at index: Int) {
+    private func drawDay(at index: Int, fonts: DayFonts) {
         let day = grid.days[index]
         let isEnd = day.rangePosition != nil && day.rangePosition != .middle
         var color = day.isInDisplayedMonth ? PickerStyle.Color.text : PickerStyle.Color.quietText
-        var font = PickerStyle.Font.day
+        var font = fonts.day
         if !day.isSelectable { color = PickerStyle.Color.unavailableText }
         if isEnd {
             PickerStyle.Color.accent.setFill()
             NSBezierPath(ovalIn: markRect(at: index)).fill()
             color = PickerStyle.Color.onAccent
-            font = PickerStyle.Font.selectedDay
+            font = fonts.selected
         } else if day.isToday {
             color = PickerStyle.Color.accent
-            font = PickerStyle.Font.today
+            font = fonts.today
         }
-        draw(day.label, attributes: [.font: font, .foregroundColor: color], centeredIn: dayRect(at: index))
-    }
-
-    private func draw(_ text: String, attributes: [NSAttributedString.Key: Any], centeredIn rect: CGRect) {
-        let string = NSAttributedString(string: text, attributes: attributes)
-        let size = string.size()
-        string.draw(at: CGPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+        let rect = dayRect(at: index)
+        draw(day.label, font: font, color: color, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
     }
 }
