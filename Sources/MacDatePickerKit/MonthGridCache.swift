@@ -14,7 +14,9 @@ package final class MonthGridCache {
     private static let limit = 24
 
     private var setting: Setting?
-    private var months: [Date: MonthGrid] = [:]
+    /// Each kept month by its first instant. At most `limit` entries, so a search through them
+    /// costs less than the code of a dictionary.
+    private var months: [(start: Date, grid: MonthGrid)] = []
 
     package init() {}
 
@@ -35,10 +37,12 @@ package final class MonthGridCache {
             setting = wanted
         }
         let start = calendar.dateInterval(of: .month, for: month)?.start ?? month
-        if let kept = months[start] { return kept.selecting(selection, calendar: calendar) }
+        if let kept = months.first(where: { $0.start == start }) {
+            return kept.grid.selecting(selection, calendar: calendar)
+        }
         let made = MonthGrid(
             displaying: month, selection: nil, today: today, allowed: allowed, calendar: calendar, locale: locale)
-        months[start] = made
+        months.append((start, made))
         return made.selecting(selection, calendar: calendar)
     }
 }
