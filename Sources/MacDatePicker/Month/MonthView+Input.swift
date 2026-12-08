@@ -40,6 +40,22 @@ extension MonthView {
     override func moveUp(_ sender: Any?) { moveSelection(byDays: -MonthGrid.daysPerWeek) }
     override func moveDown(_ sender: Any?) { moveSelection(byDays: MonthGrid.daysPerWeek) }
 
+    override func moveLeftAndModifySelection(_ sender: Any?) { extendSelection(byDays: isRightToLeft ? 1 : -1) }
+    override func moveRightAndModifySelection(_ sender: Any?) { extendSelection(byDays: isRightToLeft ? -1 : 1) }
+    override func moveUpAndModifySelection(_ sender: Any?) { extendSelection(byDays: -MonthGrid.daysPerWeek) }
+    override func moveDownAndModifySelection(_ sender: Any?) { extendSelection(byDays: MonthGrid.daysPerWeek) }
+
+    /// Shift with an arrow: in range mode the start stays and the end moves, as the native control;
+    /// in single mode it is the arrow alone.
+    func extendSelection(byDays days: Int) {
+        guard model.selectsRange, let current = model.selection else { return moveSelection(byDays: days) }
+        guard isEnabled, let end = model.calendar.date(byAdding: .day, value: days, to: current.upperBound) else {
+            return
+        }
+        guard model.allowed?.contains(end) ?? true, end >= current.lowerBound else { return }
+        select(current.lowerBound...end, follow: false, keepsTimeOfDay: false)
+    }
+
     func moveSelection(byDays days: Int) {
         guard isEnabled else { return }
         let from = model.selection?.lowerBound ?? model.today

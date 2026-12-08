@@ -64,6 +64,23 @@ import Testing
         #expect(view.grid.days.first { $0.rangePosition == .single }?.label == "25")
     }
 
+    @Test func shiftWithAnArrowMakesARangeLongerAndKeepsItsStart() {
+        let view = Self.view()
+        view.model.selectsRange = true
+
+        view.moveRightAndModifySelection(nil)
+
+        #expect(view.model.selection == Self.date(2026, 12, 17)...Self.date(2026, 12, 18))
+    }
+
+    @Test func shiftWithAnArrowInSingleModeIsTheArrowAlone() {
+        let view = Self.view()
+
+        view.moveRightAndModifySelection(nil)
+
+        #expect(view.model.selection == Self.date(2026, 12, 18)...Self.date(2026, 12, 18))
+    }
+
     @Test func anArrowKeyNeverLeavesTheAllowedDates() {
         let day = Self.date(2026, 12, 17)
         let view = Self.view(allowed: day...day)
