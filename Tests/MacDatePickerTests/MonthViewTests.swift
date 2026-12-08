@@ -147,6 +147,15 @@ import Testing
         #expect(view.grid.title == "Dec 2026")
     }
 
+    @Test func anArrowStopsAtTheLastMonthWithAnAllowedDate() {
+        let view = Self.view(allowed: Self.date(2026, 12, 1)...Self.date(2026, 12, 31))
+
+        view.navigate(.next)
+        view.navigate(.previous)
+
+        #expect(view.grid.title == "Dec 2026")
+    }
+
     @Test func everyDayIsAButtonWithItsFullDate() {
         let view = Self.view()
         let children = view.accessibilityChildren() as? [NSAccessibilityElement] ?? []

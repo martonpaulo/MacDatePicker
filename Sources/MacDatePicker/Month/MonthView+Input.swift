@@ -86,17 +86,15 @@ extension MonthView {
 
     // MARK: Changes
 
+    /// The arrows stop at the first and the last month that hold an allowed date.
     func navigate(_ control: MonthNavigationControl) {
+        let navigation = MonthNavigation(
+            displaying: model.displayedMonth, allowed: model.allowed, calendar: model.calendar)
         switch control {
-        case .previous: shiftDisplayedMonth(by: -1)
-        case .next: shiftDisplayedMonth(by: 1)
+        case .previous: model.displayedMonth = navigation.previous ?? model.displayedMonth
+        case .next: model.displayedMonth = navigation.next ?? model.displayedMonth
         case .today: model.displayedMonth = model.selection?.lowerBound ?? model.today
         }
-    }
-
-    private func shiftDisplayedMonth(by months: Int) {
-        guard let month = model.calendar.date(byAdding: .month, value: months, to: model.displayedMonth) else { return }
-        model.displayedMonth = month
     }
 
     /// Selects days, given at the start of each day, keeping the time of day the selection had, as

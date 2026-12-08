@@ -55,8 +55,20 @@ The start is 17 December 2026, 15:30, with December shown.
 | Range mode: a plain click after a range | One day, a range of no length. | followed |
 | Range mode: drag from the 8th onto 2 January | The range falls back to the 8th alone. | different: the range stays at the last day of the month the drag reached |
 
+## The clock's keys
+
+Observed with the clock alone (`hourMinuteSecond`) and with the calendar beside it.
+
+| Key | Result | MacDatePicker |
+| :--- | :--- | :--- |
+| Left, Right, Up, Down | Change the day, by a day or a week, even when no calendar is shown. | different: see below |
+| Tab, a digit, a letter | Nothing changes. | followed |
+
+The native clock has no key that changes the time. MacDatePicker differs on purpose, so the time
+can be set without a pointer: Up and Down step the active hand, and Left and Right choose the hand.
+
 ## Not observed yet
 
 - The focus ring, and Tab between the calendar and the clock.
 - Arrow keys while a month without the selection is shown.
-- The clock's keys and dragging its hands.
+- Dragging the clock's hands and a click on AM or PM.
