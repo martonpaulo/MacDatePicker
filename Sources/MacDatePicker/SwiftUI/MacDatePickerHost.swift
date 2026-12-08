@@ -8,7 +8,6 @@ enum MacDatePickerValue {
     case optionalDate(Binding<Date?>)
     case dates(Binding<Set<DateComponents>>)
     case weekOfYear(Binding<DateComponents>)
-    case countDownDuration(Binding<TimeInterval>)
 
     var kind: MacDatePickerSelectionKind {
         switch self {
@@ -16,12 +15,11 @@ enum MacDatePickerValue {
         case .optionalDate: .optionalDate
         case .dates: .multipleDates
         case .weekOfYear: .weekOfYear
-        case .countDownDuration: .countDownTimer
         }
     }
 
     /// Whether only the month can show the value, so the picker is graphical in every style.
-    var needsMonth: Bool { kind != .native && kind != .countDownTimer }
+    var needsMonth: Bool { kind != .native }
 }
 
 /// Hosts the AppKit control and keeps it and the binding equal.
@@ -44,7 +42,6 @@ struct MacDatePickerHost: NSViewRepresentable {
             case .optionalDate(let date): Self.write(sender.selectedDate, to: date)
             case .dates(let dates): Self.write(sender.selectedDates, to: dates)
             case .weekOfYear(let week): Self.write(sender.selectedWeekOfYear, to: week)
-            case .countDownDuration(let duration): Self.write(sender.countDownDuration, to: duration)
             }
         }
 
@@ -104,8 +101,6 @@ struct MacDatePickerHost: NSViewRepresentable {
             if control.selectedDates != dates.wrappedValue { control.selectedDates = dates.wrappedValue }
         // The control keeps its day when it is already in the week.
         case .weekOfYear(let week): control.selectedWeekOfYear = week.wrappedValue
-        case .countDownDuration(let duration):
-            if control.countDownDuration != duration.wrappedValue { control.countDownDuration = duration.wrappedValue }
         }
         if control.isEnabled != environment.isEnabled { control.isEnabled = environment.isEnabled }
     }

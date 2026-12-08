@@ -128,19 +128,6 @@ import Testing
         #expect(stored().weekOfYear == 51 && stored().yearForWeekOfYear == 2026)
     }
 
-    @Test func aCountdownBindsToSecondsAndKeepsTheStyle() {
-        let (binding, stored) = Self.binding(TimeInterval(5400))
-        let control = Self.control(.countDownDuration(binding), style: .field)
-        let coordinator = Host.Coordinator(value: .countDownDuration(binding))
-
-        #expect(control.selectionKind == .countDownTimer && control.datePickerStyle == .textField)
-        #expect(control.countDownDuration == 5400)
-
-        control.countDownDuration = 3600
-        coordinator.changed(control)
-        #expect(stored() == 3600)
-    }
-
     @Test func aRangeThatEndsBeforeItsUpperBoundAllowsNoInstantOfIt() throws {
         let end = Self.noon.addingTimeInterval(86400)
 
@@ -166,7 +153,6 @@ import Testing
     @Test func theOtherKindsHaveTheirInitializers() {
         let date = Binding.constant(Date?.none)
         let week = Binding.constant(DateComponents(weekOfYear: 51, yearForWeekOfYear: 2026))
-        let seconds = Binding.constant(TimeInterval(600))
         _ = MacDatePicker("Due", selection: date)
         _ = MacDatePicker("Due", selection: date, in: Self.noon..., displayedComponents: .date)
         _ = MacDatePicker(selection: date) { Text(verbatim: "Due") }
@@ -174,7 +160,5 @@ import Testing
         _ = MacDatePicker("Week", weekOfYear: week)
         _ = MacDatePicker("Week", weekOfYear: week, in: Self.noon...)
         _ = MacDatePicker(weekOfYear: week) { Text(verbatim: "Week") }
-        _ = MacDatePicker("Timer", countDownDuration: seconds)
-        _ = MacDatePicker(countDownDuration: seconds) { Text(verbatim: "Timer") }
     }
 }

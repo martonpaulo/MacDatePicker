@@ -6,8 +6,8 @@
 Writes docs/parity/macos.json and docs/parity/ios.json (or OUT_DIR/*.json). Each page is read from
 https://developer.apple.com/tutorials/data/documentation/<path>.json and kept in CACHE_DIR, a
 folder outside the repository, so a second run reads nothing from the network. A new member has
-the status «pending», and a member already in the file keeps its status: the script does not know
-what the package implements. Python's standard library only.
+the status «pending», and a member already in the file keeps its status and its reason: the script
+does not know what the package implements. Python's standard library only.
 """
 import argparse
 import concurrent.futures
@@ -63,6 +63,7 @@ IOS_ROOTS = [
     "swiftui/datepickerstyle/wheel",
 ]
 OVERLOAD_GROUP = "::OverloadGroup"
+KEPT_FIELDS = ("status", "reason")
 # Roots that are members of a type the list does not hold get their owner's name.
 ROOT_NAMES = {
     "swiftui/view/datepickerstyle(_:)": "View.datePickerStyle(_:)",
@@ -201,9 +202,10 @@ def main():
         target = os.path.join(OUT, f"{name}.json")
         if os.path.exists(target):
             with open(target) as handle:
-                kept = {member["url"]: member["status"] for member in json.load(handle)["members"]}
+                kept = {member["url"]: member for member in json.load(handle)["members"]}
             for made in entries:
-                made["status"] = kept.get(made["url"], made["status"])
+                # A rerun keeps what a person recorded: the status, and the reason beside it.
+                made.update({key: kept[made["url"]][key] for key in KEPT_FIELDS if key in kept.get(made["url"], {})})
         document = {
             "source": f"{BASE}/documentation/<path>.json",
             "roots": [f"{WEB}/documentation/{root}" for root in (MACOS_ROOTS if name == "macos" else IOS_ROOTS)],

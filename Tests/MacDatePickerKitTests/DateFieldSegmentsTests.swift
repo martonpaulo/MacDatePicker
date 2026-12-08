@@ -34,14 +34,6 @@ import Testing
         #expect(field.isRightToLeft == false)
     }
 
-    @Test func aDurationReadsHoursToTwentyThreeAndMinutesWithNoDayPeriod() {
-        let field = Self.field(afternoon, .duration)
-
-        #expect(field.fields == [.hour, .minute])
-        #expect(Self.texts(field) == ["14", ":", "30"])
-        #expect(field.usesTwelveHourClock == false)
-    }
-
     @Test func aBritishDateReadsDayMonthYear() {
         let field = Self.field(afternoon, .yearMonthDay, locale: "en_GB")
 

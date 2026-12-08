@@ -27,7 +27,7 @@ extension MonthView {
             return
         }
         switch model.extras.kind {
-        case .native, .countDownTimer: break
+        case .native: break
         case .multipleDates: return select(day.date...day.date, toggling: true)
         // A press inside the selected week changes nothing, as on iOS.
         case .weekOfYear: if day.rangePosition != nil { return }
@@ -87,7 +87,7 @@ extension MonthView {
     func toggleFocusedDay() -> Bool {
         guard isEnabled else { return false }
         switch model.extras.kind {
-        case .native, .weekOfYear, .countDownTimer: return false
+        case .native, .weekOfYear: return false
         case .optionalDate: clearIfAllowed()
         case .multipleDates:
             guard let index = focusedIndex ?? grid.days.firstIndex(where: \.isToday) else { return true }

@@ -12,9 +12,6 @@ package struct DatePickerElements: OptionSet, Hashable, Sendable {
     package static let yearMonth = Self(rawValue: 0x00C0)
     package static let yearMonthDay = Self(rawValue: 0x00E0)
     package static let era = Self(rawValue: 0x0100)
-    /// Hours from 0 to 23 and minutes, with no AM or PM: a length of time, not a time of day. An
-    /// extension with no native flag, for the countdown duration.
-    package static let duration = Self(rawValue: 0x1_0000)
 }
 
 /// The text styles' field for one date: its segments in the locale's order, and the date that
@@ -162,7 +159,6 @@ package struct DateFieldSegments: Equatable, Sendable {
     ]
 
     private static func template(for elements: DatePickerElements) -> String {
-        if elements.contains(.duration) { return "Hmm" }
         var template = elements.contains(.era) ? "G" : ""
         if elements.contains(.yearMonthDay) {
             template += "yMd"

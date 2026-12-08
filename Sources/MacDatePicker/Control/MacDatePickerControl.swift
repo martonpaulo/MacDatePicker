@@ -247,48 +247,6 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
-    /// The length of time of the `countDownTimer` kind, in seconds, as
-    /// `UIDatePicker.countDownDuration`: whole minutes from 0 to 86,340 (23 hours 59 minutes),
-    /// rounded down to the `minuteInterval`. The default is 0.
-    ///
-    /// The field shows it as hours and minutes, and the stepper and the keys step the selected
-    /// one; the minutes step by the `minuteInterval`. A value over the largest reads as the
-    /// largest. It is a value of its own: it and `dateValue` do not write each other.
-    public var countDownDuration: TimeInterval {
-        get { countdown.seconds }
-        set {
-            duration = newValue
-            applyModel()
-        }
-    }
-
-    /// The duration as it was set; the interval rounds it when it is read.
-    private var duration: TimeInterval = 0
-    private var countdown: CountdownDuration { CountdownDuration(seconds: duration, interval: interval) }
-
-    /// The duration as a date the field can show: that long after the reference date, in UTC,
-    /// where no day is shorter or longer than 24 hours.
-    private static func date(showing countdown: CountdownDuration) -> Date {
-        Date(timeIntervalSinceReferenceDate: countdown.seconds)
-    }
-
-    /// A step of the countdown's field: the hours and the minutes each wrap and keep the other.
-    private func steppedCountdown(_ part: DateFieldPart, _ step: DateFieldStep) -> Date? {
-        guard extras.kind == .countDownTimer else { return nil }
-        return Self.date(showing: part == .hour ? countdown.stepping(hours: step) : countdown.stepping(minutes: step))
-    }
-
-    /// A duration the person stepped or typed, as the date the field gives for it.
-    private func personChangedCountdown(to date: Date) {
-        let previous = countdown
-        let day = Double(
-            CountdownDuration.hoursPerDay * CountdownDuration.minutesPerHour * CountdownDuration.secondsPerMinute)
-        let seconds = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: day)
-        duration = seconds < 0 ? seconds + day : seconds
-        applyModel()
-        if countdown != previous { sendAction(action, to: target) }
-    }
-
     private var extras = SelectionExtension()
 
     private func removeSelectedDatesOutsideLimits() {
@@ -382,11 +340,7 @@ public final class MacDatePickerControl: NSControl {
             guard let self else { return }
             personChanged(date: date, timeInterval: timeInterval)
         }
-        field.onChange = { [weak self] date in
-            guard let self else { return }
-            if extras.kind == .countDownTimer { personChangedCountdown(to: date) } else { changeDate(date) }
-        }
-        field.stepsInstead = { [weak self] part, step in self?.steppedCountdown(part, step) }
+        field.onChange = changeDate
         overlay.onSelect = changeDate
         field.onSelectionChange = { [weak self] in self?.updateOverlay() }
         stepper.onStep = { [weak self] step in self?.field.step(step) }
@@ -411,8 +365,7 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
-    /// The countdown is a field with a stepper in the graphical style too.
-    private var isGraphical: Bool { datePickerStyle == .clockAndCalendar && extras.kind != .countDownTimer }
+    private var isGraphical: Bool { datePickerStyle == .clockAndCalendar }
     private var showsStepper: Bool { datePickerStyle != .textField && !isGraphical }
 
     /// The native fitting size of each text style: the field alone, or the field beside the room
@@ -556,14 +509,6 @@ public final class MacDatePickerControl: NSControl {
     }
 
     private func applyFieldModel() {
-        if extras.kind == .countDownTimer {
-            var utc = Calendar(identifier: .gregorian)
-            utc.timeZone = .gmt
-            field.model = DateFieldView.Model(
-                date: Self.date(showing: countdown), elements: .duration, calendar: utc, locale: resolvedLocale,
-                minuteInterval: interval)
-            return
-        }
         // The era flag adds no segment, as natively: a calendar that needs its era shows it
         // whatever the flag says. With no element at all the field still shows the date.
         let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond]

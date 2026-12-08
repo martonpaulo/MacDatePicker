@@ -91,9 +91,7 @@ extension DateFieldView {
     func step(_ step: DateFieldStep) {
         commitEntry()
         guard isEnabled, let selected = selectedPart else { return }
-        onChange?(
-            stepsInstead?(selected, step)
-                ?? editing.stepped(selected, step, interval: model.minuteInterval, allowed: model.allowed))
+        onChange?(editing.stepped(selected, step, interval: model.minuteInterval, allowed: model.allowed))
     }
 
     private func type(_ character: Character) -> Bool {

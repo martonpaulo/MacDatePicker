@@ -77,9 +77,10 @@ problem, or a custom calendar that loses the native control's behaviour.
     image, and `reloadDayMarks(for:)`. Not built: a custom view.
   - The visible month, set and observed by code apart from the selection.
   - In SwiftUI, built: a modifier for each built extension, `MacDatePicker` initializers for the
-    optional date, the week and the countdown, and `MacMultiDatePicker` for several days.
-  - A countdown duration, a font design and animated setters. Built: the `countDownTimer` kind of
-    `selectionKind`, with `countDownDuration`. Not built: the font design and the animated setters.
+    optional date and the week, and `MacMultiDatePicker` for several days.
+  - Not built: a font design and animated setters.
+  - Not adopted: the countdown duration. The owner removed it as the weakest fit on the Mac
+    ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)).
 - **Gives every iOS capability a Mac form.** An extension takes what the iOS control can do, not
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the

@@ -126,12 +126,6 @@ extension MacDatePicker {
     ) {
         self.init(.weekOfYear(weekOfYear), in: range, label: label())
     }
-
-    /// A picker of a length of time in seconds, from 0 to 86,340, as `UIDatePicker`'s countdown:
-    /// a field of hours and minutes with a stepper, in every style.
-    public init(countDownDuration: Binding<TimeInterval>, @ViewBuilder label: () -> Label) {
-        self.init(.countDownDuration(countDownDuration), label: label())
-    }
 }
 
 // MARK: A text label
@@ -193,10 +187,5 @@ extension MacDatePicker where Label == Text {
         _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange
     ) {
         self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
-    }
-
-    /// A picker of a length of time, with a text label.
-    public init(_ titleKey: LocalizedStringKey, countDownDuration: Binding<TimeInterval>) {
-        self.init(countDownDuration: countDownDuration) { Text(titleKey) }
     }
 }

@@ -19,15 +19,7 @@ nonisolated final class StepAccessibilityElement: NSAccessibilityElement {
 
 extension DateFieldView {
     /// The whole date as the field shows it.
-    override func accessibilityValue() -> Any? {
-        guard model.elements == .duration else { return model.date }
-        // A length of time is read in words, such as «1 hour, 30 minutes».
-        let formatter = DateComponentsFormatter()
-        formatter.calendar = model.calendar
-        formatter.unitsStyle = .full
-        formatter.allowedUnits = [.hour, .minute]
-        return formatter.string(from: model.date.timeIntervalSinceReferenceDate)
-    }
+    override func accessibilityValue() -> Any? { model.date }
 
     override func accessibilityValueDescription() -> String? { segments.segments.map(\.text).joined() }
 

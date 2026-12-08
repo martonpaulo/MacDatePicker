@@ -42,9 +42,10 @@ The lists were read on 2026-12-08. Nothing in them is typed by hand.
 | `url` | The member's documentation page. It is unique in a list. |
 | `availability` | Each platform Apple names, with the version that introduced the member (`null` when Apple gives none). |
 | `macOS` | Whether macOS has the member itself. |
-| `status` | `pending` for every member: no member is checked as implemented yet. |
+| `status` | `pending`: not checked as implemented yet. `not adopted`: left out on purpose. |
+| `reason` | Why a member is `not adopted`. Only such a member has it. |
 
-A rerun keeps the status of each member already in a list. `ParityListTests` in
+A rerun keeps the status and the reason of each member already in a list. `ParityListTests` in
 `MacDatePickerKitTests` reads both files and fails on a malformed entry, an unknown status, or a
 member listed twice. Comparing the lists with the package's public API is the rest of
 [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) and needs a Mac.
