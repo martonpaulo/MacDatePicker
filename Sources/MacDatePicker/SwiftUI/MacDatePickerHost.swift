@@ -92,15 +92,22 @@ struct MacDatePickerHost: NSViewRepresentable {
     }
 
     func updateNSView(_ control: MacDatePickerControl, context: Context) {
-        context.coordinator.value = value
+        update(control, coordinator: context.coordinator, environment: context.environment)
+    }
+
+    /// One update of the view. An update that the person's own change caused, which wrote the
+    /// binding, gives no day rule again and reads no tint.
+    func update(_ control: MacDatePickerControl, coordinator: Coordinator, environment: EnvironmentValues) {
+        coordinator.value = value
+        let byPerson = coordinator.wroteBinding
         Self.configure(
             control, value: value, minDate: minDate, maxDate: maxDate, elements: elements,
-            environment: context.environment)
-        if !context.coordinator.wroteBinding {
-            let tint = Self.tint(in: context.environment)
+            environment: environment, givesDayRules: !byPerson)
+        if !byPerson {
+            let tint = Self.tint(in: environment)
             if control.tintColor != tint { control.tintColor = tint }
         }
-        context.coordinator.wroteBinding = false
+        coordinator.wroteBinding = false
     }
 
     /// The tint of the environment, as `tint(_:)` set it, or `nil` when it is the accent colour.
@@ -123,7 +130,7 @@ struct MacDatePickerHost: NSViewRepresentable {
     /// when it differs, so an unrelated view update redraws nothing.
     static func configure(
         _ control: MacDatePickerControl, value: MacDatePickerValue, minDate: Date?, maxDate: Date?,
-        elements: NSDatePicker.ElementFlags, environment: EnvironmentValues
+        elements: NSDatePicker.ElementFlags, environment: EnvironmentValues, givesDayRules: Bool = true
     ) {
         let style = value.needsMonth ? .graphical : environment.macDatePickerLook
         if control.datePickerStyle != style.controlStyle { control.datePickerStyle = style.controlStyle }
@@ -137,7 +144,7 @@ struct MacDatePickerHost: NSViewRepresentable {
         if control.timeZone != environment.timeZone { control.timeZone = environment.timeZone }
         if control.minDate != minDate { control.minDate = minDate }
         if control.maxDate != maxDate { control.maxDate = maxDate }
-        environment.macDatePickerExtensions.apply(to: control)
+        environment.macDatePickerExtensions.apply(to: control, givesDayRules: givesDayRules)
         if control.selectionKind != value.kind { control.selectionKind = value.kind }
         switch value {
         case .date(let date): if control.dateValue != date.wrappedValue { control.dateValue = date.wrappedValue }

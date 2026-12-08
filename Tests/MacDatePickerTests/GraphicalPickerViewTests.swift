@@ -95,4 +95,25 @@ import Testing
             try bitmap.representation(using: .png, properties: [:])?.write(to: url)
         }
     }
+
+    /// A step of a hand draws the month again only when its days changed, and another day at the
+    /// same time draws the clock again only when its face changed (#61).
+    @Test func aChangeRedrawsOnlyThePartWhosePictureChanged() {
+        let view = Self.view()
+        _ = Offscreen.window(holding: view)
+        func drawn() {
+            view.monthView.needsDisplay = false
+            view.clockView.needsDisplay = false
+        }
+
+        drawn()
+        view.model.date = Self.date(17, minute: 10)
+        #expect(!view.monthView.needsDisplay)
+        #expect(view.clockView.needsDisplay)
+
+        drawn()
+        view.model.date = Self.date(18, minute: 10)
+        #expect(view.monthView.needsDisplay)
+        #expect(!view.clockView.needsDisplay)
+    }
 }
