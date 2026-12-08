@@ -60,6 +60,11 @@ struct MacDatePickerExtensions {
             if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
             if dayMark != nil || control.dayMark != nil { control.dayMark = dayMark }
         }
+        applyBindings(to: control)
+    }
+
+    /// The values the view reads and writes: each is set, and the person's changes write it back.
+    private func applyBindings(to control: MacDatePickerControl) {
         if let selectedElement {
             let wanted = selectedElement.wrappedValue
             if control.selectedElement != wanted { control.selectedElement = wanted }
