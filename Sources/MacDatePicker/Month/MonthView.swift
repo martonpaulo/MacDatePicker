@@ -28,7 +28,7 @@ final class MonthView: PickerPartView {
     }
 
     private func updateDimming() {
-        alphaValue = isEnabled || !dimsWhenDisabled ? 1 : MonthMetrics.disabledAlpha
+        dim(!isEnabled && dimsWhenDisabled)
     }
 
     /// Whether the view draws its own surface and outline.

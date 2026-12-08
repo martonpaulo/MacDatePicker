@@ -21,10 +21,10 @@ final class GraphicalPickerView: PickerPartView {
 
     enum Metrics {
         /// The space on each side of the clock when it shares the surface with the month.
-        static let clockMargin: CGFloat = 22
+        static let clockMargin = PickerStyle.Spacing.partMargin
         /// The space above and below the hairline.
-        static let dividerInset: CGFloat = 14
-        static let dividerWidth: CGFloat = 1
+        static let dividerInset = PickerStyle.Spacing.dividerInset
+        static let dividerWidth = PickerStyle.Stroke.outline
     }
 
     var model: Model {
@@ -35,7 +35,7 @@ final class GraphicalPickerView: PickerPartView {
         didSet {
             monthView.isEnabled = isEnabled
             clockView.isEnabled = isEnabled
-            alphaValue = isEnabled ? 1 : MonthMetrics.disabledAlpha
+            dim(!isEnabled)
         }
     }
 
@@ -174,11 +174,11 @@ final class GraphicalPickerView: PickerPartView {
         guard showsBoth else { return }
         if isBezeled {
             let path = NSBezierPath(
-                roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: MonthMetrics.cornerRadius,
+                roundedRect: outlineRect, xRadius: MonthMetrics.cornerRadius,
                 yRadius: MonthMetrics.cornerRadius)
             path.drawAsSurface()
         }
-        NSColor.separatorColor.setFill()
+        PickerStyle.Color.outline.setFill()
         dividerRect.fill()
     }
 }

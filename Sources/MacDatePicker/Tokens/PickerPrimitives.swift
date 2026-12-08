@@ -1,0 +1,48 @@
+import AppKit
+
+/// The raw scales of the control, in points. This file is the only place in the target that holds
+/// a number: a semantic token gives a step its meaning, and a component composes semantic tokens.
+/// `TokenLayerTests` fails when a number, a colour or a font appears outside the token layer.
+enum PickerPrimitive {
+    /// Lengths on a 2-point grid, named by their value.
+    enum Points {
+        static let pt4: CGFloat = 4
+        static let pt6: CGFloat = 6
+        static let pt8: CGFloat = 8
+        static let pt10: CGFloat = 10
+        static let pt12: CGFloat = 12
+        static let pt14: CGFloat = 14
+        static let pt20: CGFloat = 20
+        static let pt22: CGFloat = 22
+        static let pt24: CGFloat = 24
+        static let pt26: CGFloat = 26
+        static let pt30: CGFloat = 30
+        static let pt36: CGFloat = 36
+        static let pt40: CGFloat = 40
+        static let pt62: CGFloat = 62
+        static let pt66: CGFloat = 66
+        static let pt180: CGFloat = 180
+    }
+
+    /// Line widths.
+    enum Stroke {
+        static let hairline: CGFloat = 1
+        static let fine: CGFloat = 1.25
+        static let medium: CGFloat = 2.5
+        static let heavy: CGFloat = 4.5
+    }
+
+    enum Opacity {
+        static let band: CGFloat = 0.27
+        static let dimmed: CGFloat = 0.45
+        static let faint: CGFloat = 0.55
+    }
+
+    /// Angles in degrees, and the marks of a clock face.
+    enum Turn {
+        static let full = 360.0
+        static let half = full / 2
+        static let minutes = 60
+        static let minutesPerNumeral = 5
+    }
+}

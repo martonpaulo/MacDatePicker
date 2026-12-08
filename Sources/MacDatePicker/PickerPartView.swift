@@ -13,13 +13,3 @@ class PickerPartView: NSView {
 
     override var isFlipped: Bool { true }
 }
-
-extension NSBezierPath {
-    /// Fills the path as a control surface and outlines it with a hairline.
-    func drawAsSurface() {
-        NSColor.controlBackgroundColor.setFill()
-        fill()
-        NSColor.separatorColor.setStroke()
-        stroke()
-    }
-}

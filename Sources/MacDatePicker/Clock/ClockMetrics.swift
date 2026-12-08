@@ -1,21 +1,21 @@
 import AppKit
 
-/// The sizes of the clock view, in points. The owner set them on the comparison sheet.
+/// The sizes of the clock view. Each one composes a token; the owner set the values on the
+/// comparison sheet.
 enum ClockMetrics {
-    static let diameter: CGFloat = 180
+    static let diameter = PickerPrimitive.Points.pt180
     static let size = CGSize(width: diameter, height: diameter)
     static let radius = diameter / 2
     /// From the rim to the centre of an hour numeral.
-    static let numeralInset: CGFloat = 24
-    static let numeralTextSize: CGFloat = 13
-    static let dayPeriodTextSize: CGFloat = 11
+    static let numeralInset = PickerPrimitive.Points.pt24
     /// From the centre down to the centre of the AM or PM symbol.
-    static let dayPeriodOffset: CGFloat = 34
-    static let dayPeriodHitSize = CGSize(width: 36, height: 20)
-    static let tickOuterInset: CGFloat = 6
-    static let tickInnerInset: CGFloat = 9.5
-    static let ticks = 60
-    static let ticksPerNumeral = 5
+    static let dayPeriodOffset = PickerPrimitive.Points.pt36
+    static let dayPeriodHitSize = CGSize(width: PickerPrimitive.Points.pt36, height: PickerStyle.Target.minimum)
+    static let tickOuterInset = PickerPrimitive.Points.pt6
+    static let tickInnerInset = PickerPrimitive.Points.pt10
+    static let tickWidth = PickerPrimitive.Stroke.hairline
+    static let ticks = PickerPrimitive.Turn.minutes
+    static let ticksPerNumeral = PickerPrimitive.Turn.minutesPerNumeral
 
     /// A hand: how far it reaches past the centre on each side, and its width.
     struct Hand {
@@ -24,10 +24,12 @@ enum ClockMetrics {
         let width: CGFloat
     }
 
-    static let hourHand = Hand(length: 40, tail: 8, width: 4.5)
-    static let minuteHand = Hand(length: 62, tail: 9, width: 2.6)
-    static let secondHand = Hand(length: 66, tail: 14, width: 1.2)
-    static let hubRadius: CGFloat = 3.5
-    /// A press this near to a hand takes it.
-    static let handGrabDistance: CGFloat = 8
+    static let hourHand = Hand(
+        length: PickerPrimitive.Points.pt40, tail: PickerPrimitive.Points.pt8, width: PickerPrimitive.Stroke.heavy)
+    static let minuteHand = Hand(
+        length: PickerPrimitive.Points.pt62, tail: PickerPrimitive.Points.pt8, width: PickerPrimitive.Stroke.medium)
+    static let secondHand = Hand(
+        length: PickerPrimitive.Points.pt66, tail: PickerPrimitive.Points.pt14, width: PickerPrimitive.Stroke.fine)
+    static let hubRadius = PickerPrimitive.Points.pt4
+    static let handGrabDistance = PickerStyle.Target.grabDistance
 }

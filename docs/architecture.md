@@ -25,6 +25,14 @@ Each target has one Swift Testing target beside it in `Tests/`. The library prod
   `.github/workflows/validate.yml`.
 - **The rules target keeps the nonisolated default, and the control target defaults to the main
   actor** (`.defaultIsolation(MainActor.self)`). Guard: the compiler.
+- **No literal value outside the token layer.** `Sources/MacDatePicker/Tokens` has three levels:
+  `PickerPrimitive` holds every number, `PickerStyle` gives a value its role (a colour, a font, a
+  space, an opacity) from the system's semantic colours and text styles, and each view's `Metrics`
+  composes those. A view holds no number, colour or font of its own, and a glyph is a system
+  symbol. Guard: `TokenLayerTests`.
+- **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
+  left), and a surface is drawn by `drawAsSurface()` alone. Guard: the duplicates check of
+  `scripts/dry_check.py`.
 - **Every warning is an error.** Each target sets `.treatAllWarnings(as: .error)`, and
   `scripts/fail-on-warnings.sh` fails on a warning the compiler still prints. Guard: `make build`
   and `make test`.

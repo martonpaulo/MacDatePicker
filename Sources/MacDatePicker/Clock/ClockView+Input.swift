@@ -2,7 +2,7 @@ import AppKit
 import MacDatePickerKit
 
 extension ClockView {
-    private static let minutesPerHour = 60
+    private static let minutesPerHour = PickerPrimitive.Turn.minutes
     private static let hoursPerHalfDay = ClockFace.hourCount
 
     // MARK: Pointer
@@ -49,7 +49,7 @@ extension ClockView {
 
     /// Turns the active hand to point at a place on the face. The other parts of the time stay.
     func moveActiveHand(to point: CGPoint) {
-        let turn = angle(of: point) / 360
+        let turn = angle(of: point) / PickerPrimitive.Turn.full
         var time = model.calendar.dateComponents([.hour, .minute], from: model.date)
         switch activeHand {
         case .minute:

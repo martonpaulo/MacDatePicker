@@ -13,62 +13,44 @@ extension MonthView {
 
     private func drawSurface() {
         guard isBezeled else { return }
-        let outline = bounds.insetBy(dx: 0.5, dy: 0.5)
-        let path = NSBezierPath(
-            roundedRect: outline, xRadius: MonthMetrics.cornerRadius, yRadius: MonthMetrics.cornerRadius)
-        path.drawAsSurface()
+        NSBezierPath(roundedRect: outlineRect, xRadius: MonthMetrics.cornerRadius, yRadius: MonthMetrics.cornerRadius)
+            .drawAsSurface()
     }
 
     private func drawTitle() {
         let title = NSAttributedString(
             string: grid.title,
-            attributes: [
-                .font: NSFont.systemFont(ofSize: MonthMetrics.textSize, weight: .semibold),
-                .foregroundColor: NSColor.labelColor,
-            ])
+            attributes: [.font: PickerStyle.Font.title, .foregroundColor: PickerStyle.Color.text])
         let size = title.size()
         let leading = MonthMetrics.padding + MonthMetrics.titleInset
         let x = isRightToLeft ? bounds.maxX - leading - size.width : leading
         title.draw(at: CGPoint(x: x, y: MonthMetrics.padding + (MonthMetrics.headerHeight - size.height) / 2))
     }
 
+    /// The arrows and the dot are system symbols, so their weight and size follow the system.
     private func drawNavigation() {
-        NSColor.secondaryLabelColor.set()
+        let configuration = PickerStyle.Font.glyph.applying(
+            NSImage.SymbolConfiguration(paletteColors: [PickerStyle.Color.secondaryText]))
         for control in MonthNavigationControl.allCases {
+            let name = control.symbolName(rightToLeft: isRightToLeft)
+            guard
+                let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                    .withSymbolConfiguration(configuration)
+            else { continue }
             let rect = navigationRect(control)
-            let center = CGPoint(x: rect.midX, y: rect.midY)
-            switch control {
-            case .today:
-                let radius: CGFloat = 3
-                NSBezierPath(
-                    ovalIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-                ).fill()
-            case .previous, .next:
-                // The previous month lies toward the leading edge.
-                let pointsLeft = (control == .previous) != isRightToLeft
-                drawChevron(at: center, pointsLeft: pointsLeft)
-            }
+            let size = symbol.size
+            let target = CGRect(
+                x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height)
+            symbol.draw(
+                in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
+                respectFlipped: true, hints: nil)
         }
-    }
-
-    private func drawChevron(at center: CGPoint, pointsLeft: Bool) {
-        let halfWidth: CGFloat = 2.5
-        let halfHeight: CGFloat = 4.5
-        let direction: CGFloat = pointsLeft ? 1 : -1
-        let path = NSBezierPath()
-        path.move(to: CGPoint(x: center.x + halfWidth * direction, y: center.y - halfHeight))
-        path.line(to: CGPoint(x: center.x - halfWidth * direction, y: center.y))
-        path.line(to: CGPoint(x: center.x + halfWidth * direction, y: center.y + halfHeight))
-        path.lineWidth = 1.6
-        path.lineCapStyle = .round
-        path.lineJoinStyle = .round
-        path.stroke()
     }
 
     private func drawWeekdays() {
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: MonthMetrics.weekdayTextSize, weight: .medium),
-            .foregroundColor: NSColor.secondaryLabelColor,
+            .font: PickerStyle.Font.weekday,
+            .foregroundColor: PickerStyle.Color.secondaryText,
         ]
         for (column, symbol) in grid.weekdaySymbols.enumerated() {
             let rect = CGRect(
@@ -80,7 +62,7 @@ extension MonthView {
 
     /// One rounded band per week row, from the first to the last selected day of that row.
     private func drawRangeBands() {
-        NSColor.controlAccentColor.withAlphaComponent(MonthMetrics.rangeBandAlpha).setFill()
+        PickerStyle.Color.rangeBand.setFill()
         for row in 0..<MonthMetrics.weeks {
             let start = row * MonthGrid.daysPerWeek
             let selected = (start..<start + MonthGrid.daysPerWeek).filter {
@@ -97,25 +79,19 @@ extension MonthView {
     private func drawDay(at index: Int) {
         let day = grid.days[index]
         let isEnd = day.rangePosition != nil && day.rangePosition != .middle
-        var color = day.isInDisplayedMonth ? NSColor.labelColor : NSColor.tertiaryLabelColor
-        var weight = NSFont.Weight.regular
+        var color = day.isInDisplayedMonth ? PickerStyle.Color.text : PickerStyle.Color.quietText
+        var font = PickerStyle.Font.day
+        if !day.isSelectable { color = PickerStyle.Color.unavailableText }
         if isEnd {
-            NSColor.controlAccentColor.setFill()
+            PickerStyle.Color.accent.setFill()
             NSBezierPath(ovalIn: markRect(at: index)).fill()
-            color = .white
-            weight = .semibold
+            color = PickerStyle.Color.onAccent
+            font = PickerStyle.Font.selectedDay
         } else if day.isToday {
-            color = .controlAccentColor
-            weight = .bold
+            color = PickerStyle.Color.accent
+            font = PickerStyle.Font.today
         }
-        if !day.isSelectable {
-            color = isEnd ? color : NSColor.tertiaryLabelColor.withAlphaComponent(MonthMetrics.outOfRangeAlpha)
-        }
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.monospacedDigitSystemFont(ofSize: MonthMetrics.textSize, weight: weight),
-            .foregroundColor: color,
-        ]
-        draw(day.label, attributes: attributes, centeredIn: dayRect(at: index))
+        draw(day.label, attributes: [.font: font, .foregroundColor: color], centeredIn: dayRect(at: index))
     }
 
     private func draw(_ text: String, attributes: [NSAttributedString.Key: Any], centeredIn rect: CGRect) {

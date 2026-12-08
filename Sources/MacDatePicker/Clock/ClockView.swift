@@ -32,7 +32,7 @@ final class ClockView: PickerPartView {
     }
 
     private func updateDimming() {
-        alphaValue = isEnabled || !dimsWhenDisabled ? 1 : MonthMetrics.disabledAlpha
+        dim(!isEnabled && dimsWhenDisabled)
     }
 
     /// Whether the view draws its own face and outline.
@@ -85,14 +85,14 @@ final class ClockView: PickerPartView {
 
     /// The point at a distance from the centre, at an angle in degrees clockwise from twelve.
     func point(atAngle degrees: Double, distance: CGFloat) -> CGPoint {
-        let radians = degrees * .pi / 180
+        let radians = degrees * .pi / PickerPrimitive.Turn.half
         return CGPoint(x: center.x + distance * sin(radians), y: center.y - distance * cos(radians))
     }
 
     /// The angle of a point, in degrees clockwise from twelve, from 0 up to 360.
     func angle(of point: CGPoint) -> Double {
-        let degrees = atan2(point.x - center.x, center.y - point.y) * 180 / .pi
-        return degrees < 0 ? degrees + 360 : degrees
+        let degrees = atan2(point.x - center.x, center.y - point.y) * PickerPrimitive.Turn.half / .pi
+        return degrees < 0 ? degrees + PickerPrimitive.Turn.full : degrees
     }
 
     var dayPeriodRect: CGRect {
