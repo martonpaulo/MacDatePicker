@@ -30,7 +30,8 @@ public struct MacDatePickerFieldFormat: Hashable, Sendable {
     /// name is a segment of its own: a step on it moves the day.
     public var weekday: Weekday?
     /// The clock of the hour. `nil`, the default, keeps the locale's and the person's own. A
-    /// person's system setting for 24-hour time can still decide for the current locale.
+    /// clock chosen here is what the field shows, whatever the person's system setting for
+    /// 24-hour time.
     public var hourCycle: HourCycle?
     /// Whether the date is the year alone. Off by default. For a month and a year, set the native
     /// `datePickerElements` to `.yearMonth` instead.

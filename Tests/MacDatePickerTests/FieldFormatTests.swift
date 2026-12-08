@@ -78,6 +78,30 @@ import Testing
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17, 21, 30, 20))
     }
 
+    /// The system's 12-hour or 24-hour setting reaches the field as the hour cycle of the
+    /// person's locale. The locales here carry the cycle the setting gives, and the last is the
+    /// person's own, which differs from the others only on a Mac with that setting changed.
+    @Test(arguments: [
+        (MacDatePickerFieldFormat.HourCycle.twelveHour, Locale(identifier: "en_US@hours=h23")),
+        (.twentyFourHour, Locale(identifier: "de_DE@hours=h12")),
+        (.twelveHour, Locale.current), (.twentyFourHour, Locale.current),
+    ])
+    func theHourCycleWinsOverTheSystemSetting(cycle: MacDatePickerFieldFormat.HourCycle, locale: Locale) {
+        let control = MacDatePickerControl(frame: .zero)
+        control.locale = locale
+        control.timeZone = .gmt
+        control.datePickerElements = .hourMinute
+        control.dateValue = Harness.date(2026, 12, 17)
+        let twelve = cycle == .twelveHour
+
+        control.fieldFormat = MacDatePickerFieldFormat(hourCycle: cycle)
+
+        let segments = control.field.segments
+        #expect(segments.usesTwelveHourClock == twelve)
+        #expect(segments.fields.contains(.dayPeriod) == twelve)
+        #expect(segments.possibleTexts(of: .hour).count == (twelve ? 12 : 24))
+    }
+
     @Test func theYearAloneStepsTheYear() {
         let harness = Self.harness(MacDatePickerFieldFormat(showsYearAlone: true))
         #expect(harness.text == "2026")
