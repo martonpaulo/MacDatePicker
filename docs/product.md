@@ -84,7 +84,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      from the iOS SDK (`UIDatePicker`, `UICalendarView` and its selection and decoration types,
      SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
      - Built: the month and year jump (`allowsMonthYearJump`); the optional date (`optionalDate`
-       kind, `selectedDate`, cleared with Delete); unavailable days (`canSelectDate`); the minute
+       kind, `selectedDate`, cleared with Delete, and with a click on the selected day under
+       `allowsDeselectingDate`, as `UICalendarSelectionSingleDateDelegate` lets `nil` be selected,
+       [#93](https://github.com/martonpaulo/MacDatePicker/issues/93)); unavailable days (`canSelectDate`); the minute
        interval (`minuteInterval`, `roundsToMinuteInterval`); several days and a whole week
        (`multipleDates` and `weekOfYear` kinds; Command-click adds or removes a day, as in a Mac
        list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month.
@@ -104,6 +106,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
+     - Undo and Redo of each change the person makes: `allowsUndo`, as `NSTextView.allowsUndo`,
+       and `macDatePickerUndo` in SwiftUI. Off by default
+       ([#85](https://github.com/martonpaulo/MacDatePicker/issues/85)).
      - The selected segment of the field, read and set by code: `selectedElement`, a
        `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
        `macDatePickerSelectedElement` in SwiftUI

@@ -360,6 +360,17 @@ open class MacDatePickerControl: NSControl {
         didSet { field.allowsPasteboard = allowsCopyAndPaste }
     }
 
+    /// Whether each change the person makes can be undone and redone, with Command-Z,
+    /// Shift-Command-Z and the app's Edit menu, on the responder chain's `undoManager`, as
+    /// `NSTextView.allowsUndo`. Off by default, as that property of a text view made in code, and
+    /// as every capability the native control lacks.
+    ///
+    /// A committed segment value, a step, Cut, Paste, Delete, a picked day and a moved hand are
+    /// each one step, with the value before the change; a held stepper press and a drag are one
+    /// step. Undo sets the value back, tells the key-value observers and sends the action, and
+    /// Redo sets it again. A value set in code registers nothing, as Apple's controls do.
+    public var allowsUndo = false
+
     /// How the text styles write the date where the native layout is not what the app wants:
     /// leading zeros, a weekday, the clock of the hour, or the year alone. `nil`, the default, is
     /// exactly the native layout, and the graphical style ignores it.
@@ -514,9 +525,22 @@ open class MacDatePickerControl: NSControl {
     ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
+    ///
+    /// The month and the year of the title are two pop-up buttons, each a flat list that opens
+    /// with the checked item over its part, as `NSPopUpButton` opens.
     open var allowsMonthYearJump: Bool {
         get { graphical.monthView.model.jumps }
         set { graphical.monthView.model.jumps = newValue }
+    }
+
+    /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
+    /// second tap does on `UICalendarView` when its single-date delegate lets `nil` be selected.
+    /// Off by default, as there: a click on the selected day then changes nothing. The click
+    /// sends the action once. Delete clears the date either way, and in the other kinds the
+    /// switch does nothing.
+    public var allowsDeselectingDate: Bool {
+        get { graphical.monthView.model.deselects }
+        set { graphical.monthView.model.deselects = newValue }
     }
 
     private func applyDayRules() {
@@ -580,31 +604,38 @@ open class MacDatePickerControl: NSControl {
         addSubview(stepper)
         graphical.onChange = { [weak self] date, timeInterval in
             guard let self else { return }
+            let before = undoState
             // The month has already toggled a day or cleared the date.
             let previous = extras
             extras = graphical.model.extras
-            personChanged(date: date, timeInterval: timeInterval, always: extras != previous)
+            personChanged(date: date, timeInterval: timeInterval, always: extras != previous, from: before)
         }
         // In range mode the field steps the start and the length stays, as natively.
         let changeDate: (Date) -> Void = { [weak self] date in
             guard let self else { return }
+            let before = undoState
             // A date for a field that had none is a change, whatever the date.
             let fills = field.model.isEmpty
             if fills { extras.isEmpty = false }
-            personChanged(date: date, timeInterval: timeInterval, always: fills)
+            personChanged(date: date, timeInterval: timeInterval, always: fills, from: before)
         }
         field.onClear = { [weak self] in
             guard let self else { return }
+            let before = undoState
             extras.isEmpty = true
             applyModel()
+            registerUndo(from: before)
             sendAction(action, to: target)
         }
         field.onChange = changeDate
         field.onDurationChange = { [weak self] seconds in
             guard let self else { return }
+            let before = undoState
             let changed = storeDuration(seconds)
             applyModel()
-            if changed { sendAction(action, to: target) }
+            guard changed else { return }
+            registerUndo(from: before)
+            sendAction(action, to: target)
         }
         overlay.onSelect = changeDate
         field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
@@ -745,14 +776,33 @@ open class MacDatePickerControl: NSControl {
         applyModel()
     }
 
-    /// A change the person made: clamp, ask the delegate, store, then send the action when the
-    /// value really changed.
-    /// - Parameter always: Whether a value of a selection kind changed, so the action is due.
-    private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool = false) {
+    /// A change the person made: clamp, ask the delegate, store, register the undo step, then
+    /// send the action when the value really changed.
+    /// - Parameters:
+    ///   - always: Whether a value of a selection kind changed, so the action is due.
+    ///   - before: What the person could change, before the change.
+    private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool, from before: UndoState) {
         let previous = selection
         setSelection(validated(dateValue: date, timeInterval: timeInterval))
         applyModel()
+        registerUndo(from: before)
         if always || selection != previous { sendAction(action, to: target) }
+    }
+
+    // MARK: Undo
+
+    /// What a change the person makes can change, as an undo step keeps it (#85).
+    var undoState: UndoState { UndoState(selection: selection, extras: extras, seconds: seconds) }
+
+    /// The press or drag that registered the last undo step, so that its later changes join it.
+    var lastUndoGesture: UndoGesture?
+
+    /// Sets back what an undo or redo step kept, and tells the key-value observers.
+    func restore(_ state: UndoState) {
+        extras = state.extras
+        setSelection(state.selection)
+        storeDuration(state.seconds)
+        applyModel()
     }
 
     private var isAskingDelegate = false
