@@ -109,7 +109,7 @@ final class StepperView: PickerPartView {
         if let pressed {
             NSGraphicsContext.saveGraphicsState()
             surface.addClip()
-            PickerStyle.Color.pressed.setFill()
+            PickerStyle.Color.pressed(highContrast: increasesContrast).setFill()
             rect(of: pressed).fill()
             NSGraphicsContext.restoreGraphicsState()
         }

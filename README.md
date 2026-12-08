@@ -112,7 +112,7 @@ change nothing until the person uses them.
 | Minute interval, 1 minute by default | `minuteInterval`, `roundsToMinuteInterval`<br />`macDatePickerMinuteInterval(_:rounds:)` |
 | A length of time | `selectionKind = .duration`, `duration`, `maxDuration`<br />`MacDatePicker(duration:)` |
 | Field format, the native layout by default | `fieldFormat`<br />`macDatePickerFieldFormat(_:)` |
-| Selected segment of the field, none set by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
+| Selected segment of the field, the first segment in reading order by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
 | Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
 
@@ -153,7 +153,7 @@ make check
 
 | Command | What it does |
 | :--- | :--- |
-| `make check` | Runs build, lint, tests, the documentation build and the repository checks; the gate before every commit. |
+| `make check` | Runs build, lint, tests, the demo app's self-check, the documentation build, the repository checks, the speed check and the size check; the gate before every commit. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
 | `make docs` | Builds the DocC catalog and fails on a warning in it or a new one in the Swift sources. |

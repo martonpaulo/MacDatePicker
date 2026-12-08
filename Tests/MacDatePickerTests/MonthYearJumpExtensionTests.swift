@@ -137,4 +137,76 @@ import Testing
         harness.press(.up)
         #expect(harness.control.dateValue == Harness.date(2027, 1, 17))
     }
+
+    /// The calendar a text style opens under its field is the graphical style's calendar, as the
+    /// compact `UIDatePicker` opens the inline one, so it takes the jump too (#101).
+    @Test func theCalendarOverlayOfATextStyleTakesTheJump() throws {
+        let harness = Harness(.yearMonthDay)
+        harness.control.datePickerStyle = .textField
+        harness.control.presentsCalendarOverlay = true
+        harness.control.allowsMonthYearJump = true
+        let (window, _) = Keys.inWindow(harness)
+        let month = try #require(harness.control.overlay.monthView)
+
+        #expect(month.model.jumps)
+
+        harness.control.allowsMonthYearJump = false
+        #expect(!month.model.jumps)
+        harness.control.allowsMonthYearJump = true
+        #expect(month.model.jumps)
+        #expect(window.firstResponder === harness.field)
+    }
+
+    @Test func withoutTheJumpTheCalendarOverlayHasNone() throws {
+        let harness = Harness(.yearMonthDay)
+        harness.control.datePickerStyle = .textField
+        harness.control.presentsCalendarOverlay = true
+        _ = Keys.inWindow(harness)
+
+        #expect(try #require(harness.control.overlay.monthView).model.jumps == false)
+    }
+
+    // MARK: Space
+
+    /// The menus a month was asked to show, and where.
+    private final class Shown {
+        var menus: [(menu: NSMenu, item: NSMenuItem?)] = []
+    }
+
+    private static func focused(_ harness: Harness) -> (MonthView, NSWindow, Shown) {
+        let month = harness.control.graphical.monthView
+        let shown = Shown()
+        month.popUpMenu = { menu, item, _, _ in shown.menus.append((menu, item)) }
+        let window = Offscreen.window(holding: harness.control)
+        window.makeFirstResponder(month)
+        return (month, window, shown)
+    }
+
+    /// Space opens the menu of a focused month while the jump is allowed, as Space opens a
+    /// focused pop-up button (#91).
+    @Test func spaceOpensTheMenuWhileTheJumpIsAllowed() throws {
+        let harness = Self.harness()
+        let (month, window, shown) = Self.focused(harness)
+        #expect(window.firstResponder === month)
+
+        window.sendEvent(try Keys.down(Keys.spaceKey))
+        #expect(shown.menus.count == 1 && shown.menus.first?.menu.items.first?.title == "January")
+
+        harness.control.allowsMonthYearJump = false
+        window.sendEvent(try Keys.down(Keys.spaceKey))
+        #expect(shown.menus.count == 1)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 17) && harness.receiver.actions == 0)
+    }
+
+    /// Among several days Space keeps adding or removing the focused day.
+    @Test func spaceKeepsItsMeaningAmongSeveralDays() throws {
+        let harness = Self.harness()
+        harness.control.selectionKind = .multipleDates
+        let (_, window, shown) = Self.focused(harness)
+        let before = harness.control.selectedDates
+
+        window.sendEvent(try Keys.down(Keys.spaceKey))
+
+        #expect(shown.menus.isEmpty && harness.control.selectedDates != before)
+    }
 }
