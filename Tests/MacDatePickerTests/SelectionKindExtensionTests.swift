@@ -1,0 +1,209 @@
+import AppKit
+import MacDatePickerKit
+import Testing
+
+@testable import MacDatePicker
+
+/// The selection kinds of `UICalendarView`, with the values observed in
+/// docs/research/2026-12-ios-controls-behaviour.md.
+@Suite struct SelectionKindExtensionTests {
+    private typealias Harness = FieldHarness
+
+    /// December 2026 in the graphical style, with 17 December as the date.
+    private static func harness(_ kind: MacDatePickerSelectionKind, firstWeekday: Int = 1) -> Harness {
+        let harness = Harness(.yearMonthDay)
+        var calendar = harness.calendar
+        calendar.firstWeekday = firstWeekday
+        harness.control.calendar = calendar
+        harness.control.datePickerStyle = .clockAndCalendar
+        harness.control.selectionKind = kind
+        harness.control.layoutSubtreeIfNeeded()
+        harness.reset()
+        return harness
+    }
+
+    private static func index(ofDay day: Int, in month: MonthView) -> Int {
+        month.grid.days.firstIndex { $0.isInDisplayedMonth && $0.label == String(day) } ?? 0
+    }
+
+    private static func press(_ day: Int, in harness: Harness) {
+        let month = harness.control.graphical.monthView
+        month.press(dayAt: index(ofDay: day, in: month))
+    }
+
+    private static func selectedLabels(_ harness: Harness) -> [String] {
+        harness.control.graphical.monthView.grid.days.filter { $0.rangePosition != nil }.map(\.label)
+    }
+
+    private static func day(_ day: Int, month: Int = 12) -> DateComponents {
+        DateComponents(era: 1, year: 2026, month: month, day: day)
+    }
+
+    // MARK: Several days
+
+    @Test func aPressAddsADayAndASecondPressRemovesIt() {
+        let harness = Self.harness(.multipleDates)
+
+        Self.press(8, in: harness)
+        Self.press(21, in: harness)
+        #expect(harness.control.selectedDates == [Self.day(8), Self.day(21)])
+        #expect(Self.selectedLabels(harness) == ["8", "21"])
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 21))
+
+        Self.press(21, in: harness)
+        #expect(harness.control.selectedDates == [Self.day(8)])
+        #expect(harness.receiver.actions == 3)
+        #expect(harness.control.timeInterval == 0)
+    }
+
+    @Test func spaceAndReturnToggleTheFocusedDayAndTheArrowsOnlyMoveTheFocus() {
+        let harness = Self.harness(.multipleDates)
+        let month = harness.control.graphical.monthView
+
+        month.insertText(" ")
+        #expect(harness.control.selectedDates == [Self.day(17)])
+        month.moveRight(nil)
+        #expect(harness.control.selectedDates == [Self.day(17)])
+        #expect(month.focusedIndex == Self.index(ofDay: 18, in: month))
+        month.insertNewline(nil)
+        #expect(harness.control.selectedDates == [Self.day(17), Self.day(18)])
+        month.insertNewline(nil)
+        #expect(harness.control.selectedDates == [Self.day(17)])
+    }
+
+    @Test func daysSetInCodeAreDrawnAndSendNoAction() {
+        let harness = Self.harness(.multipleDates)
+
+        harness.control.selectedDates = [Self.day(3), Self.day(30), Self.day(2, month: 11)]
+
+        #expect(Self.selectedLabels(harness) == ["3", "30"])
+        #expect(harness.control.graphical.monthView.grid.days.filter { $0.rangePosition != nil }.count == 2)
+        #expect(harness.receiver.actions == 0)
+    }
+
+    @Test func aLimitRemovesTheSelectedDaysOutsideIt() {
+        let harness = Self.harness(.multipleDates)
+        harness.control.selectedDates = [Self.day(3), Self.day(10), Self.day(30)]
+
+        harness.control.minDate = Harness.date(2026, 12, 10)
+        #expect(harness.control.selectedDates == [Self.day(10), Self.day(30)])
+
+        harness.control.selectedDates = [Self.day(1), Self.day(11)]
+        #expect(harness.control.selectedDates == [Self.day(11)])
+    }
+
+    @Test func assistiveTechnologyReadsEachSelectedDayAndTogglesIt() throws {
+        let harness = Self.harness(.multipleDates)
+        harness.control.selectedDates = [Self.day(8)]
+        let month = harness.control.graphical.monthView
+        let days = (month.accessibilityChildren() as? [NSAccessibilityElement] ?? []).dropFirst(3)
+        let eighth = try #require(days.first { $0.isAccessibilitySelected() })
+
+        #expect(eighth.accessibilityLabel() == "Tuesday, December 8, 2026")
+        #expect(eighth.accessibilityPerformPress())
+        #expect(harness.control.selectedDates.isEmpty)
+    }
+
+    // MARK: An optional date
+
+    @Test func aSecondPressClearsTheDateOnlyWhenTheSwitchIsOn() {
+        let harness = Self.harness(.optionalDate)
+
+        Self.press(17, in: harness)
+        #expect(harness.control.selectedDate == Harness.date(2026, 12, 17))
+        #expect(harness.receiver.actions == 0)
+
+        harness.control.clearsSelectedDateOnSecondClick = true
+        harness.control.dateValue = Harness.date(2026, 12, 17)
+        Self.press(17, in: harness)
+        #expect(harness.control.selectedDate == nil)
+        #expect(Self.selectedLabels(harness).isEmpty)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
+        #expect(harness.receiver.actions == 1)
+
+        Self.press(17, in: harness)
+        #expect(harness.control.selectedDate == Harness.date(2026, 12, 17))
+        #expect(harness.receiver.actions == 2)
+    }
+
+    @Test func codeClearsTheDateAndSetsItAgain() {
+        let harness = Self.harness(.optionalDate)
+
+        harness.control.selectedDate = nil
+        #expect(harness.control.selectedDate == nil)
+        #expect(Self.selectedLabels(harness).isEmpty)
+
+        harness.control.selectedDate = Harness.date(2026, 12, 9)
+        #expect(Self.selectedLabels(harness) == ["9"])
+        #expect(harness.receiver.actions == 0)
+    }
+
+    @Test func aLimitThatLeavesTheDateOutsideClearsIt() {
+        let harness = Self.harness(.optionalDate)
+        harness.control.minDate = Harness.date(2026, 12, 20)
+        #expect(harness.control.selectedDate == nil)
+    }
+
+    @Test func anArrowKeySelectsADayWhenNoneIsSelected() {
+        let harness = Self.harness(.optionalDate)
+        harness.control.selectedDate = nil
+
+        harness.control.graphical.monthView.moveRight(nil)
+
+        #expect(harness.control.selectedDate != nil)
+        #expect(harness.receiver.actions == 1)
+    }
+
+    // MARK: A week
+
+    @Test(arguments: [(1, "13", "19"), (2, "14", "20"), (7, "12", "18")])
+    func theWeekOfTheDateIsSevenDaysFromTheFirstWeekday(firstWeekday: Int, first: String, last: String) {
+        let harness = Self.harness(.weekOfYear, firstWeekday: firstWeekday)
+        let labels = Self.selectedLabels(harness)
+
+        #expect(labels.count == 7)
+        #expect(labels.first == first && labels.last == last)
+    }
+
+    @Test func aPressSelectsTheWeekOfThatDayAndNothingInsideTheSelectedWeek() {
+        let harness = Self.harness(.weekOfYear)
+
+        Self.press(15, in: harness)
+        #expect(harness.receiver.actions == 0)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
+
+        // The week of 1 December starts in November and is marked across both months.
+        Self.press(1, in: harness)
+        #expect(Self.selectedLabels(harness) == ["29", "30", "1", "2", "3", "4", "5"])
+        #expect(harness.control.selectedWeekOfYear.weekOfYear == 49)
+        #expect(harness.control.selectedWeekOfYear.yearForWeekOfYear == 2026)
+        #expect(harness.control.graphical.monthView.grid.title == "Dec 2026")
+        #expect(harness.receiver.actions == 1)
+    }
+
+    @Test func aWeekSetInCodeIsNormalisedAndADayNamesItsWeek() {
+        let harness = Self.harness(.weekOfYear)
+
+        harness.control.selectedWeekOfYear = DateComponents(weekOfYear: 60, yearForWeekOfYear: 2026)
+        #expect(harness.control.selectedWeekOfYear.weekOfYear == 8)
+        #expect(harness.control.selectedWeekOfYear.yearForWeekOfYear == 2027)
+        #expect(harness.control.selectedWeekOfYear.era == 1)
+
+        harness.control.selectedWeekOfYear = DateComponents(year: 2026, month: 12, day: 17)
+        #expect(Self.selectedLabels(harness).first == "13")
+        #expect(harness.receiver.actions == 0)
+    }
+
+    // MARK: Pictures
+
+    @Test(arguments: [false, true])
+    func theKindsAreDrawnWithTheSelectionTokens(dark: Bool) throws {
+        let several = Self.harness(.multipleDates)
+        several.control.selectedDates = [Self.day(3), Self.day(8), Self.day(9), Self.day(24)]
+        let week = Self.harness(.weekOfYear)
+        let suffix = dark ? "-dark" : ""
+
+        try Snapshot.write(several.control.graphical.monthView, named: "month-several-days\(suffix)", dark: dark)
+        try Snapshot.write(week.control.graphical.monthView, named: "month-week\(suffix)", dark: dark)
+    }
+}

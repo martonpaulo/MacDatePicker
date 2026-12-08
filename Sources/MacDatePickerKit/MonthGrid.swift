@@ -36,7 +36,7 @@ package struct MonthGrid: Equatable, Sendable {
         /// Whether the day lies inside the allowed dates and no rule refuses it.
         package fileprivate(set) var isSelectable: Bool
         /// The day's place in the selection, or `nil` when it is not selected.
-        package let rangePosition: RangePosition?
+        package fileprivate(set) var rangePosition: RangePosition?
         /// The day's mark, an extension, or `nil` for none, the native default.
         package var mark: Mark? = nil
     }
@@ -120,6 +120,18 @@ package struct MonthGrid: Equatable, Sendable {
             )
         }
         return MonthGrid(title: title, weekdaySymbols: weekdaySymbols, days: days)
+    }
+
+    /// The same month with several separate days selected, an extension, each drawn as a single
+    /// day. Nothing is formatted.
+    package func selecting(_ selection: DaySelection.Days, calendar: Calendar) -> MonthGrid {
+        var selected = self
+        for index in selected.days.indices {
+            let isSelected =
+                !selection.days.isEmpty && selection.contains(selected.days[index].date, calendar: calendar)
+            selected.days[index].rangePosition = isSelected ? .single : nil
+        }
+        return selected
     }
 
     /// The same month without the days `canSelect` refuses, an extension, as `UICalendarView` asks

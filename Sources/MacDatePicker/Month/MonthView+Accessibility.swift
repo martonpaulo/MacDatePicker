@@ -42,7 +42,8 @@ extension MonthView {
         let days = grid.days.indices.map { index in
             let day = grid.days[index]
             let element = button(label: formatter.string(from: day.date), rect: dayRect(at: index)) { [weak self] in
-                self?.select(day.date...day.date)
+                guard let self else { return }
+                if model.extras.kind == .native { select(day.date...day.date) } else { press(dayAt: index) }
             }
             element.setAccessibilityEnabled(day.isSelectable)
             element.setAccessibilitySelected(day.rangePosition != nil)

@@ -19,6 +19,8 @@ final class GraphicalPickerView: PickerPartView {
         var locale: Locale
         /// The minutes the clock's minute hand stops at: an extension, every minute by default.
         var minuteInterval = MinuteInterval.standard
+        /// The selection kinds of the iOS calendar, for the month.
+        var extras = SelectionExtension()
     }
 
     enum Metrics {
@@ -71,6 +73,10 @@ final class GraphicalPickerView: PickerPartView {
         monthView.onSelect = { [weak self] days in
             self?.commit(date: days.lowerBound, timeInterval: days.upperBound.timeIntervalSince(days.lowerBound))
         }
+        monthView.onClear = { [weak self] in
+            guard let self else { return }
+            commit(date: self.model.date, timeInterval: self.model.timeInterval)
+        }
         clockView.onChange = { [weak self] date in
             guard let self else { return }
             commit(date: date, timeInterval: self.model.timeInterval)
@@ -107,6 +113,7 @@ final class GraphicalPickerView: PickerPartView {
     private func apply(previous: Model) {
         var month = monthView.model
         month.selection = Self.selection(of: model)
+        month.extras = model.extras
         month.today = model.today
         month.allowed = model.allowed
         month.calendar = model.calendar
@@ -141,6 +148,8 @@ final class GraphicalPickerView: PickerPartView {
         var changed = model
         changed.date = date
         changed.timeInterval = timeInterval
+        // The month has already toggled a day or cleared the date.
+        changed.extras = monthView.model.extras
         model = changed
         onChange?(date, timeInterval)
     }

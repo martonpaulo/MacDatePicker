@@ -24,6 +24,13 @@ extension MonthView {
             model.displayedMonth = day.date
             return
         }
+        switch model.extras.kind {
+        case .native: break
+        case .multipleDates: return select(day.date...day.date, toggling: true)
+        // A press inside the selected week changes nothing, as on iOS.
+        case .weekOfYear: if day.rangePosition != nil { return }
+        case .optionalDate: if day.rangePosition != nil { return clearIfAllowed() }
+        }
         if extending, model.selectsRange, let selected = model.selection?.lowerBound {
             let start = model.calendar.startOfDay(for: selected)
             select(min(start, day.date)...max(start, day.date), follow: false)
@@ -64,6 +71,34 @@ extension MonthView {
     override func moveRightAndModifySelection(_ sender: Any?) { extendSelection(byDays: isRightToLeft ? -1 : 1) }
     override func moveUpAndModifySelection(_ sender: Any?) { extendSelection(byDays: -MonthGrid.daysPerWeek) }
     override func moveDownAndModifySelection(_ sender: Any?) { extendSelection(byDays: MonthGrid.daysPerWeek) }
+
+    /// Return and Space add or remove the focused day of several days, and clear the optional date
+    /// when a second press may. In the native kinds they stay the next responder's.
+    override func insertNewline(_ sender: Any?) {
+        if !toggleFocusedDay() { super.insertNewline(sender) }
+    }
+
+    override func insertText(_ insertString: Any) {
+        if insertString as? String != " " || !toggleFocusedDay() { super.insertText(insertString) }
+    }
+
+    func toggleFocusedDay() -> Bool {
+        guard isEnabled else { return false }
+        switch model.extras.kind {
+        case .native, .weekOfYear: return false
+        case .optionalDate: clearIfAllowed()
+        case .multipleDates:
+            guard let index = focusedIndex ?? grid.days.firstIndex(where: \.isToday) else { return true }
+            press(dayAt: index)
+        }
+        return true
+    }
+
+    private func clearIfAllowed() {
+        guard model.extras.clearsOnSecondPress, !model.extras.isEmpty else { return }
+        model.extras.isEmpty = true
+        onClear?()
+    }
 
     override func insertTab(_ sender: Any?) { leave(forward: true) }
     override func insertBacktab(_ sender: Any?) { leave(forward: false) }
@@ -116,8 +151,12 @@ extension MonthView {
 
     /// Selects days, given at the start of each day, keeping the time of day the selection had, as
     /// the native control does.
-    /// - Parameter follow: Whether the displayed month moves to the selection's first day.
-    func select(_ days: ClosedRange<Date>, follow: Bool = true, keepsTimeOfDay: Bool = true) {
+    /// - Parameters:
+    ///   - follow: Whether the displayed month moves to the selection's first day.
+    ///   - toggling: Whether the day joins or leaves the several selected days.
+    func select(
+        _ days: ClosedRange<Date>, follow: Bool = true, keepsTimeOfDay: Bool = true, toggling: Bool = false
+    ) {
         var selection = days
         if keepsTimeOfDay, let current = model.selection?.lowerBound {
             let time = model.calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: current)
@@ -128,6 +167,8 @@ extension MonthView {
         // One assignment, so the view reloads once.
         var changed = model
         changed.selection = selection
+        changed.extras.isEmpty = false
+        if toggling { changed.extras.days.toggle(days.lowerBound, calendar: model.calendar) }
         if follow { changed.displayedMonth = selection.lowerBound }
         model = changed
         onSelect?(selection)

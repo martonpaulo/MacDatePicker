@@ -22,6 +22,25 @@ import Testing
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17, 10, 8, 29))
     }
 
+    @Test func theSelectionIsTheNativeOneAndNoDayIsRefused() {
+        let harness = Harness(.yearMonthDay)
+        harness.control.datePickerStyle = .clockAndCalendar
+        let month = harness.control.graphical.monthView
+
+        #expect(harness.control.selectionKind == .native)
+        #expect(harness.control.canSelectDate == nil)
+        #expect(harness.control.selectedDates.isEmpty)
+        #expect(harness.control.selectedDate == harness.control.dateValue)
+        #expect(!harness.control.clearsSelectedDateOnSecondClick)
+
+        // A second press keeps the date, and Space and Return are not the month's keys.
+        month.press(dayAt: 18)
+        #expect(!month.toggleFocusedDay())
+        #expect(month.grid.days.filter { $0.rangePosition != nil }.map(\.label) == ["17"])
+        #expect(!month.grid.days.contains { !$0.isSelectable })
+        #expect(harness.receiver.actions == 0)
+    }
+
     @Test func theSizesAreThoseOfTheControlWithoutExtensions() {
         let harness = Harness()
         let text = harness.control.intrinsicContentSize

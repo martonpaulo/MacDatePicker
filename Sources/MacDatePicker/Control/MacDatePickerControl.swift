@@ -122,12 +122,12 @@ public final class MacDatePickerControl: NSControl {
 
     /// The earliest date the control allows. `nil` sets no limit.
     public var minDate: Date? {
-        didSet { storeAgain() }
+        didSet { limitsChanged() }
     }
 
     /// The latest date the control allows. `nil` sets no limit.
     public var maxDate: Date? {
-        didSet { storeAgain() }
+        didSet { limitsChanged() }
     }
 
     /// Checks each change, attempted by the person or set in code, as the native control's does.
@@ -176,6 +176,89 @@ public final class MacDatePickerControl: NSControl {
         didSet { applyDayRules() }
     }
 
+    /// What the month of the graphical style selects. The default, `native`, follows
+    /// `datePickerMode`; the other kinds are those of `UICalendarView`.
+    ///
+    /// `dateValue` keeps its native meaning in every kind: it is the day the person last picked
+    /// or moved to with the keys, at the time of day it had, and the action is sent when it or
+    /// the kind's own value changes. `timeInterval` is 0 in the kinds other than `native`. The
+    /// text styles always show `dateValue`.
+    public var selectionKind: MacDatePickerSelectionKind {
+        get { extras.kind }
+        set {
+            extras.kind = newValue
+            applyModel()
+        }
+    }
+
+    /// The date of the `optionalDate` kind, or `nil` when no date is selected, as
+    /// `UICalendarSelectionSingleDate.selectedDate`. Setting `nil` clears the selection and keeps
+    /// `dateValue`; setting a date sets `dateValue`. In the other kinds it reads `dateValue`.
+    ///
+    /// A new `minDate` or `maxDate` that leaves the date outside clears it, as on iOS.
+    public var selectedDate: Date? {
+        get { extras.kind == .optionalDate && extras.isEmpty ? nil : dateValue }
+        set {
+            extras.isEmpty = newValue == nil
+            if let newValue { dateValue = newValue } else { applyModel() }
+        }
+    }
+
+    /// Whether a second click on the selected day of the `optionalDate` kind, or Space or Return,
+    /// clears it. Off by default, as on iOS, where the delegate must allow it.
+    public var clearsSelectedDateOnSecondClick: Bool {
+        get { extras.clearsOnSecondPress }
+        set { extras.clearsOnSecondPress = newValue }
+    }
+
+    /// The days of the `multipleDates` kind, each as the era, year, month and day of the control's
+    /// calendar, as SwiftUI's `MultiDatePicker` holds them. A click, or Space or Return on the
+    /// focused day, adds a day or removes it.
+    ///
+    /// Each day is kept once, and a day outside `minDate` and `maxDate` is removed, when it is set
+    /// and when a limit changes. A day that `canSelectDate` refuses stays when code sets it.
+    public var selectedDates: Set<DateComponents> {
+        get { extras.days.days }
+        set {
+            extras.days = DaySelection.Days(newValue)
+            removeSelectedDatesOutsideLimits()
+            applyModel()
+        }
+    }
+
+    /// The week of the `weekOfYear` kind: the week that holds `dateValue`, as the era, the week of
+    /// the year and the year for that week, as `UICalendarSelectionWeekOfYear` reads back.
+    ///
+    /// Setting it moves `dateValue` to the first day of that week, unless `dateValue` is already
+    /// in it. A year, month and day name the week of that day, and a week number the year lacks
+    /// is normalised by the calendar.
+    public var selectedWeekOfYear: DateComponents {
+        get {
+            let calendar = resolvedCalendar
+            var week = calendar.dateComponents([.era, .weekOfYear, .yearForWeekOfYear], from: dateValue)
+            week.calendar = calendar
+            return week
+        }
+        set {
+            let calendar = resolvedCalendar
+            guard let day = calendar.date(from: newValue) else { return }
+            let week = DaySelection.Week(containing: day, calendar: calendar)
+            if week != DaySelection.Week(containing: selection.dateValue, calendar: calendar) { dateValue = day }
+        }
+    }
+
+    private var extras = SelectionExtension()
+
+    private func removeSelectedDatesOutsideLimits() {
+        guard allowed != nil, !extras.days.days.isEmpty else { return }
+        let calendar = resolvedCalendar
+        let limits = DayAvailability(allowed: allowed)
+        extras.days = DaySelection.Days(
+            extras.days.days.filter { day in
+                calendar.date(from: day).map { limits.isSelectable($0, calendar: calendar) } ?? false
+            })
+    }
+
     private func applyDayRules() {
         let rules = MonthView.DayRules(canSelect: canSelectDate)
         graphical.monthView.dayRules = rules
@@ -218,7 +301,11 @@ public final class MacDatePickerControl: NSControl {
         addSubview(field)
         addSubview(stepper)
         graphical.onChange = { [weak self] date, timeInterval in
-            self?.personChanged(date: date, timeInterval: timeInterval)
+            guard let self else { return }
+            // The month has already toggled a day or cleared the date.
+            let previous = extras
+            extras = graphical.model.extras
+            personChanged(date: date, timeInterval: timeInterval, always: extras != previous)
         }
         // In range mode the field steps the start and the length stays, as natively.
         let changeDate: (Date) -> Void = { [weak self] date in
@@ -312,6 +399,12 @@ public final class MacDatePickerControl: NSControl {
 
     /// Stores a value set in code: clamped, checked by the delegate as the native control does,
     /// with no interval outside range mode, and no action sent.
+    private func limitsChanged() {
+        if extras.kind == .optionalDate, !(allowed?.contains(selection.dateValue) ?? true) { extras.isEmpty = true }
+        removeSelectedDatesOutsideLimits()
+        storeAgain()
+    }
+
     /// Checks the stored value again, after a limit or the mode changed.
     private func storeAgain() {
         store(dateValue: selection.dateValue, timeInterval: selection.timeInterval)
@@ -326,11 +419,12 @@ public final class MacDatePickerControl: NSControl {
 
     /// A change the person made: clamp, ask the delegate, store, then send the action when the
     /// value really changed.
-    private func personChanged(date: Date, timeInterval: TimeInterval) {
+    /// - Parameter always: Whether a value of a selection kind changed, so the action is due.
+    private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool = false) {
         let previous = selection
         selection = validated(dateValue: date, timeInterval: timeInterval)
         applyModel()
-        if selection != previous { sendAction(action, to: target) }
+        if always || selection != previous { sendAction(action, to: target) }
     }
 
     private var isAskingDelegate = false
@@ -377,7 +471,8 @@ public final class MacDatePickerControl: NSControl {
         model.showsDate = !elements.isDisjoint(with: .yearMonthDay) || !showsTime
         model.showsTime = showsTime
         model.showsSeconds = elements.contains(.hourMinuteSecond)
-        model.selectsRange = datePickerMode == .range
+        model.selectsRange = datePickerMode == .range && extras.kind == .native
+        model.extras = extras
         model.allowed = allowed
         model.calendar = resolvedCalendar
         model.locale = resolvedLocale

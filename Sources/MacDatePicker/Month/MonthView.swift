@@ -12,6 +12,9 @@ final class MonthView: PickerPartView {
         var calendar: Calendar
         var locale: Locale
         var selectsRange = false
+        /// The selection kinds of the iOS calendar. With several days or a week, `selection` is
+        /// the day the keys move from, and the days drawn as selected come from here.
+        var extras = SelectionExtension()
     }
 
     var model: Model {
@@ -52,6 +55,8 @@ final class MonthView: PickerPartView {
 
     /// Called when the person picks a day or a range of days.
     var onSelect: ((ClosedRange<Date>) -> Void)?
+    /// Called when the person clears the optional date.
+    var onClear: (() -> Void)?
     /// Called when Tab or Shift-Tab leaves the view, in place of the window's key view loop. The
     /// calendar overlay sets it, to close and give the focus back to its field's window.
     var onLeave: ((_ forward: Bool) -> Void)?
@@ -78,14 +83,27 @@ final class MonthView: PickerPartView {
     var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
 
     private static func grid(for model: Model, from cache: MonthGridCache) -> MonthGrid {
-        cache.grid(
+        var selection = model.selection
+        switch model.extras.kind {
+        case .native: break
+        // The date that was cleared stays in the model, so the next one takes its time of day.
+        case .optionalDate: if model.extras.isEmpty { selection = nil }
+        case .multipleDates: selection = nil
+        case .weekOfYear:
+            selection = selection.flatMap {
+                DaySelection.Week(containing: $0.lowerBound, calendar: model.calendar).range(calendar: model.calendar)
+            }
+        }
+        let grid = cache.grid(
             displaying: model.displayedMonth,
-            selection: model.selection,
+            selection: selection,
             today: model.today,
             allowed: model.allowed,
             calendar: model.calendar,
             locale: model.locale
         )
+        guard model.extras.kind == .multipleDates else { return grid }
+        return grid.selecting(model.extras.days, calendar: model.calendar)
     }
 
     private func reload(previous: Model) {
@@ -148,7 +166,13 @@ final class MonthView: PickerPartView {
 
     /// The day that keyboard focus sits on: the start of the selection.
     var focusedIndex: Int? {
-        grid.days.firstIndex { $0.rangePosition == .single || $0.rangePosition == .start }
+        guard model.extras.kind == .multipleDates || model.extras.kind == .weekOfYear else {
+            return grid.days.firstIndex { $0.rangePosition == .single || $0.rangePosition == .start }
+        }
+        // The selected days are not where the keys are: the focus is the model's own day.
+        guard let focus = model.selection?.lowerBound else { return nil }
+        let day = model.calendar.startOfDay(for: focus)
+        return grid.days.firstIndex { $0.date == day }
     }
 
     // MARK: Focus ring
