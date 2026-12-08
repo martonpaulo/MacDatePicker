@@ -1,0 +1,2252 @@
+{
+  "source": "https://developer.apple.com/tutorials/data/documentation/<path>.json",
+  "roots": [
+    "https://developer.apple.com/documentation/uikit/uidatepicker",
+    "https://developer.apple.com/documentation/uikit/uidatepickerstyle",
+    "https://developer.apple.com/documentation/uikit/uicalendarview",
+    "https://developer.apple.com/documentation/uikit/uicalendarviewdelegate",
+    "https://developer.apple.com/documentation/uikit/uicalendarselection",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledatedelegate",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear",
+    "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyeardelegate",
+    "https://developer.apple.com/documentation/swiftui/multidatepicker",
+    "https://developer.apple.com/documentation/swiftui/wheeldatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/datepickerstyle/wheel"
+  ],
+  "members": [
+    {
+      "symbol": "DatePickerStyle.wheel",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var wheel: WheelDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/wheel",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker",
+      "kind": "struct",
+      "declaration": "nonisolated struct MultiDatePicker<Label> where Label : View",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:)-7f2h8",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:)-7iwsg",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Set<DateComponents>>) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:)-98tdv",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-14tmp",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-1yazi",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-2fa8y",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-5bfaf",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-5fs5g",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-739p6",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-8bzz7",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-8eflx",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(_:selection:in:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(_:selection:in:)-9y7ej",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(selection:in:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>, @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(selection:in:label:)-4zo41",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(selection:in:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Set<DateComponents>>, in bounds: Range<Date>, @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(selection:in:label:)-7zme2",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(selection:in:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>, @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(selection:in:label:)-9se8d",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "MultiDatePicker.init(selection:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Set<DateComponents>>, @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/multidatepicker/init(selection:label:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "WheelDatePickerStyle",
+      "kind": "struct",
+      "declaration": "@MainActor @preconcurrency struct WheelDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/wheeldatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "WheelDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "@MainActor @preconcurrency init()",
+      "url": "https://developer.apple.com/documentation/swiftui/wheeldatepickerstyle/init()",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelection",
+      "kind": "class",
+      "declaration": "@MainActor class UICalendarSelection",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselection",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelection.updateSelectableDates()",
+      "kind": "method",
+      "declaration": "func updateSelectableDates()",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselection/updateselectabledates()",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDate",
+      "kind": "class",
+      "declaration": "@MainActor class UICalendarSelectionMultiDate",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDate.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any UICalendarSelectionMultiDateDelegate)? { get }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate/delegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDate.init(delegate:)",
+      "kind": "init",
+      "declaration": "init(delegate: (any UICalendarSelectionMultiDateDelegate)?)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate/init(delegate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDate.selectedDates",
+      "kind": "property",
+      "declaration": "var selectedDates: [DateComponents] { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate/selecteddates",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDate.setSelectedDates(_:animated:)",
+      "kind": "method",
+      "declaration": "func setSelectedDates(_ selectedDates: [DateComponents], animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidate/setselecteddates(_:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDateDelegate",
+      "kind": "protocol",
+      "declaration": "@MainActor protocol UICalendarSelectionMultiDateDelegate : NSObjectProtocol",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDateDelegate.multiDateSelection(_:canDeselectDate:)",
+      "kind": "method",
+      "declaration": "optional func multiDateSelection(_ selection: UICalendarSelectionMultiDate, canDeselectDate dateComponents: DateComponents) -> Bool",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate/multidateselection(_:candeselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDateDelegate.multiDateSelection(_:canSelectDate:)",
+      "kind": "method",
+      "declaration": "optional func multiDateSelection(_ selection: UICalendarSelectionMultiDate, canSelectDate dateComponents: DateComponents) -> Bool",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate/multidateselection(_:canselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDateDelegate.multiDateSelection(_:didDeselectDate:)",
+      "kind": "method",
+      "declaration": "func multiDateSelection(_ selection: UICalendarSelectionMultiDate, didDeselectDate dateComponents: DateComponents)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate/multidateselection(_:diddeselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionMultiDateDelegate.multiDateSelection(_:didSelectDate:)",
+      "kind": "method",
+      "declaration": "func multiDateSelection(_ selection: UICalendarSelectionMultiDate, didSelectDate dateComponents: DateComponents)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionmultidatedelegate/multidateselection(_:didselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDate",
+      "kind": "class",
+      "declaration": "@MainActor class UICalendarSelectionSingleDate",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDate.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any UICalendarSelectionSingleDateDelegate)? { get }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate/delegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDate.init(delegate:)",
+      "kind": "init",
+      "declaration": "init(delegate: (any UICalendarSelectionSingleDateDelegate)?)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate/init(delegate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDate.selectedDate",
+      "kind": "property",
+      "declaration": "var selectedDate: DateComponents? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate/selecteddate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDate.setSelected(_:animated:)",
+      "kind": "method",
+      "declaration": "func setSelected(_ selectedDate: DateComponents?, animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledate/setselected(_:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDateDelegate",
+      "kind": "protocol",
+      "declaration": "@MainActor protocol UICalendarSelectionSingleDateDelegate : NSObjectProtocol",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledatedelegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDateDelegate.dateSelection(_:canSelectDate:)",
+      "kind": "method",
+      "declaration": "optional func dateSelection(_ selection: UICalendarSelectionSingleDate, canSelectDate dateComponents: DateComponents?) -> Bool",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledatedelegate/dateselection(_:canselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionSingleDateDelegate.dateSelection(_:didSelectDate:)",
+      "kind": "method",
+      "declaration": "func dateSelection(_ selection: UICalendarSelectionSingleDate, didSelectDate dateComponents: DateComponents?)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionsingledatedelegate/dateselection(_:didselectdate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYear",
+      "kind": "class",
+      "declaration": "@MainActor class UICalendarSelectionWeekOfYear",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYear.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any UICalendarSelectionWeekOfYearDelegate)? { get }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear/delegate",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYear.init(delegate:)",
+      "kind": "init",
+      "declaration": "init(delegate: (any UICalendarSelectionWeekOfYearDelegate)?)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear/init(delegate:)",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYear.selectedWeekOfYear",
+      "kind": "property",
+      "declaration": "var selectedWeekOfYear: DateComponents? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear/selectedweekofyear",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYear.setSelected(_:animated:)",
+      "kind": "method",
+      "declaration": "func setSelected(_ selectedWeekOfYear: DateComponents?, animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyear/setselected(_:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYearDelegate",
+      "kind": "protocol",
+      "declaration": "@MainActor protocol UICalendarSelectionWeekOfYearDelegate : NSObjectProtocol",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyeardelegate",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYearDelegate.week(ofYearSelection:canSelectWeekOfYear:)",
+      "kind": "method",
+      "declaration": "optional func week(ofYearSelection selection: UICalendarSelectionWeekOfYear, canSelectWeekOfYear weekOfYearComponents: DateComponents?) -> Bool",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyeardelegate/week(ofyearselection:canselectweekofyear:)",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarSelectionWeekOfYearDelegate.week(ofYearSelection:didSelectWeekOfYear:)",
+      "kind": "method",
+      "declaration": "func week(ofYearSelection selection: UICalendarSelectionWeekOfYear, didSelectWeekOfYear weekOfYearComponents: DateComponents?)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarselectionweekofyeardelegate/week(ofyearselection:didselectweekofyear:)",
+      "availability": {
+        "iOS": {
+          "introduced": "18.0"
+        },
+        "iPadOS": {
+          "introduced": "18.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "18.0"
+        },
+        "visionOS": {
+          "introduced": "2.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView",
+      "kind": "class",
+      "declaration": "@MainActor class UICalendarView",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.availableDateRange",
+      "kind": "property",
+      "declaration": "var availableDateRange: DateInterval { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/availabledaterange",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.calendar",
+      "kind": "property",
+      "declaration": "var calendar: Calendar { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/calendar",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration",
+      "kind": "class",
+      "declaration": "@MainActor class Decoration",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration.customView(_:)",
+      "kind": "method",
+      "declaration": "class func customView(_ customViewProvider: @escaping () -> UIView) -> Self",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration/customview(_:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration.default(color:size:)",
+      "kind": "method",
+      "declaration": "@MainActor @preconcurrency static func `default`(color: UIColor? = nil, size: UICalendarView.DecorationSize = .medium) -> UICalendarView.Decoration",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration/default(color:size:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration.image(_:color:size:)",
+      "kind": "method",
+      "declaration": "@MainActor @preconcurrency static func image(_ image: UIImage?, color: UIColor? = nil, size: UICalendarView.DecorationSize = .medium) -> UICalendarView.Decoration",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration/image(_:color:size:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration.init()",
+      "kind": "init",
+      "declaration": "init()",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration/init()",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.Decoration.init(customViewProvider:)",
+      "kind": "init",
+      "declaration": "convenience init(customViewProvider: @escaping () -> UIView)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decoration/init(customviewprovider:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.DecorationSize",
+      "kind": "enum",
+      "declaration": "enum DecorationSize",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decorationsize",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.DecorationSize.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init?(rawValue: Int)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decorationsize/init(rawvalue:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.DecorationSize.large",
+      "kind": "case",
+      "declaration": "case large",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decorationsize/large",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.DecorationSize.medium",
+      "kind": "case",
+      "declaration": "case medium",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decorationsize/medium",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.DecorationSize.small",
+      "kind": "case",
+      "declaration": "case small",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/decorationsize/small",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any UICalendarViewDelegate)? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/delegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.fontDesign",
+      "kind": "property",
+      "declaration": "var fontDesign: UIFontDescriptor.SystemDesign { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/fontdesign",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.locale",
+      "kind": "property",
+      "declaration": "var locale: Locale { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/locale",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.reloadDecorations(forDateComponents:animated:)",
+      "kind": "method",
+      "declaration": "func reloadDecorations(forDateComponents dates: [DateComponents], animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/reloaddecorations(fordatecomponents:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.selectionBehavior",
+      "kind": "property",
+      "declaration": "var selectionBehavior: UICalendarSelection? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/selectionbehavior",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.setVisibleDateComponents(_:animated:)",
+      "kind": "method",
+      "declaration": "func setVisibleDateComponents(_ dateComponents: DateComponents, animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/setvisibledatecomponents(_:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.timeZone",
+      "kind": "property",
+      "declaration": "var timeZone: TimeZone? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/timezone",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.visibleDateComponents",
+      "kind": "property",
+      "declaration": "var visibleDateComponents: DateComponents { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/visibledatecomponents",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarView.wantsDateDecorations",
+      "kind": "property",
+      "declaration": "var wantsDateDecorations: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarview/wantsdatedecorations",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarViewDelegate",
+      "kind": "protocol",
+      "declaration": "@MainActor protocol UICalendarViewDelegate : NSObjectProtocol",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarviewdelegate",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarViewDelegate.calendarView(_:decorationFor:)",
+      "kind": "method",
+      "declaration": "optional func calendarView(_ calendarView: UICalendarView, decorationFor dateComponents: DateComponents) -> UICalendarView.Decoration?",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarviewdelegate/calendarview(_:decorationfor:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UICalendarViewDelegate.calendarView(_:didChangeVisibleDateComponentsFrom:)",
+      "kind": "method",
+      "declaration": "optional func calendarView(_ calendarView: UICalendarView, didChangeVisibleDateComponentsFrom previousDateComponents: DateComponents)",
+      "url": "https://developer.apple.com/documentation/uikit/uicalendarviewdelegate/calendarview(_:didchangevisibledatecomponentsfrom:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.2"
+        },
+        "iPadOS": {
+          "introduced": "16.2"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.2"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker",
+      "kind": "class",
+      "declaration": "@MainActor class UIDatePicker",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.calendar",
+      "kind": "property",
+      "declaration": "var calendar: Calendar! { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/calendar",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.countDownDuration",
+      "kind": "property",
+      "declaration": "var countDownDuration: TimeInterval { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/countdownduration",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.date",
+      "kind": "property",
+      "declaration": "var date: Date { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/date",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.datePickerMode",
+      "kind": "property",
+      "declaration": "var datePickerMode: UIDatePicker.Mode { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/datepickermode",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.datePickerStyle",
+      "kind": "property",
+      "declaration": "var datePickerStyle: UIDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/datepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.locale",
+      "kind": "property",
+      "declaration": "var locale: Locale? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/locale",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.maximumDate",
+      "kind": "property",
+      "declaration": "var maximumDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/maximumdate",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.minimumDate",
+      "kind": "property",
+      "declaration": "var minimumDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/minimumdate",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.minuteInterval",
+      "kind": "property",
+      "declaration": "var minuteInterval: Int { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/minuteinterval",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode",
+      "kind": "enum",
+      "declaration": "enum Mode",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.countDownTimer",
+      "kind": "case",
+      "declaration": "case countDownTimer",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/countdowntimer",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.date",
+      "kind": "case",
+      "declaration": "case date",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/date",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.dateAndTime",
+      "kind": "case",
+      "declaration": "case dateAndTime",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/dateandtime",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init?(rawValue: Int)",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/init(rawvalue:)",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.time",
+      "kind": "case",
+      "declaration": "case time",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/time",
+      "availability": {
+        "iOS": {
+          "introduced": null
+        },
+        "iPadOS": {
+          "introduced": null
+        },
+        "Mac Catalyst": {
+          "introduced": null
+        },
+        "visionOS": {
+          "introduced": null
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.Mode.yearAndMonth",
+      "kind": "case",
+      "declaration": "case yearAndMonth",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/mode/yearandmonth",
+      "availability": {
+        "iOS": {
+          "introduced": "17.4"
+        },
+        "iPadOS": {
+          "introduced": "17.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "17.4"
+        },
+        "visionOS": {
+          "introduced": "1.1"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.preferredDatePickerStyle",
+      "kind": "property",
+      "declaration": "var preferredDatePickerStyle: UIDatePickerStyle { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/preferreddatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.roundsToMinuteInterval",
+      "kind": "property",
+      "declaration": "var roundsToMinuteInterval: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/roundstominuteinterval",
+      "availability": {
+        "iOS": {
+          "introduced": "15.0"
+        },
+        "iPadOS": {
+          "introduced": "15.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "15.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.setDate(_:animated:)",
+      "kind": "method",
+      "declaration": "func setDate(_ date: Date, animated: Bool)",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/setdate(_:animated:)",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePicker.timeZone",
+      "kind": "property",
+      "declaration": "var timeZone: TimeZone? { get set }",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepicker/timezone",
+      "availability": {
+        "iOS": {
+          "introduced": "2.0"
+        },
+        "iPadOS": {
+          "introduced": "2.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.1"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle",
+      "kind": "enum",
+      "declaration": "enum UIDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle.automatic",
+      "kind": "case",
+      "declaration": "case automatic",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/automatic",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle.compact",
+      "kind": "case",
+      "declaration": "case compact",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/compact",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init?(rawValue: Int)",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/init(rawvalue:)",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle.inline",
+      "kind": "case",
+      "declaration": "case inline",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/inline",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "14.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    },
+    {
+      "symbol": "UIDatePickerStyle.wheels",
+      "kind": "case",
+      "declaration": "case wheels",
+      "url": "https://developer.apple.com/documentation/uikit/uidatepickerstyle/wheels",
+      "availability": {
+        "iOS": {
+          "introduced": "13.4"
+        },
+        "iPadOS": {
+          "introduced": "13.4"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": false,
+      "status": "pending"
+    }
+  ]
+}
