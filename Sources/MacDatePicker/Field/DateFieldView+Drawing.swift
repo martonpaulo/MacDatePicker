@@ -74,7 +74,7 @@ extension DateFieldView {
     /// asked for, to the corners, as natively.
     private func drawFrame() {
         if look.isBezeled {
-            framePath.drawAsSurface()
+            drawSurface(framePath)
             return
         }
         if look.drawsBackground {
@@ -82,10 +82,7 @@ extension DateFieldView {
             bounds.fill()
         }
         if look.isBordered {
-            PickerStyle.Color.outline.setStroke()
-            let border = NSBezierPath(rect: outlineRect)
-            border.lineWidth = PickerStyle.Stroke.outline
-            border.stroke()
+            strokeOutline(NSBezierPath(rect: outlineRect))
         }
     }
 

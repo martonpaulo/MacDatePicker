@@ -1,4 +1,5 @@
 import AppKit
+import MacDatePickerKit
 
 /// The sizes of the clock view. Each one composes a token; the owner set the values on the
 /// comparison sheet.
@@ -14,8 +15,12 @@ enum ClockMetrics {
     static let tickOuterInset = PickerPrimitive.Points.pt6
     static let tickInnerInset = PickerPrimitive.Points.pt10
     static let tickWidth = PickerPrimitive.Stroke.hairline
-    static let ticks = PickerPrimitive.Turn.minutes
-    static let ticksPerNumeral = PickerPrimitive.Turn.minutesPerNumeral
+    /// One mark for each minute of an hour, and an hour numeral every five, from the rules.
+    static let ticks = MinuteInterval.minutesPerHour
+    static let ticksPerNumeral = MinuteInterval.minutesPerHour / ClockFace.hourCount
+    /// One turn of a hand, and half of one, in degrees.
+    static let fullTurn = ClockFace.degreesPerTurn
+    static let halfTurn = ClockFace.degreesPerTurn / 2
 
     /// A hand: how far it reaches past the centre on each side, and its width.
     struct Hand {

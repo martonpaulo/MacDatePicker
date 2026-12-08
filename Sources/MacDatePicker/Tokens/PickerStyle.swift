@@ -1,5 +1,4 @@
 import AppKit
-import SwiftUI
 
 /// What each value means in the control: the role of a colour, a font, a space or an opacity.
 /// Colours are the system's semantic colours and fonts are the system's text styles, so the
@@ -56,7 +55,7 @@ enum PickerStyle {
         static var field: NSFont { .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) }
         /// The arrows of the stepper, which grow with the control size.
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
-            NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .bold)
+            NSImage.SymbolConfiguration(pointSize: Stepper.native(size).glyphSize, weight: .bold)
         }
         /// The dot of the month's title row and the symbol of the month and year menu.
         static var glyph: NSImage.SymbolConfiguration {
@@ -89,31 +88,15 @@ enum PickerStyle {
 
     /// The stepper of the text styles, which alone follows the control size, as natively.
     enum Stepper {
-        fileprivate static let glyphSizes = PickerPrimitive.NativeField.stepperGlyphSizes
-
-        fileprivate static func value(of values: [CGFloat], for size: NSControl.ControlSize) -> CGFloat {
-            let regular = 2
-            let index: Int
-            switch size {
-            case .mini: index = 0
-            case .small: index = 1
-            case .regular: index = regular
-            case .large: index = 3
-            case .extraLarge: index = 4
-            @unknown default: index = regular
-            }
-            return values[index]
+        fileprivate static func native(_ size: NSControl.ControlSize) -> PickerPrimitive.NativeField.Stepper {
+            PickerPrimitive.NativeField.stepper(for: size)
         }
 
         /// The room the stepper takes beside the field, the gap included.
-        static func cellWidth(for size: NSControl.ControlSize) -> CGFloat {
-            value(of: PickerPrimitive.NativeField.stepperCellWidths, for: size)
-        }
+        static func cellWidth(for size: NSControl.ControlSize) -> CGFloat { native(size).cellWidth }
 
         /// The height the stepper is drawn with.
-        static func height(for size: NSControl.ControlSize) -> CGFloat {
-            value(of: PickerPrimitive.NativeField.stepperHeights, for: size)
-        }
+        static func height(for size: NSControl.ControlSize) -> CGFloat { native(size).height }
 
         /// The alignment insets of the control when it shows the stepper, on the side of the
         /// stepper: the native control reports its intrinsic content size inside them (#38).
@@ -123,17 +106,13 @@ enum PickerStyle {
         }
 
         /// The height of the control when it shows the stepper.
-        static func controlHeight(for size: NSControl.ControlSize) -> CGFloat {
-            value(of: PickerPrimitive.NativeField.stepperStyleHeights, for: size)
-        }
+        static func controlHeight(for size: NSControl.ControlSize) -> CGFloat { native(size).controlHeight }
     }
 
-    /// The colours SwiftUI gives, as the AppKit colours the control draws with.
+    /// The tint SwiftUI gives, as the AppKit colour the control draws with.
     enum Tint {
         /// How far two colour components may lie apart and still be the same colour.
         static let sameColor = PickerPrimitive.Opacity.sameColor
-
-        static func color(_ color: SwiftUI.Color) -> NSColor { NSColor(color) }
 
         /// The tint a sampled point shows, or `nil` when it is the accent colour.
         /// - Parameter point: A point of an sRGB picture. AppKit reads it as a colour of another
@@ -182,30 +161,14 @@ enum PickerStyle {
     }
 
     enum Target {
-        /// The smallest pointer target of the control.
+        /// The smallest pointer target of the graphical style: a navigation button of the month
+        /// and the AM/PM word of the clock. The stepper of the text styles takes the native sizes
+        /// of `Stepper` instead, as natively.
         static let minimum = PickerPrimitive.Points.pt20
         /// The pointer target the Human Interface Guidelines recommend on macOS (#87).
         static let recommended = PickerPrimitive.Points.pt28
         /// How near a press must be to a thin part, such as a clock hand, to take it.
         static let grabDistance = PickerPrimitive.Points.pt8
-    }
-}
-
-extension NSBezierPath {
-    /// Fills the path as a control surface and outlines it with a hairline.
-    func drawAsSurface() {
-        PickerStyle.Color.surface.setFill()
-        fill()
-        PickerStyle.Color.outline.setStroke()
-        lineWidth = PickerStyle.Stroke.outline
-        stroke()
-    }
-}
-
-extension NSView {
-    /// The view's bounds, inset so that a hairline outline sits on whole pixels.
-    var outlineRect: CGRect {
-        bounds.insetBy(dx: PickerStyle.Stroke.outlineInset, dy: PickerStyle.Stroke.outlineInset)
     }
 }
 

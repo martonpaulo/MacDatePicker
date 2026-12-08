@@ -19,8 +19,7 @@ extension ClockView {
 
     private func drawFace() {
         guard isBezeled else { return }
-        let path = NSBezierPath(ovalIn: outlineRect)
-        path.drawAsSurface()
+        drawSurface(NSBezierPath(ovalIn: outlineRect))
     }
 
     /// One mark for each minute between the hour numerals.
@@ -28,7 +27,7 @@ extension ClockView {
         PickerStyle.Color.quietText.setStroke()
         let path = NSBezierPath()
         for tick in 0..<ClockMetrics.ticks where !tick.isMultiple(of: ClockMetrics.ticksPerNumeral) {
-            let angle = Double(tick) / Double(ClockMetrics.ticks) * PickerPrimitive.Turn.full
+            let angle = Double(tick) / Double(ClockMetrics.ticks) * ClockMetrics.fullTurn
             path.move(to: point(atAngle: angle, distance: ClockMetrics.radius - ClockMetrics.tickOuterInset))
             path.line(to: point(atAngle: angle, distance: ClockMetrics.radius - ClockMetrics.tickInnerInset))
         }
@@ -40,7 +39,7 @@ extension ClockView {
     private func drawNumerals() {
         let font = PickerStyle.Font.numeral
         for (index, numeral) in face.hourNumerals.enumerated() {
-            let angle = Double(index) / Double(ClockFace.hourCount) * PickerPrimitive.Turn.full
+            let angle = Double(index) / Double(ClockFace.hourCount) * ClockMetrics.fullTurn
             draw(
                 numeral, font: font, color: PickerStyle.Color.text,
                 centeredAt: point(atAngle: angle, distance: ClockMetrics.radius - ClockMetrics.numeralInset))
@@ -55,7 +54,7 @@ extension ClockView {
 
     private func drawHand(_ hand: ClockMetrics.Hand, angle: Double, color: NSColor) {
         let path = NSBezierPath()
-        path.move(to: point(atAngle: angle + PickerPrimitive.Turn.half, distance: hand.tail))
+        path.move(to: point(atAngle: angle + ClockMetrics.halfTurn, distance: hand.tail))
         path.line(to: point(atAngle: angle, distance: hand.length))
         path.lineWidth = hand.width
         path.lineCapStyle = .round
