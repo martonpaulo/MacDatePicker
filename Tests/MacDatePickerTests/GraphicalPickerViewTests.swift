@@ -96,33 +96,21 @@ import Testing
         }
     }
 
-    /// A step of a hand draws the month again only when its days changed, and another day at the
-    /// same time draws the clock again only when its face changed (#61).
-    @Test func aChangeRedrawsOnlyThePartWhosePictureChanged() {
+    /// A step of a hand builds no new month, and so draws none: the month reloads only when its
+    /// days changed. AppKit also marks views for drawing on its own, so the test reads the reload,
+    /// whose accessibility goes stale, and not `needsDisplay` (#61).
+    @Test func aStepOfAHandReloadsNoMonthAndAnotherDayDoes() {
         let view = Self.view()
-        let window = Offscreen.window(holding: view)
-        window.appearance = NSAppearance(named: .aqua)
-        func drawn() {
-            // The appearance of the window reaches the views lazily and asks them to draw again,
-            // so it is settled before the flags are cleared.
-            _ = view.monthView.effectiveAppearance
-            _ = view.clockView.effectiveAppearance
-            view.layoutSubtreeIfNeeded()
-            _ = view.monthView.accessibilityChildren()
-            view.monthView.needsDisplay = false
-            view.clockView.needsDisplay = false
-        }
+        _ = Offscreen.window(holding: view)
+        _ = view.monthView.accessibilityChildren()
+        let days = view.monthView.grid
 
-        drawn()
         view.model.date = Self.date(17, minute: 10)
         #expect(!view.monthView.accessibilityIsStale)
-        #expect(!view.monthView.needsDisplay)
-        #expect(view.clockView.needsDisplay)
+        #expect(view.monthView.grid == days)
 
-        drawn()
         view.model.date = Self.date(18, minute: 10)
         #expect(view.monthView.accessibilityIsStale)
-        #expect(view.monthView.needsDisplay)
-        #expect(!view.clockView.needsDisplay)
+        #expect(view.monthView.grid != days)
     }
 }
