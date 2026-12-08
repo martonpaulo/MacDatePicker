@@ -35,16 +35,16 @@ final class GraphicalPickerView: PickerPartView {
         didSet { if model != oldValue { apply(previous: oldValue) } }
     }
 
-    var isEnabled = true {
+    /// The month and the clock follow, and the whole view dims, not each part.
+    override var isEnabled: Bool {
         didSet {
             monthView.isEnabled = isEnabled
             clockView.isEnabled = isEnabled
-            dim(!isEnabled)
         }
     }
 
-    /// Whether the control draws its surface and outline.
-    var isBezeled = true {
+    /// With both parts shown, the view draws one surface for them, and the parts draw none.
+    override var isBezeled: Bool {
         didSet { updateBezels() }
     }
 
@@ -123,6 +123,12 @@ final class GraphicalPickerView: PickerPartView {
         if model.date != previous.date, model.date != monthView.model.selection?.lowerBound {
             month.displayedMonth = model.date
         }
+        // New limits that leave the month shown outside show the nearest allowed month, as
+        // `UICalendarView` does when its available range changes.
+        if model.allowed != previous.allowed {
+            month.displayedMonth = MonthNavigation.month(
+                showing: month.displayedMonth, allowed: model.allowed, calendar: model.calendar)
+        }
         monthView.model = month
         clockView.model = Self.clockModel(of: model)
         if model.showsDate != previous.showsDate || model.showsTime != previous.showsTime { updateParts() }
@@ -185,10 +191,7 @@ final class GraphicalPickerView: PickerPartView {
     override func draw(_ dirtyRect: NSRect) {
         guard showsBoth else { return }
         if isBezeled {
-            let path = NSBezierPath(
-                roundedRect: outlineRect, xRadius: MonthMetrics.cornerRadius,
-                yRadius: MonthMetrics.cornerRadius)
-            path.drawAsSurface()
+            drawSurface(surfacePath(cornerRadius: PickerStyle.Radius.surface))
         }
         PickerStyle.Color.outline.setFill()
         dividerRect.fill()

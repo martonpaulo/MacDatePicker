@@ -45,15 +45,6 @@ final class DateFieldView: PickerPartView {
         case text(String)
     }
 
-    var model: Model {
-        didSet { if model != oldValue { reload() } }
-    }
-
-    /// The length of time the field shows in place of the date, or `nil` for the date.
-    var duration: DurationField? {
-        didSet { if duration != oldValue { reload() } }
-    }
-
     var look = Look() {
         didSet { if look != oldValue { needsDisplay = true } }
     }
@@ -63,17 +54,13 @@ final class DateFieldView: PickerPartView {
         didSet { if font != oldValue { measure() } }
     }
 
-    var isEnabled = true {
-        didSet {
-            dim(!isEnabled)
-            if !isEnabled { endTyping() }
-        }
+    override var isEnabled: Bool {
+        didSet { if !isEnabled { endTyping() } }
     }
 
-    /// Called with the date a key, a typed value or a step gives. The owner sets the model.
-    var onChange: ((Date) -> Void)?
-    /// Called with the seconds a key, a typed value or a step gives a duration. The owner sets it.
-    var onDurationChange: ((TimeInterval) -> Void)?
+    /// Called with the value a key, a typed value, a step or a pasted text gives: a date or a
+    /// length of time, as the source holds. The owner sets the source.
+    var onChange: ((FieldValue) -> Void)?
     /// Called when the person clears the date. The owner sets the model.
     var onClear: (() -> Void)?
     /// Called for Escape. `false` when the owner has nothing to close: the key then goes to the
@@ -96,10 +83,12 @@ final class DateFieldView: PickerPartView {
         didSet { needsDisplay = true }
     }
 
-    /// The date rule of the model, which the date's source reads.
-    private(set) var segments: DateFieldSegments
-    /// The rule the field shows. The view reads its segments and its keys through it alone.
-    private(set) var source: any FieldSource
+    /// The rule the field shows, which the owner gives: a date or a length of time. The view
+    /// reads its segments and its keys through it alone. The owner sets it only when it changed,
+    /// as a new source ends the typing.
+    var source: any FieldSource {
+        didSet { reload() }
+    }
     /// The digits typed into the selected segment that are not final yet.
     var entry: FieldEntry? {
         didSet {
@@ -122,21 +111,13 @@ final class DateFieldView: PickerPartView {
     private var endsAtRightEdge: [Bool] = []
     private var contentWidth: CGFloat = 0
 
-    init(model: Model) {
-        self.model = model
-        segments = Self.segments(for: model)
-        source = DateFieldSource(model: model, rule: segments)
+    init(source: any FieldSource) {
+        self.source = source
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         measure()
         setFrameSize(intrinsicContentSize)
-    }
-
-    private static func segments(for model: Model) -> DateFieldSegments {
-        DateFieldSegments(
-            date: model.date, elements: model.elements, calendar: model.calendar, locale: model.locale,
-            timeZone: model.calendar.timeZone, format: model.format)
     }
 
     /// The selected segment: the one selected before, whatever the focus, and the first in
@@ -163,12 +144,6 @@ final class DateFieldView: PickerPartView {
     private func reload() {
         // A date set from outside ends the typing: the digits belonged to the date before.
         if entry != nil { endTyping() }
-        if let duration {
-            source = DurationFieldSource(duration)
-        } else {
-            segments = Self.segments(for: model)
-            source = DateFieldSource(model: model, rule: segments)
-        }
         if currentShape != shape { measure() }
         needsDisplay = true
         accessibilityIsStale = true
@@ -344,7 +319,7 @@ final class DateFieldView: PickerPartView {
     // MARK: Focus ring
 
     var framePath: NSBezierPath {
-        NSBezierPath(roundedRect: outlineRect, xRadius: FieldMetrics.cornerRadius, yRadius: FieldMetrics.cornerRadius)
+        surfacePath(cornerRadius: FieldMetrics.cornerRadius)
     }
 
     /// No ring, as the native field: its focus is the marked segment, and `focusRingMaskBounds`
