@@ -138,13 +138,13 @@ import Testing
 
     // MARK: - Moving
 
-    @Test func arrowsMoveBetweenSegmentsAndStopAtTheEnds() {
+    @Test func arrowsMoveBetweenSegmentsAndWrapAtTheEnds() {
         let editing = Self.editing(afternoon, .yearMonthDay)
 
         #expect(editing.field(from: nil, .right) == .month)
         #expect(editing.field(from: .month, .right) == .day)
-        #expect(editing.field(from: .year, .right) == .year)
-        #expect(editing.field(from: .month, .left) == .month)
+        #expect(editing.field(from: .year, .right) == .month)
+        #expect(editing.field(from: .month, .left) == .year)
     }
 
     @Test func arrowsAreMirroredInARightToLeftField() {

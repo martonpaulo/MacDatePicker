@@ -86,19 +86,19 @@ package struct DateFieldSegments: Equatable, Sendable {
 
     /// The date with one field moved a step up or down.
     ///
-    /// A field wraps around inside its cycle, as in the native field: the day inside its month, the
-    /// month inside its year, the hour inside the day or the half day, the minute and the second
-    /// inside their hour and minute, the AM/PM symbol between its two values. It skips each value
-    /// that does not exist (a month of a common Hebrew year, an hour that daylight saving skips) or
-    /// that lies outside the allowed dates, and keeps the date when no other value is allowed. The
-    /// year has no cycle: it moves by one and is then clamped to the allowed dates. A day that the
-    /// new month or year lacks becomes that month's last day.
+    /// A step carries into the next larger field, as in the native field: the month after 12 is
+    /// the first of the next year, the day after the month's last is the first of the next month,
+    /// the minute after 59 moves the hour. A day that the new month or year lacks becomes that
+    /// month's last day. The result is moved inside the allowed dates, so a step at a limit stays
+    /// on the limit. Only the AM/PM symbol and the era stay inside their own values: they wrap,
+    /// skip a value that does not exist or is not allowed, and keep the date when no other is.
     package func stepped(_ field: Field, _ step: Step, allowed: ClosedRange<Date>? = nil) -> Date {
-        let current = value(of: field)
-        guard let cycle = cycle(of: field) else {
-            let moved = replacing(field, with: current + step.rawValue) ?? date
+        guard field == .dayPeriod || field == .era else {
+            let moved = calendar.date(byAdding: Self.unit(of: field), value: step.rawValue, to: date) ?? date
             return SelectionRules.clamp(moved, to: allowed)
         }
+        let current = value(of: field)
+        guard let cycle = cycle(of: field) else { return date }
         for distance in 1..<max(cycle.count, 1) {
             let offset = current - cycle.lowerBound + distance * step.rawValue
             let wrapped = cycle.lowerBound + ((offset % cycle.count) + cycle.count) % cycle.count

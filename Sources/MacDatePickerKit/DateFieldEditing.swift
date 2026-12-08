@@ -35,8 +35,8 @@ package struct DateFieldEditing: Equatable, Sendable {
 
     // MARK: - Stepping
 
-    /// The date with one segment stepped up or down, wrapping inside its own range and leaving the
-    /// other segments as they are. The minute steps by the minute interval, an extension whose
+    /// The date with one segment stepped up or down, carrying into the next larger segment as the
+    /// native field does. The minute steps by the minute interval, an extension whose
     /// default of 1 is the native step.
     package func stepped(
         _ field: DateFieldSegments.Field,
@@ -119,7 +119,8 @@ package struct DateFieldEditing: Equatable, Sendable {
 
     /// The segment an arrow key moves to from `field`, or the first segment on that side when no
     /// segment is focused. Arrows follow the screen, so in a right-to-left field the right arrow
-    /// goes back in reading order. At the last segment on a side the focus stays.
+    /// goes back in reading order. At the last segment on a side the focus wraps to the other end, as
+    /// in the native field.
     package func field(from field: DateFieldSegments.Field?, _ arrow: Arrow) -> DateFieldSegments.Field? {
         let fields = segments.fields
         let forward = (arrow == .right) != segments.isRightToLeft
@@ -127,7 +128,7 @@ package struct DateFieldEditing: Equatable, Sendable {
             return forward ? fields.first : fields.last
         }
         let moved = index + (forward ? 1 : -1)
-        return fields.indices.contains(moved) ? fields[moved] : field
+        return fields[(moved + fields.count) % fields.count]
     }
 
     /// The segment after `field` in reading order, as Tab gives it, or `nil` after the last, when

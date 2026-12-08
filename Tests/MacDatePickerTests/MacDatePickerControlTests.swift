@@ -92,10 +92,10 @@ import Testing
         let control = Self.control()
         let receiver = Receiver()
         receiver.replacement = Self.date(3)
+        control.maxDate = Self.date(20)
         control.delegate = receiver
         control.target = receiver
         control.action = #selector(Receiver.changed(_:))
-        control.maxDate = Self.date(20)
         let graphical = try #require(control.subviews.first as? GraphicalPickerView)
 
         graphical.onChange?(Self.date(25), 0)
@@ -103,6 +103,34 @@ import Testing
         #expect(receiver.proposals == [Self.date(20)])
         #expect(control.dateValue == Self.date(3))
         #expect(receiver.actions == 1)
+    }
+
+    @Test func aValueSetInCodeAsksTheDelegateAndSendsNoAction() {
+        let control = Self.control()
+        let receiver = Receiver()
+        receiver.replacement = Self.date(3)
+        control.delegate = receiver
+        control.target = receiver
+        control.action = #selector(Receiver.changed(_:))
+
+        control.dateValue = Self.date(9)
+
+        #expect(receiver.proposals == [Self.date(9)])
+        #expect(control.dateValue == Self.date(3))
+        #expect(receiver.actions == 0)
+    }
+
+    @Test func aChangeByThePersonThatChangesNothingSendsNoAction() throws {
+        _ = NSApplication.shared
+        let control = Self.control()
+        let receiver = Receiver()
+        control.target = receiver
+        control.action = #selector(Receiver.changed(_:))
+        let graphical = try #require(control.subviews.first as? GraphicalPickerView)
+
+        graphical.onChange?(control.dateValue, 0)
+
+        #expect(receiver.actions == 0)
     }
 
     @Test func theElementsChooseThePartsAndTheSize() {

@@ -93,7 +93,7 @@ public final class MacDatePickerControl: NSControl {
         didSet { store(dateValue: dateValue, timeInterval: timeInterval) }
     }
 
-    /// Checks each change the person attempts.
+    /// Checks each change, attempted by the person or set in code, as the native control's does.
     public weak var delegate: (any MacDatePickerDelegate)?
 
     // MARK: State
@@ -154,24 +154,39 @@ public final class MacDatePickerControl: NSControl {
 
     // MARK: Changes
 
-    /// Stores a value set in code: clamped, with no interval outside range mode, and no action sent.
+    /// Stores a value set in code: clamped, checked by the delegate as the native control does,
+    /// with no interval outside range mode, and no action sent.
     private func store(dateValue: Date, timeInterval: TimeInterval) {
-        let interval = datePickerMode == .range ? timeInterval : 0
-        let stored = SelectionRules.range(dateValue: dateValue, timeInterval: interval, allowed: allowed)
-        guard stored != selection || graphical.model.allowed != allowed else { return applyModel() }
+        let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
+        guard stored != selection else { return applyModel() }
         selection = stored
         applyModel()
     }
 
-    /// A change the person made: clamp, ask the delegate, store, then send the action.
+    /// A change the person made: clamp, ask the delegate, store, then send the action when the
+    /// value really changed.
     private func personChanged(date: Date, timeInterval: TimeInterval) {
+        let previous = selection
+        selection = validated(dateValue: date, timeInterval: timeInterval)
+        applyModel()
+        if selection != previous { sendAction(action, to: target) }
+    }
+
+    private var isAskingDelegate = false
+
+    /// The value inside the limits, then as the delegate changes it, then inside the limits again.
+    /// A value the delegate sets on the control while it is asked is not checked a second time.
+    private func validated(dateValue: Date, timeInterval: TimeInterval) -> SelectionRules.RangeSelection {
         let interval = datePickerMode == .range ? timeInterval : 0
-        let proposed = SelectionRules.range(dateValue: date, timeInterval: interval, allowed: allowed)
+        let proposed = SelectionRules.range(dateValue: dateValue, timeInterval: interval, allowed: allowed)
+        guard let delegate, !isAskingDelegate else { return proposed }
         var proposedDate = proposed.dateValue
         var proposedInterval = proposed.timeInterval
-        delegate?.datePicker(self, validateProposedDateValue: &proposedDate, timeInterval: &proposedInterval)
-        store(dateValue: proposedDate, timeInterval: proposedInterval)
-        sendAction(action, to: target)
+        isAskingDelegate = true
+        delegate.datePicker(self, validateProposedDateValue: &proposedDate, timeInterval: &proposedInterval)
+        isAskingDelegate = false
+        return SelectionRules.range(
+            dateValue: proposedDate, timeInterval: datePickerMode == .range ? proposedInterval : 0, allowed: allowed)
     }
 
     private func applyModel() {

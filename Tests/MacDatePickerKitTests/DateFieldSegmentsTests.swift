@@ -116,19 +116,24 @@ import Testing
 
     // MARK: - Stepping
 
-    @Test func theDayWrapsInsideItsMonth() {
+    // The expected values are the native field's, observed on macOS 27.2
+    // (docs/research/2026-12-native-picker-internals.md, "Keys: stepping a segment").
+
+    @Test func theDayCarriesIntoTheMonthAndTheYear() {
         let last = Self.field(Fixtures.date(2026, 12, 31, 14), .yearMonthDay)
         let first = Self.field(Fixtures.date(2026, 12, 1, 14), .yearMonthDay)
+        let february = Self.field(Fixtures.date(2027, 2, 28), .yearMonthDay)
 
-        #expect(last.stepped(.day, .up) == Fixtures.date(2026, 12, 1, 14))
-        #expect(first.stepped(.day, .down) == Fixtures.date(2026, 12, 31, 14))
+        #expect(last.stepped(.day, .up) == Fixtures.date(2027, 1, 1, 14))
+        #expect(first.stepped(.day, .down) == Fixtures.date(2026, 11, 30, 14))
+        #expect(february.stepped(.day, .up) == Fixtures.date(2027, 3, 1))
     }
 
-    @Test func theMonthWrapsInsideItsYearAndKeepsAValidDay() {
-        let december = Self.field(Fixtures.date(2026, 12, 8), .yearMonthDay)
+    @Test func theMonthCarriesIntoTheYearAndKeepsAValidDay() {
+        let december = Self.field(Fixtures.date(2026, 12, 17), .yearMonthDay)
         let january = Self.field(Fixtures.date(2027, 1, 31), .yearMonthDay)
 
-        #expect(december.stepped(.month, .up) == Fixtures.date(2026, 1, 8))
+        #expect(december.stepped(.month, .up) == Fixtures.date(2027, 1, 17))
         #expect(january.stepped(.month, .up) == Fixtures.date(2027, 2, 28))
     }
 
@@ -141,33 +146,30 @@ import Testing
         #expect(leapDay.stepped(.year, .up, allowed: allowed) == allowed.upperBound)
     }
 
-    @Test func aTwelveHourFieldWrapsTheHourInsideItsHalfDay() {
-        let field = Self.field(Fixtures.date(2026, 12, 8, 11, 30), .hourMinute)
+    @Test func theHourCarriesIntoTheDayAndOnlyTheDayPeriodStaysInside() {
+        let morning = Self.field(Fixtures.date(2026, 12, 8, 11, 30), .hourMinute)
+        let night = Self.field(Fixtures.date(2026, 12, 8, 23, 30), .hourMinute)
 
-        #expect(field.stepped(.hour, .up) == Fixtures.date(2026, 12, 8, 0, 30))
-        #expect(field.stepped(.dayPeriod, .up) == Fixtures.date(2026, 12, 8, 23, 30))
+        #expect(morning.stepped(.hour, .up) == Fixtures.date(2026, 12, 8, 12, 30))
+        #expect(night.stepped(.hour, .up) == Fixtures.date(2026, 12, 9, 0, 30))
+        #expect(morning.stepped(.dayPeriod, .up) == Fixtures.date(2026, 12, 8, 23, 30))
+        #expect(night.stepped(.dayPeriod, .up) == Fixtures.date(2026, 12, 8, 11, 30))
     }
 
-    @Test func aTwentyFourHourFieldWrapsTheHourInsideItsDay() {
-        let field = Self.field(Fixtures.date(2026, 12, 8, 23, 30), .hourMinute, locale: "de_DE")
+    @Test func theMinuteAndTheSecondCarry() {
+        let field = Self.field(Fixtures.date(2026, 12, 8, 23, 59, 59), .hourMinuteSecond)
 
-        #expect(field.stepped(.hour, .up) == Fixtures.date(2026, 12, 8, 0, 30))
-        #expect(field.stepped(.hour, .down) == Fixtures.date(2026, 12, 8, 22, 30))
+        #expect(field.stepped(.minute, .up) == Fixtures.date(2026, 12, 9, 0, 0, 59))
+        #expect(field.stepped(.second, .up) == Fixtures.date(2026, 12, 9, 0, 0, 0))
     }
 
-    @Test func theMinuteAndTheSecondWrapWithoutCarrying() {
-        let field = Self.field(Fixtures.date(2026, 12, 8, 14, 59, 59), .hourMinuteSecond)
-
-        #expect(field.stepped(.minute, .up) == Fixtures.date(2026, 12, 8, 14, 0, 59))
-        #expect(field.stepped(.second, .up) == Fixtures.date(2026, 12, 8, 14, 59, 0))
-    }
-
-    @Test func steppingWrapsInsideTheAllowedDates() {
+    @Test func aStepAtALimitStaysOnTheLimit() {
         let allowed = Fixtures.date(2026, 12, 10)...Fixtures.date(2026, 12, 20, 23)
         let field = Self.field(Fixtures.date(2026, 12, 20, 12), .yearMonthDay)
 
-        #expect(field.stepped(.day, .up, allowed: allowed) == Fixtures.date(2026, 12, 10, 12))
-        #expect(field.stepped(.month, .up, allowed: allowed) == Fixtures.date(2026, 12, 20, 12))
+        #expect(field.stepped(.day, .up, allowed: allowed) == allowed.upperBound)
+        #expect(field.stepped(.month, .up, allowed: allowed) == allowed.upperBound)
+        #expect(field.stepped(.month, .down, allowed: allowed) == allowed.lowerBound)
     }
 
     @Test func steppingSkipsTheHourThatDaylightSavingRemoves() {
