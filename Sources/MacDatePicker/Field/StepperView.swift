@@ -29,6 +29,8 @@ final class StepperView: PickerPartView {
         didSet { if pressed != oldValue { needsDisplay = true } }
     }
     private var stopRepeating: PickerScheduler.Cancel?
+    /// The presses so far, so that the steps of one held press are told apart from the next.
+    private(set) var pressCount = 0
 
     init() {
         super.init(frame: .zero)
@@ -70,6 +72,7 @@ final class StepperView: PickerPartView {
     func press(_ step: DateFieldStep) {
         guard isEnabled else { return }
         release()
+        pressCount += 1
         pressed = step
         onStep?(step)
         stopRepeating = scheduler.schedule(NSEvent.keyRepeatDelay, NSEvent.keyRepeatInterval) { [weak self] in
@@ -92,7 +95,7 @@ final class StepperView: PickerPartView {
         if let pressed {
             NSGraphicsContext.saveGraphicsState()
             surface.addClip()
-            PickerStyle.Color.pressed.setFill()
+            PickerStyle.Color.pressed(highContrast: increasesContrast).setFill()
             rect(of: pressed).fill()
             NSGraphicsContext.restoreGraphicsState()
         }

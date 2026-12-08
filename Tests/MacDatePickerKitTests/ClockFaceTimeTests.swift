@@ -65,4 +65,33 @@ import Testing
         #expect(japanese.component(.era, from: turned) == 235)
         #expect(turned == heisei20.addingTimeInterval(15 * 60))
     }
+
+    /// The first letter of the AM or PM symbol sets that half of the day, capital too (#92).
+    @Test func theFirstLetterOfASymbolSetsThatHalfOfTheDay() {
+        var calendar = Fixtures.calendar()
+        calendar.locale = Locale(identifier: "en_US")
+        let afternoon = Fixtures.date(2026, 12, 8, 13, 45)
+        let morning = Fixtures.date(2026, 12, 8, 1, 45)
+
+        #expect(ClockFace.date(afternoon, typingDayPeriod: "a", calendar: calendar) == morning)
+        #expect(ClockFace.date(afternoon, typingDayPeriod: "A", calendar: calendar) == morning)
+        #expect(ClockFace.date(morning, typingDayPeriod: "p", calendar: calendar) == afternoon)
+        #expect(ClockFace.date(morning, typingDayPeriod: "P", calendar: calendar) == afternoon)
+        // The half already set gives the same date; another letter gives none.
+        #expect(ClockFace.date(afternoon, typingDayPeriod: "p", calendar: calendar) == afternoon)
+        #expect(ClockFace.date(afternoon, typingDayPeriod: "x", calendar: calendar) == nil)
+    }
+
+    /// A locale with other symbols uses their own first letters.
+    @Test func aLocaleWithOtherSymbolsUsesItsOwnLetters() throws {
+        var calendar = Fixtures.calendar()
+        calendar.locale = Locale(identifier: "el_GR")
+        let afternoon = Fixtures.date(2026, 12, 8, 13, 45)
+        let morning = try #require(calendar.amSymbol.first)
+
+        #expect(
+            ClockFace.date(afternoon, typingDayPeriod: morning, calendar: calendar) == Fixtures.date(2026, 12, 8, 1, 45)
+        )
+        #expect(ClockFace.date(afternoon, typingDayPeriod: "a", calendar: calendar) == nil)
+    }
 }

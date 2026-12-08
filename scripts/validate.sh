@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Repository invariants that need no compiler: the agent rules alias, the rules target's imports,
-# the promises of the product definition that a file can show (no dependency, no bundled asset),
-# and the changelog's shape.
+# Repository invariants that need no compiler: the agent rules alias, the promises of the product
+# definition that a file can show (no dependency, no bundled asset), and the changelog's shape.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,11 +9,7 @@ fail() { echo "error: $1" >&2; failures=$((failures + 1)); }
 
 [[ -L CLAUDE.md && $(readlink CLAUDE.md) == AGENTS.md ]] || fail "CLAUDE.md must be a symlink to AGENTS.md"
 
-# The rules target builds on Linux, so it imports Foundation and nothing else.
-while IFS= read -r line; do
-  module=${line#import }
-  [[ $module == Foundation ]] || fail "Sources/MacDatePickerKit imports $module; it may import only Foundation"
-done < <(cat Sources/MacDatePickerKit/*.swift | grep -oE '^import [A-Za-z]+' | sort -u)
+# The rules target imports only Foundation: scripts/import_check.py, in `make validate` (#63).
 
 # docs/product.md: no dependencies, and no colour or font assets of its own.
 if grep -qF '.package(' Package.swift; then fail "Package.swift declares a package dependency; the product has none"; fi
@@ -54,6 +49,14 @@ measured=$(sed -n 's/^ *XCODE_VERSION: "\(.*\)"$/\1/p' .github/workflows/measure
 while IFS= read -r line; do
   fail "$line names another Xcode than $xcode, the XCODE_VERSION of validate.yml"
 done < <(grep -noE 'Xcode [0-9]+[.][0-9]+([.][0-9]+)?' README.md docs/architecture.md | grep -vF "Xcode $xcode")
+
+# docs/architecture.md: every view of the control inherits PickerPartView, which alone inherits
+# NSView (#56).
+while IFS= read -r match; do
+  [[ -z $match ]] && continue
+  [[ ${match%%:*} == Sources/MacDatePicker/PickerPartView.swift ]] && continue
+  fail "${match%%:*} declares a view that inherits NSView; a view of the control inherits PickerPartView"
+done < <(grep -rEn --include='*.swift' 'class [A-Za-z]+ *: *NSView([ ,{]|$)' Sources/MacDatePicker || true)
 
 # docs/architecture.md: the control target decides nothing about dates. A view that adds to a date
 # or takes one apart writes a rule the Linux tests never reach (#64). The two files allowed read

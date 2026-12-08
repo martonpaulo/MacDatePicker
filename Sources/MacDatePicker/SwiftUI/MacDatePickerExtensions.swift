@@ -15,11 +15,13 @@ struct MacDatePickerExtensions {
     var showsSeconds = false
     var fieldFormat: MacDatePickerFieldFormat?
     var allowsCopyAndPaste = true
+    var allowsUndo = false
     var minuteInterval = 1
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
     var allowsMonthYearJump = false
+    var allowsDeselectingDate = false
     /// The selected segment of the field, read and written by the view.
     var selectedElement: Binding<MacDatePickerElement?>?
 
@@ -45,12 +47,8 @@ struct MacDatePickerExtensions {
         let text = textColor ?? PickerStyle.Color.controlText
         if control.textColor != text { control.textColor = text }
         if control.fieldFormat != fieldFormat { control.fieldFormat = fieldFormat }
-        if control.allowsCopyAndPaste != allowsCopyAndPaste { control.allowsCopyAndPaste = allowsCopyAndPaste }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
-        if control.roundsToMinuteInterval != roundsToMinuteInterval {
-            control.roundsToMinuteInterval = roundsToMinuteInterval
-        }
-        if control.allowsMonthYearJump != allowsMonthYearJump { control.allowsMonthYearJump = allowsMonthYearJump }
+        applySwitches(to: control)
         // Two closures cannot be compared, so a rule is given again on each update of the view that
         // the person did not cause, and the month asks again for the days it shows. Without a
         // rule nothing is set.
@@ -64,6 +62,20 @@ struct MacDatePickerExtensions {
             control.selectedElementDidChange = { selectedElement.wrappedValue = $0 }
         } else if control.selectedElementDidChange != nil {
             control.selectedElementDidChange = nil
+        }
+    }
+
+    /// Sets each on-off switch of the control that differs, so an unchanged one changes nothing.
+    private func applySwitches(to control: MacDatePickerControl) {
+        let switches: [(ReferenceWritableKeyPath<MacDatePickerControl, Bool>, Bool)] = [
+            (\.allowsCopyAndPaste, allowsCopyAndPaste),
+            (\.allowsUndo, allowsUndo),
+            (\.roundsToMinuteInterval, roundsToMinuteInterval),
+            (\.allowsMonthYearJump, allowsMonthYearJump),
+            (\.allowsDeselectingDate, allowsDeselectingDate),
+        ]
+        for (keyPath, value) in switches where control[keyPath: keyPath] != value {
+            control[keyPath: keyPath] = value
         }
     }
 }
@@ -126,6 +138,12 @@ extension View {
         macDatePickerExtension { $0.allowsCopyAndPaste = isAllowed }
     }
 
+    /// Sets whether each change the person makes in the `MacDatePicker` views inside this view
+    /// can be undone and redone, as `MacDatePickerControl.allowsUndo`. Off by default.
+    public func macDatePickerUndo(_ isAllowed: Bool = true) -> some View {
+        macDatePickerExtension { $0.allowsUndo = isAllowed }
+    }
+
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as
     /// `UIDatePicker.minuteInterval`: a divisor of 60 from 1 to 30. Any other value is ignored.
     /// - Parameters:
@@ -165,6 +183,12 @@ extension View {
     /// and years, as `MacDatePickerControl.allowsMonthYearJump`.
     public func macDatePickerMonthYearJump(_ isAllowed: Bool = true) -> some View {
         macDatePickerExtension { $0.allowsMonthYearJump = isAllowed }
+    }
+
+    /// Lets a click on the selected day of an optional date in the pickers inside this view clear
+    /// the date, as `MacDatePickerControl.allowsDeselectingDate`. Off by default.
+    public func macDatePickerDateDeselection(_ isAllowed: Bool = true) -> some View {
+        macDatePickerExtension { $0.allowsDeselectingDate = isAllowed }
     }
 }
 

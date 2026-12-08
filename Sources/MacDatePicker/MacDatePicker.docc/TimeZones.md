@@ -55,7 +55,7 @@ picker.calendar = tokyoCalendar
 picker.timeZone = TimeZone(identifier: "America/New_York")
 ```
 
-In SwiftUI, ``MacDatePicker`` takes the three values from the environment, as `DatePicker` does:
+In SwiftUI, ``MacDatePicker/MacDatePicker`` takes the three values from the environment, as `DatePicker` does:
 
 ```swift
 MacDatePicker("Meeting", selection: $meeting)
@@ -77,7 +77,8 @@ let formatter = DateFormatter()
 formatter.locale = Locale(identifier: "en_US_POSIX")
 formatter.timeZone = TimeZone(identifier: "America/New_York")
 formatter.dateFormat = "yyyy-MM-dd HH:mm"
-formatter.string(from: picker.dateValue)  // "2026-12-08 14:30"
+// The label reads "2026-12-08 14:30":
+label.stringValue = formatter.string(from: picker.dateValue)
 ```
 
 ### Mistake 2: building a date in another time zone than the one shown

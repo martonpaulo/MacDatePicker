@@ -29,8 +29,9 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 ## Patterns
 
 - **A rule that needs no view lives in `MacDatePickerKit`.** The control target draws and wires, and
-  decides nothing about dates. Guard: `scripts/validate.sh` fails when the rules target imports
-  anything but Foundation.
+  decides nothing about dates. Guard: `scripts/import_check.py` fails when a file of the rules
+  target, in any subfolder, imports anything but Foundation, in any form of an import
+  ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 - **The control's product and targets exist only on a Mac, or when the Swift Package Index reads
   the manifest.** `Package.swift` declares them under one condition: `os(macOS)`, or the
   environment variable `SPI_PROCESSING` set. The index reads the manifest on Linux with that
@@ -53,8 +54,10 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
   left), which owns the enabled, dimmed and bezel state and the surface: `surfacePath(cornerRadius:)`,
   `drawSurface(_:)` and `strokeOutline(_:)`. A view adds only what its own change stops
-  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: the duplicates check of
-  `scripts/dry_check.py`, which finds a block three times, not twice; review for two copies.
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: `scripts/validate.sh` fails
+  when a class of the control target other than `PickerPartView` inherits `NSView`; one owner of
+  the state and the surface has review alone, with the duplicates check of `scripts/dry_check.py`,
+  which finds a block three times, not twice.
 - **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
   measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
   shows gives a source: `DateFieldSource` for a date and `DurationFieldSource` for a length of time
@@ -87,6 +90,10 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **No dependency and no bundled asset.** Guard: `scripts/validate.sh` fails on a `.package(` or a
   `resources:` in `Package.swift`.
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
+- **Every `swift` sample of the README and the DocC catalog has a copy in
+  `DocumentationExampleTests`**, so the compiler checks it. Guard: `scripts/doc_examples_check.py`
+  in `make validate`, with a count for the samples of `TimeZones.md`, which have no copy yet and
+  may only go down ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
 
 A change that would break one of these, or set a new one, stops and asks the owner first.
 
@@ -95,7 +102,7 @@ A change that would break one of these, or set a new one, stops and asks the own
 | Command | When |
 | :--- | :--- |
 | `make validate` | On every change: the invariants and the text checks, in seconds, with no compiler. |
-| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), then `make validate`. |
+| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), `make validate`, then `make speed` and `make size`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
@@ -109,14 +116,17 @@ line names one.
 | Part | Path | Does |
 | :--- | :--- | :--- |
 | Measurement tools | `Tools/Sources/MacDatePickerMeasure`, `Tools/Sources/MeasureSampleNative`, `Tools/Sources/MeasureSampleMacDatePicker` | Three executables of the nested package `Tools`, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
-| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
+| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. `make size-report` prints the segments and sections of the sample app with MacDatePicker beside its growth. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 
 How each number is read:
 
-- A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window, as
-  `make speed`. The rounds alternate between MacDatePicker and the native control, so a busy
+- A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window.
+  The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
+- `make speed`, the gate of the Speed limit, is simpler: the mean of 300 rounds of one control,
+  then of the other, and it fails unless its five `speed:` lines are printed
+  ([#57](https://github.com/martonpaulo/MacDatePicker/issues/57)).
 - A size is the bytes of the sample app's executable in a release build with every symbol stripped.
 - The README section reads the native control first, then MacDatePicker, then a result in words,
   with each time in milliseconds and each size in decimal kilobytes or megabytes, as

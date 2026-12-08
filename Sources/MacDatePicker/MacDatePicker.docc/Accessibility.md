@@ -4,8 +4,9 @@ What assistive technology reads, and how the control follows the accessibility s
 
 ## Overview
 
-- **The month.** Each day is a button with its full date, after three navigation buttons whose words
-  come from the system's own strings. A day that ``MacDatePickerControl/canSelectDate`` refuses
+- **The month.** Each day is a button with its full date, after three navigation buttons, each named with the
+  month and year it shows: the month before, the month of the selection or today, and the month
+  after. A day that ``MacDatePickerControl/canSelectDate`` refuses
   reads as unavailable, and a mark's `accessibilityLabel` is read after the date. The selected day
   of an optional date has the Delete action.
 - **The field.** Each editable segment is its own adjustable element, in reading order, named with
@@ -17,7 +18,9 @@ What assistive technology reads, and how the control follows the accessibility s
 - **The keyboard.** The month is navigated with the arrow keys, by day and by week, and Full
   Keyboard Access works.
 
-The selection follows the system accent colour, and the control follows Increase Contrast. It has
+The selection follows the system accent colour. Under Increase Contrast a pressed part of the
+stepper and the disabled look are stronger, as the system colours are, and the band of a range
+gains an outline in the accent colour. It has
 no animation and no material, as the native control, so Reduce Motion and Reduce Transparency have
 nothing to change. The dynamic type sizes change only the label, as natively: the native picker
 keeps its text size. `focused(_:)` and `help(_:)` were not measured against the native control,
@@ -25,5 +28,7 @@ which needs a shown window for them.
 
 ### How it is checked
 
-No automated test of assistive technology exists yet. The evidence is the view code, reviewed in
-each change that touches it, and no manual screen-reader pass is run.
+`AccessibilityTreeTests` walks from the window down, as assistive technology does, and reads the
+roles, labels and values of each style. What VoiceOver says on a real screen, and the tree under a
+SwiftUI host, have no automated test: the evidence for those is the view code, reviewed in each
+change that touches it, and no manual screen-reader pass is run.

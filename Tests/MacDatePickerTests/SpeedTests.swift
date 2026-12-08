@@ -21,8 +21,10 @@ private func sampleView(range: Bool = false) -> GraphicalPickerView {
 @Suite struct ResponsivenessTests {
     @Test func aNewSelectionReusesTheMonthAndMatchesAFullRecompute() {
         let month = sampleView(range: true).monthView
+        let built = month.gridCache.built
         month.press(dayAt: 8)
         month.drag(toDayAt: 19)
+        #expect(month.gridCache.built == built, "a new selection builds no grid (#57)")
         let model = month.model
         let full = MonthGrid(
             displaying: model.displayedMonth, selection: model.selection, today: model.today,

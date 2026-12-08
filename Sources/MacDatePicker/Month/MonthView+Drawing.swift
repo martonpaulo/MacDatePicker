@@ -36,16 +36,27 @@ extension MonthView {
         guard model.jumps else { return }
         let offset = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth / 2
         draw(
-            symbol: MonthMetrics.jumpSymbol, color: PickerStyle.Color.secondaryText,
+            symbol: MonthMetrics.jumpSymbol, color: accent,
             centeredAt: CGPoint(x: isRightToLeft ? rect.minX - offset : rect.maxX + offset, y: rect.midY))
     }
 
-    /// The arrows and the dot are system symbols, so their weight and size follow the system.
+    /// The arrows and the dot are system symbols in the tint, buttons as in the iPad's date
+    /// controls (#87); their weight and size follow the system. An arrow with no month to go to
+    /// takes the colour of an unavailable day, as it is reported disabled (#59).
     private func drawNavigation() {
+        let months = MonthNavigation(displaying: model.displayedMonth, allowed: model.allowed, calendar: model.calendar)
         for control in MonthNavigationControl.allCases {
             let rect = navigationRect(control)
+            let available =
+                switch control {
+                case .previous: months.previous != nil
+                case .next: months.next != nil
+                case .today: true
+                }
             draw(
-                symbol: control.symbolName(rightToLeft: isRightToLeft), color: PickerStyle.Color.secondaryText,
+                symbol: control.symbolName(rightToLeft: isRightToLeft),
+                configuration: control == .today ? PickerStyle.Font.glyph : PickerStyle.Font.navigationGlyph,
+                color: available ? accent : PickerStyle.Color.unavailableText,
                 centeredAt: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
@@ -60,9 +71,10 @@ extension MonthView {
         }
     }
 
-    /// One rounded band per week row, from the first to the last selected day of that row.
+    /// One rounded band per week row, from the first to the last selected day of that row, with an
+    /// outline in the accent colour under Increase Contrast (#96).
     private func drawRangeBands() {
-        PickerStyle.Color.rangeBand(tint).setFill()
+        let outline = PickerStyle.Stroke.rangeBandHighContrast
         for row in 0..<MonthMetrics.weeks {
             let start = row * MonthGrid.daysPerWeek
             let selected = (start..<start + MonthGrid.daysPerWeek).filter {
@@ -72,7 +84,14 @@ extension MonthView {
             guard let first = selected.first, let last = selected.last else { continue }
             let band = markRect(at: first).union(markRect(at: last))
             let radius = MonthMetrics.mark / 2
+            PickerStyle.Color.rangeBand(tint).setFill()
             NSBezierPath(roundedRect: band, xRadius: radius, yRadius: radius).fill()
+            guard increasesContrast else { continue }
+            let edge = band.insetBy(dx: outline / 2, dy: outline / 2)
+            let path = NSBezierPath(roundedRect: edge, xRadius: radius - outline / 2, yRadius: radius - outline / 2)
+            path.lineWidth = outline
+            accent.setStroke()
+            path.stroke()
         }
     }
 
