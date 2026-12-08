@@ -106,8 +106,7 @@ enum PickerStyle {
         /// The alignment insets of the control when it shows the stepper, on the side of the
         /// stepper: the native control reports its intrinsic content size inside them (#38).
         static func alignmentInsets(for size: NSControl.ControlSize, rightToLeft: Bool) -> NSEdgeInsets {
-            let top = value(of: PickerPrimitive.NativeField.stepperAlignmentTops, for: size)
-            let side = value(of: PickerPrimitive.NativeField.stepperAlignmentSides, for: size)
+            let (top, side) = PickerPrimitive.NativeField.stepperAlignment(size)
             return NSEdgeInsets(top: top, left: rightToLeft ? side : 0, bottom: 0, right: rightToLeft ? 0 : side)
         }
 

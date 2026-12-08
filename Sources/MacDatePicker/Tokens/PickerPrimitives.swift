@@ -38,10 +38,12 @@ enum PickerPrimitive {
         /// The height of the control in the stepper style.
         static let stepperStyleHeights: [CGFloat] = [16, 20, 24, 28, 36]
         static let stepperGlyphSizes: [CGFloat] = [5, 6, 7, 9, 11]
-        /// The alignment insets of the stepper style: at the top, and at the trailing side,
-        /// which is the side of the stepper.
-        static let stepperAlignmentTops: [CGFloat] = [0, 2, 4, 4, 4]
-        static let stepperAlignmentSides: [CGFloat] = [2, 2, 3, 3, 3]
+        /// The alignment insets of the stepper style, at the top and at the side of the stepper:
+        /// mini 0 and 2, small 2 and 2, from regular up 4 and 3. Constants, not a list, to keep
+        /// the package under its size limit.
+        static func stepperAlignment(_ size: NSControl.ControlSize) -> (top: CGFloat, side: CGFloat) {
+            size == .mini ? (0, 2) : size == .small ? (2, 2) : (4, 3)
+        }
         /// The seconds a typed digit waits for a second one.
         static let pendingDigitDelay: TimeInterval = 1
     }
