@@ -47,16 +47,8 @@ struct MacDatePickerExtensions {
         let text = textColor ?? PickerStyle.Color.controlText
         if control.textColor != text { control.textColor = text }
         if control.fieldFormat != fieldFormat { control.fieldFormat = fieldFormat }
-        if control.allowsCopyAndPaste != allowsCopyAndPaste { control.allowsCopyAndPaste = allowsCopyAndPaste }
-        if control.allowsUndo != allowsUndo { control.allowsUndo = allowsUndo }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
-        if control.roundsToMinuteInterval != roundsToMinuteInterval {
-            control.roundsToMinuteInterval = roundsToMinuteInterval
-        }
-        if control.allowsMonthYearJump != allowsMonthYearJump { control.allowsMonthYearJump = allowsMonthYearJump }
-        if control.allowsDeselectingDate != allowsDeselectingDate {
-            control.allowsDeselectingDate = allowsDeselectingDate
-        }
+        applySwitches(to: control)
         // Two closures cannot be compared, so a rule is given again on each update of the view that
         // the person did not cause, and the month asks again for the days it shows. Without a
         // rule nothing is set.
@@ -70,6 +62,20 @@ struct MacDatePickerExtensions {
             control.selectedElementDidChange = { selectedElement.wrappedValue = $0 }
         } else if control.selectedElementDidChange != nil {
             control.selectedElementDidChange = nil
+        }
+    }
+
+    /// Sets each on-off switch of the control that differs, so an unchanged one changes nothing.
+    private func applySwitches(to control: MacDatePickerControl) {
+        let switches: [(ReferenceWritableKeyPath<MacDatePickerControl, Bool>, Bool)] = [
+            (\.allowsCopyAndPaste, allowsCopyAndPaste),
+            (\.allowsUndo, allowsUndo),
+            (\.roundsToMinuteInterval, roundsToMinuteInterval),
+            (\.allowsMonthYearJump, allowsMonthYearJump),
+            (\.allowsDeselectingDate, allowsDeselectingDate),
+        ]
+        for (keyPath, value) in switches where control[keyPath: keyPath] != value {
+            control[keyPath: keyPath] = value
         }
     }
 }
