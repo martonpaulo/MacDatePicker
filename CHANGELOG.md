@@ -20,3 +20,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.
 - The countdown duration of the iOS extensions: 0 to 23 hours 59 minutes in seconds, its hours and minutes, and stepping on the minute interval. Off by default.
 - The keyboard rules of the typing field: stepping one segment on the minute interval, typing digits into a segment with the value clamped, and moving between segments, mirrored for right-to-left.
+- Marks on days in the month grid: a dot, an image or a custom view, given by the app per day and kept across selections. Off by default.
