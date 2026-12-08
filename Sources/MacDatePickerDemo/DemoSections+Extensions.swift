@@ -147,9 +147,7 @@ extension DemoSection {
                     $0.isBordered = true
                 }
             },
-            // The border comes first: in the documented order the bezel turns it off again
-            // (https://github.com/martonpaulo/MacDatePicker/issues/20).
-            swiftUI: { $0.macOnly { $0.macDatePickerBordered().macDatePickerBezeled(false) } }),
+            swiftUI: { $0.macOnly { $0.macDatePickerBezeled(false).macDatePickerBordered() } }),
         DemoRow(
             title: DemoText.Row.background,
             appKit: {

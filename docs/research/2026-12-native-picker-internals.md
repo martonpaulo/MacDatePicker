@@ -305,6 +305,7 @@ Methods A and B, on `yearMonthDay` with `hourMinute` at regular size.
 | `isBezeled = false` | The bezel and the field's fill go. `isBordered` reads false too. No size and no text position changes. The stepper moves 4 pt toward the field. | Follow: the text does not move when the bezel goes. |
 | `isBordered = false` | The same as `isBezeled = false`: both read false after. | Follow: one switch for the frame. |
 | `isBezeled = false`, then `isBordered = true` | A one-pixel line around the field, black at 25 % alpha, with no fill. | Follow. |
+| `isBordered = true` with the bezel, or `isBezeled = true` with the border | The other switch reads false after: the two never read true together ([#20](https://github.com/martonpaulo/MacDatePicker/issues/20)). | Follow: one frame at a time. |
 | `drawsBackground` or `backgroundColor`, with the bezel | Nothing changes: the bitmaps are identical. | Follow: the bezel owns the fill. |
 | `drawsBackground = true`, without the bezel | The whole frame is filled with `backgroundColor`, to the corners. A border is drawn over it. | Follow. |
 | Dark appearance | No size changes. Field fill and text change with the system colours. | Use system colours only; nothing else to do. |

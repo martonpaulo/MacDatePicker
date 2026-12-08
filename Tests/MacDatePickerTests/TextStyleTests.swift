@@ -146,6 +146,31 @@ import Testing
         #expect(!harness.control.isBordered)
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/20
+    @Test func theTwoFrameSwitchesReadAsTheNativeOnesAfterEveryPairOfChanges() {
+        typealias Change = (name: String, native: (NSDatePicker) -> Void, ours: (MacDatePickerControl) -> Void)
+        let changes: [Change] = [
+            ("bezel on", { $0.isBezeled = true }, { $0.isBezeled = true }),
+            ("bezel off", { $0.isBezeled = false }, { $0.isBezeled = false }),
+            ("border on", { $0.isBordered = true }, { $0.isBordered = true }),
+            ("border off", { $0.isBordered = false }, { $0.isBordered = false }),
+        ]
+
+        for first in changes {
+            for second in changes {
+                let native = NSDatePicker()
+                let ours = MacDatePickerControl(frame: .zero)
+                for change in [first, second] {
+                    change.native(native)
+                    change.ours(ours)
+                    let step = Comment(rawValue: "\(first.name), \(second.name), after \(change.name)")
+                    #expect(ours.isBezeled == native.isBezeled, step)
+                    #expect(ours.isBordered == native.isBordered, step)
+                }
+            }
+        }
+    }
+
     @Test func aDisabledControlDimsEverythingAndRefusesTheFocus() {
         let harness = Harness()
 

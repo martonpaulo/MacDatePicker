@@ -139,6 +139,22 @@ import Testing
             .tint(.orange)
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/20
+    @Test func aBorderWithoutABezelNeedsNoOrderOfItsTwoModifiers() throws {
+        let picker = MacDatePicker("Date", selection: .constant(Self.noon))
+        let documented = try Offscreen.control(hosting: picker.macDatePickerBezeled(false).macDatePickerBordered())
+        let reversed = try Offscreen.control(hosting: picker.macDatePickerBordered().macDatePickerBezeled(false))
+        let alone = try Offscreen.control(hosting: picker.macDatePickerBordered())
+        let plain = try Offscreen.control(hosting: picker.macDatePickerBezeled(false))
+        let nothing = try Offscreen.control(hosting: picker.macDatePickerBordered(false))
+
+        for control in [documented, reversed, alone] {
+            #expect(control.isBordered && !control.isBezeled)
+        }
+        #expect(!plain.isBordered && !plain.isBezeled)
+        #expect(nothing.isBezeled && !nothing.isBordered)
+    }
+
     @Test func severalDaysBindToASetAndShowTheMonthInEveryStyle() {
         let day = DateComponents(era: 1, year: 2026, month: 12, day: 8)
         let (binding, stored) = Self.binding(Set([day]))

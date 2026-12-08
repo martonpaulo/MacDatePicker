@@ -13,22 +13,24 @@ public final class MacDatePickerControl: NSControl {
         didSet { if datePickerStyle != oldValue { applyAppearance() } }
     }
 
-    /// Whether the control draws its surface and outline. Turning it off turns `isBordered` off
-    /// too, as natively.
-    public var isBezeled = true {
-        didSet {
-            if !isBezeled, isBordered { isBordered = false }
-            applyAppearance()
-        }
+    /// Whether the control draws its surface and outline. The control has one frame at a time, as
+    /// natively: turning the bezel on or off turns `isBordered` off.
+    public var isBezeled: Bool {
+        get { frameKind == .bezel }
+        set { frameKind = newValue ? .bezel : .none }
     }
 
-    /// Whether the text styles draw a plain border when they have no bezel. Turning it off turns
-    /// the bezel off too, as natively: one switch removes the frame.
-    public var isBordered = false {
-        didSet {
-            if !isBordered, isBezeled { isBezeled = false }
-            applyAppearance()
-        }
+    /// Whether the text styles draw a plain border in place of the bezel. The control has one
+    /// frame at a time, as natively: turning the border on or off turns `isBezeled` off.
+    public var isBordered: Bool {
+        get { frameKind == .border }
+        set { frameKind = newValue ? .border : .none }
+    }
+
+    /// The one frame the control draws. `NSDatePicker` never reads both of its switches as on.
+    private enum FrameKind { case bezel, border, none }
+    private var frameKind = FrameKind.bezel {
+        didSet { applyAppearance() }
     }
 
     /// Whether the text styles fill their background with `backgroundColor` when they have no

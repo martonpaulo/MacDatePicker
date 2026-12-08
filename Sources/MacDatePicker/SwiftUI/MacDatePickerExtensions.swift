@@ -30,11 +30,12 @@ struct MacDatePickerExtensions {
     }
 
     func apply(to control: MacDatePickerControl) {
-        // Turning the bezel or the border off turns the other off too, so the one that stays on
-        // is set last.
-        if isBezeled, control.isBordered != isBordered { control.isBordered = isBordered }
-        if control.isBezeled != isBezeled { control.isBezeled = isBezeled }
-        if control.isBordered != isBordered { control.isBordered = isBordered }
+        // The control has one frame at a time, and a border asked for here replaces the bezel.
+        if isBordered {
+            if !control.isBordered { control.isBordered = true }
+        } else if control.isBordered || control.isBezeled != isBezeled {
+            control.isBezeled = isBezeled
+        }
         if control.drawsBackground != (backgroundColor != nil) { control.drawsBackground = backgroundColor != nil }
         let background = backgroundColor ?? PickerStyle.Color.surface
         if control.backgroundColor != background { control.backgroundColor = background }
@@ -71,18 +72,17 @@ extension View {
     }
 
     /// Sets whether the `MacDatePicker` views inside this view draw their surface and outline, as
-    /// `NSDatePicker.isBezeled`. SwiftUI's `DatePicker` has no such choice. Turning the bezel off
-    /// turns the border off too, as natively.
+    /// `NSDatePicker.isBezeled`. SwiftUI's `DatePicker` has no such choice. Without the bezel a
+    /// picker has no frame, unless `macDatePickerBordered()` gives it a border.
     public func macDatePickerBezeled(_ isBezeled: Bool = true) -> some View {
-        macDatePickerExtension {
-            $0.isBezeled = isBezeled
-            if !isBezeled { $0.isBordered = false }
-        }
+        macDatePickerExtension { $0.isBezeled = isBezeled }
     }
 
     /// Sets whether the text styles of the `MacDatePicker` views inside this view draw a plain
-    /// border when they have no bezel, as `NSDatePicker.isBordered`. Apply it after
-    /// `macDatePickerBezeled(false)`.
+    /// border in place of the bezel, as `NSDatePicker.isBordered` set to `true`. The border
+    /// replaces the bezel, as natively, so it needs no `macDatePickerBezeled(false)` and the two
+    /// modifiers give the same picker in either order. `false`, the default, leaves the frame to
+    /// `macDatePickerBezeled(_:)`.
     public func macDatePickerBordered(_ isBordered: Bool = true) -> some View {
         macDatePickerExtension { $0.isBordered = isBordered }
     }
