@@ -19,11 +19,19 @@ reference instant. It has no time zone. Two people in New York and Tokyo who loo
 ```swift
 var newYork = Calendar(identifier: .gregorian)
 newYork.timeZone = TimeZone(identifier: "America/New_York")!
-let meeting = newYork.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 14, minute: 30))!
+let meeting = newYork.date(
+    from: DateComponents(
+        year: 2026, month: 12, day: 8, hour: 14, minute: 30
+    )
+)!
 
 picker.dateValue = meeting
-picker.timeZone = TimeZone(identifier: "America/New_York")  // shows 08/12/2026, 14:30 (en_GB)
-picker.timeZone = TimeZone(identifier: "Asia/Tokyo")        // shows 09/12/2026, 04:30; dateValue is unchanged
+
+// Shows 08/12/2026, 14:30 (en_GB):
+picker.timeZone = TimeZone(identifier: "America/New_York")
+
+// Shows 09/12/2026, 04:30; dateValue is unchanged:
+picker.timeZone = TimeZone(identifier: "Asia/Tokyo")
 ```
 
 ### How the calendar, the locale and the time zone change what is shown
@@ -43,7 +51,8 @@ So a `timeZone` set on the control wins over the time zone of the calendar it is
 var tokyoCalendar = Calendar(identifier: .gregorian)
 tokyoCalendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
 picker.calendar = tokyoCalendar
-picker.timeZone = TimeZone(identifier: "America/New_York")  // the field shows New York time
+// The field shows New York time:
+picker.timeZone = TimeZone(identifier: "America/New_York")
 ```
 
 In SwiftUI, ``MacDatePicker`` takes the three values from the environment, as `DatePicker` does:
@@ -80,8 +89,10 @@ time zone:
 
 ```swift
 var calendar = Calendar(identifier: .gregorian)
-calendar.timeZone = TimeZone(identifier: "America/New_York")!  // the picker's time zone
-picker.dateValue = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8))!
+// The picker's time zone:
+calendar.timeZone = TimeZone(identifier: "America/New_York")!
+let day = DateComponents(year: 2026, month: 12, day: 8)
+picker.dateValue = calendar.date(from: day)!
 // shows 08/12/2026, 00:00
 ```
 
@@ -98,8 +109,12 @@ picker.datePickerElements = .yearMonthDay
 
 var utc = Calendar(identifier: .gregorian)
 utc.timeZone = .gmt
-let day = utc.dateComponents([.year, .month, .day], from: picker.dateValue)
-// DateComponents(year: 2026, month: 3, day: 15), the same day in every time zone
+let day = utc.dateComponents(
+    [.year, .month, .day],
+    from: picker.dateValue
+)
+// DateComponents(year: 2026, month: 3, day: 15),
+// the same day in every time zone
 ```
 
 ``MacMultiDatePicker`` already gives its days as `DateComponents`, as `MultiDatePicker` does.
