@@ -93,26 +93,6 @@ package enum DaySelection {
         }
     }
 
-    /// One day that can be absent, as `UICalendarSelectionSingleDate.selectedDate`: a press selects
-    /// a day, and only `clear()` leaves no day selected.
-    package struct OptionalDay: Equatable, Sendable {
-        package private(set) var day: DateComponents?
-
-        package init(_ day: DateComponents? = nil) { self.day = day }
-
-        package mutating func select(_ date: Date, calendar: Calendar) {
-            day = DaySelection.day(of: date, calendar: calendar)
-        }
-
-        package mutating func clear() { day = nil }
-
-        /// The selected day as `MonthGrid` takes it, or `nil` when no day is selected or the
-        /// components name no day of the calendar.
-        package func range(calendar: Calendar) -> ClosedRange<Date>? {
-            day.flatMap { calendar.date(from: $0) }.map { calendar.startOfDay(for: $0) }.map { $0...$0 }
-        }
-    }
-
     /// A whole week, as `UICalendarSelectionWeekOfYear`: a press on any day selects its week.
     ///
     /// The week is named by `weekOfYear` and `yearForWeekOfYear`, and its days start at the

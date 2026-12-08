@@ -107,23 +107,6 @@ import Testing
         #expect(selection.days.allSatisfy { $0.month == 6 && $0.day == 1 })
     }
 
-    // MARK: - An optional day
-
-    @Test func anOptionalDayStartsEmptyAndClears() {
-        var selection = DaySelection.OptionalDay()
-        #expect(selection.day == nil)
-        #expect(selection.range(calendar: calendar) == nil)
-
-        selection.select(Fixtures.date(2026, 12, 8, 15, 30), calendar: calendar)
-        #expect(selection.range(calendar: calendar) == Fixtures.date(2026, 12, 8)...Fixtures.date(2026, 12, 8))
-
-        selection.select(Fixtures.date(2026, 12, 8, 9), calendar: calendar)
-        #expect(selection.day == DateComponents(era: 1, year: 2026, month: 12, day: 8))
-
-        selection.clear()
-        #expect(selection.day == nil)
-    }
-
     // MARK: - A week
 
     @Test func anAmericanWeekStartsOnSundayAndBelongsToTheYearOfItsSaturday() {
