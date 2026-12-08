@@ -5,6 +5,7 @@ import SwiftUI
 /// kinds that the iOS controls have. It is `indirect`: each value is one reference, so the
 /// structs that hold it copy and destroy it in a few instructions, which saves about 9 KB of an
 /// app (#122).
+@usableFromInline
 nonisolated indirect enum MacDatePickerValue {
     case date(Binding<Date>)
     case optionalDate(Binding<Date?>)

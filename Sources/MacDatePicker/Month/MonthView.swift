@@ -94,7 +94,7 @@ final class MonthView: PickerPartView {
     /// Called for Escape, in place of the next responder. The calendar overlay sets it, to close.
     var onCancel: (() -> Void)?
 
-    private let gridCache = MonthGridCache()
+    let gridCache = MonthGridCache()
     private(set) var grid: MonthGrid
     /// Whether the accessibility children no longer match the grid. They are built when asked for,
     /// never on a change, so a drag pays nothing for them.

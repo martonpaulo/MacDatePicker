@@ -527,6 +527,9 @@ open class MacDatePickerControl: NSControl {
     /// the menu of a focused month, as it opens a focused pop-up button, except in the
     /// `multipleDates` kind, where Space adds or removes the focused day.
     ///
+    /// It applies to the month of the graphical style and to the calendar overlay of the text
+    /// styles, which is the same calendar, as on iOS.
+    ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
     ///
@@ -534,7 +537,10 @@ open class MacDatePickerControl: NSControl {
     /// with the checked item over its part, as `NSPopUpButton` opens.
     open var allowsMonthYearJump: Bool {
         get { graphical.monthView.model.jumps }
-        set { graphical.monthView.model.jumps = newValue }
+        set {
+            graphical.monthView.model.jumps = newValue
+            overlay.jumps = newValue
+        }
     }
 
     // MARK: Visible month, an extension
@@ -789,8 +795,8 @@ open class MacDatePickerControl: NSControl {
 
     // MARK: Changes
 
-    /// Stores a value set in code: clamped, checked by the delegate as the native control does,
-    /// with no interval outside range mode, and no action sent.
+    /// A limit changed: an optional date outside the new limits becomes empty, the selected days
+    /// outside them are removed, and the stored value is checked again.
     private func limitsChanged() {
         if extras.kind == .optionalDate, !(allowed?.contains(selection.dateValue) ?? true) { extras.isEmpty = true }
         removeSelectedDatesOutsideLimits()
@@ -802,6 +808,8 @@ open class MacDatePickerControl: NSControl {
         store(dateValue: selection.dateValue, timeInterval: selection.timeInterval)
     }
 
+    /// Stores a value set in code: clamped, checked by the delegate as the native control does,
+    /// with no interval outside range mode, and no action sent.
     private func store(dateValue: Date, timeInterval: TimeInterval) {
         let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
         guard stored != selection else { return applyModel() }
