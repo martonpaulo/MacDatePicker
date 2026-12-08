@@ -55,7 +55,7 @@ picker.calendar = tokyoCalendar
 picker.timeZone = TimeZone(identifier: "America/New_York")
 ```
 
-In SwiftUI, ``MacDatePicker`` takes the three values from the environment, as `DatePicker` does:
+In SwiftUI, ``MacDatePicker/MacDatePicker`` takes the three values from the environment, as `DatePicker` does:
 
 ```swift
 MacDatePicker("Meeting", selection: $meeting)

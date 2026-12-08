@@ -7,7 +7,8 @@ What assistive technology reads, and how the control follows the accessibility s
 - **The month.** Each day is a button with its full date, after three navigation buttons. The two
   arrows are named in words, as UIKit names those of `UICalendarView`: Foundation's words for one
   month back and forward, such as «last month» and «next month», with the month they lead to as
-  their help. The button between them is named by the month of the selected date. A day that ``MacDatePickerControl/canSelectDate`` refuses
+  their help. The button between them is named by the month of the selected date or today. A day
+  that ``MacDatePickerControl/canSelectDate`` refuses
   reads as unavailable, and a mark's `accessibilityLabel` is read after the date. The selected day
   of an optional date has the Delete action.
 - **The field.** Each editable segment is its own adjustable element, in reading order, named with
@@ -27,5 +28,7 @@ which needs a shown window for them.
 
 ### How it is checked
 
-No automated test of assistive technology exists yet. The evidence is the view code, reviewed in
-each change that touches it, and no manual screen-reader pass is run.
+`AccessibilityTreeTests` walks from the window down, as assistive technology does, and reads the
+roles, labels and values of each style. What VoiceOver says on a real screen, and the tree under a
+SwiftUI host, have no automated test: the evidence for those is the view code, reviewed in each
+change that touches it, and no manual screen-reader pass is run.
