@@ -51,7 +51,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   control reacts to, the same way other native controls do.
   - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
     colour, `colorScheme`, `labelsHidden`, `font` and the dynamic type sizes.
-  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`.
+  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`. The order of the parts comes
+    from the locale alone, as natively: a layout direction moves nothing
+    ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).
   - Interaction: focus (`focused`, `focusable`) and `help`.
   - Accessibility settings: Increase Contrast, Reduce Motion, Reduce Transparency and
     Differentiate Without Colour.
@@ -156,8 +158,12 @@ baseline or target number exists yet.
 
 ## Accepted evidence gaps
 
-- **Accessibility.** No automated accessibility test exists yet. The evidence is the view code,
-  reviewed in each change that touches it.
+- **Accessibility.** `AccessibilityTreeTests` walks from the window down, as assistive
+  technology does, and reads the roles, labels and values of each style
+  ([#24](https://github.com/martonpaulo/MacDatePicker/issues/24)). What VoiceOver says on a real
+  screen, and the tree under a SwiftUI host, which SwiftUI builds only for assistive technology,
+  have no automated test. The evidence for those is the view code, reviewed in each change that
+  touches it.
 
 ## Alternatives considered
 
