@@ -462,3 +462,232 @@ Not read in this pass:
 
 Method: the fetch tool, one request at a time to the Apple forums, 45 seconds or more apart.
 6 of 16 requests returned HTTP 429. Each thread was read on a later try; 703813 took four.
+
+## Fourth pass: bodies read, Reddit archive, Mastodon
+
+Added on 2026-12-08. The second pass sorted the SwiftUI questions and the GitHub issues by title.
+This pass reads their bodies. It also reads the Reddit archive and five Mastodon servers.
+It does not read the Apple forums. The units and the capability letters are the ones of the second pass.
+
+### What was read
+
+| Source | Read | Kept | Dropped |
+| :--- | ---: | ---: | :--- |
+| Stack Overflow, SwiftUI `DatePicker` on any platform | 374 questions, title and body | 79 | 102 are about iOS only. 184 are not about the control. 9 state the Mac and are in the second pass. |
+| GitHub issues and discussions | 534 issues and 7 discussions, title and body | 32 | 509 name the picker only, or concern a web picker or the port of a framework. |
+| Reddit, through the PullPush archive | 9 items from 21 answered requests: 4 posts and 5 comments | 0 new | 8 only name the picker. 1 is the thread of 2015 about the format, already counted under B. The archive refused the other 49 requests. |
+| Mastodon, five servers | About 590 posts: 20 with the tags `NSDatePicker` or `DatePicker`, about 570 with `AppKit` | 0 new | 19 are about web pickers or iOS. No `AppKit` post names a date picker. 1 is the article about seconds, already counted under E. |
+
+How each source was read:
+
+- **Stack Overflow.** The public API with `filter=withbody`: 151 questions with the tags `swiftui`
+  and `datepicker`, and 377 results of the search «DatePicker SwiftUI». Together they are 374
+  distinct questions. That is more than the 148 of the second pass, because the search adds 223.
+- **What «kept» means there.** None of the 79 states the Mac. Each asks for something that
+  SwiftUI lacks on macOS in the same way. They show demand among SwiftUI developers, most of them
+  on iOS. The final table keeps them in a separate column.
+- **What «iOS only» means there.** The wheel style, the compact style and its popover, the
+  keyboard, sheets, and defects of one iOS version. The largest dropped question has 19.8k views
+  ([65797437](https://stackoverflow.com/questions/65797437), a button that opens the iOS popover).
+- **GitHub.** `gh search issues "NSDatePicker"` in both sort orders, nine more queries through the
+  search API, and the trackers of DateRangePicker, ExpandingDatePicker and NMDatePicker. Two
+  searches for discussions gave 7 release notes. Issues of this project's owner are excluded.
+- **Mastodon.** The public tag timelines of mastodon.social, mastodon.online, iosdev.space,
+  indieweb.social and hachyderm.io. The `AppKit` timelines were read to their end.
+- **Reddit.** The archive holds posts up to 2026-10-13. The site itself refuses automated search.
+
+Three results of the title sort did not survive the reading of the bodies:
+
+1. **Size of the graphical calendar (F): 8 by title, 0 kept.** The questions about size are
+   about iOS: the wheel, a sheet that changes height, or padding. The largest has 16.7k views
+   ([60137739](https://stackoverflow.com/questions/60137739)) and dates from before the graphical style.
+2. **The popover and how to close it: 13 by title, 0 kept.** The compact style of iOS opens that
+   popover. SwiftUI on macOS has no such style.
+3. **Unavailable dates (L): 10 by title, 6 kept.** The others only ask how to set a minimum
+   or a maximum date, which the range parameter does.
+
+One result is new. **Seconds (E) have two questions**, both from iOS developers:
+[66601955](https://stackoverflow.com/questions/66601955) and
+[60960160](https://stackoverflow.com/questions/60960160). The macOS SDK on this Mac marks
+`hourMinuteAndSecond` as unavailable on macOS and on iOS, so the gap is the same.
+
+### Count changes
+
+| Capability | Second pass | Third pass, change | GitHub, by title | GitHub, by body | Reddit archive | SwiftUI questions with the same gap | Change |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C. Bezel, border, background, colors and font | 18 | +0 | 2 | 3 | 0 | 20 | +21 |
+| B. Display format of the field | 19 | -1 | 1 | 3 | 0 | 15 | +16 |
+| A. Empty, nil or optional date | 9 | +0 | 3 | 3 | 0 | 7 | +7 |
+| L. Unavailable or disabled dates | 2 | +0 | 0 | 1 | 0 | 6 | +7 |
+| The action or a change notification | 16 | +0 | 2 | 2 | 0 | 6 | +6 |
+| The time zone confuses | 12 | +0 | 1 | 2 | 0 | 5 | +6 |
+| Another look, or a wish for another calendar control | 8 | +0 | 0 | 4 | 0 | 2 | +6 |
+| A duration or time interval field | 7 | +0 | 0 | 1 | 0 | 5 | +6 |
+| J. Larger steps | 3 | +0 | 0 | 0 | 0 | 4 | +4 |
+| `UIDatePicker` on Mac Catalyst | 3 | +1 | 0 | 3 | 0 | 0 | +4 |
+| D. The selected segment, first responder and focus | 15 | +0 | 1 | 3 | 0 | 1 | +3 |
+| K. Range selection | 8 | +0 | 0 | 1 | 0 | 2 | +3 |
+| «Today»: a default of now, a key or a button for today | 8 | +0 | 0 | 2 | 0 | 1 | +3 |
+| S. Localization, calendars, first weekday | 6 | -1 | 2 | 2 | 0 | 4 | +3 |
+| F. Size of the graphical calendar | 4 | +0 | 0 | 2 | 0 | 0 | +2 |
+| E. Seconds in SwiftUI's picker | 2 | +0 | 0 | 0 | 0 | 2 | +2 |
+| R. A field that opens a calendar in a popover | 15 | +1 | 1 | 1 | 0 | 0 | +1 |
+| The picker inside a table, a menu or a collection view | 11 | +0 | 1 | 1 | 0 | 1 | +1 |
+| Cocoa bindings and key-value observing | 8 | +1 | 0 | 0 | 0 | 0 | +1 |
+| M. Several dates | 2 | +0 | 0 | 1 | 0 | 0 | +1 |
+| H. Copy, paste, cut and a context menu | 1 | +0 | 0 | 1 | 0 | 0 | +1 |
+| I. Typing and the timer of a pending digit | 5 | -1 | 0 | 0 | 0 | 0 | -1 |
+| A crash or a hang of the SwiftUI picker on macOS | 6 | -2 | 1 | 1 | 0 | 0 | -2 |
+
+### Final totals
+
+The totals include the corrections of the third pass. «Items that state the Mac» is the second
+pass, the third pass, the GitHub count by body and the Reddit archive. The table is sorted by the
+total, then by the items that state the Mac.
+
+| # | Capability | Items that state the Mac | SwiftUI questions with the same gap | Total | Score and views of the SwiftUI questions |
+| ---: | :--- | ---: | ---: | ---: | :--- |
+| 1 | C. Bezel, border, background, colors and font | 19 | 20 | 39 | score 72, 69.9k views |
+| 2 | B. Display format of the field | 20 | 15 | 35 | score 41, 46.2k views |
+| 3 | The action or a change notification | 16 | 6 | 22 | score 25, 25.0k views |
+| 4 | D. The selected segment, first responder and focus | 17 | 1 | 18 | score 5, 0.8k views |
+| 5 | The time zone confuses | 13 | 5 | 18 | score 15, 8.2k views |
+| 6 | R. A field that opens a calendar in a popover | 16 | 0 | 16 | none |
+| 7 | A. Empty, nil or optional date | 9 | 7 | 16 | score 36, 23.7k views |
+| 8 | Another look, or a wish for another calendar control | 12 | 2 | 14 | score 2, 2.9k views |
+| 9 | A duration or time interval field | 8 | 5 | 13 | score 24, 11.1k views |
+| 10 | The picker inside a table, a menu or a collection view | 11 | 1 | 12 | score 2, 1.3k views |
+| 11 | «Today»: a default of now, a key or a button for today | 10 | 1 | 11 | score 0, 1.9k views |
+| 12 | K. Range selection | 9 | 2 | 11 | score 3, 1.6k views |
+| 13 | Cocoa bindings and key-value observing | 9 | 0 | 9 | none |
+| 14 | S. Localization, calendars, first weekday | 5 | 4 | 9 | score 13, 12.0k views |
+| 15 | L. Unavailable or disabled dates | 3 | 6 | 9 | score 13, 6.2k views |
+| 16 | `UIDatePicker` on Mac Catalyst | 7 | 0 | 7 | none |
+| 17 | J. Larger steps | 3 | 4 | 7 | score 23, 14.7k views |
+| 18 | F. Size of the graphical calendar | 6 | 0 | 6 | none |
+| 19 | Q. Accessibility and VoiceOver | 5 | 0 | 5 | none |
+| 20 | A crash or a hang of the SwiftUI picker on macOS | 4 | 0 | 4 | none |
+| 21 | I. Typing and the timer of a pending digit | 4 | 0 | 4 | none |
+| 22 | E. Seconds in SwiftUI's picker | 2 | 2 | 4 | score 10, 5.8k views |
+| 23 | N. Marks or colors on days | 3 | 0 | 3 | none |
+| 24 | P. Clock face and time entry | 3 | 0 | 3 | none |
+| 25 | The stepper wraps a part and does not carry to the next one | 3 | 0 | 3 | none |
+| 26 | M. Several dates | 3 | 0 | 3 | none |
+| 27 | O. Month and year jump | 2 | 0 | 2 | none |
+| 28 | H. Copy, paste, cut and a context menu | 2 | 0 | 2 | none |
+| 29 | G. Week numbers | 1 | 0 | 1 | none |
+
+### Kept items
+
+| Capability | Stack Overflow, SwiftUI on any platform | GitHub | Reddit |
+| :--- | :--- | :--- | :--- |
+| C. Bezel, border, background, colors and font | [60560184](https://stackoverflow.com/questions/60560184), [71254763](https://stackoverflow.com/questions/71254763), [63551291](https://stackoverflow.com/questions/63551291), [62163989](https://stackoverflow.com/questions/62163989), [63947810](https://stackoverflow.com/questions/63947810), [66887540](https://stackoverflow.com/questions/66887540), [64822637](https://stackoverflow.com/questions/64822637), [64261653](https://stackoverflow.com/questions/64261653), [74136371](https://stackoverflow.com/questions/74136371), [77967754](https://stackoverflow.com/questions/77967754), [67496298](https://stackoverflow.com/questions/67496298), [69351056](https://stackoverflow.com/questions/69351056), [76259696](https://stackoverflow.com/questions/76259696), [64421858](https://stackoverflow.com/questions/64421858), [73045736](https://stackoverflow.com/questions/73045736), [65921812](https://stackoverflow.com/questions/65921812), [79344359](https://stackoverflow.com/questions/79344359), [75210303](https://stackoverflow.com/questions/75210303), [79338067](https://stackoverflow.com/questions/79338067), [79176049](https://stackoverflow.com/questions/79176049) | [wxWidgets 16807](https://github.com/wxWidgets/wxWidgets/issues/16807), [maui 20904](https://github.com/dotnet/maui/issues/20904), [Lantern 18](https://github.com/SongKyuSeob/Lantern/issues/18) | None |
+| B. Display format of the field | [59051670](https://stackoverflow.com/questions/59051670), [64093723](https://stackoverflow.com/questions/64093723), [59055920](https://stackoverflow.com/questions/59055920), [72979497](https://stackoverflow.com/questions/72979497), [70600023](https://stackoverflow.com/questions/70600023), [63795080](https://stackoverflow.com/questions/63795080), [76394276](https://stackoverflow.com/questions/76394276), [62271628](https://stackoverflow.com/questions/62271628), [62566309](https://stackoverflow.com/questions/62566309), [60044686](https://stackoverflow.com/questions/60044686), [78257806](https://stackoverflow.com/questions/78257806), [78125331](https://stackoverflow.com/questions/78125331), [74439507](https://stackoverflow.com/questions/74439507), [78153014](https://stackoverflow.com/questions/78153014), [77892689](https://stackoverflow.com/questions/77892689) | [maui 29099](https://github.com/dotnet/maui/issues/29099), [maui 8495](https://github.com/dotnet/maui/issues/8495), [TaskTick 39](https://github.com/lifedever/TaskTick/issues/39) | None |
+| The action or a change notification | [58603932](https://stackoverflow.com/questions/58603932), [64206370](https://stackoverflow.com/questions/64206370), [71105448](https://stackoverflow.com/questions/71105448), [68764470](https://stackoverflow.com/questions/68764470), [61052568](https://stackoverflow.com/questions/61052568), [62380203](https://stackoverflow.com/questions/62380203) | [ExpandingDatePicker 4](https://github.com/fpotter/ExpandingDatePicker/issues/4), [Xamarin.Forms 1819](https://github.com/xamarin/Xamarin.Forms/issues/1819) | None |
+| D. The selected segment, first responder and focus | [75751269](https://stackoverflow.com/questions/75751269) | [cappuccino 2263](https://github.com/cappuccino/cappuccino/issues/2263), [Xamarin.Forms 1819](https://github.com/xamarin/Xamarin.Forms/issues/1819), [FlymeUXDSketchHelper 30](https://github.com/PBBB/FlymeUXDSketchHelper/issues/30) | None |
+| The time zone confuses | [59819797](https://stackoverflow.com/questions/59819797), [75289563](https://stackoverflow.com/questions/75289563), [65647206](https://stackoverflow.com/questions/65647206), [78093599](https://stackoverflow.com/questions/78093599), [69275895](https://stackoverflow.com/questions/69275895) | [MvvmCross 924](https://github.com/MvvmCross/MvvmCross/issues/924), [Kshift 280](https://github.com/wyz541/Kshift/issues/280) | None |
+| R. A field that opens a calendar in a popover | None | [ExpandingDatePicker 2](https://github.com/fpotter/ExpandingDatePicker/issues/2) | None |
+| A. Empty, nil or optional date | [59272801](https://stackoverflow.com/questions/59272801), [66696263](https://stackoverflow.com/questions/66696263), [59169251](https://stackoverflow.com/questions/59169251), [69032515](https://stackoverflow.com/questions/69032515), [61994800](https://stackoverflow.com/questions/61994800), [62229659](https://stackoverflow.com/questions/62229659), [76719372](https://stackoverflow.com/questions/76719372) | [maui 32266](https://github.com/dotnet/maui/issues/32266), [Zintl 109](https://github.com/candygraphics/Zintl/issues/109), [master-todo 44](https://github.com/amierlorenz/master-todo/issues/44) | None |
+| Another look, or a wish for another calendar control | [67480453](https://stackoverflow.com/questions/67480453), [61464457](https://stackoverflow.com/questions/61464457) | [Stacksmith 64](https://github.com/uliwitness/Stacksmith/issues/64), [FSCalendar 1254](https://github.com/WenchaoD/FSCalendar/issues/1254), [present 1](https://github.com/terriann/present/issues/1), [master-todo 44](https://github.com/amierlorenz/master-todo/issues/44) | None |
+| A duration or time interval field | [58574463](https://stackoverflow.com/questions/58574463), [66601955](https://stackoverflow.com/questions/66601955), [60960160](https://stackoverflow.com/questions/60960160), [68470746](https://stackoverflow.com/questions/68470746), [71832561](https://stackoverflow.com/questions/71832561) | [cupertino_ui_alt 8](https://github.com/AdamMusa/cupertino_ui_alt/issues/8) | None |
+| The picker inside a table, a menu or a collection view | [64141521](https://stackoverflow.com/questions/64141521) | [fluentui-apple 930](https://github.com/microsoft/fluentui-apple/issues/930) | None |
+| «Today»: a default of now, a key or a button for today | [73986795](https://stackoverflow.com/questions/73986795) | [present 1](https://github.com/terriann/present/issues/1), [master-todo 44](https://github.com/amierlorenz/master-todo/issues/44) | None |
+| K. Range selection | [77784068](https://stackoverflow.com/questions/77784068), [78066537](https://stackoverflow.com/questions/78066537) | [DateRangePicker 19](https://github.com/Timing-GmbH/DateRangePicker/issues/19) | None |
+| S. Localization, calendars, first weekday | [58610557](https://stackoverflow.com/questions/58610557), [66301334](https://stackoverflow.com/questions/66301334), [65447127](https://stackoverflow.com/questions/65447127), [79713104](https://stackoverflow.com/questions/79713104) | [maui 15744](https://github.com/dotnet/maui/issues/15744), [maui 30090](https://github.com/dotnet/maui/issues/30090) | None |
+| L. Unavailable or disabled dates | [63040285](https://stackoverflow.com/questions/63040285), [67426206](https://stackoverflow.com/questions/67426206), [72073423](https://stackoverflow.com/questions/72073423), [66285872](https://stackoverflow.com/questions/66285872), [72944383](https://stackoverflow.com/questions/72944383), [78229378](https://stackoverflow.com/questions/78229378) | [mac-ibm-notifications 228](https://github.com/IBM/mac-ibm-notifications/issues/228) | None |
+| `UIDatePicker` on Mac Catalyst | None | [maui 16224](https://github.com/dotnet/maui/issues/16224), [maui 34848](https://github.com/dotnet/maui/issues/34848), [finanzuebersicht 239](https://github.com/Thomas-Menzl-Softwareentwicklung/finanzuebersicht/issues/239) | None |
+| J. Larger steps | [60376694](https://stackoverflow.com/questions/60376694), [58976654](https://stackoverflow.com/questions/58976654), [71208959](https://stackoverflow.com/questions/71208959), [74118487](https://stackoverflow.com/questions/74118487) | None | None |
+| F. Size of the graphical calendar | None | [present 1](https://github.com/terriann/present/issues/1), [cupertino_ui_alt 120](https://github.com/AdamMusa/cupertino_ui_alt/issues/120) | None |
+| Q. Accessibility and VoiceOver | None | [fluentui-apple 930](https://github.com/microsoft/fluentui-apple/issues/930), [Kshift 280](https://github.com/wyz541/Kshift/issues/280) | None |
+| A crash or a hang of the SwiftUI picker on macOS | None | [cc-bar 17](https://github.com/nanvon/cc-bar/issues/17) | None |
+| E. Seconds in SwiftUI's picker | [66601955](https://stackoverflow.com/questions/66601955), [60960160](https://stackoverflow.com/questions/60960160) | None | None |
+| M. Several dates | None | [waterui 3941](https://github.com/water-rs/waterui/issues/3941) | None |
+| H. Copy, paste, cut and a context menu | None | [healthtracker 52](https://github.com/deviantintegral/healthtracker/issues/52) | None |
+
+The second pass gave no list of its 18 GitHub items, so this pass counted the GitHub column again
+from the bodies. Row P keeps its one item, which this pass did not find again. An item of the
+Radar and Feedback column that the searches returned again is not counted twice.
+
+### What the totals say about the open items
+
+| Item | Second pass | Final, stating the Mac | Final, with the SwiftUI questions | Suggestion |
+| :--- | ---: | ---: | ---: | :--- |
+| D. The selected segment and focus, by code | 15 | 17 | 18 | Before the first release. Third by items that state the Mac. |
+| E. Seconds in the SwiftUI form | 2 | 2 | 4 | Before the first release. Small, and parity with AppKit. The two new questions have score 10 and 5.8k views. |
+| F. The graphical style follows the control size | 4 | 6 | 6 | Before the first release. One Mac app replaced the native picker for its 20-point cells. One issue measures 138.5 by 148 points at all four control sizes. |
+| G. A column of week numbers | 1 | 1 | 1 | Only on request. No new item in any source. |
+| I. A slower typing timer, or none | 5 | 4 | 4 | After the first release. The third pass removed one item. This pass found none. |
+| J. A larger step | 3 | 3 | 7 | Only on request for Shift, which still has 1 item. The 4 new questions ask for a minute interval, which is built. |
+| A duration field | 7 | 8 | 13 | Keep the countdown as built. Seconds in it come after the first release, if the owner names the exception. 2 of the 5 new questions ask for seconds. |
+| A «Today» control | 8 | 10 | 11 | After the first release, off by default. Two Mac apps drew their own «Today» button or quick choices. Half of the older items only ask how to start on today. |
+
+### Still not read
+
+The Reddit archive stopped answering after 21 of 70 requests. Its answer was HTTP 429 with the
+text «This website does not provide free scraping resources for agents». This pass then stopped
+and sent no more requests. The 21 answers cover every `NSDatePicker` query and 7 of the 14
+requests for «DatePicker macOS». These were not read:
+
+- `https://www.reddit.com/r/swift/comments/8f7e45/building_my_first_macos_app/`: the question
+  behind a reply of 2018, «You will have to do it yourself by subclassing `NSDatePicker`».
+  The archive gave the reply and not the question.
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%20macOS%22&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%20macOS%22&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%20macOS%22&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%20macOS%22&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%20macOS%22&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%20macOS%22&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%20macOS%22&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22date%20picker%22%20Mac%20app&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/submission/?q=datePickerStyle&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/comment/?q=datePickerStyle&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=swift`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=SwiftUI`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=macosprogramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=iOSProgramming`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=MacOS`
+- `https://api.pullpush.io/reddit/search/submission/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=apple`
+- `https://api.pullpush.io/reddit/search/comment/?q=%22DatePicker%22%20SwiftUI%20mac&size=100&subreddit=apple`
+
+The Apple forum threads are the subject of the third pass, and this pass did not open them.
+The other links that no pass could read are in the «Not verified» section and in the method
+table of the second pass.
+
+Limits of this pass:
+
+- One reader sorted every item, once, from the title and the first 330 characters of the body.
+- The second pass gave no list of the questions it counted. A question kept here can be in its
+  count too, if its text names the Mac in passing. Four kept questions are in doubt.
+- GitHub's search gives 80 issues for `NSDatePicker`. The 228 results of the second pass included pull requests.
