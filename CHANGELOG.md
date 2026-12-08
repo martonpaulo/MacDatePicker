@@ -52,6 +52,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Changed
 
+- The two library targets optimize a release build for size, not speed: an app that links the package gains 62,560 bytes less, and no measured operation gets slower beyond the run-to-run spread ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - An app that links the package gains 755,536 bytes, 16,464 fewer, with every capability and public API kept: the SwiftUI picker's value is one reference, and its designated initializer is no longer copied into each public initializer. `make size-report` prints the segments and sections of the sample app beside its growth ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - The clock of the graphical style takes the first letter of the locale's AM or PM symbol, capital or not, and sets that half of the day, as the field does and as the iOS time control takes `a` and `p`. The letter of the half already set changes nothing and sends no action ([#92](https://github.com/martonpaulo/MacDatePicker/issues/92)).
 - The month and year jump opens as two pop-up buttons, the month and the year of the title, each a flat list that opens with the checked item over its part, as HIG › Pop-up buttons asks and `NSPopUpButton` opens. Before, one menu opened under the title with the years in a submenu, and assistive technology read it as one pop-up button ([#86](https://github.com/martonpaulo/MacDatePicker/issues/86)).
