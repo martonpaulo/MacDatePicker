@@ -20,6 +20,17 @@ done < <(cat Sources/MacDatePickerKit/*.swift | grep -oE '^import [A-Za-z]+' | s
 if grep -qF '.package(' Package.swift; then fail "Package.swift declares a package dependency; the product has none"; fi
 if grep -qF 'resources:' Package.swift; then fail "Package.swift bundles resources; the product ships no asset of its own"; fi
 
+# .spi.yml: the Swift Package Index builds the documentation of targets that Package.swift
+# declares, and the control's targets exist only on a Mac, so the build runs on macOS with SwiftPM
+# (#26).
+doc_targets=$(sed -n 's/^ *- *documentation_targets: *\[\(.*\)\] *$/\1/p' .spi.yml | tr -d ' ' | tr ',' '\n')
+[[ -n $doc_targets ]] || fail ".spi.yml names no documentation_targets"
+while IFS= read -r target; do
+  [[ -z $target ]] && continue
+  grep -qF "name: \"$target\"" Package.swift || fail ".spi.yml documents $target, which Package.swift does not declare"
+done <<< "$doc_targets"
+grep -qE '^ +platform: macos-spm$' .spi.yml || fail ".spi.yml must build the documentation with platform: macos-spm"
+
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 
