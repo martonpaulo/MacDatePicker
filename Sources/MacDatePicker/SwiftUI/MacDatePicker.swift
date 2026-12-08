@@ -58,6 +58,10 @@ nonisolated public struct MacDatePicker<Label: View>: View {
     }
 
     /// - Parameter range: The allowed dates, or `nil` for no limit.
+    ///
+    /// Every public initializer calls it, so it stays one function: inlined, it was copied into
+    /// each of them, about 10 KB of an app (#122).
+    @inline(never)
     init(
         _ value: MacDatePickerValue, in range: (any MacDatePickerRange)? = nil, components: Components = .date,
         label: Label
