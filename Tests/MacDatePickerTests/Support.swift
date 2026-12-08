@@ -76,6 +76,24 @@ enum Offscreen {
         return window
     }
 
+    /// Orders a window in, as an app's click needs, where no person sees it: transparent and
+    /// beyond every screen's frame. A test never orders a window onto a screen (#84). The window
+    /// turns borderless, as AppKit moves a titled window back onto a screen when it orders it in.
+    static func orderInvisibly(_ window: NSWindow) {
+        let screens = NSScreen.screens.reduce(CGRect.zero) { $0.union($1.frame) }
+        window.styleMask = [.borderless]
+        window.alphaValue = 0
+        window.setFrameOrigin(CGPoint(x: screens.maxX + 10_000, y: screens.maxY + 10_000))
+        window.orderFrontRegardless()
+    }
+
+    /// Whether a person can see no part of the window: out, or transparent and off every screen.
+    static func isInvisible(_ window: NSWindow) -> Bool {
+        !window.isVisible
+            || window.alphaValue == 0
+                && NSScreen.screens.allSatisfy { !$0.frame.intersects(window.frame) }
+    }
+
     /// A view drawn with one pixel for each point, whatever the scale of the Mac's screen, so a
     /// test reads a point of the view as the same pixel on a Retina screen and on a CI runner.
     static func picture(of view: NSView) throws -> NSBitmapImageRep {
