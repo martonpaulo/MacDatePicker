@@ -276,6 +276,17 @@ public final class MacDatePickerControl: NSControl {
         overlay.monthView?.reloadMarks(for: dates)
     }
 
+    /// Whether a click on the month title opens a menu to jump to a month and year inside
+    /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. Off
+    /// by default. The title then shows the symbol of a pop-up button.
+    ///
+    /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
+    /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
+    public var allowsMonthYearJump: Bool {
+        get { graphical.monthView.model.jumps }
+        set { graphical.monthView.model.jumps = newValue }
+    }
+
     private func applyDayRules() {
         let rules = MonthView.DayRules(canSelect: canSelectDate, mark: dayMark)
         graphical.monthView.dayRules = rules

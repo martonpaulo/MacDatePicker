@@ -30,12 +30,15 @@ extension MonthView {
     }
 
     private func drawTitle() {
-        let font = PickerStyle.Font.title
-        let leading = MonthMetrics.padding + MonthMetrics.titleInset
-        let x = isRightToLeft ? bounds.maxX - leading - width(of: grid.title, font: font) : leading
+        let rect = titleRect
         draw(
-            grid.title, font: font, color: PickerStyle.Color.text, startingAt: x,
-            centerY: MonthMetrics.padding + MonthMetrics.headerHeight / 2)
+            grid.title, font: PickerStyle.Font.title, color: PickerStyle.Color.text, startingAt: rect.minX,
+            centerY: rect.midY)
+        guard model.jumps else { return }
+        let offset = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth / 2
+        draw(
+            symbol: MonthMetrics.jumpSymbol, color: PickerStyle.Color.secondaryText,
+            centeredAt: CGPoint(x: isRightToLeft ? rect.minX - offset : rect.maxX + offset, y: rect.midY))
     }
 
     /// The arrows and the dot are system symbols, so their weight and size follow the system.

@@ -26,6 +26,11 @@ enum MonthMetrics {
     /// How far the day numbers move up to make room, only while the app gives marks.
     static let markedNumberLift = PickerPrimitive.Points.pt3
 
+    /// Between the title and the symbol that says it opens the month and year menu.
+    static let jumpSymbolGap = PickerStyle.Spacing.rowGap
+    static let jumpSymbolWidth = PickerPrimitive.Points.pt10
+    static let jumpSymbol = "chevron.up.chevron.down"
+
     static let weeks = MonthGrid.dayCount / MonthGrid.daysPerWeek
 
     static let size = CGSize(

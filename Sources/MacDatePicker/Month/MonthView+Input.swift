@@ -8,7 +8,9 @@ extension MonthView {
         guard isEnabled else { return }
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
-        if let control = navigationControl(at: point) {
+        if model.jumps, jumpRect.contains(point) {
+            openJumpMenu()
+        } else if let control = navigationControl(at: point) {
             navigate(control)
         } else if let index = dayIndex(at: point) {
             press(dayAt: index, extending: event.modifierFlags.contains(.shift))

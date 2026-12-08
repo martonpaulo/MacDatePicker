@@ -64,7 +64,8 @@ problem, or a custom calendar that loses the native control's behaviour.
   selection and decoration types, SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
   With no extension set, the control behaves as the native macOS one, so a plain replacement
   changes nothing. Each extension is an added parameter with a default, never a changed native one.
-  - Jump to a month and year from the month title, and a true year-and-month mode.
+  - Jump to a month and year from the month title, and a true year-and-month mode. Built:
+    `allowsMonthYearJump`, a menu on the title; the mode is the native `.yearMonth` element set.
   - An optional date: no date selected, and a way to clear it. Built: the `optionalDate` kind of
     `selectionKind`, with `selectedDate` and `clearsSelectedDateOnSecondClick`.
   - Unavailable days: single days that cannot be selected, shown dimmed. Built: `canSelectDate`.

@@ -51,7 +51,14 @@ extension MonthView {
             element.setAccessibilitySelected(day.rangePosition != nil)
             return element
         }
-        setAccessibilityChildren(navigation + days)
+        var children = navigation + days
+        if model.jumps {
+            // After the days, so a day keeps its place in the list.
+            let title = button(label: grid.title, rect: jumpRect) { [weak self] in self?.openJumpMenu() }
+            title.setAccessibilityRole(.popUpButton)
+            children.append(title)
+        }
+        setAccessibilityChildren(children)
     }
 
     private func button(label: String, rect: CGRect, press: @escaping @MainActor () -> Void) -> MonthAccessibilityButton

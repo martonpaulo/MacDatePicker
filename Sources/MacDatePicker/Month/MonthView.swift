@@ -15,6 +15,8 @@ final class MonthView: PickerPartView {
         /// The selection kinds of the iOS calendar. With several days or a week, `selection` is
         /// the day the keys move from, and the days drawn as selected come from here.
         var extras = SelectionExtension()
+        /// Whether a press on the title opens the menu of months and years: an extension.
+        var jumps = false
     }
 
     var model: Model {
