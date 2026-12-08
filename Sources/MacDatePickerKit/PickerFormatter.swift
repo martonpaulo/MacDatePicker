@@ -28,7 +28,7 @@ extension DateFormatter {
         }
     }
 
-    private static let twelveHourSymbols: Set<Character> = ["h", "K"]
+    private static let twelveHourSymbols = "hK"
 }
 
 /// One run of a date format pattern: a field symbol such as `yyyy`, or literal text.

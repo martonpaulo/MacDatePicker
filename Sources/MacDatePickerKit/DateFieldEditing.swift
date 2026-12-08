@@ -136,7 +136,7 @@ package struct DateFieldEditing: Equatable, Sendable {
         nextSegmentCharacters.contains(character)
     }
 
-    private static let nextSegmentCharacters: Set<Character> = ["/", "-", ".", ",", ":", " "]
+    private static let nextSegmentCharacters = "/-.,: "
 
     /// The date after a letter is typed anywhere in a field with an AM/PM segment: the first
     /// letter of the locale's AM or PM symbol sets that half of the day, capital or not. Any

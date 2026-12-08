@@ -50,7 +50,7 @@ package struct DateFieldFormat: Hashable, Sendable {
     package static let native = Self()
 
     /// The symbols a leading zero applies to, when they are written in digits.
-    private static let zeroPadded: Set<Character> = ["d", "M", "L", "h", "H", "k", "K"]
+    private static let zeroPadded = "dMLhHkK"
     private static let paddedLength = 2
 
     /// A symbol of the locale's pattern with the leading zero chosen: `d` or `dd`. A month's name
