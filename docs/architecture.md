@@ -31,9 +31,13 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **A rule that needs no view lives in `MacDatePickerKit`.** The control target draws and wires, and
   decides nothing about dates. Guard: `scripts/validate.sh` fails when the rules target imports
   anything but Foundation.
-- **The control's targets exist only on a Mac.** `Package.swift` declares them inside
-  `#if os(macOS)`, so a Linux build sees the rules alone. Guard: the `rules` job of
-  `.github/workflows/validate.yml`.
+- **The control's product and targets exist only on a Mac, or when the Swift Package Index reads
+  the manifest.** `Package.swift` declares them under one condition: `os(macOS)`, or the
+  environment variable `SPI_PROCESSING` set. The index reads the manifest on Linux with that
+  variable, so its page lists the `MacDatePicker` product; any other Linux build sees the rules
+  alone ([#29](https://github.com/martonpaulo/MacDatePicker/issues/29)). Guard: the `rules` job of
+  `.github/workflows/validate.yml`, which builds the rules alone and reads the manifest both
+  ways.
 - **The rules target keeps the nonisolated default, and the control target defaults to the main
   actor** (`.defaultIsolation(MainActor.self)`). Guard: the compiler.
 - **No literal value outside the token layer.** `Sources/MacDatePicker/Tokens` has three levels:
