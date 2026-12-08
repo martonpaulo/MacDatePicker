@@ -42,8 +42,8 @@ public final class MacDatePickerControl: NSControl {
         didSet { applyAppearance() }
     }
 
-    /// The colour of the text of the text styles.
-    public var textColor: NSColor = PickerStyle.Color.controlText {
+    /// The colour of the text of the text styles. The `textColor` binding sets it.
+    @objc public var textColor: NSColor = PickerStyle.Color.controlText {
         didSet { applyAppearance() }
     }
 
@@ -59,6 +59,9 @@ public final class MacDatePickerControl: NSControl {
 
     /// Whether a text style shows the graphical calendar in a pop-up while a day, month or year
     /// segment is selected. Off by default, as natively.
+    ///
+    /// Escape, in the field or in the calendar, closes the pop-up, keeps the value and leaves
+    /// the keys with the field. The pop-up opens again when another segment is selected.
     public var presentsCalendarOverlay = false {
         didSet { updateOverlay() }
     }
@@ -115,7 +118,10 @@ public final class MacDatePickerControl: NSControl {
     /// The selected date, or the start of the selected range. A value outside `minDate` and
     /// `maxDate` moves to the nearest allowed date. With a `minuteInterval` it reads rounded down
     /// to the interval while `roundsToMinuteInterval` is on.
-    public var dateValue: Date {
+    ///
+    /// It is key-value observing compliant, as natively: an observer is told once for each
+    /// change of the value, by code or by the person.
+    @objc public dynamic var dateValue: Date {
         get {
             guard interval != .standard else { return selection.dateValue }
             return interval.rounding(
@@ -125,23 +131,85 @@ public final class MacDatePickerControl: NSControl {
     }
 
     /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
-    public var timeInterval: TimeInterval {
+    /// Key-value observing compliant, as `dateValue`.
+    @objc public dynamic var timeInterval: TimeInterval {
         get { selection.timeInterval }
         set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
-    /// The earliest date the control allows. `nil` sets no limit.
-    public var minDate: Date? {
+    /// The earliest date the control allows. `nil` sets no limit. Key-value observing compliant,
+    /// and the `minValue` binding sets it.
+    @objc public dynamic var minDate: Date? {
         didSet { limitsChanged() }
     }
 
-    /// The latest date the control allows. `nil` sets no limit.
-    public var maxDate: Date? {
+    /// The latest date the control allows. `nil` sets no limit. Key-value observing compliant,
+    /// and the `maxValue` binding sets it.
+    @objc public dynamic var maxDate: Date? {
         didSet { limitsChanged() }
     }
 
     /// Checks each change, attempted by the person or set in code, as the native control's does.
     public weak var delegate: (any MacDatePickerDelegate)?
+
+    // MARK: Cocoa bindings
+
+    /// The value as an object, which the `value` binding reads and writes: the date, as natively.
+    /// A model's date reaches the control when it changes, and a change the person makes reaches
+    /// the model once, with the action. A value that is no date changes nothing, as natively,
+    /// so a model without a date needs the binding's null placeholder; in the `optionalDate`
+    /// kind it is `selectedDate`, and no value clears the date.
+    public override var objectValue: Any? {
+        get { selectedDate }
+        set {
+            if let date = newValue as? Date {
+                selectedDate = date
+            } else if extras.kind == .optionalDate {
+                selectedDate = nil
+            }
+        }
+    }
+
+    /// The bindings of `NSDatePicker`: those of every control, and `minValue`, `maxValue` and
+    /// `textColor`.
+    nonisolated public override var exposedBindings: [NSBindingName] {
+        let own: [NSBindingName] = [.minValue, .maxValue, .textColor]
+        let inherited = super.exposedBindings
+        return inherited + own.filter { !inherited.contains($0) }
+    }
+
+    /// The names the `minValue` and `maxValue` bindings set by key-value coding.
+    @objc private var minValue: Date? {
+        get { minDate }
+        set { minDate = newValue }
+    }
+
+    @objc private var maxValue: Date? {
+        get { maxDate }
+        set { maxDate = newValue }
+    }
+
+    /// The Objective-C names of the values whose observers the control tells itself.
+    private nonisolated static let dateValueKey = "dateValue"
+    private nonisolated static let timeIntervalKey = "timeInterval"
+    private nonisolated static let selectedElementKey = "selectedElement"
+
+    /// The control tells the observers of these values itself, once for each real change, so
+    /// that a change by the person and a change by code are told the same way.
+    nonisolated public override class func automaticallyNotifiesObservers(forKey key: String) -> Bool {
+        ![dateValueKey, timeIntervalKey, selectedElementKey].contains(key)
+            && super.automaticallyNotifiesObservers(forKey: key)
+    }
+
+    /// Stores the selection and tells the key-value observers of each value that changed.
+    private func setSelection(_ stored: SelectionRules.RangeSelection) {
+        var changed: [String] = []
+        if stored.dateValue != selection.dateValue { changed.append(Self.dateValueKey) }
+        if stored.timeInterval != selection.timeInterval { changed.append(Self.timeIntervalKey) }
+        changed.forEach(willChangeValue(forKey:))
+        selection = stored
+        changed.reversed().forEach(didChangeValue(forKey:))
+    }
 
     // MARK: Extensions from the iOS controls, each off by default
 
@@ -287,6 +355,55 @@ public final class MacDatePickerControl: NSControl {
         didSet { if fieldFormat != oldValue { applyModel() } }
     }
 
+    // MARK: Selected segment, an extension
+
+    /// The segment of the field that is selected: the one the keys, the stepper and typed digits
+    /// change. `nil` in the graphical style, which has no segments.
+    ///
+    /// Neither native control has it. A text style always has a selected segment, the first in
+    /// reading order until another is selected, and marks it only while the field has the
+    /// focus, as natively. So a form opens ready to type the day with `selectedElement = .day`
+    /// and `window.makeFirstResponder(control)`, in either order.
+    ///
+    /// Setting a segment the field does not show, or `nil`, changes nothing. An observer of the
+    /// key `selectedElement` is told once for each change, by code, by the person or because the
+    /// field no longer shows the segment; the observed value is the raw value as a number.
+    public var selectedElement: MacDatePickerElement? {
+        get { isGraphical ? nil : field.selectedPart.flatMap(MacDatePickerElement.init) }
+        set {
+            guard !isGraphical, let part = newValue?.part, field.segments.fields.contains(part) else { return }
+            isSelectingByCode = true
+            field.select(part)
+            isSelectingByCode = false
+        }
+    }
+
+    /// Called with the selected segment when the person selects another one, with the pointer,
+    /// the keys or assistive technology. A segment selected by code calls nothing.
+    public var selectedElementDidChange: (@MainActor (MacDatePickerElement) -> Void)?
+
+    private var isSelectingByCode = false
+    /// The selected segment as the observers were last told.
+    private var observedElement: MacDatePickerElement?
+
+    /// The selected segment for key-value coding and observing, under the key `selectedElement`,
+    /// as the raw value of the element.
+    @objc(selectedElement) var selectedElementValue: NSNumber? {
+        get { observedElement.map { NSNumber(value: $0.rawValue) } }
+        set { selectedElement = newValue.flatMap { MacDatePickerElement(rawValue: $0.intValue) } }
+    }
+
+    /// Tells the observers, and the app when the person made the change, that another segment
+    /// is selected.
+    private func noteSelectedElement(byPerson: Bool = false) {
+        let current = selectedElement
+        guard current != observedElement else { return }
+        willChangeValue(forKey: Self.selectedElementKey)
+        observedElement = current
+        didChangeValue(forKey: Self.selectedElementKey)
+        if byPerson, let current { selectedElementDidChange?(current) }
+    }
+
     private var extras = SelectionExtension()
     /// The present instant, which a field with no date starts from. A test sets it.
     var now: () -> Date = { .now }
@@ -393,7 +510,15 @@ public final class MacDatePickerControl: NSControl {
         }
         field.onChange = changeDate
         overlay.onSelect = changeDate
-        field.onSelectionChange = { [weak self] in self?.updateOverlay() }
+        field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
+        overlay.onCancel = { [weak self] in _ = self?.dismissOverlay() }
+        field.onSelectionChange = { [weak self] in
+            guard let self else { return }
+            // Another segment, a press or the focus coming back shows the overlay again.
+            isOverlayDismissed = false
+            updateOverlay()
+            noteSelectedElement(byPerson: !isSelectingByCode)
+        }
         stepper.onStep = { [weak self] step in self?.field.step(step) }
         overlay.onLeave = { [weak self] forward in self?.leaveOverlay(forward: forward) }
         applyModel()
@@ -493,7 +618,7 @@ public final class MacDatePickerControl: NSControl {
     private func store(dateValue: Date, timeInterval: TimeInterval) {
         let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
         guard stored != selection else { return applyModel() }
-        selection = stored
+        setSelection(stored)
         applyModel()
     }
 
@@ -502,7 +627,7 @@ public final class MacDatePickerControl: NSControl {
     /// - Parameter always: Whether a value of a selection kind changed, so the action is due.
     private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool = false) {
         let previous = selection
-        selection = validated(dateValue: date, timeInterval: timeInterval)
+        setSelection(validated(dateValue: date, timeInterval: timeInterval))
         applyModel()
         if always || selection != previous { sendAction(action, to: target) }
     }
@@ -530,6 +655,7 @@ public final class MacDatePickerControl: NSControl {
         let before = intrinsicContentSize
         if isGraphical { applyGraphicalModel() } else { applyFieldModel() }
         updateOverlay()
+        noteSelectedElement()
         if intrinsicContentSize != before { sizeChanged() }
     }
 
@@ -594,13 +720,27 @@ public final class MacDatePickerControl: NSControl {
     private func updateOverlay() {
         let dateParts: [DateFieldPart] = [.day, .month, .year, .weekday]
         let wanted =
-            presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused
+            presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused && !isOverlayDismissed
             && field.selectedPart.map(dateParts.contains) ?? false
         guard wanted else { return overlay.close() }
         // A field with no date marks no day and shows the month of the date it starts from.
         overlay.present(
             date: field.model.isEmpty ? field.model.date : dateValue, isEmpty: field.model.isEmpty, allowed: allowed,
             calendar: resolvedCalendar, locale: resolvedLocale, under: field)
+    }
+
+    /// Whether the person closed the overlay with Escape. It then stays closed while the same
+    /// segment is stepped or typed into.
+    private var isOverlayDismissed = false
+
+    /// Escape, in the field or in the overlay's month: the overlay closes, the value stays, and
+    /// the keys are the field's again. `false` when no overlay is open, so the key goes on.
+    private func dismissOverlay() -> Bool {
+        guard overlay.monthView != nil else { return false }
+        isOverlayDismissed = true
+        updateOverlay()
+        window?.makeKey()
+        return true
     }
 
     /// Tab in the overlay: the focus goes back to the field's window and moves on from the field.

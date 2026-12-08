@@ -23,6 +23,8 @@ final class CalendarOverlay {
     /// Called when Tab or Shift-Tab leaves the month: the overlay has closed, and the focus moves
     /// on in the field's window.
     var onLeave: ((_ forward: Bool) -> Void)?
+    /// Called for Escape in the month. The owner closes the overlay.
+    var onCancel: (() -> Void)?
 
     /// The date a day picked for a field with no date takes its time of day from, or `nil` while
     /// the field holds a date.
@@ -73,6 +75,7 @@ final class CalendarOverlay {
         month.onSelect = { [weak self, unowned month] days in
             self?.picked(days.lowerBound, calendar: month.model.calendar)
         }
+        month.onCancel = { [weak self] in self?.onCancel?() }
         month.onLeave = { [weak self] forward in
             self?.close()
             self?.onLeave?(forward)

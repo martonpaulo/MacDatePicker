@@ -20,6 +20,24 @@ enum MacDatePickerValue {
 
     /// Whether only the month can show the value, so the picker is graphical in every style.
     var needsMonth: Bool { kind == .multipleDates || kind == .weekOfYear }
+
+    /// The value as one date, which a style's configuration gives. A date that is absent reads
+    /// the present instant, and a week is its first day in the person's current calendar.
+    var date: Binding<Date> {
+        switch self {
+        case .date(let date): date
+        case .optionalDate(let date): Binding(get: { date.wrappedValue ?? .now }, set: { date.wrappedValue = $0 })
+        case .weekOfYear(let week):
+            Binding(
+                get: { Calendar.current.date(from: week.wrappedValue) ?? .now },
+                set: {
+                    week.wrappedValue = Calendar.current.dateComponents(
+                        [.era, .weekOfYear, .yearForWeekOfYear], from: $0)
+                })
+        // Several days are no date: `MacMultiDatePicker` has no style, so no style reads this.
+        case .dates: .constant(.now)
+        }
+    }
 }
 
 /// Hosts the AppKit control and keeps it and the binding equal.
@@ -102,7 +120,7 @@ struct MacDatePickerHost: NSViewRepresentable {
         _ control: MacDatePickerControl, value: MacDatePickerValue, minDate: Date?, maxDate: Date?,
         elements: NSDatePicker.ElementFlags, environment: EnvironmentValues
     ) {
-        let style = value.needsMonth ? .graphical : environment.macDatePickerStyle
+        let style = value.needsMonth ? .graphical : environment.macDatePickerLook
         if control.datePickerStyle != style.controlStyle { control.datePickerStyle = style.controlStyle }
         if control.presentsCalendarOverlay != style.presentsCalendarOverlay {
             control.presentsCalendarOverlay = style.presentsCalendarOverlay
