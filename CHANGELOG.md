@@ -41,3 +41,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 ### Fixed
 
 - The calendar overlay of an empty field marks no day and shows the month of today, and a day picked there takes today's time of day ([#13](https://github.com/martonpaulo/MacDatePicker/issues/13)).
+- A field taken out of its window while it has the focus no longer draws its selection, and closes its calendar overlay ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).

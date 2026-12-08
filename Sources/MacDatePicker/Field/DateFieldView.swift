@@ -304,6 +304,9 @@ final class DateFieldView: PickerPartView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        // AppKit gives the focus to the window when the focused view leaves it, and does not
+        // ask the view to resign.
+        if isFocused, window?.firstResponder !== self { _ = resignFirstResponder() }
         let center = NotificationCenter.default
         center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
         center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)

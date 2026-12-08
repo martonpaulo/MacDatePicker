@@ -91,43 +91,39 @@ enum Offscreen {
 /// A picture of a view on the window's background, written only when `MDP_SNAPSHOT_DIR` names a
 /// folder, for a person to look at.
 enum Snapshot {
-    private final class Backdrop: NSView {
-        override var isFlipped: Bool { true }
-
-        override func draw(_ dirtyRect: NSRect) {
-            NSColor.windowBackgroundColor.setFill()
-            bounds.fill()
-        }
-    }
-
     private static let margin: CGFloat = 12
     private static let scale = 3
 
+    private static func bitmap(of size: CGSize) -> NSBitmapImageRep? {
+        let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0)
+        bitmap?.size = size
+        return bitmap
+    }
+
+    /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
     static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
         guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
-        let parent = view.superview
-        let frame = view.frame
-        let backdrop = Backdrop(frame: view.bounds.insetBy(dx: -margin, dy: -margin).offsetBy(dx: margin, dy: margin))
-        backdrop.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        backdrop.addSubview(view)
-        view.setFrameOrigin(CGPoint(x: margin, y: margin))
-        backdrop.layoutSubtreeIfNeeded()
-        defer {
-            view.removeFromSuperview()
-            parent?.addSubview(view)
-            view.frame = frame
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let previous = view.appearance
+        view.appearance = appearance
+        defer { view.appearance = previous }
+        view.layoutSubtreeIfNeeded()
+        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
+        guard let page = bitmap(of: size), let context = NSGraphicsContext(bitmapImageRep: page) else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        appearance?.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            CGRect(origin: .zero, size: size).fill()
         }
-        let size = backdrop.bounds.size
-        guard
-            let bitmap = NSBitmapImageRep(
-                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
-                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                bytesPerRow: 0, bitsPerPixel: 0)
-        else { return }
-        bitmap.size = size
-        backdrop.cacheDisplay(in: backdrop.bounds, to: bitmap)
+        context.cgContext.translateBy(x: margin, y: margin)
+        view.displayIgnoringOpacity(view.bounds, in: context)
+        NSGraphicsContext.restoreGraphicsState()
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
-        try bitmap.representation(using: .png, properties: [:])?.write(to: url)
+        try page.representation(using: .png, properties: [:])?.write(to: url)
     }
 }
 
