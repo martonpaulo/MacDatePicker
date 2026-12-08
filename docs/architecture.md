@@ -73,8 +73,12 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
 - **Every `swift` sample of the README and the DocC catalog has a copy in
   `DocumentationExampleTests`**, so the compiler checks it. Guard: `scripts/doc_examples_check.py`
-  in `make validate`, with a count for the samples of `TimeZones.md`, which have no copy yet and
-  may only go down ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
+  in `make validate` ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
+- **The public surface changes only on purpose.** `docs/public-symbols.txt` lists each public and
+  open symbol of the module `MacDatePicker` with its declaration. Guard:
+  `scripts/public_symbols.py check`, run by `make docs` on the symbol graphs it writes; a change
+  that is meant writes the list again with `scripts/public_symbols.py write`
+  ([#54](https://github.com/martonpaulo/MacDatePicker/issues/54)).
 
 A change that would break one of these, or set a new one, stops and asks the owner first.
 
@@ -83,7 +87,7 @@ A change that would break one of these, or set a new one, stops and asks the own
 | Command | When |
 | :--- | :--- |
 | `make validate` | On every change: the invariants and the text checks, in seconds, with no compiler. |
-| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), `make validate`, then `make speed` and `make size`. |
+| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, the known warnings in the Swift sources may only go down, and the public symbols must match `docs/public-symbols.txt`), `make validate`, then `make speed` and `make size`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
