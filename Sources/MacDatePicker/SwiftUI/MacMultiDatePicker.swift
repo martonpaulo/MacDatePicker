@@ -1,0 +1,47 @@
+import SwiftUI
+
+/// A picker of several separate days, with the parameters of SwiftUI's `MultiDatePicker`, which
+/// macOS lacks.
+///
+/// It shows the month, where a click, or Space or Return on the focused day, adds a day or removes
+/// it. Each day is the era, year, month and day of the calendar in the environment. A range takes
+/// every form `MultiDatePicker` takes (`a..<b`, `a...` and `..<b`), and the closed forms too.
+public struct MacMultiDatePicker<Label: View>: View {
+    private let picker: MacDatePicker<Label>
+
+    public var body: some View { picker }
+
+    public init(selection: Binding<Set<DateComponents>>, @ViewBuilder label: () -> Label) {
+        picker = MacDatePicker(.dates(selection), label: label())
+    }
+
+    public init(
+        selection: Binding<Set<DateComponents>>, in bounds: some MacDatePickerRange, @ViewBuilder label: () -> Label
+    ) {
+        picker = MacDatePicker(.dates(selection), in: bounds, label: label())
+    }
+}
+
+extension MacMultiDatePicker where Label == Text {
+    public init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>) {
+        self.init(selection: selection) { Text(titleKey) }
+    }
+
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: some MacDatePickerRange
+    ) {
+        self.init(selection: selection, in: bounds) { Text(titleKey) }
+    }
+
+    @_disfavoredOverload
+    public init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>) {
+        self.init(selection: selection) { Text(title) }
+    }
+
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol, selection: Binding<Set<DateComponents>>, in bounds: some MacDatePickerRange
+    ) {
+        self.init(selection: selection, in: bounds) { Text(title) }
+    }
+}

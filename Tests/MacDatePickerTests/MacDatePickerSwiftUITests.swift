@@ -5,7 +5,7 @@ import Testing
 @testable import MacDatePicker
 
 @Suite struct MacDatePickerSwiftUITests {
-    private typealias Host = MacDatePicker<Text>.Representable
+    private typealias Host = MacDatePickerHost
 
     private static let noon = Date(timeIntervalSinceReferenceDate: 818_337_600)
 
@@ -23,8 +23,8 @@ import Testing
         environment.isEnabled = false
 
         Host.configure(
-            control, date: Self.noon, minDate: Self.noon.addingTimeInterval(60), maxDate: nil, components: .date,
-            environment: environment)
+            control, value: .date(.constant(Self.noon)), minDate: Self.noon.addingTimeInterval(60), maxDate: nil,
+            elements: Host.elements(for: .date), environment: environment)
 
         #expect(control.datePickerElements == .yearMonthDay)
         #expect(control.locale?.identifier == "pt_BR")
@@ -46,7 +46,8 @@ import Testing
         environment.macDatePickerStyle = style
 
         Host.configure(
-            control, date: Self.noon, minDate: nil, maxDate: nil, components: .date, environment: environment)
+            control, value: .date(.constant(Self.noon)), minDate: nil, maxDate: nil, elements: .yearMonthDay,
+            environment: environment)
 
         #expect(control.datePickerStyle == expected)
         #expect(control.presentsCalendarOverlay == overlay)
@@ -60,7 +61,7 @@ import Testing
     @Test func aChangeInTheControlWritesTheBinding() {
         var stored = Self.noon
         let binding = Binding(get: { stored }, set: { stored = $0 })
-        let coordinator = Host.Coordinator(selection: binding)
+        let coordinator = Host.Coordinator(value: .date(binding))
         let control = MacDatePickerControl(frame: .zero)
         control.dateValue = Self.noon.addingTimeInterval(3600)
 

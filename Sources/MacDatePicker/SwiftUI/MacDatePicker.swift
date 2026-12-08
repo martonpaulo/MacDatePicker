@@ -20,6 +20,20 @@ extension PartialRangeThrough<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
 }
 
+/// The ranges SwiftUI's `MultiDatePicker` takes end before their upper bound: the latest allowed
+/// date is the last instant before it.
+extension Range<Date>: MacDatePickerRange {
+    public var datePickerLimits: (earliest: Date?, latest: Date?) {
+        (lowerBound, (..<upperBound).datePickerLimits.latest)
+    }
+}
+
+extension PartialRangeUpTo<Date>: MacDatePickerRange {
+    public var datePickerLimits: (earliest: Date?, latest: Date?) {
+        (nil, Date(timeIntervalSinceReferenceDate: upperBound.timeIntervalSinceReferenceDate.nextDown))
+    }
+}
+
 /// A date and time picker with the parameters of SwiftUI's `DatePicker`.
 ///
 /// Replace `DatePicker` with `MacDatePicker` and keep the same arguments. The calendar, the locale,
@@ -28,28 +42,29 @@ public struct MacDatePicker<Label: View>: View {
     /// The parts of a date the picker shows. The same type `DatePicker` takes.
     public typealias Components = DatePickerComponents
 
-    private let selection: Binding<Date>
-    private let minDate: Date?
-    private let maxDate: Date?
-    private let components: Components
+    private let host: MacDatePickerHost
     private let label: Label
 
     public var body: some View {
         LabeledContent {
-            Representable(selection: selection, minDate: minDate, maxDate: maxDate, components: components)
+            host
         } label: {
             label
         }
     }
 
-    private init(
-        selection: Binding<Date>, minDate: Date?, maxDate: Date?, components: Components, label: Label
+    /// - Parameter range: The allowed dates, or `nil` for no limit.
+    init(
+        _ value: MacDatePickerValue, in range: (any MacDatePickerRange)? = nil,
+        elements: NSDatePicker.ElementFlags = .yearMonthDay, label: Label
     ) {
-        self.selection = selection
-        self.minDate = minDate
-        self.maxDate = maxDate
-        self.components = components
+        let limits = range?.datePickerLimits
+        host = MacDatePickerHost(value: value, minDate: limits?.earliest, maxDate: limits?.latest, elements: elements)
         self.label = label
+    }
+
+    private init(date: MacDatePickerValue, in range: (any MacDatePickerRange)?, components: Components, label: Label) {
+        self.init(date, in: range, elements: MacDatePickerHost.elements(for: components), label: label)
     }
 }
 
@@ -61,7 +76,7 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        self.init(selection: selection, minDate: nil, maxDate: nil, components: displayedComponents, label: label())
+        self.init(date: .date(selection), in: nil, components: displayedComponents, label: label())
     }
 
     public init(
@@ -70,10 +85,52 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        let limits = range.datePickerLimits
-        self.init(
-            selection: selection, minDate: limits.earliest, maxDate: limits.latest,
-            components: displayedComponents, label: label())
+        self.init(date: .date(selection), in: range, components: displayedComponents, label: label())
+    }
+}
+
+// MARK: The selections of the iOS controls, each an extension
+
+extension MacDatePicker {
+    /// A picker of a date that can be absent, as `UICalendarSelectionSingleDate`. It shows the
+    /// month in every style, because a field cannot show no date. `nil` selects no day;
+    /// `macDatePickerClearsOnSecondClick()` lets the person clear it.
+    public init(
+        selection: Binding<Date?>,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(date: .optionalDate(selection), in: nil, components: displayedComponents, label: label())
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates.
+    public init(
+        selection: Binding<Date?>,
+        in range: some MacDatePickerRange,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(date: .optionalDate(selection), in: range, components: displayedComponents, label: label())
+    }
+
+    /// A picker of a whole week, as `UICalendarSelectionWeekOfYear`. It shows the month in every
+    /// style. The binding holds the week of the year and the year for that week, and a year,
+    /// month and day name the week of that day.
+    public init(weekOfYear: Binding<DateComponents>, @ViewBuilder label: () -> Label) {
+        self.init(.weekOfYear(weekOfYear), label: label())
+    }
+
+    /// A picker of a whole week inside a range of dates.
+    public init(
+        weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange, @ViewBuilder label: () -> Label
+    ) {
+        self.init(.weekOfYear(weekOfYear), in: range, label: label())
+    }
+
+    /// A picker of a length of time in seconds, from 0 to 86,340, as `UIDatePicker`'s countdown:
+    /// a field of hours and minutes with a stepper, in every style.
+    public init(countDownDuration: Binding<TimeInterval>, @ViewBuilder label: () -> Label) {
+        self.init(.countDownDuration(countDownDuration), label: label())
     }
 }
 
@@ -108,5 +165,38 @@ extension MacDatePicker where Label == Text {
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    /// A picker of a date that can be absent, with a text label.
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date?>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, with a text label.
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    /// A picker of a whole week, with a text label.
+    public init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>) {
+        self.init(weekOfYear: weekOfYear) { Text(titleKey) }
+    }
+
+    /// A picker of a whole week inside a range of dates, with a text label.
+    public init(
+        _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
+    }
+
+    /// A picker of a length of time, with a text label.
+    public init(_ titleKey: LocalizedStringKey, countDownDuration: Binding<TimeInterval>) {
+        self.init(countDownDuration: countDownDuration) { Text(titleKey) }
     }
 }
