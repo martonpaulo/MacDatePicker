@@ -5,6 +5,7 @@ import Testing
 
 /// Escape in a field that shows the calendar overlay: it closes the overlay, keeps the value and
 /// leaves the keys with the field. Without an overlay the key is not the field's, as natively.
+/// Each key goes through `NSWindow.sendEvent`, as AppKit delivers a person's key (#51).
 @Suite struct OverlayEscapeTests {
     private typealias Harness = FieldHarness
 
@@ -21,7 +22,7 @@ import Testing
         let (harness, window, spy) = Self.compact()
         #expect(harness.control.overlay.monthView != nil)
 
-        harness.field.keyDown(with: try Keys.down(Keys.escapeKey))
+        window.sendEvent(try Keys.down(Keys.escapeKey))
 
         #expect(harness.control.overlay.monthView == nil)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17) && harness.receiver.actions == 0)
@@ -37,8 +38,11 @@ import Testing
     @Test func escapeInTheMonthOfTheOverlayClosesItAndReturnsToTheField() throws {
         let (harness, window, _) = Self.compact()
         let month = try #require(harness.control.overlay.monthView)
+        // The overlay's month in a window of its own, with the keys, as in the popover.
+        let overlayWindow = Offscreen.window(holding: month)
+        #expect(overlayWindow.makeFirstResponder(month))
 
-        month.cancelOperation(nil)
+        overlayWindow.sendEvent(try Keys.down(Keys.escapeKey))
 
         #expect(harness.control.overlay.monthView == nil)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17) && harness.receiver.actions == 0)
@@ -48,15 +52,41 @@ import Testing
     /// Without an overlay Escape is not the field's, as natively, so it still closes a sheet.
     @Test func escapeWithoutAnOverlayGoesToTheNextResponder() throws {
         let harness = Harness(.yearMonthDay)
-        let (_, spy) = Keys.inWindow(harness)
+        let (window, spy) = Keys.inWindow(harness)
 
-        harness.field.keyDown(with: try Keys.down(Keys.escapeKey))
+        window.sendEvent(try Keys.down(Keys.escapeKey))
         #expect(spy.keys == 1)
 
         // A second Escape, after the first closed the overlay, goes on too.
-        let (compact, _, compactSpy) = Self.compact()
-        compact.field.keyDown(with: try Keys.down(Keys.escapeKey))
-        compact.field.keyDown(with: try Keys.down(Keys.escapeKey))
+        let (compact, compactWindow, compactSpy) = Self.compact()
+        #expect(compact.control.overlay.monthView != nil)
+        compactWindow.sendEvent(try Keys.down(Keys.escapeKey))
+        compactWindow.sendEvent(try Keys.down(Keys.escapeKey))
         #expect(compactSpy.keys == 1)
+    }
+
+    /// The native overlay closes when the app is no longer active (#51).
+    @Test func theOverlayClosesWhenTheAppResignsActiveAndKeepsTheValue() {
+        let (harness, window, _) = Self.compact()
+        #expect(harness.control.overlay.monthView != nil)
+
+        NotificationCenter.default.post(name: NSApplication.didResignActiveNotification, object: NSApp)
+
+        #expect(harness.control.overlay.monthView == nil)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 17) && harness.receiver.actions == 0)
+        #expect(window.firstResponder === harness.field)
+        // Another segment shows it again.
+        harness.press(.right)
+        #expect(harness.control.overlay.monthView != nil)
+    }
+
+    /// The first click on a day of the overlay picks it, though the overlay's window is not the
+    /// key window yet; the month of the graphical style keeps AppKit's default (#51).
+    @Test func theFirstClickOnTheOverlayPicksADay() throws {
+        let (harness, _, _) = Self.compact()
+        let month = try #require(harness.control.overlay.monthView)
+
+        #expect(month.acceptsFirstMouse(for: nil))
+        #expect(!harness.control.graphical.monthView.acceptsFirstMouse(for: nil))
     }
 }

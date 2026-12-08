@@ -55,6 +55,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Fixed
 
+- The calendar overlay of a text style closes when the app is no longer active, as the native overlay does, and one click on a day of the overlay picks it, even before the overlay's window is the key window ([#51](https://github.com/martonpaulo/MacDatePicker/issues/51)).
 - The analogue clock of the graphical style shows the AM/PM word in every locale and under every system clock setting, as the native clock does: with a 24-hour clock it showed none, so a time on the twelve-hour face did not say which half of the day it was. A click on the word changes the half of the day. The field keeps the clock of the locale ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
 - In SwiftUI, each text style shows the calendar in a pop-up for a date part, as the `NSDatePicker` that SwiftUI makes for the native style: the automatic, field and stepper field styles too, not only the compact one. In AppKit, `presentsCalendarOverlay` stays off until the app turns it on ([#31](https://github.com/martonpaulo/MacDatePicker/issues/31)).
 - A 12-hour or 24-hour clock that the person's system setting forces now reaches the field and the clock in every locale an app gives the control, as natively. `fieldFormat.hourCycle` still wins ([#32](https://github.com/martonpaulo/MacDatePicker/issues/32)).

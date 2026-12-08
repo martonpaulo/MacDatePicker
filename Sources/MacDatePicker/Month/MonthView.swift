@@ -41,6 +41,13 @@ final class MonthView: PickerPartView {
         didSet { needsDisplay = true }
     }
 
+    /// Whether the first click in a window that is not the key window already picks a day. The
+    /// overlay's month takes it, so one click on a day picks it (#51); the graphical style keeps
+    /// AppKit's default.
+    var picksOnFirstClick = false
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { picksOnFirstClick }
+
     /// What the app says about single days: extensions from `UICalendarView`, all `nil` by default.
     struct DayRules {
         /// Called with the first instant of a day; `false` makes the day unavailable.
