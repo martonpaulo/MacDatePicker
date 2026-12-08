@@ -163,7 +163,7 @@ baseline or target number exists yet.
 | Size on disk | As small as it can be: no bundled image, font or other resource, no dependency, and at most 512 KiB of compiled code and data (166 KiB on 2026-12-08). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08; the budget is the agent's proposal | replaced |
 | Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
-| Audit before the first release | A whole-project audit at the high level, in every area, before the `0.1.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
+| Audit before the first release | A whole-project audit at the high level, in every area, before the `1.0.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
 | Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | `docs/parity/macos.json` for the native macOS members ([#2](https://github.com/martonpaulo/MacDatePicker/issues/2)); for the iOS members, the Built, Not built and Not adopted lists of [What it does](#what-it-does) ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps

@@ -25,44 +25,44 @@ Intro.
 
 - A new thing.
 
-## [0.2.0] - 2026-12-31
+## [1.1.0] - 2026-12-31
 
 ### Fixed
 
 - A fixed thing.
 
-## [0.1.0] - 2026-12-30
+## [1.0.0] - 2026-12-30
 
-[0.2.0]: https://example.com/compare/0.1.0...0.2.0
-[0.1.0]: https://example.com/releases/tag/0.1.0
+[1.1.0]: https://example.com/compare/1.0.0...1.1.0
+[1.0.0]: https://example.com/releases/tag/1.0.0
 """
 
 
 class VersionTests(unittest.TestCase):
     def test_a_semantic_version_is_read(self) -> None:
-        self.assertEqual(release.parse_version("0.1.0"), (0, 1, 0))
+        self.assertEqual(release.parse_version("1.0.0"), (1, 0, 0))
         self.assertEqual(release.parse_version("12.0.34"), (12, 0, 34))
 
     def test_a_prefix_a_leading_zero_and_a_suffix_are_refused(self) -> None:
-        for text in ("v0.1.0", "0.1", "0.01.0", "0.1.0-beta", "0.1.0\n", "", "1.2.3.4"):
+        for text in ("v1.0.0", "0.1", "0.01.0", "1.0.0-beta", "1.0.0\n", "", "1.2.3.4"):
             with self.subTest(text=text), self.assertRaises(release.ReleaseError):
                 release.parse_version(text)
 
     def test_a_version_must_be_greater_than_every_other_version_tag(self) -> None:
-        release.check_newer("0.1.0", [])
-        release.check_newer("0.10.0", ["0.9.0", "0.2.5", "not-a-version"])
+        release.check_newer("1.0.0", [])
+        release.check_newer("1.10.0", ["1.9.0", "1.2.5", "not-a-version"])
         with self.assertRaises(release.ReleaseError):
-            release.check_newer("0.2.0", ["0.10.0"])
+            release.check_newer("1.1.0", ["1.10.0"])
         with self.assertRaises(release.ReleaseError):
-            release.check_newer("0.2.0", ["0.2.0", "0.2.1"])
+            release.check_newer("1.1.0", ["1.1.0", "1.2.1"])
 
     def test_the_tag_of_the_version_itself_is_not_counted(self) -> None:
-        release.check_newer("0.2.0", ["0.1.0", "0.2.0"])
+        release.check_newer("1.1.0", ["1.0.0", "1.1.0"])
 
 
 class NotesTests(unittest.TestCase):
     def test_a_release_reads_the_section_of_its_version_without_the_links(self) -> None:
-        self.assertEqual(release.notes(CHANGELOG, "0.2.0", dry_run=False), "### Fixed\n\n- A fixed thing.\n")
+        self.assertEqual(release.notes(CHANGELOG, "1.1.0", dry_run=False), "### Fixed\n\n- A fixed thing.\n")
 
     def test_a_release_without_its_section_is_refused(self) -> None:
         with self.assertRaises(release.ReleaseError):
@@ -72,26 +72,26 @@ class NotesTests(unittest.TestCase):
         self.assertEqual(release.notes(CHANGELOG, "0.3.0", dry_run=True), "### Added\n\n- A new thing.\n")
 
     def test_a_dry_run_prefers_the_section_of_the_version(self) -> None:
-        self.assertEqual(release.notes(CHANGELOG, "0.2.0", dry_run=True), "### Fixed\n\n- A fixed thing.\n")
+        self.assertEqual(release.notes(CHANGELOG, "1.1.0", dry_run=True), "### Fixed\n\n- A fixed thing.\n")
 
     def test_an_empty_section_is_refused(self) -> None:
         with self.assertRaises(release.ReleaseError):
-            release.notes(CHANGELOG, "0.1.0", dry_run=False)
+            release.notes(CHANGELOG, "1.0.0", dry_run=False)
         with self.assertRaises(release.ReleaseError):
-            release.notes("## [Unreleased]\n", "0.1.0", dry_run=True)
+            release.notes("## [Unreleased]\n", "1.0.0", dry_run=True)
 
     def test_a_section_without_its_date_is_refused(self) -> None:
         with self.assertRaises(release.ReleaseError):
-            release.notes("## [0.1.0]\n\n- A thing.\n", "0.1.0", dry_run=False)
+            release.notes("## [1.0.0]\n\n- A thing.\n", "1.0.0", dry_run=False)
 
     def test_two_sections_of_one_version_are_refused(self) -> None:
-        twice = "## [0.1.0] - 2026-12-30\n\n- One.\n\n## [0.1.0] - 2026-12-31\n\n- Two.\n"
+        twice = "## [1.0.0] - 2026-12-30\n\n- One.\n\n## [1.0.0] - 2026-12-31\n\n- Two.\n"
         with self.assertRaises(release.ReleaseError):
-            release.notes(twice, "0.1.0", dry_run=False)
+            release.notes(twice, "1.0.0", dry_run=False)
 
     def test_the_changelog_of_the_repository_gives_notes_for_a_dry_run(self) -> None:
         changelog = (Path(__file__).resolve().parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertTrue(release.notes(changelog, "0.1.0", dry_run=True).strip())
+        self.assertTrue(release.notes(changelog, "1.0.0", dry_run=True).strip())
 
 
 class TagRehearsalTests(unittest.TestCase):
@@ -120,9 +120,9 @@ class TagRehearsalTests(unittest.TestCase):
         self.git(remote, "init", "-q", "-b", "main")
         self.git(remote, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "first")
         if annotated:
-            self.git(remote, "tag", "-a", "--no-sign", "-m", "0.1.0", "0.1.0")
+            self.git(remote, "tag", "-a", "--no-sign", "-m", "1.0.0", "1.0.0")
         else:
-            self.git(remote, "tag", "--no-sign", "0.1.0")
+            self.git(remote, "tag", "--no-sign", "1.0.0")
         self.git(folder, "clone", "-q", str(remote), str(clone))
         return clone
 
@@ -136,7 +136,7 @@ class TagRehearsalTests(unittest.TestCase):
 
     def test_an_annotated_tag_passes_and_gives_its_object(self) -> None:
         clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)
-        object_id = release.annotated_tag("0.1.0", cwd=clone)
+        object_id = release.annotated_tag("1.0.0", cwd=clone)
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=clone, capture_output=True, text=True).stdout
         self.assertRegex(object_id, r"^[0-9a-f]{40}$")
         self.assertNotEqual(object_id, commit.strip())
@@ -144,13 +144,13 @@ class TagRehearsalTests(unittest.TestCase):
     def test_a_lightweight_tag_left_by_the_checkout_is_fetched_again(self) -> None:
         clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)
         # What an older checkout left: a lightweight tag of the same name on the same commit.
-        self.git(clone, "tag", "-f", "--no-sign", "0.1.0", "HEAD")
-        self.assertEqual(len(release.annotated_tag("0.1.0", cwd=clone)), 40)
+        self.git(clone, "tag", "-f", "--no-sign", "1.0.0", "HEAD")
+        self.assertEqual(len(release.annotated_tag("1.0.0", cwd=clone)), 40)
 
     def test_a_lightweight_tag_on_the_remote_is_refused(self) -> None:
         clone = self.clone_of_a_remote_tagged(self.folder, annotated=False)
         with self.assertRaisesRegex(release.ReleaseError, "not an annotated"):
-            release.annotated_tag("0.1.0", cwd=clone)
+            release.annotated_tag("1.0.0", cwd=clone)
 
     def test_a_tag_the_remote_lacks_is_refused(self) -> None:
         clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)

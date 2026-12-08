@@ -80,12 +80,12 @@ In Xcode, choose File > Add Package Dependencies and enter
 ```swift
 .package(
     url: "https://github.com/martonpaulo/MacDatePicker",
-    from: "0.1.0"
+    from: "1.0.0"
 ),
 ```
 
 Then add the `MacDatePicker` product to your target. The package has no release yet, so until
-`0.1.0` exists, depend on the `main` branch.
+`1.0.0` exists, depend on the `main` branch.
 
 ---
 
