@@ -165,6 +165,7 @@ extension DateFieldView {
     func tell(_ value: FieldValue) {
         switch value {
         case .date(let date): onChange?(date)
+        case .duration(let seconds): onDurationChange?(seconds)
         }
     }
 

@@ -218,3 +218,56 @@ package struct DurationField: Equatable, Sendable {
         return segments
     }
 }
+
+// MARK: - The field view
+
+extension DurationField.Part {
+    /// The part as the field of the text styles names its segments.
+    package var field: DateFieldSegments.Field {
+        switch self {
+        case .hours: .hour
+        case .minutes: .minute
+        case .seconds: .second
+        }
+    }
+
+    /// The part a segment of the field edits, or `nil` for a segment a duration lacks.
+    package init?(_ field: DateFieldSegments.Field) {
+        guard let part = Self.allCases.first(where: { $0.field == field }) else { return nil }
+        self = part
+    }
+}
+
+extension DurationField {
+    /// The text as the runs the field of the text styles draws, so one view shows a date and a
+    /// duration.
+    package var fieldSegments: [DateFieldSegments.Segment] {
+        segments.map { DateFieldSegments.Segment(field: $0.part?.field, text: $0.text, symbol: nil) }
+    }
+
+    /// The field with the duration a pasted text names: hours, minutes and seconds as three runs
+    /// of digits, of this locale or Latin, whatever stands between them, kept inside the longest
+    /// duration. A text with another count of runs, or with 60 or more minutes or seconds, gives
+    /// `nil`.
+    package func pasting(_ text: String) -> Self? {
+        var runs: [Int] = []
+        var isInRun = false
+        for character in text {
+            guard let digit = character.wholeNumberValue, digit < DateFieldDigits.base else {
+                isInRun = false
+                continue
+            }
+            if isInRun {
+                runs[runs.count - 1] = runs[runs.count - 1] * DateFieldDigits.base + digit
+            } else {
+                runs.append(digit)
+            }
+            isInRun = true
+            // More digits than the longest hours have name no duration, and would overflow.
+            guard runs[runs.count - 1] <= Int(Self.largestLongest) else { return nil }
+        }
+        guard runs.count == Part.allCases.count, runs[1] < Self.secondsPerMinute, runs[2] < Self.secondsPerMinute
+        else { return nil }
+        return with(seconds: TimeInterval(runs[0] * Self.secondsPerHour + runs[1] * Self.secondsPerMinute + runs[2]))
+    }
+}

@@ -199,4 +199,27 @@ import Testing
         #expect(field.possibleTexts(of: .minutes).allSatisfy { $0.count == 2 })
         #expect(field.possibleTexts(of: .hours).allSatisfy { $0.count == 2 })
     }
+
+    // MARK: - The field view
+
+    @Test func thePartsAreTheHourMinuteAndSecondSegmentsOfTheField() {
+        let field = Self.field(1, 2, 3)
+
+        #expect(field.fieldSegments.map(\.field) == [.hour, nil, .minute, nil, .second])
+        #expect(field.fieldSegments.map(\.text) == field.segments.map(\.text))
+        #expect(DurationField.Part(.minute) == .minutes && DurationField.Part(.day) == nil)
+    }
+
+    @Test func aPastedTextOfThreeNumbersIsADuration() {
+        let field = Self.field(1, 2, 3, longest: 10 * Self.hour)
+
+        #expect(field.pasting("4:05:06").map(Self.parts) == [4, 5, 6])
+        #expect(field.pasting(" 4.05.06 ").map(Self.parts) == [4, 5, 6])
+        #expect(field.pasting("\u{664}:\u{660}\u{665}:\u{660}\u{666}").map(Self.parts) == [4, 5, 6])
+        // Past the longest duration it stops there.
+        #expect(field.pasting("12:00:00")?.duration == 10 * Self.hour)
+        for text in ["", "4:05", "1:2:3:4", "4:60:00", "4:00:75", "soon", "99999999999999999999:00:00"] {
+            #expect(field.pasting(text) == nil, "\(text)")
+        }
+    }
 }

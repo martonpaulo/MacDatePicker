@@ -14,9 +14,11 @@ extension MacDatePickerControl {
 
     public override func accessibilityRole() -> NSAccessibility.Role? { Self.dateTimeArea }
 
-    /// The date, as the native area gives it, or nothing while an optional date is absent.
+    /// The date, as the native area gives it, or nothing while an optional date is absent. In
+    /// the `duration` kind it is the seconds.
     public override func accessibilityValue() -> Any? {
-        selectionKind == .optionalDate ? selectedDate : dateValue
+        if selectionKind == .duration { return duration }
+        return selectionKind == .optionalDate ? selectedDate : dateValue
     }
 
     public override func isAccessibilityEnabled() -> Bool { isEnabled }

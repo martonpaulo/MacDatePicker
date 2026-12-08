@@ -4,17 +4,21 @@ import MacDatePickerKit
 /// The value a change in the field gives. The view tells its owner, which sets the model.
 enum FieldValue: Equatable {
     case date(Date)
+    /// A length of time in seconds.
+    case duration(TimeInterval)
 }
 
 /// The digits typed into the selected segment that are not final yet, as the rule of the field
 /// holds them.
 enum FieldEntry: Equatable {
     case date(DateFieldEditing.Entry)
+    case duration(DurationField.Entry)
 
     /// The segment the digits are typed into.
     var field: DateFieldPart {
         switch self {
         case .date(let entry): entry.field
+        case .duration(let entry): entry.part.field
         }
     }
 
@@ -22,6 +26,7 @@ enum FieldEntry: Equatable {
     var count: Int {
         switch self {
         case .date(let entry): entry.count
+        case .duration(let entry): entry.count
         }
     }
 }
@@ -86,4 +91,13 @@ struct FieldTyped {
 extension FieldSource {
     /// The editable segments in reading order.
     var parts: [DateFieldPart] { segments.compactMap(\.field) }
+
+    /// The name of a unit of time in words Foundation has: «1 day» without its number.
+    func name(of unit: NSCalendar.Unit, one: DateComponents, calendar: Calendar) -> String? {
+        let formatter = DateComponentsFormatter()
+        formatter.calendar = calendar
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = unit
+        return formatter.string(from: one)?.filter { !$0.isNumber }.trimmingCharacters(in: .whitespaces)
+    }
 }

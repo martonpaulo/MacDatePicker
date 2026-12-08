@@ -49,6 +49,11 @@ final class DateFieldView: PickerPartView {
         didSet { if model != oldValue { reload() } }
     }
 
+    /// The length of time the field shows in place of the date, or `nil` for the date.
+    var duration: DurationField? {
+        didSet { if duration != oldValue { reload() } }
+    }
+
     var look = Look() {
         didSet { if look != oldValue { needsDisplay = true } }
     }
@@ -67,6 +72,8 @@ final class DateFieldView: PickerPartView {
 
     /// Called with the date a key, a typed value or a step gives. The owner sets the model.
     var onChange: ((Date) -> Void)?
+    /// Called with the seconds a key, a typed value or a step gives a duration. The owner sets it.
+    var onDurationChange: ((TimeInterval) -> Void)?
     /// Called when the person clears the date. The owner sets the model.
     var onClear: (() -> Void)?
     /// Called for Escape. `false` when the owner has nothing to close: the key then goes to the
@@ -156,8 +163,12 @@ final class DateFieldView: PickerPartView {
     private func reload() {
         // A date set from outside ends the typing: the digits belonged to the date before.
         if entry != nil { endTyping() }
-        segments = Self.segments(for: model)
-        source = DateFieldSource(model: model, rule: segments)
+        if let duration {
+            source = DurationFieldSource(duration)
+        } else {
+            segments = Self.segments(for: model)
+            source = DateFieldSource(model: model, rule: segments)
+        }
         if currentShape != shape { measure() }
         needsDisplay = true
         accessibilityIsStale = true

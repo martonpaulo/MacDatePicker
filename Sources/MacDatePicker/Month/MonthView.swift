@@ -104,7 +104,7 @@ final class MonthView: PickerPartView {
     private static func grid(for model: Model, from cache: MonthGridCache) -> MonthGrid {
         var selection = model.selection
         switch model.extras.kind {
-        case .native: break
+        case .native, .duration: break
         // The date that was cleared stays in the model, so the next one takes its time of day.
         case .optionalDate: if model.extras.isEmpty { selection = nil }
         case .multipleDates: selection = nil

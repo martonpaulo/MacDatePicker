@@ -29,7 +29,7 @@ extension MonthView {
             return
         }
         switch model.extras.kind {
-        case .native: break
+        case .native, .duration: break
         case .multipleDates: return select(day.date...day.date, picking: pick)
         // A press inside the selected week or on the selected date changes nothing, as on iOS.
         case .weekOfYear, .optionalDate: if day.rangePosition != nil { return }

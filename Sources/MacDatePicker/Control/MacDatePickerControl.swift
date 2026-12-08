@@ -160,11 +160,14 @@ public final class MacDatePickerControl: NSControl {
     /// A model's date reaches the control when it changes, and a change the person makes reaches
     /// the model once, with the action. A value that is no date changes nothing, as natively,
     /// so a model without a date needs the binding's null placeholder; in the `optionalDate`
-    /// kind it is `selectedDate`, and no value clears the date.
+    /// kind it is `selectedDate`, and no value clears the date. In the `duration` kind it is
+    /// `duration`, as a number of seconds.
     public override var objectValue: Any? {
-        get { selectedDate }
+        get { extras.kind == .duration ? duration : selectedDate }
         set {
-            if let date = newValue as? Date {
+            if extras.kind == .duration {
+                if let seconds = newValue as? TimeInterval { duration = seconds }
+            } else if let date = newValue as? Date {
                 selectedDate = date
             } else if extras.kind == .optionalDate {
                 selectedDate = nil
@@ -195,11 +198,12 @@ public final class MacDatePickerControl: NSControl {
     private nonisolated static let dateValueKey = "dateValue"
     private nonisolated static let timeIntervalKey = "timeInterval"
     private nonisolated static let selectedElementKey = "selectedElement"
+    private nonisolated static let durationKey = "duration"
 
     /// The control tells the observers of these values itself, once for each real change, so
     /// that a change by the person and a change by code are told the same way.
     nonisolated public override class func automaticallyNotifiesObservers(forKey key: String) -> Bool {
-        ![dateValueKey, timeIntervalKey, selectedElementKey].contains(key)
+        ![dateValueKey, timeIntervalKey, selectedElementKey, durationKey].contains(key)
             && super.automaticallyNotifiesObservers(forKey: key)
     }
 
@@ -227,6 +231,7 @@ public final class MacDatePickerControl: NSControl {
             let wanted = MinuteInterval(newValue)
             guard wanted.minutes == newValue, wanted != interval else { return }
             interval = wanted
+            storeDuration(seconds)
             applyModel()
         }
     }
@@ -363,6 +368,57 @@ public final class MacDatePickerControl: NSControl {
         didSet { if fieldFormat != oldValue { applyModel() } }
     }
 
+    // MARK: Duration, an extension
+
+    /// The length of time of the `duration` kind, in seconds: what `selectionKind = .duration`
+    /// shows and edits as hours, minutes and seconds in the field, with no date and no AM or PM.
+    /// Neither native control has it on the Mac.
+    ///
+    /// It is kept from 0 to `maxDuration`, on a whole second, with its minutes on the
+    /// `minuteInterval`. A step carries into the next larger part and stops at 0 and at
+    /// `maxDuration`. The action is sent once for each change the person makes, and none for a
+    /// value set in code. It is key-value observing compliant, and the `value` binding reads and
+    /// writes it in the `duration` kind. The delegate, `minDate` and `maxDate` are for dates and
+    /// take no part.
+    @objc public dynamic var duration: TimeInterval {
+        get { seconds }
+        set {
+            storeDuration(newValue)
+            applyModel()
+        }
+    }
+
+    /// The longest `duration` the control allows: 23 hours 59 minutes 59 seconds by default, and
+    /// at most 9,999 hours 59 minutes 59 seconds. A value that is no number of 0 or more gives the
+    /// default. A longer `duration` moves down to it.
+    public var maxDuration: TimeInterval {
+        get { longest }
+        set {
+            longest = DurationField(longest: newValue).longest
+            storeDuration(seconds)
+            applyModel()
+        }
+    }
+
+    private var seconds: TimeInterval = 0
+    private var longest = DurationField.defaultLongest
+
+    /// The duration as the field shows it, inside its limits.
+    private func durationRule(of seconds: TimeInterval) -> DurationField {
+        DurationField(seconds: seconds, longest: longest, interval: interval, locale: resolvedLocale)
+    }
+
+    /// Stores a duration inside its limits and tells the key-value observers of a real change.
+    @discardableResult
+    private func storeDuration(_ wanted: TimeInterval) -> Bool {
+        let stored = durationRule(of: wanted).duration
+        guard stored != seconds else { return false }
+        willChangeValue(forKey: Self.durationKey)
+        seconds = stored
+        didChangeValue(forKey: Self.durationKey)
+        return true
+    }
+
     // MARK: Selected segment, an extension
 
     /// The segment of the field that is selected: the one the keys, the stepper and typed digits
@@ -379,7 +435,7 @@ public final class MacDatePickerControl: NSControl {
     public var selectedElement: MacDatePickerElement? {
         get { isGraphical ? nil : field.selectedPart.flatMap(MacDatePickerElement.init) }
         set {
-            guard !isGraphical, let part = newValue?.part, field.segments.fields.contains(part) else { return }
+            guard !isGraphical, let part = newValue?.part, field.source.parts.contains(part) else { return }
             isSelectingByCode = true
             field.select(part)
             isSelectingByCode = false
@@ -517,6 +573,12 @@ public final class MacDatePickerControl: NSControl {
             sendAction(action, to: target)
         }
         field.onChange = changeDate
+        field.onDurationChange = { [weak self] seconds in
+            guard let self else { return }
+            let changed = storeDuration(seconds)
+            applyModel()
+            if changed { sendAction(action, to: target) }
+        }
         overlay.onSelect = changeDate
         field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
         overlay.onCancel = { [weak self] in _ = self?.dismissOverlay() }
@@ -549,7 +611,8 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
-    private var isGraphical: Bool { datePickerStyle == .clockAndCalendar }
+    /// A duration is a field in every style: it has no month and no clock.
+    private var isGraphical: Bool { datePickerStyle == .clockAndCalendar && extras.kind != .duration }
     private var showsStepper: Bool { datePickerStyle != .textField && !isGraphical }
 
     /// The native fitting size of each text style: the field alone, or the field beside the room
@@ -573,7 +636,7 @@ public final class MacDatePickerControl: NSControl {
         graphical.frame = CGRect(origin: .zero, size: graphical.intrinsicContentSize)
         // The stepper is on the trailing side of the locale, whatever the layout direction, as
         // natively. The field takes the rest of the width and keeps its own height.
-        let rightToLeft = field.segments.isRightToLeft
+        let rightToLeft = field.source.isRightToLeft
         let cellWidth = showsStepper ? FieldMetrics.stepperCell(for: controlSize).width : 0
         let size = FieldMetrics.stepperSize(for: controlSize)
         // Beside a higher stepper the field grows to the stepper's height, as natively at the
@@ -694,6 +757,11 @@ public final class MacDatePickerControl: NSControl {
     }
 
     private func applyFieldModel() {
+        guard extras.kind != .duration else {
+            field.duration = durationRule(of: seconds)
+            return
+        }
+        field.duration = nil
         // The era flag adds no segment, as natively: a calendar that needs its era shows it
         // whatever the flag says. With no element at all the field still shows the date.
         let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond]
