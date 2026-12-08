@@ -100,6 +100,7 @@ change nothing until the person uses them.
 | Capability | AppKit, then SwiftUI |
 | :--- | :--- |
 | Month and year jump | `allowsMonthYearJump`<br />`macDatePickerMonthYearJump(_:)` |
+| Visible month, the selection's month by default | `visibleDateComponents`, `visibleDateComponentsDidChange`<br />`macDatePickerVisibleDateComponents(_:)` |
 | A date that can be absent | `selectionKind = .optionalDate`, `selectedDate`<br />a `Binding<Date?>` |
 | Several days | `selectionKind = .multipleDates`, `selectedDates`<br />`MacMultiDatePicker` |
 | A whole week | `selectionKind = .weekOfYear`, `selectedWeekOfYear`<br />`MacDatePicker(weekOfYear:)` |

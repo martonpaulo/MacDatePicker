@@ -179,6 +179,18 @@ private struct BirthdayForm: View {
     }
 }
 
+private struct PlannerMonth: View {
+    @State private var day = Date.now
+    @State private var month = DateComponents()
+
+    var body: some View {
+        MacDatePicker("Day", selection: $day, displayedComponents: .date)
+            .macDatePickerStyle(.graphical)
+            .macDatePickerVisibleDateComponents($month)
+        Button("January 2027") { month = DateComponents(year: 2027, month: 1) }
+    }
+}
+
 // MARK: - LookInSwiftUI.md
 
 private struct PlainForm: View {

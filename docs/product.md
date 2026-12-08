@@ -78,7 +78,8 @@ problem, or a custom calendar that loses the native control's behaviour.
        kind, `selectedDate`, cleared with Delete); unavailable days (`canSelectDate`); the minute
        interval (`minuteInterval`, `roundsToMinuteInterval`); several days and a whole week
        (`multipleDates` and `weekOfYear` kinds; Command-click adds or removes a day, as in a Mac
-       list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month.
+       list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month
+       (`visibleDateComponents`, `visibleDateComponentsDidChange`).
      - In SwiftUI: a modifier for each, `MacDatePicker` initializers for the optional date and
        the week, and `MacMultiDatePicker`.
      - Not built: a custom view as a mark, a font design and animated setters.

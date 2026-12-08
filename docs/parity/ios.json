@@ -1564,7 +1564,7 @@
         }
       },
       "macOS": false,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "UICalendarView.wantsDateDecorations",
@@ -1652,7 +1652,7 @@
         }
       },
       "macOS": false,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "UIDatePicker",

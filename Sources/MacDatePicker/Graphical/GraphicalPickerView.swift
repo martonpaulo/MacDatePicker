@@ -123,6 +123,12 @@ final class GraphicalPickerView: PickerPartView {
         if model.date != previous.date, model.date != monthView.model.selection?.lowerBound {
             month.displayedMonth = model.date
         }
+        // New limits that leave the month shown outside show the nearest allowed month, as
+        // `UICalendarView` does when its available range changes.
+        if model.allowed != previous.allowed {
+            month.displayedMonth = MonthNavigation.month(
+                showing: month.displayedMonth, allowed: model.allowed, calendar: model.calendar)
+        }
         monthView.model = month
         clockView.model = Self.clockModel(of: model)
         if model.showsDate != previous.showsDate || model.showsTime != previous.showsTime { updateParts() }

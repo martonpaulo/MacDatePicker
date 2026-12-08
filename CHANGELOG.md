@@ -8,6 +8,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Added
 
+- The visible month on the control, as `UICalendarView.visibleDateComponents`: `visibleDateComponents` reads and sets the era, year and month the graphical style shows, keeps the selection, and shows the nearest allowed month for one outside `minDate` and `maxDate`, where `UICalendarView` raises an exception; new limits move it inside too. `visibleDateComponentsDidChange` is called when the person shows another month, never for a month set in code. In SwiftUI, `macDatePickerVisibleDateComponents(_:)` binds it ([#100](https://github.com/martonpaulo/MacDatePicker/issues/100)).
 - The package, with a rules target that builds on Linux and a control target for macOS. Neither
   holds the date picker yet.
 - Selection rules in the rules target: the allowed dates from `minDate` and `maxDate`, clamping, and a range as `dateValue` plus `timeInterval`.
