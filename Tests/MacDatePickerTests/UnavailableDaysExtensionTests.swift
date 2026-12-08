@@ -135,8 +135,7 @@ import Testing
         let harness = Self.harness()
         let month = harness.control.graphical.monthView
         month.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let bitmap = try #require(month.bitmapImageRepForCachingDisplay(in: month.bounds))
-        month.cacheDisplay(in: month.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: month)
 
         // How far the strongest point of a day's number is from the surface around it.
         func brightness(x: Int, y: Int) -> CGFloat {

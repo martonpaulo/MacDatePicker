@@ -171,8 +171,7 @@ import Testing
 
     @Test func theMonthDrawsItsSelectionInTheAccentColour() throws {
         let view = Self.view()
-        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: view)
         let mark = view.markRect(at: 17)
         // Left of the digits, inside the circle.
         let colour = try #require(bitmap.colorAt(x: Int(mark.minX) + 3, y: Int(mark.midY)))

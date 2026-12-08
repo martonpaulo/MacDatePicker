@@ -52,8 +52,7 @@ import Testing
 
         month.moveRight(nil)
         month.press(dayAt: Self.index(ofDay: 3, in: month))
-        let bitmap = try #require(month.bitmapImageRepForCachingDisplay(in: month.bounds))
-        month.cacheDisplay(in: month.bounds, to: bitmap)
+        _ = try Offscreen.picture(of: month)
         #expect(asked.days.count == MonthGrid.dayCount)
         #expect(month.grid.days[Self.index(ofDay: 9, in: month)].mark == .dot)
 
@@ -89,8 +88,7 @@ import Testing
         let harness = try Self.harness()
         let month = harness.control.graphical.monthView
         month.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let bitmap = try #require(month.bitmapImageRepForCachingDisplay(in: month.bounds))
-        month.cacheDisplay(in: month.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: month)
 
         // The red dot of the 9th, at the centre of the room for marks.
         let rect = month.dayRect(at: Self.index(ofDay: 9, in: month))

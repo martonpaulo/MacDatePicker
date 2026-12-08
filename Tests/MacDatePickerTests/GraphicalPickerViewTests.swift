@@ -83,8 +83,7 @@ import Testing
     @Test func theSharedSurfaceDrawsBothParts() throws {
         let view = Self.view()
         view.layoutSubtreeIfNeeded()
-        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: view)
         let divider = view.dividerRect
         let line = try #require(bitmap.colorAt(x: Int(divider.minX), y: Int(divider.midY)))
         let beside = try #require(bitmap.colorAt(x: Int(divider.minX) + 6, y: Int(divider.midY)))

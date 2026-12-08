@@ -10,8 +10,7 @@ import Testing
 
     private static func bitmap(of view: NSView) throws -> NSBitmapImageRep {
         view.layoutSubtreeIfNeeded()
-        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: view)
         return bitmap
     }
 

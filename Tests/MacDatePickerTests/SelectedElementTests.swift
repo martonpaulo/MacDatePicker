@@ -33,8 +33,7 @@ import Testing
     /// in the middle, where no letter reaches.
     private static func isMarked(_ part: DateFieldPart, in harness: Harness) throws -> Bool {
         let field = harness.field
-        let bitmap = try #require(field.bitmapImageRepForCachingDisplay(in: field.bounds))
-        field.cacheDisplay(in: field.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: field)
         let rect = try #require(field.rect(of: part))
         let scale = CGFloat(bitmap.pixelsWide) / field.bounds.width
         let colour = try #require(

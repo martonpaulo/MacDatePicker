@@ -118,8 +118,7 @@ import Testing
 
     @Test func theClockDrawsItsHands() throws {
         let view = Self.view(Self.date(hour: 10, minute: 9, second: 36), seconds: true)
-        let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: view)
         // The hub at the centre is in the accent colour.
         let hub = try #require(bitmap.colorAt(x: 90, y: 90)?.usingColorSpace(.deviceRGB))
         let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))

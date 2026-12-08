@@ -92,8 +92,7 @@ import Testing
             let window = Offscreen.window(holding: view)
             window.appearance = NSAppearance(named: .aqua)
             view.layoutSubtreeIfNeeded()
-            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
-            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let bitmap = try Offscreen.picture(of: view)
             return try #require(bitmap.representation(using: .png, properties: [:]))
         }
         func native(_ locale: Locale, _ direction: NSUserInterfaceLayoutDirection) -> NSDatePicker {

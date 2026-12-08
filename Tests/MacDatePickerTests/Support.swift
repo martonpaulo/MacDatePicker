@@ -75,6 +75,19 @@ enum Offscreen {
         return window
     }
 
+    /// A view drawn with one pixel for each point, whatever the scale of the Mac's screen, so a
+    /// test reads a point of the view as the same pixel on a Retina screen and on a CI runner.
+    static func picture(of view: NSView) throws -> NSBitmapImageRep {
+        let bitmap = try #require(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width), pixelsHigh: Int(view.bounds.height),
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = view.bounds.size
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap
+    }
+
     /// The control a SwiftUI view makes, after one layout in a window that is never shown.
     static func control(hosting view: some View) throws -> MacDatePickerControl {
         try #require(controlIfAny(hosting: view))

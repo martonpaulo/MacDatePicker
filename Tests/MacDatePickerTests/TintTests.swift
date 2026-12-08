@@ -19,8 +19,7 @@ import Testing
 
     /// The colour drawn at the edge of the selected day's circle, where no digit lies.
     private static func selectionColor(of month: MonthView) throws -> NSColor {
-        let bitmap = try #require(month.bitmapImageRepForCachingDisplay(in: month.bounds))
-        month.cacheDisplay(in: month.bounds, to: bitmap)
+        let bitmap = try Offscreen.picture(of: month)
         let mark = month.markRect(at: try #require(month.focusedIndex))
         let scale = CGFloat(bitmap.pixelsWide) / month.bounds.width
         let point = CGPoint(x: (mark.minX + 3) * scale, y: mark.midY * scale)
