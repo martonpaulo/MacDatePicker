@@ -39,6 +39,10 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Cocoa bindings and key-value observing on the control, as `NSDatePicker`: every binding the native control exposes (`value`, `minValue`, `maxValue`, `textColor`, `enabled` and those of every control), with the null placeholder, and `dateValue`, `timeInterval`, `minDate` and `maxDate` told to an observer once for each change, by code or by the person ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
 - The selected segment of the field, read and set by code: `selectedElement` on the control, a `MacDatePickerElement`, observable under the key `selectedElement`, with `selectedElementDidChange` when the person selects another segment and `macDatePickerSelectedElement(_:)` as a binding in SwiftUI. Assistive technology reports the same segment as selected ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
 
+### Changed
+
+- **Breaking:** `MacDatePickerStyle` is a protocol, as SwiftUI's `DatePickerStyle`, and no longer an enum. The five system styles are types (`MacDefaultDatePickerStyle`, `MacFieldDatePickerStyle`, `MacStepperFieldDatePickerStyle`, `MacCompactDatePickerStyle`, `MacGraphicalDatePickerStyle`) with the same short names, so `.macDatePickerStyle(.compact)` is unchanged. An app writes a style of its own with `makeBody(configuration:)` and a `MacDatePickerStyleConfiguration`. Code that stored or compared a `MacDatePickerStyle` value must name a style type ([#12](https://github.com/martonpaulo/MacDatePicker/issues/12)).
+
 ### Fixed
 
 - The calendar overlay of an empty field marks no day and shows the month of today, and a day picked there takes today's time of day ([#13](https://github.com/martonpaulo/MacDatePicker/issues/13)).

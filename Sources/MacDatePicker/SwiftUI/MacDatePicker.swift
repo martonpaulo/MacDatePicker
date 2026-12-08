@@ -42,29 +42,26 @@ public struct MacDatePicker<Label: View>: View {
     /// The parts of a date the picker shows. The same type `DatePicker` takes.
     public typealias Components = DatePickerComponents
 
-    private let host: MacDatePickerHost
-    private let label: Label
+    /// What the style of the environment builds the picker from.
+    let configuration: MacDatePickerStyleConfiguration
+    @Environment(\.macDatePickerStyle) private var style
 
-    public var body: some View {
-        LabeledContent {
-            host
-        } label: {
-            label
-        }
+    public var body: some View { Self.body(in: style, configuration) }
+
+    /// The view a style makes, whatever its type.
+    private static func body(
+        in style: some MacDatePickerStyle, _ configuration: MacDatePickerStyleConfiguration
+    ) -> AnyView {
+        AnyView(style.makeBody(configuration: configuration))
     }
 
     /// - Parameter range: The allowed dates, or `nil` for no limit.
     init(
-        _ value: MacDatePickerValue, in range: (any MacDatePickerRange)? = nil,
-        elements: NSDatePicker.ElementFlags = .yearMonthDay, label: Label
+        _ value: MacDatePickerValue, in range: (any MacDatePickerRange)? = nil, components: Components = .date,
+        label: Label
     ) {
-        let limits = range?.datePickerLimits
-        host = MacDatePickerHost(value: value, minDate: limits?.earliest, maxDate: limits?.latest, elements: elements)
-        self.label = label
-    }
-
-    private init(date: MacDatePickerValue, in range: (any MacDatePickerRange)?, components: Components, label: Label) {
-        self.init(date, in: range, elements: MacDatePickerHost.elements(for: components), label: label)
+        configuration = MacDatePickerStyleConfiguration(
+            label: label, value: value, range: range, components: components)
     }
 }
 
@@ -76,7 +73,7 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        self.init(date: .date(selection), in: nil, components: displayedComponents, label: label())
+        self.init(.date(selection), in: nil, components: displayedComponents, label: label())
     }
 
     public init(
@@ -85,7 +82,7 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        self.init(date: .date(selection), in: range, components: displayedComponents, label: label())
+        self.init(.date(selection), in: range, components: displayedComponents, label: label())
     }
 }
 
@@ -100,7 +97,7 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        self.init(date: .optionalDate(selection), in: nil, components: displayedComponents, label: label())
+        self.init(.optionalDate(selection), in: nil, components: displayedComponents, label: label())
     }
 
     /// A picker of a date that can be absent, inside a range of dates.
@@ -110,7 +107,7 @@ extension MacDatePicker {
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
-        self.init(date: .optionalDate(selection), in: range, components: displayedComponents, label: label())
+        self.init(.optionalDate(selection), in: range, components: displayedComponents, label: label())
     }
 
     /// A picker of a whole week, as `UICalendarSelectionWeekOfYear`. It shows the month in every
