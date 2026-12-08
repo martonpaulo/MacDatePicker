@@ -12,6 +12,11 @@ it, opens the years. Each is a flat list of the months or years inside
 item over its part, as a pop-up button opens. Assistive technology reads two pop-up buttons. It is
 off by default, as the native control has no such menu.
 
+With the month focused, the Space key opens the list of months, as Space opens a focused pop-up
+button.
+In the ``MacDatePickerSelectionKind/multipleDates`` kind Space keeps its meaning: it adds or
+removes the focused day.
+
 A field of a month and a year alone needs no extension: it is the native `.yearMonth` element set
 of ``MacDatePickerControl/datePickerElements``.
 
