@@ -86,6 +86,8 @@ How each number is read:
   `make speed`. The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
 - A size is the bytes of the sample app's executable in a release build with every symbol stripped.
+- The README section reads the native control first, then MacDatePicker, then a result in words, as
+  [`CONTRIBUTING.md`](../CONTRIBUTING.md#comparisons-with-the-native-control) defines.
 - A hit target and an accessibility element are what the control reports through
   `NSAccessibilityProtocol` from inside a window. A control that reports an empty frame counts and
   has no size.
@@ -95,7 +97,8 @@ push or a pull request that changes what it reads, and by hand. It attaches
 `docs/measurements.json` and the README with its section to the run, and commits nothing.
 
 `docs/measurements.json` has one key per measure: `speed` and `extensions` (each case's `name`,
-`style`, `ours_ns` and `native_ns`), `size` (`native_app_bytes` and `ours_app_bytes`),
+`style`, `ours_ns`, `native_ns` and `spread`, how far five blocks of the rounds disagree on the ratio of
+the two times), `size` (`native_app_bytes` and `ours_app_bytes`),
 `hit_targets` (per style, the `count` of each control and its `min_width` and `min_height`, absent
 when no target reports a size) and
 `accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.

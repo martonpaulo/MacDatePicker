@@ -47,6 +47,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Changed
 
+- Every comparison reads the native control first and MacDatePicker second. The README's measured tables have the columns Native, MacDatePicker and Result, and a result is in words with a mark (`🟢 2.8× faster`, `⚪ about the same`, `🔴 native is smaller by N bytes`); the counts of hit targets and accessibility elements have a sentence and no mark. `docs/measurements.json` carries the spread of each time, which decides «about the same», and a row for the duration kind. `CONTRIBUTING.md` records the rule, and the README's limits are the current ones ([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)).
 - **Breaking:** `MacDatePickerStyle` is a protocol, as SwiftUI's `DatePickerStyle`, and no longer an enum. The five system styles are types (`MacDefaultDatePickerStyle`, `MacFieldDatePickerStyle`, `MacStepperFieldDatePickerStyle`, `MacCompactDatePickerStyle`, `MacGraphicalDatePickerStyle`) with the same short names, so `.macDatePickerStyle(.compact)` is unchanged. An app writes a style of its own with `makeBody(configuration:)` and a `MacDatePickerStyleConfiguration`. Code that stored or compared a `MacDatePickerStyle` value must name a style type ([#12](https://github.com/martonpaulo/MacDatePicker/issues/12)).
 
 ### Fixed

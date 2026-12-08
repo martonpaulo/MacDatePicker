@@ -11,6 +11,8 @@ import MacDatePicker
 /// The settings both controls share in every case.
 enum Sample {
     static let rounds = 300
+    /// The rounds are read again in this many blocks, to see how far the blocks disagree.
+    static let blocks = 5
     static let secondsPerDay: TimeInterval = 86_400
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -116,13 +118,24 @@ func median(_ values: [Double]) -> Double {
 /// The median time of one change and its redraw in each of two views, in nanoseconds. The rounds
 /// alternate between the views, so a busy moment of the Mac reaches both, and the median leaves
 /// it out. A mean of one run after the other moved with whatever else the Mac was doing.
-func medianNanoseconds(ours: Timed, native: Timed) -> (ours: Double, native: Double) {
+///
+/// The spread says how far the measure repeats: the rounds are cut into blocks, each block gives
+/// its own ratio of the two medians, and the spread is the distance from the lowest to the highest
+/// of those ratios, as a part of the ratio of all the rounds.
+func medianNanoseconds(ours: Timed, native: Timed) -> (ours: Double, native: Double, spread: Double) {
     var times: (ours: [Double], native: [Double]) = ([], [])
     for round in 0..<Sample.rounds {
         times.ours.append(ours.nanoseconds(round: round))
         times.native.append(native.nanoseconds(round: round))
     }
-    return (median(times.ours), median(times.native))
+    let whole = (ours: median(times.ours), native: median(times.native))
+    let size = Sample.rounds / Sample.blocks
+    let ratios = (0..<Sample.blocks).map { block in
+        let rounds = (block * size)..<((block + 1) * size)
+        return median(Array(times.ours[rounds])) / median(Array(times.native[rounds]))
+    }
+    let spread = ((ratios.max() ?? 0) - (ratios.min() ?? 0)) / (whole.ours / whole.native)
+    return (whole.ours, whole.native, spread)
 }
 
 struct SpeedCase: Encodable {
@@ -130,6 +143,8 @@ struct SpeedCase: Encodable {
     let style: String
     let oursNs: Double
     let nativeNs: Double
+    /// How far the blocks of rounds disagree on the ratio of the two times, as a part of it.
+    let spread: Double
 
     /// One case: the change in MacDatePicker against a new date in the native control.
     init(
@@ -144,6 +159,7 @@ struct SpeedCase: Encodable {
         self.style = style.name
         oursNs = times.ours
         nativeNs = times.native
+        spread = times.spread
     }
 }
 
@@ -194,6 +210,9 @@ let extensions: [Extension] = [
     Extension(
         name: "selectionKind: optionalDate", style: textField, configure: { $0.selectionKind = .optionalDate },
         change: { picker, round in picker.selectedDate = Sample.date(round) }),
+    Extension(
+        name: "selectionKind: duration", style: textField, configure: { $0.selectionKind = .duration },
+        change: { picker, round in picker.duration = TimeInterval(round) }),
 ]
 
 func extensionSpeeds() throws -> [SpeedCase] {
