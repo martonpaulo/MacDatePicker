@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "The version to rehearse, such as 0.1.0. A dry run: no tag and no release are made."
+        description: "The version to rehearse, such as 1.0.0. A dry run: no tag and no release are made."
         required: true
         type: string
   push:

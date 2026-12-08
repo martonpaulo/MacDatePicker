@@ -54,7 +54,7 @@ class ReleaseError(ValueError):
 def parse_version(text: str) -> Version:
     match = VERSION.fullmatch(text)
     if match is None:
-        raise ReleaseError(f"{text!r} is not a version MAJOR.MINOR.PATCH, such as 0.1.0")
+        raise ReleaseError(f"{text!r} is not a version MAJOR.MINOR.PATCH, such as 1.0.0")
     major, minor, patch = (int(part) for part in match.groups())
     return (major, minor, patch)
 
