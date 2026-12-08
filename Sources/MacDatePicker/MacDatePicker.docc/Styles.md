@@ -19,6 +19,11 @@ Each of the four text styles shows the month in a pop-up while a date part is se
 `NSDatePicker` that SwiftUI makes for the native style: SwiftUI turns
 ``MacDatePickerControl/presentsCalendarOverlay`` on in all of them.
 
+The clock of the graphical style takes keys when it has the focus. The native clock has none, so
+they follow the iOS time control: Up and Down step the active hand, Left and Right choose the hour
+or the minute hand, and the first letter of the locale's AM or PM symbol, such as `a` or `p` in
+English, sets that half of the day.
+
 In AppKit, set ``MacDatePickerControl/datePickerStyle`` to the `NSDatePicker.Style` in the last
 column. `presentsCalendarOverlay` is off there until the app turns it on, as on `NSDatePicker`.
 

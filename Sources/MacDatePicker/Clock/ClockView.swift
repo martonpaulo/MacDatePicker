@@ -53,6 +53,8 @@ final class ClockView: PickerPartView {
 
     /// Whether the pointer holds a hand.
     var isDraggingHand = false
+    /// The hands taken so far, so that the steps of one drag are told apart from the next.
+    var dragCount = 0
 
     init(model: Model) {
         self.model = model
