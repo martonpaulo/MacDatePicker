@@ -1,0 +1,1761 @@
+{
+  "source": "https://developer.apple.com/tutorials/data/documentation/<path>.json",
+  "roots": [
+    "https://developer.apple.com/documentation/appkit/nsdatepicker",
+    "https://developer.apple.com/documentation/appkit/nsdatepickercell",
+    "https://developer.apple.com/documentation/appkit/nsdatepickercelldelegate",
+    "https://developer.apple.com/documentation/swiftui/datepicker",
+    "https://developer.apple.com/documentation/swiftui/datepickercomponents",
+    "https://developer.apple.com/documentation/swiftui/datepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/defaultdatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/compactdatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/fielddatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/stepperfielddatepickerstyle",
+    "https://developer.apple.com/documentation/swiftui/view/datepickerstyle(_:)"
+  ],
+  "members": [
+    {
+      "symbol": "NSDatePicker",
+      "kind": "class",
+      "declaration": "class NSDatePicker",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.backgroundColor",
+      "kind": "property",
+      "declaration": "@NSCopying var backgroundColor: NSColor { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/backgroundcolor",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.calendar",
+      "kind": "property",
+      "declaration": "var calendar: Calendar? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/calendar",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.datePickerElements",
+      "kind": "property",
+      "declaration": "var datePickerElements: NSDatePicker.ElementFlags { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/datepickerelements",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.datePickerMode",
+      "kind": "property",
+      "declaration": "var datePickerMode: NSDatePicker.Mode { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/datepickermode",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.datePickerStyle",
+      "kind": "property",
+      "declaration": "var datePickerStyle: NSDatePicker.Style { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/datepickerstyle",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.dateValue",
+      "kind": "property",
+      "declaration": "var dateValue: Date { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/datevalue",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any NSDatePickerCellDelegate)? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/delegate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.drawsBackground",
+      "kind": "property",
+      "declaration": "var drawsBackground: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/drawsbackground",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags",
+      "kind": "struct",
+      "declaration": "struct ElementFlags",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.era",
+      "kind": "property",
+      "declaration": "static var era: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/era",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.hourMinute",
+      "kind": "property",
+      "declaration": "static var hourMinute: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/hourminute",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.hourMinuteSecond",
+      "kind": "property",
+      "declaration": "static var hourMinuteSecond: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/hourminutesecond",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init(rawValue: UInt)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/init(rawvalue:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.timeZone",
+      "kind": "property",
+      "declaration": "static var timeZone: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/timezone",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.yearMonth",
+      "kind": "property",
+      "declaration": "static var yearMonth: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/yearmonth",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.ElementFlags.yearMonthDay",
+      "kind": "property",
+      "declaration": "static var yearMonthDay: NSDatePicker.ElementFlags { get }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/elementflags/yearmonthday",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.isBezeled",
+      "kind": "property",
+      "declaration": "var isBezeled: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/isbezeled",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.isBordered",
+      "kind": "property",
+      "declaration": "var isBordered: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/isbordered",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.locale",
+      "kind": "property",
+      "declaration": "var locale: Locale? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/locale",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.maxDate",
+      "kind": "property",
+      "declaration": "var maxDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/maxdate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.minDate",
+      "kind": "property",
+      "declaration": "var minDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/mindate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Mode",
+      "kind": "enum",
+      "declaration": "enum Mode",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/mode",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Mode.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init?(rawValue: UInt)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/mode/init(rawvalue:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Mode.range",
+      "kind": "case",
+      "declaration": "case range",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/mode/range",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Mode.single",
+      "kind": "case",
+      "declaration": "case single",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/mode/single",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.presentsCalendarOverlay",
+      "kind": "property",
+      "declaration": "var presentsCalendarOverlay: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/presentscalendaroverlay",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15.4"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Style",
+      "kind": "enum",
+      "declaration": "enum Style",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/style",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Style.clockAndCalendar",
+      "kind": "case",
+      "declaration": "case clockAndCalendar",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/style/clockandcalendar",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Style.init(rawValue:)",
+      "kind": "init",
+      "declaration": "init?(rawValue: UInt)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/style/init(rawvalue:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Style.textField",
+      "kind": "case",
+      "declaration": "case textField",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/style/textfield",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.Style.textFieldAndStepper",
+      "kind": "case",
+      "declaration": "case textFieldAndStepper",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/style/textfieldandstepper",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.textColor",
+      "kind": "property",
+      "declaration": "@NSCopying var textColor: NSColor { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/textcolor",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.timeInterval",
+      "kind": "property",
+      "declaration": "var timeInterval: TimeInterval { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/timeinterval",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePicker.timeZone",
+      "kind": "property",
+      "declaration": "var timeZone: TimeZone? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepicker/timezone",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell",
+      "kind": "class",
+      "declaration": "class NSDatePickerCell",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.backgroundColor",
+      "kind": "property",
+      "declaration": "@NSCopying var backgroundColor: NSColor { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/backgroundcolor",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.calendar",
+      "kind": "property",
+      "declaration": "var calendar: Calendar? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/calendar",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.datePickerElements",
+      "kind": "property",
+      "declaration": "var datePickerElements: NSDatePicker.ElementFlags { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/datepickerelements",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.datePickerMode",
+      "kind": "property",
+      "declaration": "var datePickerMode: NSDatePicker.Mode { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/datepickermode",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.datePickerStyle",
+      "kind": "property",
+      "declaration": "var datePickerStyle: NSDatePicker.Style { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/datepickerstyle",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.dateValue",
+      "kind": "property",
+      "declaration": "var dateValue: Date { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/datevalue",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.delegate",
+      "kind": "property",
+      "declaration": "weak var delegate: (any NSDatePickerCellDelegate)? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/delegate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.drawsBackground",
+      "kind": "property",
+      "declaration": "var drawsBackground: Bool { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/drawsbackground",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.init(coder:)",
+      "kind": "init",
+      "declaration": "init(coder: NSCoder)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/init(coder:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.init(textCell:)",
+      "kind": "init",
+      "declaration": "init(textCell string: String)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/init(textcell:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.locale",
+      "kind": "property",
+      "declaration": "var locale: Locale? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/locale",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.maxDate",
+      "kind": "property",
+      "declaration": "var maxDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/maxdate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.minDate",
+      "kind": "property",
+      "declaration": "var minDate: Date? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/mindate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.textColor",
+      "kind": "property",
+      "declaration": "@NSCopying var textColor: NSColor { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/textcolor",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.timeInterval",
+      "kind": "property",
+      "declaration": "var timeInterval: TimeInterval { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/timeinterval",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCell.timeZone",
+      "kind": "property",
+      "declaration": "var timeZone: TimeZone? { get set }",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercell/timezone",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCellDelegate",
+      "kind": "protocol",
+      "declaration": "protocol NSDatePickerCellDelegate : NSObjectProtocol",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercelldelegate",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)",
+      "kind": "method",
+      "declaration": "@MainActor optional func datePickerCell(_ datePickerCell: NSDatePickerCell, validateProposedDateValue proposedDateValue: AutoreleasingUnsafeMutablePointer<NSDate>, timeInterval proposedTimeInterval: UnsafeMutablePointer<TimeInterval>?)",
+      "url": "https://developer.apple.com/documentation/appkit/nsdatepickercelldelegate/datepickercell(_:validateproposeddatevalue:timeinterval:)",
+      "availability": {
+        "macOS": {
+          "introduced": null
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "CompactDatePickerStyle",
+      "kind": "struct",
+      "declaration": "nonisolated struct CompactDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/compactdatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "macOS": {
+          "introduced": "10.15.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "CompactDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "nonisolated init()",
+      "url": "https://developer.apple.com/documentation/swiftui/compactdatepickerstyle/init()",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "macOS": {
+          "introduced": "10.15.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker",
+      "kind": "struct",
+      "declaration": "nonisolated struct DatePicker<Label> where Label : View",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.Components",
+      "kind": "typealias",
+      "declaration": "typealias Components = DatePickerComponents",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/components",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:displayedComponents:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:displayedcomponents:)-51gwm",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:displayedcomponents:)-96gnq",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date]) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:displayedcomponents:)-x4iu",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date]) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-1666o",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date]) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-1lsad",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-1m0mg",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-3phbr",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-3u4xf",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-7b6qq",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init<S>(_ title: S, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date]) where S : StringProtocol",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-95bqf",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "@export(implementation) nonisolated init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-990bb",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
+      "kind": "init",
+      "declaration": "nonisolated init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date])",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(_:selection:in:displayedcomponents:)-9byfj",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(selection:displayedComponents:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date], @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(selection:displayedcomponents:label:)",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date], @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(selection:in:displayedcomponents:label:)-1a3lp",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date], @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(selection:in:displayedcomponents:label:)-1o10a",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
+      "kind": "init",
+      "declaration": "nonisolated init(selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: DatePicker<Label>.Components = [.hourAndMinute, .date], @ContentBuilder label: () -> Label)",
+      "url": "https://developer.apple.com/documentation/swiftui/datepicker/init(selection:in:displayedcomponents:label:)-83mn1",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerComponents",
+      "kind": "struct",
+      "declaration": "struct DatePickerComponents",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickercomponents",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerComponents.date",
+      "kind": "property",
+      "declaration": "static let date: DatePickerComponents",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickercomponents/date",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerComponents.hourAndMinute",
+      "kind": "property",
+      "declaration": "static let hourAndMinute: DatePickerComponents",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickercomponents/hourandminute",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle",
+      "kind": "protocol",
+      "declaration": "@MainActor @preconcurrency protocol DatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.automatic",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var automatic: DefaultDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/automatic",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.Body",
+      "kind": "associatedtype",
+      "declaration": "associatedtype Body : View",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/body",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.compact",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var compact: CompactDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/compact",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.4"
+        },
+        "macOS": {
+          "introduced": "10.15.4"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.Configuration",
+      "kind": "typealias",
+      "declaration": "typealias Configuration = DatePickerStyleConfiguration",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/configuration",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.field",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var field: FieldDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/field",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.graphical",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var graphical: GraphicalDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/graphical",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "14.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.makeBody(configuration:)",
+      "kind": "method",
+      "declaration": "@ContentBuilder @MainActor @preconcurrency func makeBody(configuration: Self.Configuration) -> Self.Body",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/makebody(configuration:)",
+      "availability": {
+        "iOS": {
+          "introduced": "16.0"
+        },
+        "iPadOS": {
+          "introduced": "16.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "16.0"
+        },
+        "macOS": {
+          "introduced": "13.0"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DatePickerStyle.stepperField",
+      "kind": "property",
+      "declaration": "@MainActor @export(implementation) @preconcurrency static var stepperField: StepperFieldDatePickerStyle { get }",
+      "url": "https://developer.apple.com/documentation/swiftui/datepickerstyle/stepperfield",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DefaultDatePickerStyle",
+      "kind": "struct",
+      "declaration": "@MainActor @preconcurrency struct DefaultDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/defaultdatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "DefaultDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "@MainActor @preconcurrency init()",
+      "url": "https://developer.apple.com/documentation/swiftui/defaultdatepickerstyle/init()",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "FieldDatePickerStyle",
+      "kind": "struct",
+      "declaration": "nonisolated struct FieldDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/fielddatepickerstyle",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "FieldDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "nonisolated init()",
+      "url": "https://developer.apple.com/documentation/swiftui/fielddatepickerstyle/init()",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "GraphicalDatePickerStyle",
+      "kind": "struct",
+      "declaration": "nonisolated struct GraphicalDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "14.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "GraphicalDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "nonisolated init()",
+      "url": "https://developer.apple.com/documentation/swiftui/graphicaldatepickerstyle/init()",
+      "availability": {
+        "iOS": {
+          "introduced": "14.0"
+        },
+        "iPadOS": {
+          "introduced": "14.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "14.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "StepperFieldDatePickerStyle",
+      "kind": "struct",
+      "declaration": "nonisolated struct StepperFieldDatePickerStyle",
+      "url": "https://developer.apple.com/documentation/swiftui/stepperfielddatepickerstyle",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "StepperFieldDatePickerStyle.init()",
+      "kind": "init",
+      "declaration": "nonisolated init()",
+      "url": "https://developer.apple.com/documentation/swiftui/stepperfielddatepickerstyle/init()",
+      "availability": {
+        "macOS": {
+          "introduced": "10.15"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    },
+    {
+      "symbol": "View.datePickerStyle(_:)",
+      "kind": "method",
+      "declaration": "nonisolated func datePickerStyle<S>(_ style: S) -> some View where S : DatePickerStyle\n",
+      "url": "https://developer.apple.com/documentation/swiftui/view/datepickerstyle(_:)",
+      "availability": {
+        "iOS": {
+          "introduced": "13.0"
+        },
+        "iPadOS": {
+          "introduced": "13.0"
+        },
+        "Mac Catalyst": {
+          "introduced": "13.0"
+        },
+        "macOS": {
+          "introduced": "10.15"
+        },
+        "visionOS": {
+          "introduced": "1.0"
+        },
+        "watchOS": {
+          "introduced": "10.0"
+        }
+      },
+      "macOS": true,
+      "status": "pending"
+    }
+  ]
+}

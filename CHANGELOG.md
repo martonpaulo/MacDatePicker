@@ -14,3 +14,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Month navigation: the months before and after, and the month of today or the selection, kept inside the allowed dates.
 - The clock face model: hand angles, hour numerals in the locale's digits and the AM/PM symbol.
 - The typing field's segments for every element set, in the locale's order, and stepping one segment with wrap-around inside the allowed dates.
+- The parity lists in `docs/parity`: every public member of the native macOS and iOS date controls, read from Apple's documentation, all pending, with a test that rejects a malformed or repeated entry.
