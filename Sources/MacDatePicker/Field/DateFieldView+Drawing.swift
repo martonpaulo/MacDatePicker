@@ -35,18 +35,25 @@ extension DateFieldView {
     /// A text stays beside the segment it is read with, so no room opens before the separator
     /// that follows a short number or a short word. The placeholder of a number has one mark in
     /// the place of each digit, so a field with no date has its marks where the digits would be.
+    /// The placeholder of a word is one group in the middle of the word's place, so the
+    /// separator beside it stays clear and the group reads as a segment of its own.
     func textRuns(of segment: DateFieldSegments.Segment, at index: Int, in rect: CGRect) -> [TextRun] {
         let text = text(of: segment)
-        if showsPlaceholder(in: segment), segment.text.allSatisfy(\.isNumber), !text.isEmpty {
-            let cell = rect.width / CGFloat(text.count)
-            return text.enumerated().map { place, mark in
-                let mark = String(mark)
-                let width = width(of: mark, font: font)
-                return TextRun(text: mark, x: rect.minX + cell * CGFloat(place) + (cell - width) / 2, width: width)
-            }
-        }
         let width = width(of: text, font: font)
-        return [TextRun(text: text, x: textEndsAtRightEdge(at: index) ? rect.maxX - width : rect.minX, width: width)]
+        guard showsPlaceholder(in: segment), !text.isEmpty else {
+            return [
+                TextRun(text: text, x: textEndsAtRightEdge(at: index) ? rect.maxX - width : rect.minX, width: width)
+            ]
+        }
+        guard segment.text.allSatisfy(\.isNumber) else {
+            return [TextRun(text: text, x: rect.midX - width / 2, width: width)]
+        }
+        let cell = rect.width / CGFloat(text.count)
+        return text.enumerated().map { place, mark in
+            let mark = String(mark)
+            let width = self.width(of: mark, font: font)
+            return TextRun(text: mark, x: rect.minX + cell * CGFloat(place) + (cell - width) / 2, width: width)
+        }
     }
 
     /// The text a segment shows: the digits being typed into it, its part of the date, or its

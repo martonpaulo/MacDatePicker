@@ -95,8 +95,10 @@ import Testing
             guard let part = segment.field else { continue }
             let marks = runs[index]
             guard part != .dayPeriod else {
-                // A word has no digits to stand for: its marks stay beside the time.
-                #expect(try Self.room(at: index, in: field) < Self.tolerance)
+                // A word has no digits to stand for: its marks are one group in its middle.
+                let group = try #require(marks.first)
+                #expect(marks.count == 1)
+                #expect(abs((group.x + group.maxX) / 2 - rects[index].midX) < Self.tolerance)
                 continue
             }
             // One mark in the place of each digit: the marks share the segment's width evenly.
@@ -107,5 +109,38 @@ import Testing
                 #expect(abs((mark.x + mark.maxX) / 2 - middle) < Self.tolerance, "\(part), mark \(place)")
             }
         }
+    }
+
+    /// The period is the last segment in `en_US` and the first of the time in `ko_KR`.
+    @Test(arguments: ["en_US", "ko_KR"])
+    func theMarksOfThePeriodReadAsAGroupOfTheirOwnInAnEmptyField(locale: String) throws {
+        let harness = Harness([.yearMonthDay, .hourMinute], locale: locale)
+        harness.control.selectionKind = .optionalDate
+        let field = Self.fitted(harness).field
+        harness.control.selectedDate = nil
+        let segments = field.segments.segments
+        let rects = field.segmentRects()
+        let runs = Self.runs(of: field)
+
+        // No mark is drawn in the place of a separator.
+        for (index, segment) in segments.enumerated() where segment.field != nil {
+            for run in runs[index] {
+                #expect(run.x >= rects[index].minX - Self.tolerance && run.maxX <= rects[index].maxX + Self.tolerance)
+            }
+        }
+
+        // The separator between the period and the time stays clear, with room on the period's
+        // side too, so the two groups of marks do not read as one.
+        let period = try #require(segments.firstIndex { $0.field == .dayPeriod })
+        let separator = period + 1 < segments.count ? period + 1 : period - 1
+        let time = separator + (separator - period)
+        #expect(segments[separator].field == nil && segments[time].field != nil)
+        let periodMarks = try #require(runs[period].first)
+        let timeMarks = runs[time]
+        let nearest = try #require(time < period ? timeMarks.last : timeMarks.first)
+        let gap = time < period ? periodMarks.x - nearest.maxX : nearest.x - periodMarks.maxX
+        #expect(gap >= rects[separator].width)
+        let insideThePeriod = min(periodMarks.x - rects[period].minX, rects[period].maxX - periodMarks.maxX)
+        #expect(insideThePeriod > Self.tolerance, "\(locale): the marks touch the separator")
     }
 }
