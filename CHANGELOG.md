@@ -10,3 +10,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 - The package, with a rules target that builds on Linux and a control target for macOS. Neither
   holds the date picker yet.
+- Selection rules in the rules target: the allowed dates from `minDate` and `maxDate`, clamping, and a range as `dateValue` plus `timeInterval`.
