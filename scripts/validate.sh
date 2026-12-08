@@ -36,6 +36,14 @@ if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift
   fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
 fi
 
+# docs/architecture.md: every view of the control inherits PickerPartView, which alone inherits
+# NSView (#56).
+while IFS= read -r match; do
+  [[ -z $match ]] && continue
+  [[ ${match%%:*} == Sources/MacDatePicker/PickerPartView.swift ]] && continue
+  fail "${match%%:*} declares a view that inherits NSView; a view of the control inherits PickerPartView"
+done < <(grep -rEn --include='*.swift' 'class [A-Za-z]+ *: *NSView([ ,{]|$)' Sources/MacDatePicker || true)
+
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 
