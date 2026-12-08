@@ -38,6 +38,17 @@ import Testing
         }
     }
 
+    /// The stepper's sizes are read by the control size's name, not by a position in a list, so
+    /// every size has values of its own and the sizes grow with the control size (#65).
+    @Test func everyControlSizeHasAStepperOfItsOwn() {
+        let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
+        let steppers = sizes.map(PickerPrimitive.NativeField.stepper(for:))
+
+        #expect(Set(steppers.map(\.cellWidth)).count == sizes.count)
+        #expect(steppers.map(\.glyphSize) == steppers.map(\.glyphSize).sorted())
+        #expect(steppers.map(\.controlHeight) == steppers.map(\.controlHeight).sorted())
+    }
+
     @Test func theStepperStyleFitsTheSizeOfTheNativeOneAtEveryControlSize() {
         let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
         let fieldSize = CGSize(width: 143, height: 21)

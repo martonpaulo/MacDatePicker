@@ -73,8 +73,9 @@ The Cocoa bindings of `NSDatePicker` work too: <doc:CocoaBindings>.
 
 ### Nibs, subclasses and the delegate
 
-- **A nib or a storyboard.** Set the class of a custom view to ``MacDatePickerControl``, module
-  `MacDatePicker`. It loads with the default values. The archive keeps only what `NSControl`
+- **A nib or a storyboard.** Set the class of a custom view to ``MacDatePickerControl`` and leave
+  its module empty: the class's Objective-C name is `MacDatePickerControl`, with no module, as an
+  AppKit class's. It loads with the default values. The archive keeps only what `NSControl`
   stores, such as the frame, so set the date picker's own properties in code, in
   `awakeFromNib()`. This differs from `NSDatePicker`: Interface Builder shows no attribute of
   the date picker, and a nib's `NSDatePicker` whose class is changed keeps none of its settings.
