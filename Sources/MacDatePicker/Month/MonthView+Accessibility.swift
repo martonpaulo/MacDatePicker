@@ -46,13 +46,19 @@ extension MonthView {
         formatter.locale = model.locale
         formatter.timeZone = model.calendar.timeZone
         formatter.dateStyle = .full
-        // The word for today comes from Foundation, in the locale of the month.
+        // The word for today comes from Foundation, in the locale of the month. Relative
+        // formatting compares with the system's clock, so the word is read from the present
+        // instant and given to the day the month marks as today. A locale with no such word
+        // gives the date again, and the label then has no word.
         let relative = DateFormatter()
         relative.calendar = model.calendar
         relative.locale = model.locale
         relative.timeZone = model.calendar.timeZone
         relative.dateStyle = .full
         relative.doesRelativeDateFormatting = true
+        let present = Date.now
+        let todayWord = relative.string(from: present)
+        let hasTodayWord = todayWord != formatter.string(from: present)
 
         let months = MonthNavigation(displaying: model.displayedMonth, allowed: model.allowed, calendar: model.calendar)
         let navigation = MonthNavigationControl.allCases.map { control in
@@ -70,7 +76,7 @@ extension MonthView {
         let days = grid.days.indices.map { index in
             let day = grid.days[index]
             var label = formatter.string(from: day.date)
-            if day.isToday { label = relative.string(from: day.date) + ", " + label }
+            if day.isToday, hasTodayWord { label = todayWord + ", " + label }
             if case let mark?? = marks[day.date], let words = mark.accessibilityLabel { label += ", " + words }
             let element = button(label: label, rect: dayRect(at: index)) { [weak self] in
                 guard let self else { return }
