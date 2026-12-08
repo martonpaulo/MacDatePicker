@@ -514,6 +514,9 @@ open class MacDatePickerControl: NSControl {
     ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
+    ///
+    /// The month and the year of the title are two pop-up buttons, each a flat list that opens
+    /// with the checked item over its part, as `NSPopUpButton` opens.
     open var allowsMonthYearJump: Bool {
         get { graphical.monthView.model.jumps }
         set { graphical.monthView.model.jumps = newValue }
