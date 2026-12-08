@@ -7,6 +7,13 @@ struct DateFieldSource: FieldSource {
     let model: DateFieldView.Model
     let rule: DateFieldSegments
 
+    init(model: DateFieldView.Model) {
+        self.model = model
+        rule = DateFieldSegments(
+            date: model.date, elements: model.elements, calendar: model.calendar, locale: model.locale,
+            timeZone: model.calendar.timeZone, format: model.format)
+    }
+
     private var editing: DateFieldEditing { DateFieldEditing(rule) }
 
     var segments: [DateFieldSegments.Segment] { rule.segments }

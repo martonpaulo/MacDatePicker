@@ -44,16 +44,34 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   `PickerPrimitive` holds every number, `PickerStyle` gives a value its role (a colour, a font, a
   space, an opacity) from the system's semantic colours and text styles, and each view's `Metrics`
   composes those. A view holds no number, colour or font of its own, and a glyph is a system
-  symbol. Guard: `TokenLayerTests`.
+  symbol. A constant of time or of a turn is a rule, read from `MacDatePickerKit`, such as
+  `ClockFace.degreesPerTurn` and `MinuteInterval.minutesPerHour`; the stepper's sizes are read by
+  the control size's name, never by a position in a list
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: `TokenLayerTests` for
+  the values, and `TextStyleTests` for the stepper at every control size; the levels themselves
+  have no guard but review.
 - **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
-  left), and a surface is drawn by `drawAsSurface()` alone. Guard: the duplicates check of
-  `scripts/dry_check.py`.
+  left), which owns the enabled, dimmed and bezel state and the surface: `surfacePath(cornerRadius:)`,
+  `drawSurface(_:)` and `strokeOutline(_:)`. A view adds only what its own change stops
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: the duplicates check of
+  `scripts/dry_check.py`, which finds a block three times, not twice; review for two copies.
 - **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
   measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
   shows gives a source: `DateFieldSource` for a date and `DurationFieldSource` for a length of time
-  ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
-  written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
-  `DateFieldEditing` itself.
+  ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). The owner gives the view its
+  source, and the view tells it each change through one `onChange` with a `FieldValue`, a date
+  or a length of time ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). A second
+  field view is never written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file
+  makes a rule or a source, or calls a function of `DateFieldEditing`, `DateFieldSegments` or
+  `DurationField`.
+- **SwiftUI stays in `Sources/MacDatePicker/SwiftUI/`.** The AppKit control, its views and its
+  tokens import AppKit alone, so the two could become separate products. Guard:
+  `scripts/validate.sh` fails when another file imports SwiftUI
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)).
+- **One Xcode version.** `XCODE_VERSION` in `.github/workflows/validate.yml` owns it, and the
+  Linux job's container is the swift.org image of the same Swift. Guard: `scripts/validate.sh`
+  fails when `measure.yml`, the README or this page names another Xcode version
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)).
 - **Every warning is an error, in the project's own gate only.** `make build` and `make test`
   pass `-warnings-as-errors` to the compiler, the nested package `Tools` sets
   `.treatAllWarnings(as: .error)`, and `scripts/fail-on-warnings.sh` fails on a warning the

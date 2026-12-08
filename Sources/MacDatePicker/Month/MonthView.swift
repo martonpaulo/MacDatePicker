@@ -23,24 +23,6 @@ final class MonthView: PickerPartView {
         didSet { if model != oldValue { reload(previous: oldValue) } }
     }
 
-    var isEnabled = true {
-        didSet { updateDimming() }
-    }
-
-    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
-    var dimsWhenDisabled = true {
-        didSet { updateDimming() }
-    }
-
-    private func updateDimming() {
-        dim(!isEnabled && dimsWhenDisabled)
-    }
-
-    /// Whether the view draws its own surface and outline.
-    var isBezeled = true {
-        didSet { needsDisplay = true }
-    }
-
     /// Whether the first click in a window that is not the key window already picks a day. The
     /// overlay's month takes it, so one click on a day picks it (#51); the graphical style keeps
     /// AppKit's default.

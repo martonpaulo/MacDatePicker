@@ -97,13 +97,13 @@ extension View {
     /// they have no bezel, as `NSDatePicker.drawsBackground` with `backgroundColor`. `nil` draws
     /// no background, the native default.
     public func macDatePickerBackground(_ color: Color?) -> some View {
-        macDatePickerExtension { $0.backgroundColor = color.map(PickerStyle.Tint.color) }
+        macDatePickerExtension { $0.backgroundColor = color.map(appKitColor) }
     }
 
     /// Sets the colour of the text of the text styles of the `MacDatePicker` views inside this
     /// view, as `NSDatePicker.textColor`. `nil` gives the control's own colour.
     public func macDatePickerTextColor(_ color: Color?) -> some View {
-        macDatePickerExtension { $0.textColor = color.map(PickerStyle.Tint.color) }
+        macDatePickerExtension { $0.textColor = color.map(appKitColor) }
     }
 
     /// Sets whether the `MacDatePicker` views inside this view show and edit the seconds beside
@@ -167,3 +167,6 @@ extension View {
         macDatePickerExtension { $0.allowsMonthYearJump = isAllowed }
     }
 }
+
+/// The AppKit colour of a SwiftUI colour, which the control draws with.
+private func appKitColor(_ color: Color) -> NSColor { .init(color) }

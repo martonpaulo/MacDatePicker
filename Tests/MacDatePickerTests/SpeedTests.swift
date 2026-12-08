@@ -145,7 +145,7 @@ struct SpeedTests {
         try Self.expectAsFastAsNative(
             "one step of a hand drag",
             Self.meanTime(of: view) { round in
-                let angle = Double(round) * PickerPrimitive.Turn.full / Double(Self.rounds)
+                let angle = Double(round) * ClockMetrics.fullTurn / Double(Self.rounds)
                 view.clockView.moveActiveHand(to: view.clockView.point(atAngle: angle, distance: ClockMetrics.radius))
             })
     }

@@ -198,7 +198,7 @@ import Testing
         let coordinator = Host.Coordinator(value: .optionalDate(binding))
 
         #expect(control.selectionKind == .optionalDate && control.datePickerStyle == .textFieldAndStepper)
-        #expect(control.selectedDate == nil && control.field.model.isEmpty)
+        #expect(control.selectedDate == nil && control.field.source.isEmpty)
         #expect(Self.control(.optionalDate(binding), style: .graphical).datePickerStyle == .clockAndCalendar)
 
         // The person fills the field and clears it again, and the binding follows.

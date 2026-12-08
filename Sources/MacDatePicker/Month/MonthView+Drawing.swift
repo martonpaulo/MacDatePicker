@@ -10,7 +10,7 @@ private struct DayFonts {
 
 extension MonthView {
     override func draw(_ dirtyRect: NSRect) {
-        drawSurface()
+        drawBezel()
         drawTitle()
         drawNavigation()
         drawWeekdays()
@@ -23,10 +23,9 @@ extension MonthView {
         for index in grid.days.indices { drawDay(at: index, fonts: fonts, lift: lift) }
     }
 
-    private func drawSurface() {
+    private func drawBezel() {
         guard isBezeled else { return }
-        NSBezierPath(roundedRect: outlineRect, xRadius: MonthMetrics.cornerRadius, yRadius: MonthMetrics.cornerRadius)
-            .drawAsSurface()
+        drawSurface(surfacePath(cornerRadius: MonthMetrics.cornerRadius))
     }
 
     private func drawTitle() {
