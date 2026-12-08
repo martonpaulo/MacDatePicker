@@ -171,7 +171,9 @@ package struct DateFieldEditing: Equatable, Sendable {
     private func typedRange(of field: DateFieldSegments.Field) -> ClosedRange<Int>? {
         switch field {
         case .year: return Self.typedYears
-        case .hour where segments.usesTwelveHourClock: return 1...ClockFace.hourCount
+        // A `K` hour, as in Japanese, counts 0 to 11; an `h` hour counts 1 to 12.
+        case .hour where segments.usesTwelveHourClock:
+            return segments.countsHoursFromZero ? 0...(ClockFace.hourCount - 1) : 1...ClockFace.hourCount
         case .era, .dayPeriod, .weekday: return nil
         case .day, .month, .hour, .minute, .second:
             guard let cycle = segments.cycle(of: field), !cycle.isEmpty else { return nil }

@@ -55,6 +55,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Fixed
 
+- A twelve-hour field whose hour counts from 0, as Japanese writes it (`aK:mm`), takes a typed 0 to 11 and refuses 12. It took 1 to 12, so a typed 0 set nothing and a typed 12 showed as 0 ([#62](https://github.com/martonpaulo/MacDatePicker/issues/62)).
 - The month and the calendar overlay mark the new today after midnight: the control reads today from one source, which it reads again when the calendar day changes, and which a test sets. Before, the control read the date once when it was made, and its tests drew the real today, so two days of the year turned them red ([#47](https://github.com/martonpaulo/MacDatePicker/issues/47)).
 - The month grid of a zone whose daylight-saving change is at midnight, such as Asia/Beirut or Atlantic/Azores, takes each day at its first instant, so it marks today and the selected day again. An edit of the field in the hour an autumn change repeats (a typed minute, a step on the minute interval, a paste of the field's own text) stays in that occurrence of the hour ([#52](https://github.com/martonpaulo/MacDatePicker/issues/52)).
 - The analogue clock of the graphical style shows the AM/PM word in every locale and under every system clock setting, as the native clock does: with a 24-hour clock it showed none, so a time on the twelve-hour face did not say which half of the day it was. A click on the word changes the half of the day. The field keeps the clock of the locale ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
