@@ -63,7 +63,7 @@ extension MonthView {
 
     /// One rounded band per week row, from the first to the last selected day of that row.
     private func drawRangeBands() {
-        PickerStyle.Color.rangeBand(tint).setFill()
+        PickerStyle.Color.rangeBand(tint, highContrast: increasesContrast).setFill()
         for row in 0..<MonthMetrics.weeks {
             let start = row * MonthGrid.daysPerWeek
             let selected = (start..<start + MonthGrid.daysPerWeek).filter {

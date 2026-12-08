@@ -23,6 +23,23 @@ class PickerPartView: NSView {
     /// The colour of the selection.
     var accent: NSColor { PickerStyle.Color.accent(tint) }
 
+    /// Whether the view draws for Increase Contrast, as its appearance says; a test sets
+    /// `contrastOverride`, since an appearance made by its name is never the high-contrast one.
+    var increasesContrast: Bool { contrastOverride ?? effectiveAppearance.isHighContrast }
+
+    var contrastOverride: Bool? {
+        didSet {
+            if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
+            needsDisplay = true
+        }
+    }
+
+    /// Dims the whole view when it is disabled, more lightly under Increase Contrast.
+    func dim(_ dimmed: Bool) {
+        alphaValue =
+            dimmed ? PickerStyle.Opacity.disabled(highContrast: increasesContrast) : PickerStyle.Opacity.enabled
+    }
+
     /// A drawn symbol: its name, its configuration and its colour, so another colour or size of the
     /// same symbol is never drawn from the first image (#49).
     private struct SymbolKey: Hashable {
@@ -53,6 +70,8 @@ class PickerPartView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
+        // A dimmed view takes the disabled opacity of its new appearance.
+        if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
         forgetDrawnText()
         needsDisplay = true
     }
