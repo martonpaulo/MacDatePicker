@@ -242,3 +242,100 @@ nonisolated extension MacDatePicker where Label == Text {
         self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
     }
 }
+
+// MARK: The other titles of the extension kinds
+
+/// The selections that `DatePicker` lacks take the same three kinds of title as a date does: a
+/// localized string resource and any string, beside the localized string key
+/// ([#66](https://github.com/martonpaulo/MacDatePicker/issues/66)).
+nonisolated extension MacDatePicker where Label == Text {
+    /// A picker of a date that can be absent, whose label is a localized string resource.
+    @_disfavoredOverload
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date?>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a localized
+    /// string resource.
+    @_disfavoredOverload
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker of a date that can be absent, whose label is a string.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date?>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    /// A picker of a whole week, whose label is a localized string resource.
+    @_disfavoredOverload
+    public init(_ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>) {
+        self.init(weekOfYear: weekOfYear) { Text(titleResource) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a localized string resource.
+    @_disfavoredOverload
+    public init(
+        _ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>,
+        in range: some MacDatePickerRange
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleResource) }
+    }
+
+    /// A picker of a whole week, whose label is a string.
+    @_disfavoredOverload
+    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>) {
+        self.init(weekOfYear: weekOfYear) { Text(title) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(title) }
+    }
+
+    /// A picker of a length of time in seconds, whose label is a localized string resource.
+    @_disfavoredOverload
+    public init(
+        _ titleResource: LocalizedStringResource, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil
+    ) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(titleResource) }
+    }
+
+    /// A picker of a length of time in seconds, whose label is a string.
+    @_disfavoredOverload
+    public init(_ title: some StringProtocol, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(title) }
+    }
+
+    /// A picker of a length of time as a `Duration`, whose label is a localized string resource.
+    @_disfavoredOverload
+    public init(_ titleResource: LocalizedStringResource, duration: Binding<Duration>, maxDuration: Duration? = nil) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(titleResource) }
+    }
+
+    /// A picker of a length of time as a `Duration`, whose label is a string.
+    @_disfavoredOverload
+    public init(_ title: some StringProtocol, duration: Binding<Duration>, maxDuration: Duration? = nil) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(title) }
+    }
+}
