@@ -233,7 +233,7 @@ package struct DateFieldSegments: Equatable, Sendable {
             if let instant = iso.date(from: text) { return taking(shown, from: instant) }
         }
         iso.formatOptions = .withFullDate
-        return iso.date(from: text).map { taking(shown.intersection(DaySelection.dayUnits), from: $0) }
+        return iso.date(from: text).map { taking(shown.filter(DaySelection.dayUnits.contains), from: $0) }
     }
 
     /// The field's date with the units given taken from another date. A day the new month lacks
