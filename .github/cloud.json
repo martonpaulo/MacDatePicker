@@ -2,6 +2,7 @@
   "packages": [],
   "mac_paths": [
     "Sources/MacDatePicker/",
+    "Tools/",
     "Tests/MacDatePickerTests/"
   ],
   "cloud_gate": "make validate"

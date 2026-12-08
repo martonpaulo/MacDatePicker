@@ -66,7 +66,10 @@ func makeStartPicker() -> MacDatePickerControl {
 }
 ```
 
-The target, the action, the delegate and the Cocoa bindings work as they do for `NSDatePicker`.
+The target, the action, the delegate and the Cocoa bindings work as they
+do for `NSDatePicker`, and the delegate's method is optional. The class
+loads from a nib and can be subclassed. A nib keeps only what `NSControl`
+stores, so set the date picker's properties in code, in `awakeFromNib()`.
 
 <br />
 
@@ -110,6 +113,7 @@ change nothing until the person uses them.
 | Field format, the native layout by default | `fieldFormat`<br />`macDatePickerFieldFormat(_:)` |
 | Selected segment of the field, none set by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
+| Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 

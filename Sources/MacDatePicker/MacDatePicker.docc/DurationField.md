@@ -26,7 +26,11 @@ struct TimerForm: View {
     @State private var length = Duration.seconds(25 * 60)
 
     var body: some View {
-        MacDatePicker("Length", duration: $length, maxDuration: .seconds(8 * 3_600))
+        MacDatePicker(
+            "Length",
+            duration: $length,
+            maxDuration: .seconds(8 * 3_600)
+        )
     }
 }
 ```

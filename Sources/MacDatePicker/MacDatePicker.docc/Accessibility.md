@@ -17,8 +17,11 @@ What assistive technology reads, and how the control follows the accessibility s
 - **The keyboard.** The month is navigated with the arrow keys, by day and by week, and Full
   Keyboard Access works.
 
-The selection follows the system accent colour, and the control follows Increase Contrast and
-Reduce Motion.
+The selection follows the system accent colour, and the control follows Increase Contrast. It has
+no animation and no material, as the native control, so Reduce Motion and Reduce Transparency have
+nothing to change. The dynamic type sizes change only the label, as natively: the native picker
+keeps its text size. `focused(_:)` and `help(_:)` were not measured against the native control,
+which needs a shown window for them.
 
 ### How it is checked
 

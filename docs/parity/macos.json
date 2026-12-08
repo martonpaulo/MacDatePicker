@@ -719,7 +719,7 @@
       },
       "macOS": true,
       "status": "exception",
-      "reason": "there is no cell to pass: the method is MacDatePickerDelegate.datePicker(_:validateProposedDateValue:timeInterval:), which takes the control and inout values"
+      "reason": "there is no cell to pass: the method is MacDatePickerDelegate.datePicker(_:validateProposedDateValue:timeInterval:), which takes the control and inout values and is optional, as natively: a delegate that does not implement it keeps every value"
     },
     {
       "symbol": "CompactDatePickerStyle",

@@ -48,15 +48,24 @@ problem, or a custom calendar that loses the native control's behaviour.
     `timeInterval`, `minDate` and `maxDate` are key-value observing compliant
     ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
 - **Environment parity.** It reacts to every SwiftUI environment value and modifier the native
-  control reacts to, the same way other native controls do.
-  - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
-    colour, `colorScheme`, `labelsHidden`, `font` and the dynamic type sizes.
-  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`. The order of the parts comes
-    from the locale alone, as natively: a layout direction moves nothing
-    ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).
-  - Interaction: focus (`focused`, `focusable`) and `help`.
-  - Accessibility settings: Increase Contrast, Reduce Motion, Reduce Transparency and
-    Differentiate Without Colour.
+  control reacts to, the same way, and ignores each one the native control ignores. The native
+  `DatePicker` was measured on macOS 27.2, each value against its default
+  ([#58](https://github.com/martonpaulo/MacDatePicker/issues/58)).
+  - Followed, as natively: `controlSize` in the text styles, `disabled` and `isEnabled`,
+    `colorScheme`, `labelsHidden`, `locale`, `calendar` and `timeZone`.
+  - Ignored, as natively: `font` and the dynamic type sizes (only the label changes),
+    `layoutDirection`, and `controlSize` in the graphical style. The order of the parts comes from
+    the locale alone ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)). With
+    `focusable(false)` the native `NSDatePicker` still takes the keyboard focus, and the package
+    does not read the value either.
+  - `tint`: the native control ignores it in the field and in the graphical style. MacDatePicker's
+    selection follows it, a capability of the first kind below.
+  - Not measured against the native control: `focused` and `help`. Focus needs a key window and a
+    tooltip needs a pointer over a shown view, and the measurement shows no window. Both are
+    SwiftUI's own behaviour for any view.
+  - Accessibility settings: it follows Increase Contrast and Differentiate Without Colour. Reduce
+    Motion and Reduce Transparency have nothing to change: the control has no animation and no
+    material, as the native one.
 - **Native layout.** Spacing, sizes, alignment and arrangement come from the system's own metrics
   for each control size, so it reads as a system control.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
@@ -95,6 +104,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
+     - Undo and Redo of each change the person makes: `allowsUndo`, as `NSTextView.allowsUndo`,
+       and `macDatePickerUndo` in SwiftUI. Off by default
+       ([#85](https://github.com/martonpaulo/MacDatePicker/issues/85)).
      - The selected segment of the field, read and set by code: `selectedElement`, a
        `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
        `macDatePickerSelectedElement` in SwiftUI
@@ -111,7 +123,7 @@ problem, or a custom calendar that loses the native control's behaviour.
   calendar. Each day is a circle, the tint is the accent colour, and the month title is bold.
 - **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
   full date. The grid is navigated by week, and Full Keyboard Access works. It follows the system accent
-  colour, Increase Contrast and Reduce Motion.
+  colour and Increase Contrast, and it has no animation for Reduce Motion to change.
 - **Follows the system's regional settings.** The locale, the first weekday and the calendar come
   from Foundation, and every word in the interface comes from a Foundation formatter.
 
@@ -158,7 +170,8 @@ baseline or target number exists yet.
 | Text styles | Field and stepper, as on the Mac (option B of the comparison sheet) | the text views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Speed | As fast and fluid as the native control. A change costs no formatting and no accessibility rebuild, and a change with its redraw takes at most 1.5 times what the native control takes for the same. | `SpeedTests` and `ResponsivenessTests`, run by `make speed` and `make test` | owner, 2026-12-08; the factor is the agent's proposal | current |
 | Size on disk | As small as it can be: no bundled image, font or other resource, no dependency, and at most 512 KiB of compiled code and data (166 KiB on 2026-12-08). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08; the budget is the agent's proposal | replaced |
-| Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
+| Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | replaced |
+| Size on disk | One package with one limit: an app gains at most 768 KiB (786,432 bytes) by showing MacDatePicker in place of the native control, both built in release and stripped, the number the README publishes; with no bundled image, font or other resource and no dependency ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
 | Audit before the first release | A whole-project audit at the high level, in every area, before the `1.0.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
 | Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
@@ -195,5 +208,5 @@ search.
   height of 6 weeks, and Calendr's grid visuals.
 - **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
   `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
-- **What does not exist:** a screenshot and a release. The demo app is `Sources/MacDatePickerDemo`
+- **What does not exist:** a screenshot and a release. The demo app is `Tools/Sources/MacDatePickerDemo`
   ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).
