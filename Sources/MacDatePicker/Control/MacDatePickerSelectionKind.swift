@@ -15,6 +15,10 @@ public enum MacDatePickerSelectionKind: Hashable, Sendable {
     /// A whole week, as `UICalendarSelectionWeekOfYear`. The value is
     /// `MacDatePickerControl.selectedWeekOfYear`.
     case weekOfYear
+    /// A length of time in hours, minutes and seconds, which neither native control has on the
+    /// Mac. The value is `MacDatePickerControl.duration`, and every style shows it as the field,
+    /// with the stepper unless the style is the plain text field.
+    case duration
 }
 
 /// The state of the selection kinds, as the control gives it to the month and reads it back after

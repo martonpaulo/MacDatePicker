@@ -82,6 +82,17 @@ extension DemoSection {
 
     static let fieldRows: [DemoRow] = [
         DemoRow(
+            title: DemoText.Row.duration, note: DemoText.Note.duration,
+            appKit: {
+                $0.macOnly {
+                    $0.selectionKind = .duration
+                    $0.duration = DemoData.duration
+                }
+            },
+            swiftUI: {
+                $0.macOnly(value: DemoData.duration) { MacDatePicker(duration: $0) { SwiftUICells.label } }
+            }),
+        DemoRow(
             title: DemoText.Row.fieldFormat, note: DemoText.Note.fieldFormat,
             appKit: { cells in
                 let fields = DemoData.formats.map { format in cells.mac(extend: { $0.fieldFormat = format }) }
