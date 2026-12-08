@@ -527,6 +527,9 @@ open class MacDatePickerControl: NSControl {
     /// the menu of a focused month, as it opens a focused pop-up button, except in the
     /// `multipleDates` kind, where Space adds or removes the focused day.
     ///
+    /// It applies to the month of the graphical style and to the calendar overlay of the text
+    /// styles, which is the same calendar, as on iOS.
+    ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
     ///
@@ -534,7 +537,10 @@ open class MacDatePickerControl: NSControl {
     /// with the checked item over its part, as `NSPopUpButton` opens.
     open var allowsMonthYearJump: Bool {
         get { graphical.monthView.model.jumps }
-        set { graphical.monthView.model.jumps = newValue }
+        set {
+            graphical.monthView.model.jumps = newValue
+            overlay.jumps = newValue
+        }
     }
 
     /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
