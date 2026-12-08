@@ -108,7 +108,6 @@ class PickerPartView: NSView {
         if let kept = symbols[name] {
             image = kept
         } else {
-            let configuration = configuration.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard
                 let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
                     .withSymbolConfiguration(configuration)
@@ -116,11 +115,19 @@ class PickerPartView: NSView {
             symbols[name] = made
             image = made
         }
+        guard let context = NSGraphicsContext.current?.cgContext else { return }
         let size = image.size
         let target = CGRect(
             x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        // The colour is applied once, at each draw, in the current appearance. As a palette colour
+        // of the image, a colour with its own alpha, such as the label colours, drew at about 70 %
+        // of it (#40).
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
         image.draw(
             in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
             respectFlipped: true, hints: nil)
+        color.setFill()
+        target.fill(using: .sourceIn)
+        context.endTransparencyLayer()
     }
 }
