@@ -36,3 +36,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - A display format for the text styles: `fieldFormat` takes a `MacDatePickerFieldFormat` with leading zeros on or off, a weekday, a 12-hour or 24-hour clock, or the year alone, and `macDatePickerFieldFormat(_:)` sets it in SwiftUI. The segments stay editable, and the weekday is a segment whose step moves the day. Off by default: without it the field is the native one.
 - Copy, Paste and Cut in the text styles: Command with C, V and X, the app's Edit menu and a context menu with the system's own titles. Copy writes the date as the field shows it; Paste reads that format or ISO 8601, keeps the date inside the limits, asks the delegate and sends the action for a real change; a text that is no date changes nothing and the alert sound plays; Cut exists only in the `optionalDate` kind. On by default; `allowsCopyAndPaste` and `macDatePickerCopyAndPaste(_:)` turn them off.
 - A documentation article about time zones: what `dateValue` is, how `calendar`, `locale` and `timeZone` change what is shown, and the three common mistakes with a correct example each, every example also a test of the rules target.
+
+### Fixed
+
+- The calendar overlay of an empty field marks no day and shows the month of today, and a day picked there takes today's time of day ([#13](https://github.com/martonpaulo/MacDatePicker/issues/13)).

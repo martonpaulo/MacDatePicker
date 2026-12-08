@@ -113,6 +113,50 @@ import Testing
         #expect(harness.receiver.actions == 1)
     }
 
+    // MARK: Calendar overlay
+
+    @Test func theOverlayMarksNoDayWithoutADateAndADayPickedThereSetsIt() throws {
+        let harness = Self.harness([.yearMonthDay, .hourMinuteSecond])
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        harness.control.selectedDate = nil
+        #expect(window.makeFirstResponder(harness.field))
+
+        let month = try #require(harness.control.overlay.monthView)
+        #expect(month.model.selection == nil)
+        #expect(month.grid.days.allSatisfy { $0.rangePosition == nil })
+        #expect(month.model.displayedMonth == Self.today)
+        try Snapshot.write(month, named: "overlay-no-date")
+        try Snapshot.write(month, named: "overlay-no-date-dark", dark: true)
+
+        // 10 March 2027, in the month of today, at the time the empty field starts from.
+        let index = try #require(month.grid.days.firstIndex { $0.label == "10" && $0.isInDisplayedMonth })
+        month.press(dayAt: index)
+
+        #expect(harness.control.selectedDate == Harness.date(2027, 3, 10, 9, 15, 0))
+        #expect(harness.receiver.actions == 1)
+        #expect(month.model.selection?.lowerBound == Harness.date(2027, 3, 10, 9, 15, 0))
+    }
+
+    @Test func theOverlayOfAnEmptyFieldKeepsTheMonthThePersonMovedTo() throws {
+        let harness = Self.harness()
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        harness.control.selectedDate = nil
+        #expect(window.makeFirstResponder(harness.field))
+        let month = try #require(harness.control.overlay.monthView)
+
+        month.navigate(.next)
+        harness.field.select(.year)
+
+        #expect(month.model.displayedMonth != Self.today)
+        // A date cleared while the overlay is open leaves no day marked.
+        harness.control.selectedDate = Harness.date(2026, 12, 17)
+        #expect(month.model.selection?.lowerBound == Harness.date(2026, 12, 17))
+        harness.control.selectedDate = nil
+        #expect(month.model.selection == nil && month.model.displayedMonth == Self.today)
+    }
+
     // MARK: From no date to a date
 
     @Test(arguments: [DateFieldStep.up, .down])

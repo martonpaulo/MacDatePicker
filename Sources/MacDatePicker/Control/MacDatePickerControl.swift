@@ -597,9 +597,10 @@ public final class MacDatePickerControl: NSControl {
             presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused
             && field.selectedPart.map(dateParts.contains) ?? false
         guard wanted else { return overlay.close() }
+        // A field with no date marks no day and shows the month of the date it starts from.
         overlay.present(
-            date: dateValue, allowed: allowed, calendar: resolvedCalendar, locale: resolvedLocale,
-            under: field)
+            date: field.model.isEmpty ? field.model.date : dateValue, isEmpty: field.model.isEmpty, allowed: allowed,
+            calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
 
     /// Tab in the overlay: the focus goes back to the field's window and moves on from the field.
