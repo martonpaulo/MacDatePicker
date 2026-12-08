@@ -36,10 +36,14 @@ struct HebrewCalendarForm: View {
     @State private var date = Date.now
 
     var body: some View {
-        MacDatePicker("Date", selection: $date, displayedComponents: .date)
-            .environment(\.calendar, Calendar(identifier: .hebrew))
-            .environment(\.locale, Locale(identifier: "he_IL"))
-            .environment(\.layoutDirection, .rightToLeft)
+        MacDatePicker(
+            "Date",
+            selection: $date,
+            displayedComponents: .date
+        )
+        .environment(\.calendar, Calendar(identifier: .hebrew))
+        .environment(\.locale, Locale(identifier: "he_IL"))
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 ```

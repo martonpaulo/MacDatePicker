@@ -18,9 +18,14 @@ struct BirthdayForm: View {
     @State private var birthday = Date.now
 
     var body: some View {
-        MacDatePicker("Birthday", selection: $birthday, displayedComponents: .date)
-            .macDatePickerStyle(.graphical)
-            .macDatePickerMonthYearJump()
+        MacDatePicker(
+            "Birthday",
+            selection: $birthday,
+            in: ...Date.now,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.graphical)
+        .macDatePickerMonthYearJump()
     }
 }
 ```
