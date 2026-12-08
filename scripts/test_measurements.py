@@ -224,6 +224,13 @@ class RenderTests(unittest.TestCase):
                 for cell in row[2:]:
                     self.assertNotIn(" ", cell.removesuffix(" |"), row)
 
+    def test_an_extension_of_two_parts_takes_a_line_for_each(self) -> None:
+        self.assertEqual(measurements._extension("minuteInterval"), "`minuteInterval`")
+        self.assertEqual(measurements._extension("selectionKind: duration"), "`selectionKind:`<br />`duration`")
+        data = sample()
+        data["extensions"][0]["name"] = "selectionKind: duration"
+        self.assertIn("| `selectionKind:`<br />`duration` | graphical |", measurements.render(data))
+
     def test_the_counts_have_a_sentence_and_no_mark(self) -> None:
         text = measurements.render(sample())
         counts = text[text.index("### Hit targets"):]

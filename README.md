@@ -206,12 +206,12 @@ One line per extension turned on alone, against the native control without it. T
 | `canSelectDate` | graphical | 1.329&nbsp;ms | 1.155&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.15×&nbsp;faster |
 | `dayMark` | graphical | 1.353&nbsp;ms | 1.501&nbsp;ms | $\color{red}{\textsf{▼}}$&nbsp;1.11×&nbsp;slower |
 | `allowsMonthYearJump` | graphical | 1.202&nbsp;ms | 1.113&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.08×&nbsp;faster |
-| `selectionKind: optionalDate` | graphical | 1.124&nbsp;ms | 0.980&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.15×&nbsp;faster |
-| `selectionKind: multipleDates` | graphical | 1.100&nbsp;ms | 0.873&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.26×&nbsp;faster |
-| `selectionKind: weekOfYear` | graphical | 1.093&nbsp;ms | 1.023&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.07×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | graphical | 1.124&nbsp;ms | 0.980&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.15×&nbsp;faster |
+| `selectionKind:`<br />`multipleDates` | graphical | 1.100&nbsp;ms | 0.873&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.26×&nbsp;faster |
+| `selectionKind:`<br />`weekOfYear` | graphical | 1.093&nbsp;ms | 1.023&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.07×&nbsp;faster |
 | `fieldFormat` | text field | 1.496&nbsp;ms | 0.549&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.7×&nbsp;faster |
-| `selectionKind: optionalDate` | text field | 1.467&nbsp;ms | 0.497&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;3.0×&nbsp;faster |
-| `selectionKind: duration` | text field | 1.448&nbsp;ms | 0.263&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.5×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | text field | 1.467&nbsp;ms | 0.497&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;3.0×&nbsp;faster |
+| `selectionKind:`<br />`duration` | text field | 1.448&nbsp;ms | 0.263&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.5×&nbsp;faster |
 
 ### Hit targets
 

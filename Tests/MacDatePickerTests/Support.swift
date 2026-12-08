@@ -148,7 +148,8 @@ enum Snapshot {
 
 /// A control in a text style with its receiver and its stand-in for time, at the instant the
 /// native field was observed at: 17 December 2026, 15:30:20 UTC, Gregorian, `en_US`, with no
-/// clock forced by the system setting.
+/// clock forced by the system setting. Today is that day too, so no picture holds the real today
+/// ([#47](https://github.com/martonpaulo/MacDatePicker/issues/47)).
 final class FieldHarness {
     let control = MacDatePickerControl(frame: .zero)
     let receiver = ActionReceiver()
@@ -171,7 +172,9 @@ final class FieldHarness {
         control.calendar = calendar
         control.locale = Locale(identifier: locale)
         control.datePickerElements = elements
-        control.dateValue = Self.date(2026, 12, 17, 15, 30, 20)
+        let today = Self.date(2026, 12, 17, 15, 30, 20)
+        control.now = { today }
+        control.dateValue = today
         control.field.scheduler = time.scheduler
         control.stepper.scheduler = time.scheduler
         control.sizeToFit()
