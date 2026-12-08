@@ -42,6 +42,9 @@ STRONG = 2.0
 # GitHub draws mathematics in Markdown, the one way to colour a word there. Any other reader shows
 # the expression as written, so only the README takes the coloured marks.
 GREEN, RED = "green", "red"
+# A space a line never breaks at, as Markdown writes it: a narrow page wraps the names of a table,
+# never a number from its unit or a mark from its words.
+JOINED = "&nbsp;"
 
 
 class MeasurementError(ValueError):
@@ -132,19 +135,19 @@ def _time(nanoseconds: float) -> str:
     """A time in milliseconds with three decimals: one unit for every row, so a column compares at
     a glance."""
     # shortcut: a time under 500 ns reads `0.000 ms`, add a decimal when a measured case gets that fast
-    return f"{nanoseconds / NANOSECONDS_PER_MILLISECOND:.3f} ms"
+    return f"{nanoseconds / NANOSECONDS_PER_MILLISECOND:.3f}{JOINED}ms"
 
 
 def _bytes(count: int) -> str:
     """A size as Finder shows it, in decimal units: whole kilobytes, then megabytes with one decimal
     from 1,000,000 bytes up. A size under one kilobyte stays in bytes, so it never reads `0 KB`."""
     if count < BYTES_PER_KILOBYTE:
-        return f"{count:,} bytes"
+        return f"{count:,}{JOINED}bytes"
     kilobytes = (count + BYTES_PER_KILOBYTE // 2) // BYTES_PER_KILOBYTE
     # A size that rounds up to 1,000 KB reads in megabytes, never `1000 KB`.
     if kilobytes >= BYTES_PER_KILOBYTE:
-        return f"{count / BYTES_PER_MEGABYTE:.1f} MB"
-    return f"{kilobytes} KB"
+        return f"{count / BYTES_PER_MEGABYTE:.1f}{JOINED}MB"
+    return f"{kilobytes}{JOINED}KB"
 
 
 def _mark(better: bool, factor: float, coloured: bool) -> str:
@@ -169,8 +172,9 @@ def _speed_result(row: dict, coloured: bool = False) -> str:
     ours, native = row["ours_ns"], row["native_ns"]
     factor = max(ours, native) / min(ours, native)
     if factor - 1 <= row["spread"]:
-        return f"{SAME} about the same"
-    return f"{_mark(ours < native, factor, coloured)} {_factor(factor)}× {'faster' if ours < native else 'slower'}"
+        return f"{SAME}{JOINED}about{JOINED}the{JOINED}same"
+    words = f"{_factor(factor)}×{JOINED}{'faster' if ours < native else 'slower'}"
+    return f"{_mark(ours < native, factor, coloured)}{JOINED}{words}"
 
 
 def _size_result(size: dict, coloured: bool = False) -> str:
@@ -178,11 +182,11 @@ def _size_result(size: dict, coloured: bool = False) -> str:
     cells, and the strength of the mark from the ratio of the two sizes."""
     ours, native = size["ours_app_bytes"], size["native_app_bytes"]
     if ours == native:
-        return f"{SAME} the same size"
+        return f"{SAME}{JOINED}the same size"
     smaller, larger = min(ours, native), max(ours, native)
     # A size of 0 has no ratio: the other one is larger by any factor.
     mark = _mark(ours < native, larger / smaller if smaller else STRONG, coloured)
-    return f"{mark} {'MacDatePicker' if ours < native else 'native'} is smaller by {_bytes(larger - smaller)}"
+    return f"{mark}{JOINED}{'MacDatePicker' if ours < native else 'native'} is smaller by {_bytes(larger - smaller)}"
 
 
 def _speed_table(first: str, rows: list[dict], name: str, coloured: bool) -> list[str]:
