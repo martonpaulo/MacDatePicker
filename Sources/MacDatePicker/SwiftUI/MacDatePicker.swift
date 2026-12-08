@@ -18,27 +18,27 @@ nonisolated protocol MacDatePickerRange {
 
 /// `DatePicker` takes `a...b`, `a...` and `...b`.
 nonisolated extension ClosedRange<Date>: MacDatePickerRange {
-    var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, upperBound) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, upperBound) }
 }
 
 nonisolated extension PartialRangeFrom<Date>: MacDatePickerRange {
-    var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, nil) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, nil) }
 }
 
 nonisolated extension PartialRangeThrough<Date>: MacDatePickerRange {
-    var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
 }
 
 /// `MultiDatePicker` takes `a..<b`, `a...` and `..<b`, which end before their upper bound: the
 /// latest allowed date is the last instant before it.
 nonisolated extension Range<Date>: MacDatePickerRange {
-    var datePickerLimits: (earliest: Date?, latest: Date?) {
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) {
         (lowerBound, (..<upperBound).datePickerLimits.latest)
     }
 }
 
 nonisolated extension PartialRangeUpTo<Date>: MacDatePickerRange {
-    var datePickerLimits: (earliest: Date?, latest: Date?) {
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) {
         (nil, Date(timeIntervalSinceReferenceDate: upperBound.timeIntervalSinceReferenceDate.nextDown))
     }
 }
