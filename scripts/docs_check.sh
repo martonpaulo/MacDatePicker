@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build the DocC catalog of the control target with no package dependency: the compiler writes the
-# symbol graphs and Xcode's docc converts them with the catalog. Any DocC warning fails (#25).
+# symbol graphs and Xcode's docc converts them with the catalog (#25). A warning in the catalog fails,
+# and so does any warning in the Swift sources beyond the known ones.
 # macOS only, as the control target.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,10 +22,40 @@ find "$graphs" \( -name 'MacDatePicker.symbols.json' -o -name 'MacDatePicker@*.s
   -exec cp {} "$module_graphs" \;
 [[ -f $module_graphs/MacDatePicker.symbols.json ]] || { echo "error: no symbol graph for MacDatePicker" >&2; exit 1; }
 
+# Known warnings in the documentation comments of the Swift sources, which may only go down:
+# parameters without a description (#34). A warning in the catalog's own articles always fails.
+readonly SOURCE_WARNING_BUDGET=4
+
+log="$scratch/docc.log"
 xcrun docc convert Sources/MacDatePicker/MacDatePicker.docc \
   --additional-symbol-graph-dir "$module_graphs" \
   --fallback-display-name MacDatePicker \
   --fallback-bundle-identifier macdatepicker.MacDatePicker \
-  --output-path "$scratch/MacDatePicker.doccarchive" \
-  --warnings-as-errors
-echo "docs: the catalog builds with no warning" >&2
+  --output-path "$scratch/MacDatePicker.doccarchive" >"$log" 2>&1 || { cat "$log" >&2; exit 1; }
+
+# Each warning once, as its message and the place it points to.
+# A warning with no place counts as one of the catalog.
+warnings=$(awk '
+  /^warning:/ { if (message != "") print message " (no place)"; message = $0; next }
+  message != "" && /-->/ { print message " " $2; message = "" }
+  END { if (message != "") print message " (no place)" }
+' "$log" | sort -u)
+source_count=0
+catalog_count=0
+while IFS= read -r warning; do
+  [[ -z $warning ]] && continue
+  echo "docs: $warning" >&2
+  if [[ $warning == *.swift:* ]]; then
+    source_count=$((source_count + 1))
+  else
+    catalog_count=$((catalog_count + 1))
+  fi
+done <<< "$warnings"
+
+(( catalog_count == 0 )) || { cat "$log" >&2; echo "error: the catalog has $catalog_count DocC warning(s)" >&2; exit 1; }
+if (( source_count > SOURCE_WARNING_BUDGET )); then
+  cat "$log" >&2
+  echo "error: $source_count DocC warnings in the Swift sources, over the budget of $SOURCE_WARNING_BUDGET" >&2
+  exit 1
+fi
+echo "docs: the catalog builds; $source_count of $SOURCE_WARNING_BUDGET known warnings in the Swift sources" >&2

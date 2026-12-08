@@ -47,7 +47,7 @@ speed: ## Compare the time of a change and its redraw with the native control's
 size: ## Build in release and fail when the compiled package is over its size budget
 	@scripts/size_check.sh
 
-docs: ## Build the DocC catalog of the control target; fails on any DocC warning (macOS)
+docs: ## Build the DocC catalog of the control target; fails on a catalog warning or a new source warning (macOS)
 	@scripts/docs_check.sh
 
 demo: ## Open the demo app: every style and capability beside the native control

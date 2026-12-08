@@ -135,7 +135,7 @@ git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker &
 | `make check` | Runs build, lint, tests, the documentation build and the repository checks; the gate before every commit. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
-| `make docs` | Builds the DocC catalog and fails on any DocC warning. |
+| `make docs` | Builds the DocC catalog and fails on a warning in it or a new one in the Swift sources. |
 | `make lint` | Runs SwiftLint and swift-format lint without changing files. |
 | `make format` | Rewrites the sources with swift-format. |
 | `make demo` | Opens the demo app: every style and capability beside the native control. |
