@@ -66,6 +66,12 @@ class PickerPartView: NSView {
         return line
     }
 
+    /// How far from the start of a laid-out text the character at a UTF-16 offset stands, in the
+    /// order the line shows it, so a right-to-left text gives its own places.
+    func offset(ofUTF16 index: Int, in text: String, font: NSFont) -> CGFloat {
+        CTLineGetOffsetForStringIndex(line(for: text, font: font).line, index, nil)
+    }
+
     /// The width of a text in a font, from the cache.
     func width(of text: String, font: NSFont) -> CGFloat {
         line(for: text, font: font).width
