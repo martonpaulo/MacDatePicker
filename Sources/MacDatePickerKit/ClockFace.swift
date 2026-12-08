@@ -30,7 +30,9 @@ package struct ClockFace: Equatable, Sendable {
 
         formatter.setLocalizedDateFormatFromTemplate("j")
         let twelveHour = DateFormatter.usesTwelveHourClock(formatter.dateFormat)
-        let symbols = twelveHour ? [formatter.amSymbol ?? "", formatter.pmSymbol ?? ""] : nil
+        // Apple's Foundation declares the symbols implicitly unwrapped and Linux's as plain strings;
+        // the explicit type reads both the same way.
+        let symbols: [String]? = twelveHour ? [formatter.amSymbol, formatter.pmSymbol] : nil
 
         // The numerals are hours of one fixed day in UTC, which has no daylight-saving gap.
         formatter.timeZone = .gmt
