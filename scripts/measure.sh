@@ -56,6 +56,8 @@ case $1 in
     ;;
   speed | extensions | targets | accessibility) measure_tool "$1" ;;
   all)
+    # The numbers name the commit they measure, so they must be of that commit alone (#57).
+    [[ -z $(git status --porcelain) ]] || { echo "error: measure all needs a clean tree: commit or remove the changes first" >&2; exit 1; }
     rm -f "$parts"/*.json
     measure_size
     for measure in speed extensions targets accessibility; do measure_tool "$measure"; done
