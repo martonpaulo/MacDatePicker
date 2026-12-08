@@ -11,6 +11,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request replaces the run in progress (#50). Called by
+# the Release workflow, github.workflow is the caller's name, so the group differs from any group
+# of that workflow and a release's gate is never cancelled by a push.
+concurrency:
+  group: ${{ github.workflow }}-validate-${{ github.ref }}
+  cancel-in-progress: true
+
 # One Swift for the Mac job and the Linux job: Xcode 27.2 carries Swift 6.4.2, and the container
 # is the swift.org image of the same version. Change XCODE_VERSION and the container tag together.
 env:

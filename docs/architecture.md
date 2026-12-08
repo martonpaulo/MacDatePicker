@@ -100,7 +100,9 @@ How each number is read:
   has no size.
 
 The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on the macOS runner for a
-push or a pull request that changes what it reads, and by hand. It attaches
+push or a pull request that changes what it reads, the DocC articles excepted, and by hand. In it
+and in the Validate workflow, a newer push to the same branch or pull request cancels the run in
+progress ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). It attaches
 `docs/measurements.json` and the README with its section to the run, and commits nothing.
 
 The same run draws the captures (`make captures`, the demo app's self-check): each section of the
@@ -123,9 +125,9 @@ Release; `AGENTS.md` records the policy and who makes one
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Tested by `scripts/test_release.py`. |
+| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Its `tag` command fetches the pushed tag again and fails unless it is annotated, so a tag that the checkout left lightweight is never read. Tested by `scripts/test_release.py`, which rehearses the tag path with throwaway local tags ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). |
 | Rehearsal | `make release-check VERSION=X.Y.Z` | The same checks on a Mac or on Linux, before a tag exists: the notes come from `## [Unreleased]`. |
-| Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes. |
+| Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes, from a checkout that keeps no credentials. |
 
 The workflow never makes a tag or a commit: no signing key is stored on GitHub, so the signed tag
 comes from the owner's Mac.
