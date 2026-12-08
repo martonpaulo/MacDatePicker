@@ -1,8 +1,8 @@
 # Contributing to MacDatePicker
 
 Read [`docs/product.md`](docs/product.md) first: it says what belongs in the package and what never
-does. A change that adds a control, a field or an option the native date picker lacks is out of
-scope.
+does. A change that adds a control, a field or an option outside the three kinds of capability it
+defines is out of scope.
 
 ## Where code goes
 
@@ -60,8 +60,8 @@ sentence, a row of the demo app, a picture with both (owner, 2026-12-08).
 
 ## Before you open a pull request
 
-Run `make check`. It builds with warnings as errors, lints, runs the tests and checks the
-repository's invariants. The commands are in the [README](README.md#-commands).
+Run `make check`. It builds with warnings as errors, lints, runs the tests, draws the demo app,
+builds the documentation, checks the repository's invariants, and runs the speed and size checks. The commands are in the [README](README.md#-commands).
 
 Write commit subjects as [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/),
 such as `fix: keep the selection when the month changes`.

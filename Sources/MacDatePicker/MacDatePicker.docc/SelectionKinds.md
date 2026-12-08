@@ -1,6 +1,6 @@
 # Selection kinds
 
-Select a date that can be absent, several separate days, or a whole week.
+Select a date that can be absent, several separate days, a whole week, or a length of time.
 
 ## Overview
 
@@ -14,9 +14,18 @@ is ``MacDatePickerSelectionKind/native``.
 | ``MacDatePickerSelectionKind/optionalDate`` | `UICalendarSelectionSingleDate` | ``MacDatePickerControl/selectedDate``, `nil` when no date is selected |
 | ``MacDatePickerSelectionKind/multipleDates`` | `UICalendarSelectionMultiDate` and `MultiDatePicker` | ``MacDatePickerControl/selectedDates`` |
 | ``MacDatePickerSelectionKind/weekOfYear`` | `UICalendarSelectionWeekOfYear` | ``MacDatePickerControl/selectedWeekOfYear`` |
+| ``MacDatePickerSelectionKind/duration`` | | ``MacDatePickerControl/duration``, described in <doc:DurationField> |
 
 ``MacDatePickerControl/dateValue`` keeps its native meaning in every kind: the day the person last
 picked or moved to with the keys.
+
+### A date that can be absent
+
+In the ``MacDatePickerSelectionKind/optionalDate`` kind, Delete and forward Delete clear the date.
+A click on the selected day changes nothing, as on `UICalendarView`, unless
+``MacDatePickerControl/allowsDeselectingDate`` is on: the click then clears the date and sends the
+action once, as a second tap does on iOS when the single-date delegate lets `nil` be selected. In
+SwiftUI, `macDatePickerDateDeselection(_:)` turns it on.
 
 ### Several days
 
