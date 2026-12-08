@@ -133,20 +133,44 @@ package struct DateFieldSegments: Equatable, Sendable {
         let localized = formatter.dateFormat ?? ""
         usesTwelveHourClock = DateFormatter.usesTwelveHourClock(localized)
         var applied = ""
-        segments = DatePatternToken.tokens(of: localized).map { token in
+        let isRightToLeft = isRightToLeft
+        segments = DatePatternToken.tokens(of: localized).flatMap { token in
             switch token {
             case .literal(let text):
                 applied += "'" + text.replacing("'", with: "''") + "'"
-                return Segment(field: nil, text: text, symbol: nil)
+                let runs = isRightToLeft ? Self.spaceRuns(of: text) : [text]
+                return runs.map { Segment(field: nil, text: $0, symbol: nil) }
             case .symbol(let written):
                 let symbol = format.applied(to: written)
                 applied += symbol
                 formatter.dateFormat = symbol
                 let field = symbol.first.flatMap { Self.fields[$0] }
-                return Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)
+                return [Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)]
             }
         }
         pattern = applied
+    }
+
+    /// A separator cut where spaces start and end, as `، ` into `،` and ` `. A right-to-left line
+    /// places each part where the bidirectional algorithm puts it, so the Arabic comma stays
+    /// beside the date it follows, as in the native field; drawn as one text, the space came
+    /// first. A mark of direction, such as U+200F, stays with the text before it.
+    static func spaceRuns(of text: String) -> [String] {
+        var runs: [String] = []
+        var run = ""
+        var isSpace: Bool?
+        for character in text {
+            let isMark = character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .format }
+            let space = character.isWhitespace
+            if !isMark, let isSpace, isSpace != space {
+                runs.append(run)
+                run = ""
+            }
+            if !isMark { isSpace = space }
+            run.append(character)
+        }
+        if !run.isEmpty { runs.append(run) }
+        return runs
     }
 
     /// The date with one field moved a step up or down.
