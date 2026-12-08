@@ -7,11 +7,11 @@ import SwiftUI
 /// day, Shift with a click adds the days up to it, and Space or Return adds or removes the focused
 /// day. Each day is the era, year, month and day of the calendar in the environment. A range takes
 /// every form `MultiDatePicker` takes (`a..<b`, `a...` and `..<b`), and the closed forms too.
-public struct MacMultiDatePicker<Label: View>: View {
+nonisolated public struct MacMultiDatePicker<Label: View>: View {
     private let picker: MacDatePicker<Label>
 
     /// The month in every style, as `MultiDatePicker`, which has no style.
-    public var body: some View {
+    @MainActor public var body: some View {
         MacDatePickerSystemBody(configuration: picker.configuration, look: .graphical)
     }
 
@@ -26,7 +26,7 @@ public struct MacMultiDatePicker<Label: View>: View {
     }
 }
 
-extension MacMultiDatePicker where Label == Text {
+nonisolated extension MacMultiDatePicker where Label == Text {
     public init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>) {
         self.init(selection: selection) { Text(titleKey) }
     }
