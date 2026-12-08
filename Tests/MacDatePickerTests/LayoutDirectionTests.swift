@@ -51,6 +51,7 @@ import Testing
         control.datePickerStyle = style
         control.datePickerElements = [.yearMonthDay, .hourMinute]
         control.locale = locale
+        control.now = { noon }
         control.dateValue = noon
         control.userInterfaceLayoutDirection = direction
         control.frame.size = control.fittingSize
