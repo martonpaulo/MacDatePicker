@@ -42,8 +42,8 @@ public final class MacDatePickerControl: NSControl {
         didSet { applyAppearance() }
     }
 
-    /// The colour of the text of the text styles.
-    public var textColor: NSColor = PickerStyle.Color.controlText {
+    /// The colour of the text of the text styles. The `textColor` binding sets it.
+    @objc public var textColor: NSColor = PickerStyle.Color.controlText {
         didSet { applyAppearance() }
     }
 
@@ -115,7 +115,10 @@ public final class MacDatePickerControl: NSControl {
     /// The selected date, or the start of the selected range. A value outside `minDate` and
     /// `maxDate` moves to the nearest allowed date. With a `minuteInterval` it reads rounded down
     /// to the interval while `roundsToMinuteInterval` is on.
-    public var dateValue: Date {
+    ///
+    /// It is key-value observing compliant, as natively: an observer is told once for each
+    /// change of the value, by code or by the person.
+    @objc public dynamic var dateValue: Date {
         get {
             guard interval != .standard else { return selection.dateValue }
             return interval.rounding(
@@ -125,23 +128,83 @@ public final class MacDatePickerControl: NSControl {
     }
 
     /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
-    public var timeInterval: TimeInterval {
+    /// Key-value observing compliant, as `dateValue`.
+    @objc public dynamic var timeInterval: TimeInterval {
         get { selection.timeInterval }
         set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
-    /// The earliest date the control allows. `nil` sets no limit.
-    public var minDate: Date? {
+    /// The earliest date the control allows. `nil` sets no limit. Key-value observing compliant,
+    /// and the `minValue` binding sets it.
+    @objc public dynamic var minDate: Date? {
         didSet { limitsChanged() }
     }
 
-    /// The latest date the control allows. `nil` sets no limit.
-    public var maxDate: Date? {
+    /// The latest date the control allows. `nil` sets no limit. Key-value observing compliant,
+    /// and the `maxValue` binding sets it.
+    @objc public dynamic var maxDate: Date? {
         didSet { limitsChanged() }
     }
 
     /// Checks each change, attempted by the person or set in code, as the native control's does.
     public weak var delegate: (any MacDatePickerDelegate)?
+
+    // MARK: Cocoa bindings
+
+    /// The value as an object, which the `value` binding reads and writes: the date, as natively.
+    /// A model's date reaches the control when it changes, and a change the person makes reaches
+    /// the model once, with the action. A value that is no date changes nothing, as natively,
+    /// so a model without a date needs the binding's null placeholder; in the `optionalDate`
+    /// kind it is `selectedDate`, and no value clears the date.
+    public override var objectValue: Any? {
+        get { selectedDate }
+        set {
+            if let date = newValue as? Date {
+                selectedDate = date
+            } else if extras.kind == .optionalDate {
+                selectedDate = nil
+            }
+        }
+    }
+
+    /// The bindings of `NSDatePicker`: those of every control, and `minValue`, `maxValue` and
+    /// `textColor`.
+    nonisolated public override var exposedBindings: [NSBindingName] {
+        let own: [NSBindingName] = [.minValue, .maxValue, .textColor]
+        let inherited = super.exposedBindings
+        return inherited + own.filter { !inherited.contains($0) }
+    }
+
+    /// The names the `minValue` and `maxValue` bindings set by key-value coding.
+    @objc private var minValue: Date? {
+        get { minDate }
+        set { minDate = newValue }
+    }
+
+    @objc private var maxValue: Date? {
+        get { maxDate }
+        set { maxDate = newValue }
+    }
+
+    /// The Objective-C names of the two values whose observers the control tells itself.
+    private nonisolated static let dateValueKey = "dateValue"
+    private nonisolated static let timeIntervalKey = "timeInterval"
+
+    /// The control tells the observers of the two values itself, once for each real change, so
+    /// that a change by the person and a change by code are told the same way.
+    nonisolated public override class func automaticallyNotifiesObservers(forKey key: String) -> Bool {
+        key != dateValueKey && key != timeIntervalKey && super.automaticallyNotifiesObservers(forKey: key)
+    }
+
+    /// Stores the selection and tells the key-value observers of each value that changed.
+    private func setSelection(_ stored: SelectionRules.RangeSelection) {
+        var changed: [String] = []
+        if stored.dateValue != selection.dateValue { changed.append(Self.dateValueKey) }
+        if stored.timeInterval != selection.timeInterval { changed.append(Self.timeIntervalKey) }
+        changed.forEach(willChangeValue(forKey:))
+        selection = stored
+        changed.reversed().forEach(didChangeValue(forKey:))
+    }
 
     // MARK: Extensions from the iOS controls, each off by default
 
@@ -493,7 +556,7 @@ public final class MacDatePickerControl: NSControl {
     private func store(dateValue: Date, timeInterval: TimeInterval) {
         let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
         guard stored != selection else { return applyModel() }
-        selection = stored
+        setSelection(stored)
         applyModel()
     }
 
@@ -502,7 +565,7 @@ public final class MacDatePickerControl: NSControl {
     /// - Parameter always: Whether a value of a selection kind changed, so the action is due.
     private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool = false) {
         let previous = selection
-        selection = validated(dateValue: date, timeInterval: timeInterval)
+        setSelection(validated(dateValue: date, timeInterval: timeInterval))
         applyModel()
         if always || selection != previous { sendAction(action, to: target) }
     }

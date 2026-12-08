@@ -44,7 +44,9 @@ problem, or a custom calendar that loses the native control's behaviour.
     `timeInterval`, `minDate`, `maxDate`, `datePickerStyle`, `datePickerMode`,
     `datePickerElements`, `calendar`, `locale`, `timeZone`, `isBezeled`, `isBordered`,
     `drawsBackground`, `backgroundColor`, `textColor`, `presentsCalendarOverlay`, and `delegate`
-    validation).
+    validation). The Cocoa bindings the native control exposes work both ways, and `dateValue`,
+    `timeInterval`, `minDate` and `maxDate` are key-value observing compliant
+    ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
 - **Environment parity.** It reacts to every SwiftUI environment value and modifier the native
   control reacts to, the same way other native controls do.
   - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
