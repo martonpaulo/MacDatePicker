@@ -36,8 +36,8 @@ problem, or a custom calendar that loses the native control's behaviour.
 ## What it does
 
 - **Parameter parity.** The package exposes every parameter of the native picker, with the same
-  names and defaults, and beyond them only the four extensions listed below. The full list is read from the SDK headers
-  when the work starts, never from memory.
+  names and defaults, and beyond them only the capabilities listed under the three kinds below.
+  The full list is read from the SDK headers when the work starts, never from memory.
   - SwiftUI: every `DatePicker` initializer (the title or label, `selection`, `in:` with closed
     and partial ranges, `displayedComponents`).
   - AppKit: every public `NSDatePicker` property and delegate method (`dateValue`,
@@ -58,29 +58,36 @@ problem, or a custom calendar that loses the native control's behaviour.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
   redraws only their spacing, corners and type. The iOS capsule shape was compared and not chosen.
-- **Adds what the iOS controls offer, each off by default.** The rule: everything the native
-  macOS control offers, plus everything the native iOS controls offer and macOS lacks, as
-  extensions. The iOS list is read from the iOS SDK (`UIDatePicker`, `UICalendarView` and its
-  selection and decoration types, SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
-  With no extension set, the control behaves as the native macOS one, so a plain replacement
-  changes nothing. Each extension is an added parameter with a default, never a changed native one.
-  - Jump to a month and year from the month title, and a true year-and-month mode. Built:
-    `allowsMonthYearJump`, a menu on the title; the mode is the native `.yearMonth` element set.
-  - An optional date: no date selected, and a way to clear it. Built: the `optionalDate` kind of
-    `selectionKind`, with `selectedDate`; Delete clears it.
-  - Unavailable days: single days that cannot be selected, shown dimmed. Built: `canSelectDate`.
-  - A minute interval for the time, with rounding to it. Built: `minuteInterval` and
-    `roundsToMinuteInterval`.
-  - Several separate days, and a whole week, as selections. Built: the `multipleDates` and
-    `weekOfYear` kinds of `selectionKind`, with `selectedDates` and `selectedWeekOfYear`.
-  - Marks on days: a colour dot, an image or a custom view. Built: `dayMark` with a dot or an
-    image, and `reloadDayMarks(for:)`. Not built: a custom view.
-  - The visible month, set and observed by code apart from the selection.
-  - In SwiftUI, built: a modifier for each built extension, `MacDatePicker` initializers for the
-    optional date and the week, and `MacMultiDatePicker` for several days.
-  - Not built: a font design and animated setters.
-  - Not adopted: the countdown duration. The owner removed it as the weakest fit on the Mac
-    ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)).
+- **Has three kinds of capability.** A capability belongs to exactly one kind, and with none set
+  the control behaves as the native macOS one, so a plain replacement changes nothing. Each added
+  capability is an added parameter with a default, never a changed native one.
+  1. **What the native macOS control offers.** Always present, with the native names and defaults:
+     the parameter and environment parity above. In SwiftUI the AppKit frame and colours are
+     modifiers (`macDatePickerBezeled`, `macDatePickerBordered`, `macDatePickerBackground`,
+     `macDatePickerTextColor`), and the selection follows `tint`, as `tintColor` on the control.
+  2. **What the native iOS controls offer and macOS lacks.** Off by default. The list is read
+     from the iOS SDK (`UIDatePicker`, `UICalendarView` and its selection and decoration types,
+     SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
+     - Built: the month and year jump (`allowsMonthYearJump`); the optional date (`optionalDate`
+       kind, `selectedDate`, cleared with Delete); unavailable days (`canSelectDate`); the minute
+       interval (`minuteInterval`, `roundsToMinuteInterval`); several days and a whole week
+       (`multipleDates` and `weekOfYear` kinds; Command-click adds or removes a day, as in a Mac
+       list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month.
+     - In SwiftUI: a modifier for each, `MacDatePicker` initializers for the optional date and
+       the week, and `MacMultiDatePicker`.
+     - Not built: a custom view as a mark, a font design and animated setters.
+     - Not adopted: the countdown duration. The owner removed it as the weakest fit on the Mac
+       ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)).
+  3. **What developers ask for and neither control offers.** Off by default. One enters only with
+     evidence of real demand, recorded in a research note
+     ([what the Mac date picker lacks](research/2026-12-missing-capabilities.md)).
+     - No date in the text styles: the `optionalDate` kind shows dashes for each segment, and
+       Delete clears the date.
+     - A display format for the text styles: `fieldFormat`, a `MacDatePickerFieldFormat` (leading
+       zeros, a weekday, the clock of the hour, the year alone).
+     - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
+       owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
+       turns them off.
 - **Gives every iOS capability a Mac form.** An extension takes what the iOS control can do, not
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the
@@ -100,8 +107,8 @@ Each of the three parities is checked by a test wherever a test can check it.
 | Never | Reason | Reopens when |
 | :--- | :--- | :--- |
 | iOS or any platform other than macOS | The native iOS picker is already good; the owner wants macOS only. | Never, by the owner's choice. |
-| A control, field or option that neither the native macOS control nor the native iOS controls offer | The package follows Apple's own controls and invents nothing. | The owner names an exception. |
-| A capability the native control lacks, turned on by default | It is a drop-in replacement. | Never, by the owner's choice. |
+| A control, field or option that neither native control offers and no research note shows developers asking for | The package follows Apple's own controls and real demand, and invents nothing. | A research note records the demand. |
+| A capability the native control lacks, turned on by default, except Copy, Paste and Cut | It is a drop-in replacement. | Never, by the owner's choice. |
 | A dependency | Other developers embed the component. | Never, by the owner's choice. |
 | Its own colour or font assets | It uses system tokens only, to feel native. | Never, by the owner's choice. |
 
@@ -137,7 +144,7 @@ baseline or target number exists yet.
 | Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
 | Audit before the first release | A whole-project audit at the high level, in every area, before the `0.1.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
-| Extensions beyond native macOS | Every member of the native iOS date controls that macOS lacks. Each off by default. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
+| Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
 
