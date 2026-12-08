@@ -59,6 +59,9 @@ final class DateFieldView: PickerPartView {
 
     /// Called with the date a key, a typed value or a step gives. The owner sets the model.
     var onChange: ((Date) -> Void)?
+    /// Steps a segment in place of the date rules, when the field shows a value that is not a
+    /// date. `nil`, the default, leaves every step to the date rules.
+    var stepsInstead: ((DateFieldPart, DateFieldStep) -> Date?)?
     /// Called when another segment is selected, on a press, and when focus arrives or leaves.
     var onSelectionChange: (() -> Void)?
     /// Runs the delay after which a typed digit becomes final.

@@ -76,7 +76,8 @@ problem, or a custom calendar that loses the native control's behaviour.
   - Marks on days: a colour dot, an image or a custom view. Built: `dayMark` with a dot or an
     image, and `reloadDayMarks(for:)`. Not built: a custom view.
   - The visible month, set and observed by code apart from the selection.
-  - A countdown duration, a font design and animated setters.
+  - A countdown duration, a font design and animated setters. Built: the `countDownTimer` kind of
+    `selectionKind`, with `countDownDuration`. Not built: the font design and the animated setters.
 - **Gives every iOS capability a Mac form.** An extension takes what the iOS control can do, not
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the

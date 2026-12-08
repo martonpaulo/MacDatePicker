@@ -30,6 +30,7 @@ import Testing
         #expect(harness.control.selectionKind == .native)
         #expect(harness.control.canSelectDate == nil)
         #expect(harness.control.dayMark == nil)
+        #expect(harness.control.countDownDuration == 0)
         #expect(!harness.control.allowsMonthYearJump)
         #expect(
             (month.accessibilityChildren() ?? []).count == MonthNavigationControl.allCases.count + MonthGrid.dayCount)
