@@ -3,6 +3,7 @@ import SwiftUI
 
 /// What a SwiftUI picker binds to: the date of `DatePicker`, or the value of one of the selection
 /// kinds that the iOS controls have.
+@usableFromInline
 nonisolated enum MacDatePickerValue {
     case date(Binding<Date>)
     case optionalDate(Binding<Date?>)
