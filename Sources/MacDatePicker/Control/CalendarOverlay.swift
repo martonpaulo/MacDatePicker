@@ -74,6 +74,7 @@ final class CalendarOverlay {
                 locale: locale))
         // The popover is the surface.
         month.isBezeled = false
+        month.picksOnFirstClick = true
         month.dayRules = dayRules
         month.tint = tint
         month.onSelect = { [weak self, unowned month] days in

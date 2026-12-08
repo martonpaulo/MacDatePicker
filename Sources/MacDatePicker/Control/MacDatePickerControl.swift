@@ -601,6 +601,9 @@ public final class MacDatePickerControl: NSControl {
         stepper.onStep = { [weak self] step in self?.field.step(step) }
         overlay.onLeave = { [weak self] forward in self?.leaveOverlay(forward: forward) }
         NotificationCenter.default.addObserver(
+            self, selector: #selector(applicationResignedActive(_:)), name: NSApplication.didResignActiveNotification,
+            object: nil)
+        NotificationCenter.default.addObserver(
             self, selector: #selector(calendarDayChanged(_:)), name: .NSCalendarDayChanged, object: nil)
         applyModel()
         applyAppearance()
@@ -859,6 +862,14 @@ public final class MacDatePickerControl: NSControl {
         updateOverlay()
         window?.makeKey()
         return true
+    }
+
+    /// The app is no longer active: the overlay closes, as the native one does, and stays closed
+    /// while the same segment is stepped or typed into (#51).
+    @objc private func applicationResignedActive(_ notification: Notification) {
+        guard overlay.monthView != nil else { return }
+        isOverlayDismissed = true
+        updateOverlay()
     }
 
     /// Tab in the overlay: the focus goes back to the field's window and moves on from the field.
