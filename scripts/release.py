@@ -2,6 +2,7 @@
 """The checks of the Release workflow, and the notes of a release from CHANGELOG.md (#15).
 
   release.py check --version X.Y.Z [--dry-run] [--changelog FILE] [--notes FILE] [--branch REF]
+  release.py tag --version X.Y.Z [--remote NAME]
 
 A release is a signed tag `X.Y.Z` on the default branch with its section of CHANGELOG.md, as
 AGENTS.md records. `check` fails unless:
@@ -13,8 +14,15 @@ AGENTS.md records. `check` fails unless:
 - CHANGELOG.md has a section `## [X.Y.Z] - YYYY-MM-DD` with text in it.
 
 With `--dry-run` no tag exists yet, so the notes may come from `## [Unreleased]`, which a release
-renames to the version. The notes are printed, or written to `--notes`. The script reads only, and
-makes no tag and no release. Standard library only, so it runs on Linux too.
+renames to the version. The notes are printed, or written to `--notes`.
+
+`tag` fetches the tag `X.Y.Z` from `--remote` (default `origin`) again, in place of the one the
+checkout left, and fails unless it is an annotated tag; it prints the tag object's ID, whose
+signature the workflow then asks GitHub about (#50). A checkout can leave a lightweight tag where
+the remote has an annotated one, so the tag is never read as the checkout left it.
+
+The script makes no tag and no release, and changes only the local copy of the tag it fetches.
+Standard library only, so it runs on Linux too.
 """
 
 from __future__ import annotations
@@ -27,6 +35,7 @@ from pathlib import Path
 
 CHANGELOG = Path("CHANGELOG.md")
 BRANCH = "origin/main"
+REMOTE = "origin"
 UNRELEASED = "Unreleased"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 # A second-level heading of Keep a Changelog: `## [Unreleased]` or `## [1.2.3] - 2026-12-31`.
@@ -98,8 +107,19 @@ def notes(changelog: str, version: str, dry_run: bool) -> str:
     return text + "\n"
 
 
-def _git(*arguments: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["git", *arguments], capture_output=True, text=True, check=False)
+def _git(*arguments: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *arguments], capture_output=True, text=True, check=False, cwd=cwd)
+
+
+def annotated_tag(version: str, remote: str = REMOTE, cwd: Path | None = None) -> str:
+    """The ID of the annotated tag `version` as `remote` has it, fetched again over the local one."""
+    fetched = _git("fetch", "--no-tags", remote, f"+refs/tags/{version}:refs/tags/{version}", cwd=cwd)
+    if fetched.returncode != 0:
+        raise ReleaseError(f"the tag {version} could not be fetched from {remote}: {fetched.stderr.strip()}")
+    kind = _git("cat-file", "-t", f"refs/tags/{version}", cwd=cwd)
+    if kind.stdout.strip() != "tag":
+        raise ReleaseError(f"the tag {version} is not an annotated, signed tag")
+    return _git("rev-parse", f"refs/tags/{version}", cwd=cwd).stdout.strip()
 
 
 def check_repository(version: str, branch: str) -> None:
@@ -121,7 +141,18 @@ def main(arguments: list[str] | None = None) -> int:
     check.add_argument("--changelog", type=Path, default=CHANGELOG)
     check.add_argument("--notes", type=Path)
     check.add_argument("--branch", default=BRANCH)
+    tag = commands.add_parser("tag")
+    tag.add_argument("--version", required=True)
+    tag.add_argument("--remote", default=REMOTE)
     options = parser.parse_args(arguments)
+    if options.command == "tag":
+        try:
+            parse_version(options.version)
+            print(annotated_tag(options.version, options.remote))
+        except ReleaseError as error:
+            print(f"release: {error}", file=sys.stderr)
+            return 1
+        return 0
     try:
         parse_version(options.version)
         check_repository(options.version, options.branch)
