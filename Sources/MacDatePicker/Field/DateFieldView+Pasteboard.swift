@@ -4,16 +4,16 @@ import MacDatePickerKit
 /// Copy, Paste and Cut in the field, as the standard responder actions, so the app's Edit menu,
 /// the keys and the field's own context menu all reach them. The native field has none.
 extension DateFieldView: NSUserInterfaceValidations {
-    private var canCopy: Bool { allowsPasteboard && !model.isEmpty }
+    private var canCopy: Bool { allowsPasteboard && !source.isEmpty }
     private var canPaste: Bool { allowsPasteboard && isEnabled }
     /// Cut leaves no date, so it needs a date that can be absent.
-    private var canCut: Bool { canCopy && isEnabled && model.canBeEmpty }
+    private var canCut: Bool { canCopy && isEnabled && source.canBeEmpty }
 
     /// Writes the date as the text the field shows. No pasteboard type for a date exists.
     @objc func copy(_ sender: Any?) {
         guard canCopy else { return }
         pasteboard.clearContents()
-        pasteboard.setString(segments.text, forType: .string)
+        pasteboard.setString(source.text, forType: .string)
     }
 
     /// Reads a date from the pasteboard's text and tells the owner, which moves it inside its
@@ -21,11 +21,11 @@ extension DateFieldView: NSUserInterfaceValidations {
     /// changes nothing.
     @objc func paste(_ sender: Any?) {
         guard canPaste else { return }
-        guard let text = pasteboard.string(forType: .string), let date = segments.date(pasting: text) else {
+        guard let text = pasteboard.string(forType: .string), let value = source.value(pasting: text) else {
             return refuse()
         }
         endTyping()
-        onChange?(date)
+        tell(value)
     }
 
     @objc func cut(_ sender: Any?) {
@@ -50,7 +50,7 @@ extension DateFieldView: NSUserInterfaceValidations {
         let menu = NSMenu()
         for item in NSTextView.defaultMenu?.items ?? [] {
             guard let action = item.action, Self.pasteboardKeys.values.contains(action) else { continue }
-            if action == #selector(cut(_:)), !model.canBeEmpty { continue }
+            if action == #selector(cut(_:)), !source.canBeEmpty { continue }
             let own = NSMenuItem(title: item.title, action: action, keyEquivalent: "")
             own.target = self
             menu.addItem(own)

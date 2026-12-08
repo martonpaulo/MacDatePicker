@@ -31,6 +31,11 @@ while IFS= read -r target; do
 done <<< "$doc_targets"
 grep -qE '^ +platform: macos-spm$' .spi.yml || fail ".spi.yml must build the documentation with platform: macos-spm"
 
+# docs/architecture.md: the field view reads its rule through FieldSource, never a rule itself.
+if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift; then
+  fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
+fi
+
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 
