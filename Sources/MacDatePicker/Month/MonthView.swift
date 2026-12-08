@@ -17,6 +17,8 @@ final class MonthView: PickerPartView {
         var extras = SelectionExtension()
         /// Whether a press on the title opens the menu of months and years: an extension.
         var jumps = false
+        /// Whether a press on the selected day of an optional date clears it: an extension.
+        var deselects = false
     }
 
     var model: Model {
@@ -79,13 +81,22 @@ final class MonthView: PickerPartView {
     /// Called for Escape, in place of the next responder. The calendar overlay sets it, to close.
     var onCancel: (() -> Void)?
 
-    private let gridCache = MonthGridCache()
+    let gridCache = MonthGridCache()
     private(set) var grid: MonthGrid
     /// Whether the accessibility children no longer match the grid. They are built when asked for,
     /// never on a change, so a drag pays nothing for them.
     var accessibilityIsStale = true
     /// The first day of a range while the pointer drags.
     var dragAnchor: Date?
+    /// Shows a menu at a point of the view, with an item at that point, or the menu's top left
+    /// with none, as `NSMenu.popUp(positioning:at:in:)`. A test records the menu instead, since a
+    /// shown menu waits for the person.
+    var popUpMenu: (_ menu: NSMenu, _ item: NSMenuItem?, _ point: CGPoint, _ view: NSView) -> Void = {
+        menu, item, point, view in
+        _ = menu.popUp(positioning: item, at: point, in: view)
+    }
+    /// The presses on a day so far, so that the changes of one drag are told apart from the next.
+    var pressCount = 0
 
     init(model: Model) {
         self.model = model

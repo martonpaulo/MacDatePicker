@@ -4,7 +4,7 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help build test lint format validate speed size docs demo demo-check check clean \
-	measure measure-speed measure-size measure-extensions measure-targets measure-accessibility \
+	measure measure-speed measure-size size-report measure-extensions measure-targets measure-accessibility \
 	measure-readme measure-check captures release-check
 
 # Any compiler warning fails `build` and `test`: SWIFT_STRICT turns warnings into errors here, in
@@ -40,16 +40,22 @@ format: ## Rewrite the sources with swift-format (the only target that edits sou
 
 validate: ## Repository invariants and the text, link, DRY, sleep and shortcut checks; no compiler, seconds
 	@scripts/validate.sh
+	@python3 -B scripts/import_check.py
 	@python3 scripts/text_check.py .
 	@python3 scripts/issue_links.py .
 	@python3 scripts/dry_check.py >/dev/null
 	@python3 scripts/sleep_guard.py .
 	@python3 scripts/shortcut_check.py .
+	@python3 -B scripts/doc_examples_check.py
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
 
-speed: ## Compare the time of a change and its redraw with the native control's
-	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT) --filter SpeedTests
+speed: ## Compare the time of a change and its redraw with the native control's; fails unless all five ran (#57)
+	@mkdir -p $(SWIFT_SCRATCH)
+	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT) --filter SpeedTests \
+		>$(SWIFT_SCRATCH)/speed.log 2>&1; status=$$?; cat $(SWIFT_SCRATCH)/speed.log; [ $$status = 0 ] || exit $$status; \
+		lines=$$(grep -c '^speed: ' $(SWIFT_SCRATCH)/speed.log || true); \
+		[ "$$lines" = 5 ] || { echo "error: make speed printed $$lines speed: lines, not 5" >&2; exit 1; }
 
 size: ## Fail when an app gains more than the size budget by showing MacDatePicker in place of the native control
 	@scripts/size_check.sh
@@ -70,6 +76,9 @@ measure-speed: ## Time a change and its redraw against the native control, every
 
 measure-size: ## The growth in bytes of a sample app that shows MacDatePicker in place of the native control
 	@scripts/measure.sh size
+
+size-report: ## Where the bytes of the sample app with MacDatePicker are, by segment and section, and its growth
+	@scripts/measure.sh size-report
 
 measure-extensions: ## One line per extension: its time with it turned on alone, against the native control
 	@scripts/measure.sh extensions

@@ -23,8 +23,33 @@ class PickerPartView: NSView {
     /// The colour of the selection.
     var accent: NSColor { PickerStyle.Color.accent(tint) }
 
+    /// Whether the view draws for Increase Contrast, as its appearance says; a test sets
+    /// `contrastOverride`, since an appearance made by its name is never the high-contrast one.
+    var increasesContrast: Bool { contrastOverride ?? effectiveAppearance.isHighContrast }
+
+    var contrastOverride: Bool? {
+        didSet {
+            if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
+            needsDisplay = true
+        }
+    }
+
+    /// Dims the whole view when it is disabled, more lightly under Increase Contrast.
+    func dim(_ dimmed: Bool) {
+        alphaValue =
+            dimmed ? PickerStyle.Opacity.disabled(highContrast: increasesContrast) : PickerStyle.Opacity.enabled
+    }
+
+    /// A drawn symbol: its name, its configuration and its colour, so another colour or size of the
+    /// same symbol is never drawn from the first image (#49).
+    private struct SymbolKey: Hashable {
+        let name: String
+        let configuration: NSImage.SymbolConfiguration
+        let color: NSColor
+    }
+
     private var lines: [LineKey: Line] = [:]
-    private var symbols: [String: NSImage] = [:]
+    private var symbols: [SymbolKey: NSImage] = [:]
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -45,6 +70,8 @@ class PickerPartView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
+        // A dimmed view takes the disabled opacity of its new appearance.
+        if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
         forgetDrawnText()
         needsDisplay = true
     }
@@ -64,6 +91,12 @@ class PickerPartView: NSView {
         let line = Line(line: laidOut, width: width, baselineOffset: (ascent - descent) / 2)
         lines[key] = line
         return line
+    }
+
+    /// How far from the start of a laid-out text the character at a UTF-16 offset stands, in the
+    /// order the line shows it, so a right-to-left text gives its own places.
+    func offset(ofUTF16 index: Int, in text: String, font: NSFont) -> CGFloat {
+        CTLineGetOffsetForStringIndex(line(for: text, font: font).line, index, nil)
     }
 
     /// The width of a text in a font, from the cache.
@@ -92,22 +125,29 @@ class PickerPartView: NSView {
         CTLineDraw(line.line, context)
     }
 
-    /// Draws a system symbol with its centre at a point. The configured image is kept, so a view
-    /// that changes the configuration of a symbol forgets its drawn text first.
+    /// Draws a system symbol with its centre at a point, in the colour given. The symbol is a mask
+    /// filled with the colour, as a text is, so it shows the colour's own value: a palette colour
+    /// drew a translucent colour such as `secondaryLabelColor` about twice as pale (#49).
     func draw(
         symbol name: String, configuration: NSImage.SymbolConfiguration = PickerStyle.Font.glyph, color: NSColor,
         centeredAt center: CGPoint
     ) {
+        let key = SymbolKey(name: name, configuration: configuration, color: color)
         let image: NSImage
-        if let kept = symbols[name] {
+        if let kept = symbols[key] {
             image = kept
         } else {
-            let configuration = configuration.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard
-                let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                let mask = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
                     .withSymbolConfiguration(configuration)
             else { return }
-            symbols[name] = made
+            let made = NSImage(size: mask.size, flipped: false) { rect in
+                mask.draw(in: rect)
+                color.setFill()
+                rect.fill(using: .sourceIn)
+                return true
+            }
+            symbols[key] = made
             image = made
         }
         let size = image.size

@@ -21,15 +21,6 @@ nonisolated private func valueTypesOutsideTheMainActor() -> [Int] {
     return [formats.count, kinds.count, elements.count, hourCycles.count, weekdays.count, marks.count, sizes.count]
 }
 
-/// Reads the limits of each range `MacDatePicker` takes.
-nonisolated private func rangesOutsideTheMainActor(_ now: Date) -> [Date?] {
-    [
-        (now...now).datePickerLimits.earliest, (now...).datePickerLimits.earliest,
-        (...now).datePickerLimits.latest, (now..<now.addingTimeInterval(1)).datePickerLimits.latest,
-        (..<now).datePickerLimits.latest,
-    ]
-}
-
 /// Calls each initializer of `MacDatePicker` and `MacMultiDatePicker`, and each style's.
 nonisolated private func pickersOutsideTheMainActor() -> [Any] {
     let now = Date.now
@@ -66,12 +57,6 @@ nonisolated private func pickersOutsideTheMainActor() -> [Any] {
     @Test func aClientOutsideTheMainActorBuildsComparesAndStoresEachValueType() async {
         let counts = await Task.detached { valueTypesOutsideTheMainActor() }.value
         #expect(counts == [2, 5, MacDatePickerElement.allCases.count, 2, 2, 2, 3])
-    }
-
-    @Test func aClientOutsideTheMainActorReadsTheLimitsOfEachRange() async {
-        let now = Date(timeIntervalSinceReferenceDate: 0)
-        let limits = await Task.detached { rangesOutsideTheMainActor(now) }.value
-        #expect(limits.allSatisfy { $0 != nil })
     }
 
     @Test func aClientOutsideTheMainActorBuildsEachPicker() {

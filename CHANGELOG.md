@@ -28,25 +28,32 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   takes the five system styles (`.automatic`, `.field`, `.stepperField`, `.compact`,
   `.graphical`) or a style of the app's own, written as a `MacDatePickerStyle` with
   `makeBody(configuration:)`, as `DatePickerStyle` is.
-- `MacMultiDatePicker`, with the initializers of `MultiDatePicker`.
+- `MacMultiDatePicker`, with the initializers of `MultiDatePicker`, including its ranges `a..<b`,
+  `a...` and `..<b`.
 - The text styles: an editable field with one segment for each part of the date and a stepper,
   with the keys, sizes and limits of the native field, in the order, separators, words and digits
   of the locale, mirrored for a right-to-left locale, and an optional calendar overlay in a
-  popover.
+  popover, which Escape, Tab or a click outside it closes.
 - The graphical style: the month grid, drawn in the look of the iOS calendar (each day a circle,
-  the selection in the tint or the accent colour, a bold month title), beside an analogue clock
-  with its AM/PM word in every locale.
+  the selection in the tint or the accent colour, a bold month title, arrows on targets of 28
+  points), beside an analogue clock with its AM/PM word in every locale, which a click or the first
+  letter of the word changes.
 - The calendar, the locale and the time zone, from `calendar`, `locale` and `timeZone` in AppKit
   and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a drag or a key keeps the era
   and the wall-clock time, also on the day of a daylight-saving change.
 - Accessibility: the control is one date and time area whose value is the date, and assistive
   technology reaches each day of the month (a button with its full date), each segment of the
   field, the stepper and the clock. The month is navigated with the arrow keys, by day and by week,
-  and Full Keyboard Access works.
+  and Full Keyboard Access works. Under Increase Contrast, the band of a range, a pressed part and
+  the disabled look are stronger.
 - The capabilities of the iOS date controls that macOS lacks, each off by default:
-  - the month and year jump: `allowsMonthYearJump`, `macDatePickerMonthYearJump(_:)`;
+  - the month and year jump: `allowsMonthYearJump`, `macDatePickerMonthYearJump(_:)`; the month
+    and the year of the title open as two pop-up menus, on a click or with Space, in the graphical
+    style and in the calendar overlay;
   - a date that can be absent: the `optionalDate` kind of `selectionKind`, `selectedDate`, or a
-    `Binding<Date?>`; the field shows dashes, and Delete clears the date;
+    `Binding<Date?>`; the field shows dashes, and Delete clears the date; with
+    `allowsDeselectingDate` or `macDatePickerDateDeselection(_:)`, a click on the selected day
+    clears it too;
   - several days and a whole week: the `multipleDates` and `weekOfYear` kinds, `selectedDates` and
     `selectedWeekOfYear`, `MacMultiDatePicker` and `MacDatePicker(weekOfYear:)`;
   - unavailable days: `canSelectDate`, `macDatePickerSelectableDates(_:)`;
@@ -64,6 +71,8 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   - the selected segment of the field, read and set by code: `selectedElement`, a
     `MacDatePickerElement`, `selectedElementDidChange` and `macDatePickerSelectedElement(_:)`;
     none set by default;
+  - Undo and Redo of each change the person makes: `allowsUndo`, `macDatePickerUndo(_:)`; off by
+    default;
   - Copy, Paste and Cut in the text styles, from the keyboard, the Edit menu and a context menu:
     `allowsCopyAndPaste`, `macDatePickerCopyAndPaste(_:)`. On by default: they change nothing
     until the person uses them.

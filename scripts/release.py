@@ -14,6 +14,8 @@ AGENTS.md records. `check` fails unless:
 - CHANGELOG.md has a section `## [X.Y.Z] - YYYY-MM-DD` with text in it;
 - no tracked Markdown document says that the package has no release, as the tag would carry the
   sentence (#55). The dated research notes and the decision history are not read.
+- no commit after the one `docs/measurements.json` names changes `Sources/MacDatePicker` or
+  `Sources/MacDatePickerKit`, so the README's numbers are those of the released code (#57).
 
 With `--dry-run` no tag exists yet, so the notes may come from `## [Unreleased]`, which a release
 renames to the version. The notes are printed, or written to `--notes`.
@@ -30,6 +32,7 @@ Standard library only, so it runs on Linux too.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -38,6 +41,9 @@ from pathlib import Path
 CHANGELOG = Path("CHANGELOG.md")
 BRANCH = "origin/main"
 REMOTE = "origin"
+MEASUREMENTS = Path("docs/measurements.json")
+# What the published measurements time and weigh: a later change here makes them stale (#57).
+MEASURED = ("Sources/MacDatePicker", "Sources/MacDatePickerKit")
 UNRELEASED = "Unreleased"
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 # A second-level heading of Keep a Changelog: `## [Unreleased]` or `## [1.2.3] - 2026-12-31`.
@@ -165,6 +171,23 @@ def check_repository(version: str, branch: str) -> None:
         raise ReleaseError(f"the commit to release is not on {branch}: {on_branch.stderr.strip() or 'no ancestor'}")
 
 
+def check_measurements(path: Path = MEASUREMENTS, cwd: Path | None = None) -> None:
+    """Fails when a commit after the measured one changes the measured sources (#57)."""
+    try:
+        commit = json.loads((cwd / path if cwd else path).read_text(encoding="utf-8"))["environment"]["commit"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ReleaseError(f"{path} names no measured commit: {error}") from error
+    later = _git("log", "--format=%h", f"{commit}..HEAD", "--", *MEASURED, cwd=cwd)
+    if later.returncode != 0:
+        raise ReleaseError(f"git log from the measured commit {commit} failed: {later.stderr.strip()}")
+    changed = later.stdout.split()
+    if changed:
+        raise ReleaseError(
+            f"{path} was measured at {commit}, and {len(changed)} later commits change the sources "
+            f"(the latest {changed[0]}): run `make measure` and `make measure-readme` at the commit to release"
+        )
+
+
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -190,6 +213,7 @@ def main(arguments: list[str] | None = None) -> int:
         parse_version(options.version)
         check_repository(options.version, options.branch)
         check_documents()
+        check_measurements()
         text = notes(options.changelog.read_text(encoding="utf-8"), options.version, options.dry_run)
     except (ReleaseError, OSError) as error:
         print(f"release: {error}", file=sys.stderr)
