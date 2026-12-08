@@ -79,7 +79,11 @@ package struct MonthGrid: Equatable, Sendable {
 
         formatter.dateFormat = "d"
         days = (0..<Self.dayCount).map { offset in
-            let date = calendar.date(byAdding: .day, value: offset, to: gridStart) ?? gridStart
+            // Each cell is the first instant of its own day: where a day starts at 01:00, as when
+            // a zone's change is at midnight, a cell added to it would start the other days at
+            // 01:00 too.
+            let date = calendar.startOfDay(
+                for: calendar.date(byAdding: .day, value: offset, to: gridStart) ?? gridStart)
             return Day(
                 date: date,
                 label: formatter.string(from: date),
