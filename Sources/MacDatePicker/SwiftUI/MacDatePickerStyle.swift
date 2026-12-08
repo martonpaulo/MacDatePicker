@@ -69,8 +69,9 @@ enum MacDatePickerLook: Hashable, Sendable {
 
     var controlStyle: NSDatePicker.Style {
         switch self {
-        case .automatic, .stepperField: .textFieldAndStepper
-        case .field, .compact: .textField
+        // SwiftUI's compact style makes a field with a stepper on macOS, measured on macOS 27.
+        case .automatic, .stepperField, .compact: .textFieldAndStepper
+        case .field: .textField
         case .graphical: .clockAndCalendar
         }
     }
@@ -127,10 +128,10 @@ public struct MacStepperFieldDatePickerStyle: MacDatePickerStyle {
     }
 }
 
-/// An editable field that shows the calendar in a pop-up for a date part, as
-/// `CompactDatePickerStyle`.
+/// An editable field with a stepper that shows the calendar in a pop-up for a date part, as
+/// `CompactDatePickerStyle` on macOS.
 public struct MacCompactDatePickerStyle: MacDatePickerStyle {
-    /// The style of an editable field with a calendar in a pop-up.
+    /// The style of an editable field with a stepper and a calendar in a pop-up.
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -164,7 +165,7 @@ extension MacDatePickerStyle where Self == MacStepperFieldDatePickerStyle {
 }
 
 extension MacDatePickerStyle where Self == MacCompactDatePickerStyle {
-    /// An editable field that shows the calendar in a pop-up for a date part.
+    /// An editable field with a stepper that shows the calendar in a pop-up for a date part.
     public static var compact: Self { Self() }
 }
 

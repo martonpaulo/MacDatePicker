@@ -35,7 +35,7 @@ statement means for MacDatePicker. Behaviour that the documentation does not sta
 | `field`: an editable field. Apple says to prefer `stepperField` unless the app must hide the stepper. | [`field`](https://developer.apple.com/documentation/swiftui/datepickerstyle/field) | Both exist; the stepper one is the default text style. |
 | `stepperField`: a field with a stepper that moves the selected component. macOS only. | [`stepperField`](https://developer.apple.com/documentation/swiftui/datepickerstyle/stepperfield) | Option B of the comparison sheet. |
 | `graphical`: an interactive calendar or clock. | [`graphical`](https://developer.apple.com/documentation/swiftui/datepickerstyle/graphical) | The month and clock views. |
-| `compact`: on macOS since 10.15.4; «some variants may include rich editing controls in a pop up». | [`compact`](https://developer.apple.com/documentation/swiftui/datepickerstyle/compact) | A text field whose pop-up is the graphical view. |
+| `compact`: on macOS since 10.15.4; «some variants may include rich editing controls in a pop up». | [`compact`](https://developer.apple.com/documentation/swiftui/datepickerstyle/compact) | A field with a stepper whose pop-up is the month. The documentation does not name the parts; SwiftUI makes an `NSDatePicker` with `textFieldAndStepper` and `presentsCalendarOverlay`, measured on macOS 27 ([#21](https://github.com/martonpaulo/MacDatePicker/issues/21)). |
 | `MultiDatePicker` binds to a `Set<DateComponents>` and takes a range of dates. Not available on macOS. | [`MultiDatePicker`](https://developer.apple.com/documentation/swiftui/multidatepicker) | An extension: several separate days, as a set of day components. |
 
 ## iOS: `UIDatePicker`

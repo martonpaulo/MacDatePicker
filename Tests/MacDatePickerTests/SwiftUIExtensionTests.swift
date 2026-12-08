@@ -192,7 +192,7 @@ import Testing
         let control = Self.control(.optionalDate(binding), style: .compact)
         let coordinator = Host.Coordinator(value: .optionalDate(binding))
 
-        #expect(control.selectionKind == .optionalDate && control.datePickerStyle == .textField)
+        #expect(control.selectionKind == .optionalDate && control.datePickerStyle == .textFieldAndStepper)
         #expect(control.selectedDate == nil && control.field.model.isEmpty)
         #expect(Self.control(.optionalDate(binding), style: .graphical).datePickerStyle == .clockAndCalendar)
 

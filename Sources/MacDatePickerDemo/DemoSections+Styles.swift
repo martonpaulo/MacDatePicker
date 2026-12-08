@@ -42,7 +42,7 @@ extension DemoSection {
             title: DemoText.Row.compact, note: DemoText.Note.compact,
             appKit: {
                 $0.both {
-                    $0.datePickerStyle = .textField
+                    $0.datePickerStyle = .textFieldAndStepper
                     $0.presentsCalendarOverlay = true
                 }
             },

@@ -27,8 +27,35 @@ import Testing
 
         #expect(field.allSatisfy { $0.datePickerStyle == .textField && !$0.presentsCalendarOverlay })
         #expect(stepper.allSatisfy { $0.datePickerStyle == .textFieldAndStepper && !$0.presentsCalendarOverlay })
-        #expect(compact.allSatisfy { $0.datePickerStyle == .textField && $0.presentsCalendarOverlay })
+        #expect(compact.allSatisfy { $0.datePickerStyle == .textFieldAndStepper && $0.presentsCalendarOverlay })
         #expect(graphical.allSatisfy { $0.datePickerStyle == .clockAndCalendar })
+    }
+
+    /// The native styles were read on macOS 27 from the `NSDatePicker` that SwiftUI makes: the
+    /// compact style is a field with a stepper
+    /// (https://github.com/martonpaulo/MacDatePicker/issues/21).
+    @Test func eachSystemStyleMakesTheControlStyleOfTheNativeStyle() throws {
+        func native(_ style: some DatePickerStyle) throws -> NSDatePicker.Style {
+            let host = NSHostingView(
+                rootView: DatePicker("Date", selection: .constant(Self.noon)).datePickerStyle(style))
+            host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
+            _ = Offscreen.window(holding: host)
+            host.layoutSubtreeIfNeeded()
+            func find(in view: NSView) -> NSDatePicker? {
+                (view as? NSDatePicker) ?? view.subviews.lazy.compactMap(find).first
+            }
+            return try #require(find(in: host)).datePickerStyle
+        }
+        func ours(_ style: some MacDatePickerStyle) throws -> NSDatePicker.Style {
+            try Offscreen.control(hosting: Self.picker().macDatePickerStyle(style)).datePickerStyle
+        }
+
+        #expect(try ours(.automatic) == native(.automatic))
+        #expect(try ours(.field) == native(.field))
+        #expect(try ours(.stepperField) == native(.stepperField))
+        #expect(try ours(.compact) == native(.compact))
+        #expect(try ours(.graphical) == native(.graphical))
+        #expect(try native(.compact) == .textFieldAndStepper)
     }
 
     @Test func theStyleNearestToThePickerDecides() throws {

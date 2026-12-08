@@ -37,7 +37,7 @@ import Testing
         (MacDatePickerLook.automatic, NSDatePicker.Style.textFieldAndStepper, false),
         (.stepperField, .textFieldAndStepper, false),
         (.field, .textField, false),
-        (.compact, .textField, true),
+        (.compact, .textFieldAndStepper, true),
         (.graphical, .clockAndCalendar, false),
     ])
     func eachLookReachesTheControl(style: MacDatePickerLook, expected: NSDatePicker.Style, overlay: Bool) {
