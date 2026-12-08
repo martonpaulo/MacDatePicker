@@ -33,6 +33,7 @@ enum DemoText {
         static let range = "Range of dates"
         static let limits = "Earliest and latest date"
         static let emptyValue = "Empty value"
+        static let dateDeselection = "Click clears the date"
         static let multipleDates = "Multiple dates"
         static let week = "Week selection"
         static let minuteInterval = "Minute interval"
@@ -58,6 +59,7 @@ enum DemoText {
     enum Note {
         static let compact = "Select a day, month or year segment to open the calendar. Escape closes it."
         static let emptyValue = "Delete clears the date. The overlay opens with no day marked."
+        static let dateDeselection = "Click the selected day to clear the date, and click a day to pick it again."
         static let multipleDates = "Command-click adds or removes a day. Shift-click adds the days up to it."
         static let unavailableDates = "The days of the weekend cannot be selected."
         static let dayMarks = "A dot under the days of the weekend and a star under the first day of the month."

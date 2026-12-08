@@ -31,8 +31,15 @@ extension MonthView {
         switch model.extras.kind {
         case .native, .duration: break
         case .multipleDates: return select(day.date...day.date, picking: pick)
-        // A press inside the selected week or on the selected date changes nothing, as on iOS.
-        case .weekOfYear, .optionalDate: if day.rangePosition != nil { return }
+        // A press inside the selected week changes nothing, as on iOS. A press on the selected
+        // date clears it when the app allows it, as `UICalendarView` with a delegate that lets
+        // `nil` be selected (#93); otherwise it changes nothing.
+        case .weekOfYear: if day.rangePosition != nil { return }
+        case .optionalDate:
+            guard day.rangePosition == nil else {
+                if model.deselects { _ = clearOptionalDate() }
+                return
+            }
         }
         if pick == .extend, model.selectsRange, let selected = model.selection?.lowerBound {
             let start = model.calendar.startOfDay(for: selected)

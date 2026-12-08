@@ -108,6 +108,21 @@ extension DemoSection {
                 }
             }),
         DemoRow(
+            title: DemoText.Row.dateDeselection, note: DemoText.Note.dateDeselection,
+            appKit: {
+                $0.macOnly(AppKitCells.graphicalDate) {
+                    $0.selectionKind = .optionalDate
+                    $0.allowsDeselectingDate = true
+                }
+            },
+            swiftUI: {
+                $0.macOnly(value: Date?.some(DemoData.date)) {
+                    MacDatePicker(selection: $0, displayedComponents: .date) { SwiftUICells.label }
+                        .macDatePickerStyle(.graphical)
+                        .macDatePickerDateDeselection()
+                }
+            }),
+        DemoRow(
             title: DemoText.Row.multipleDates, note: DemoText.Note.multipleDates,
             appKit: { cells in
                 cells.macOnly(AppKitCells.graphicalDate) {
