@@ -1,9 +1,12 @@
 // swift-tools-version: 6.4
 import PackageDescription
 
+// The released manifest: the library and its tests. It does not turn warnings into errors, so an
+// app that vendors the package keeps building when a newer SDK adds a warning; the project's own
+// gate does (`make build`, `make test`). The demo app and the measurement tools are the nested
+// package `Tools` (#48).
 let swiftSettings: [SwiftSetting] = [
-    .swiftLanguageMode(.v6),
-    .treatAllWarnings(as: .error),
+    .swiftLanguageMode(.v6)
 ]
 
 // The date rules import only Foundation, so they build and test on every platform SwiftPM runs on,
@@ -36,30 +39,6 @@ if declaresControl {
         .target(
             name: "MacDatePicker",
             dependencies: ["MacDatePickerKit"],
-            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
-        ),
-        // The demo app of the screen check. It is no product: a package that depends on this one
-        // never builds it, and `make size` does not count it.
-        .executableTarget(
-            name: "MacDatePickerDemo",
-            dependencies: ["MacDatePicker"],
-            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
-        ),
-        // The measurement tools of `make measure`, as the demo app no product. The tool reads
-        // both controls by their public API; the two sample apps differ only in the date picker
-        // they show, and their sizes give the growth an app pays for MacDatePicker.
-        .executableTarget(
-            name: "MacDatePickerMeasure",
-            dependencies: ["MacDatePicker"],
-            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
-        ),
-        .executableTarget(
-            name: "MeasureSampleNative",
-            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
-        ),
-        .executableTarget(
-            name: "MeasureSampleMacDatePicker",
-            dependencies: ["MacDatePicker"],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(

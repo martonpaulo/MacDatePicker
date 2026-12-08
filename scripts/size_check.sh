@@ -1,35 +1,23 @@
 #!/usr/bin/env bash
-# The compiled size of the package: the code and data of its two modules in a release build, as an
-# app that links them receives them. Fails over the budget of docs/product.md.
+# The size of the package as an app pays for it: the bytes a sample app gains when it shows
+# MacDatePicker in place of the native control, both built in release and stripped, as the README
+# publishes it (`scripts/measure.sh size`). Fails over the budget of docs/product.md (#48).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 readonly BUDGET_BYTES=786432 # 768 KiB; docs/product.md, "Size on disk"
 scratch=${SWIFT_SCRATCH:-.build.noindex}
+part=$scratch/measure/parts/size.json
 
-swift build -c release --scratch-path "$scratch" >/dev/null
+scripts/measure.sh size 2>/dev/null
+read -r native ours < <(python3 -c '
+import json, sys
+size = json.load(open(sys.argv[1]))["size"]
+print(size["native_app_bytes"], size["ours_app_bytes"])' "$part")
+[[ $native =~ ^[0-9]+$ && $ours =~ ^[0-9]+$ ]] || { echo "error: $part holds no sizes" >&2; exit 1; }
+(( ours > native )) || { echo "error: the sample app with MacDatePicker is not larger than the native one" >&2; exit 1; }
 
-# The code and data of one object file, from the second line of `size`.
-bytes_of() { size "$1" | awk 'NR == 2 { print $1 + $2 }'; }
-
-total=0
-for module in MacDatePicker MacDatePickerKit; do
-  # One build system links each module into one object and also keeps a stub of the same name:
-  # the largest is the module. Another keeps one object per source file in `<module>.build`.
-  bytes=0
-  while IFS= read -r object; do
-    found=$(bytes_of "$object")
-    (( found > bytes )) && bytes=$found
-  done < <(find "$scratch" -name "$module.o" -path '*elease*')
-  if (( bytes == 0 )); then
-    while IFS= read -r object; do
-      bytes=$((bytes + $(bytes_of "$object")))
-    done < <(find "$scratch" -name '*.o' -path "*elease*/$module.build/*")
-  fi
-  (( bytes > 0 )) || { echo "error: no release object for $module under $scratch" >&2; exit 1; }
-  echo "size: $module $bytes bytes of code and data" >&2
-  total=$((total + bytes))
-done
-
-echo "size: $total of $BUDGET_BYTES bytes" >&2
-(( total <= BUDGET_BYTES )) || { echo "error: the package is over its size budget" >&2; exit 1; }
+growth=$((ours - native))
+echo "size: the native sample app is $native bytes, and $ours bytes with MacDatePicker" >&2
+echo "size: $growth of $BUDGET_BYTES bytes" >&2
+(( growth <= BUDGET_BYTES )) || { echo "error: the package is over its size budget" >&2; exit 1; }

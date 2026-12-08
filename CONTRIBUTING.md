@@ -10,7 +10,7 @@ defines is out of scope.
 | :--- | :--- |
 | `Sources/MacDatePickerKit` | The date rules. It imports only Foundation, so it builds and tests on Linux. |
 | `Sources/MacDatePicker` | The control, on AppKit and SwiftUI. It needs macOS. |
-| `Sources/MacDatePickerDemo` | The demo app. It is no product, so an app that uses the package never builds it. |
+| `Tools/` | A package of its own for the demo app and the measurement tools. The released manifest does not name it, so an app that uses the package never builds it. |
 | `Tests/` | One Swift Testing target for each of the two. |
 
 ## The demo app

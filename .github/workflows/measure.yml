@@ -14,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "Sources/**"
+      - "Tools/**"
       # The DocC articles change no number (#50).
       - "!Sources/**/*.docc/**"
       - "scripts/measure.sh"
@@ -25,6 +26,7 @@ on:
     # The same paths as the push.
     paths:
       - "Sources/**"
+      - "Tools/**"
       - "!Sources/**/*.docc/**"
       - "scripts/measure.sh"
       - "scripts/measurements.py"

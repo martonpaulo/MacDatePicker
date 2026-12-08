@@ -16,8 +16,10 @@ parts=$scratch/measure/parts
 data=docs/measurements.json
 mkdir -p "$parts"
 
-build() { swift build -c release --scratch-path "$scratch" --product "$1" >/dev/null; }
-binary() { echo "$(swift build -c release --scratch-path "$scratch" --show-bin-path)/$1"; }
+# The tools are the nested package Tools, which depends on the library by path (#48).
+tools=(--package-path Tools --scratch-path "$scratch/tools")
+build() { swift build -c release "${tools[@]}" --product "$1" >/dev/null; }
+binary() { echo "$(swift build -c release "${tools[@]}" --show-bin-path)/$1"; }
 
 # The bytes of an executable with every symbol stripped, as Xcode ships a release app.
 stripped_bytes() {
