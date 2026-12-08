@@ -20,8 +20,8 @@ the product is and never does is in [`product.md`](product.md).
 | :--- | :--- | :--- | :--- | :--- |
 | `MacDatePickerKit` | `Sources/MacDatePickerKit` | The date rules: the month grid's arithmetic, ranges, steps and validation. | Foundation only | macOS and Linux |
 | `MacDatePicker` | `Sources/MacDatePicker` | The control: an AppKit control and its SwiftUI wrapper. | AppKit, SwiftUI, `MacDatePickerKit` | macOS |
-| `MacDatePickerDemo` | `Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. An executable that is no product. | AppKit, SwiftUI, `MacDatePicker` | macOS |
-| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Sources/` under each name | The tools of [Measurements](#measurements). Executables that are no product. | AppKit; the first and the third, `MacDatePicker` | macOS |
+| `MacDatePickerDemo` | `Tools/Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. A target of the nested package `Tools`, not of the released manifest. | AppKit, SwiftUI, `MacDatePicker` | macOS |
+| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Tools/Sources/` under each name | The tools of [Measurements](#measurements). Targets of the nested package `Tools`. | AppKit; the first and the third, `MacDatePicker` | macOS |
 
 Each of the first two targets has one Swift Testing target beside it in `Tests/`. The library product is
 `MacDatePicker`, and `MacDatePickerKit` is not a product.
@@ -54,9 +54,18 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
   written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
   `DateFieldEditing` itself.
-- **Every warning is an error.** Each target sets `.treatAllWarnings(as: .error)`, and
-  `scripts/fail-on-warnings.sh` fails on a warning the compiler still prints. Guard: `make build`
-  and `make test`.
+- **Every warning is an error, in the project's own gate only.** `make build` and `make test`
+  pass `-warnings-as-errors` to the compiler, the nested package `Tools` sets
+  `.treatAllWarnings(as: .error)`, and `scripts/fail-on-warnings.sh` fails on a warning the
+  compiler still prints. The released manifest does not set it, so an app that vendors the
+  package keeps building when a newer SDK adds a warning
+  ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)). Guard: `make build` and
+  `make test`.
+- **The released manifest declares the library alone.** `Package.swift` holds the two library
+  targets and their tests. The demo app and the measurement tools are the package `Tools`, which
+  depends on the root by path; `make demo`, `make demo-check`, `make measure` and `make size`
+  build it in `$(SWIFT_SCRATCH)/tools`
+  ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)).
 - **No dependency and no bundled asset.** Guard: `scripts/validate.sh` fails on a `.package(` or a
   `resources:` in `Package.swift`.
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
@@ -81,7 +90,7 @@ line names one.
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Measurement tools | `Sources/MacDatePickerMeasure`, `Sources/MeasureSampleNative`, `Sources/MeasureSampleMacDatePicker` | Three executables of the package's manifest that are no product, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
+| Measurement tools | `Tools/Sources/MacDatePickerMeasure`, `Tools/Sources/MeasureSampleNative`, `Tools/Sources/MeasureSampleMacDatePicker` | Three executables of the nested package `Tools`, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
 | Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 
