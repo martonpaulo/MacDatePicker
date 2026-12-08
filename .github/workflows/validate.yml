@@ -64,7 +64,7 @@ jobs:
           echo "changed files:"; echo "$CHANGED"
           # What the two build jobs read: the sources, the tests, the manifest, the style files,
           # the Makefile and scripts they call, and this workflow.
-          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|scripts/|Makefile|Package[.]swift|Package[.]resolved|[.]swift-format|[.]swiftlint[.]yml|[.]github/workflows/validate[.]yml)'; then
+          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Tools/|scripts/|Makefile|Package[.]swift|Package[.]resolved|[.]swift-format|[.]swiftlint[.]yml|[.]github/workflows/validate[.]yml)'; then
             echo "swift=true" >> "$GITHUB_OUTPUT"
           else
             echo "swift=false" >> "$GITHUB_OUTPUT"

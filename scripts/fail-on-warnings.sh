@@ -2,7 +2,7 @@
 # Runs a build or test command and fails when its output holds a compiler warning for a file in
 # this repository, even when the command itself exits 0.
 #
-# Why: every target sets `.treatAllWarnings(as: .error)` (SE-0480), yet some Swift 6 diagnostics,
+# Why: the gate builds with warnings as errors (SE-0480), yet some Swift 6 diagnostics,
 # such as a captured var mutated in a closure passed to `DispatchQueue.async`, stay warnings under
 # it, so `swift build` exits 0 with `warning:` lines in its log. A warning counts when its file is
 # inside the repository and outside every `.build*` folder; dependency checkouts and SwiftPM's own
