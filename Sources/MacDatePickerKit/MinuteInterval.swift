@@ -6,7 +6,7 @@ import Foundation
 /// An interval must divide an hour evenly and lie from 1 to 30 minutes; any other value gives the
 /// default of 1, as on iOS. With the default, nothing is rounded and every minute is offered, so a
 /// picker without the extension behaves as the native macOS one.
-package struct MinuteInterval: Equatable, Hashable, Sendable {
+package struct MinuteInterval: Equatable, Sendable {
     package static let minutesPerHour = 60
     /// One minute: every minute is allowed, the native macOS behaviour.
     package static let standard = Self(validated: 1)

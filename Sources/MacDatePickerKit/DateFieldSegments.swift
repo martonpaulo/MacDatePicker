@@ -17,7 +17,7 @@ package struct DatePickerElements: OptionSet, Hashable, Sendable {
 /// How the field writes a date where an app wants something else than the locale's own layout,
 /// which is all the native field has. Every choice is off by default, and the order, the
 /// separators and the words stay the locale's own.
-package struct DateFieldFormat: Hashable, Sendable {
+package struct DateFieldFormat: Equatable, Sendable {
     package enum HourCycle: Sendable {
         case twelveHour
         case twentyFourHour

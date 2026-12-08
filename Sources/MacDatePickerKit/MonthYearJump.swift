@@ -9,7 +9,7 @@ import Foundation
 /// made when a person opens them, never on each step of a drag, so they may format.
 package enum MonthYearJump {
     /// One year as the calendar numbers it, with the first instant that a jump to it shows.
-    package struct Year: Equatable, Hashable, Sendable {
+    package struct Year: Equatable, Sendable {
         package let era: Int
         package let year: Int
         /// The year's first allowed instant.
@@ -19,7 +19,7 @@ package enum MonthYearJump {
     }
 
     /// One month as the calendar numbers it.
-    package struct Month: Equatable, Hashable, Sendable {
+    package struct Month: Equatable, Sendable {
         package let month: Int
         package let isLeapMonth: Bool
         /// The month's first allowed instant.
@@ -129,7 +129,7 @@ package enum MonthYearJump {
 ///
 /// Changing the year keeps the month, and changing the month keeps the year; the result is then
 /// kept inside the allowed range, as the arrows of the month grid are.
-package struct YearMonth: Equatable, Hashable, Sendable {
+package struct YearMonth: Equatable, Sendable {
     /// The month's first instant, or the first allowed instant when the month starts before the
     /// allowed range.
     package let start: Date
