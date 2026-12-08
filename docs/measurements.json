@@ -1,0 +1,121 @@
+{
+  "accessibility": [
+    {
+      "native": 4,
+      "ours": 47,
+      "style": "graphical"
+    },
+    {
+      "native": 4,
+      "ours": 9,
+      "style": "text field"
+    }
+  ],
+  "environment": {
+    "commit": "f498bd8",
+    "macos": "27.2.1",
+    "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "xcode": "Xcode 27.2"
+  },
+  "extensions": [
+    {
+      "name": "minuteInterval",
+      "native_ns": 1092792,
+      "ours_ns": 946708,
+      "style": "graphical"
+    },
+    {
+      "name": "canSelectDate",
+      "native_ns": 1072167,
+      "ours_ns": 929541,
+      "style": "graphical"
+    },
+    {
+      "name": "dayMark",
+      "native_ns": 1083917,
+      "ours_ns": 1221333,
+      "style": "graphical"
+    },
+    {
+      "name": "allowsMonthYearJump",
+      "native_ns": 1114000,
+      "ours_ns": 1016959,
+      "style": "graphical"
+    },
+    {
+      "name": "selectionKind: optionalDate",
+      "native_ns": 1159459,
+      "ours_ns": 989375,
+      "style": "graphical"
+    },
+    {
+      "name": "selectionKind: multipleDates",
+      "native_ns": 1114750,
+      "ours_ns": 869000,
+      "style": "graphical"
+    },
+    {
+      "name": "selectionKind: weekOfYear",
+      "native_ns": 1129042,
+      "ours_ns": 1021042,
+      "style": "graphical"
+    },
+    {
+      "name": "fieldFormat",
+      "native_ns": 1460416,
+      "ours_ns": 524084,
+      "style": "text field"
+    },
+    {
+      "name": "selectionKind: optionalDate",
+      "native_ns": 1444541,
+      "ours_ns": 475125,
+      "style": "text field"
+    }
+  ],
+  "hit_targets": [
+    {
+      "native": {
+        "count": 3
+      },
+      "ours": {
+        "count": 46,
+        "min_height": 20,
+        "min_width": 20
+      },
+      "style": "graphical"
+    },
+    {
+      "native": {
+        "count": 3,
+        "min_height": 10,
+        "min_width": 20
+      },
+      "ours": {
+        "count": 8,
+        "min_height": 16,
+        "min_width": 16
+      },
+      "style": "text field"
+    }
+  ],
+  "schema": 1,
+  "size": {
+    "native_app_bytes": 51208,
+    "ours_app_bytes": 765048
+  },
+  "speed": [
+    {
+      "name": "a new date, redrawn",
+      "native_ns": 1197209,
+      "ours_ns": 1022791,
+      "style": "graphical"
+    },
+    {
+      "name": "a new date, redrawn",
+      "native_ns": 1509083,
+      "ours_ns": 500125,
+      "style": "text field"
+    }
+  ]
+}

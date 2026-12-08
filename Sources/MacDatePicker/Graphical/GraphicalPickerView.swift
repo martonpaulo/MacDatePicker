@@ -156,13 +156,11 @@ final class GraphicalPickerView: PickerPartView {
 
     // MARK: Layout and drawing
 
-    private var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
-
-    /// The hairline between the month and the clock.
+    /// The hairline between the month and the clock. The month is at the left in every locale and
+    /// layout direction, as in the native control.
     var dividerRect: CGRect {
-        let x = isRightToLeft ? bounds.maxX - MonthMetrics.size.width - Metrics.dividerWidth : MonthMetrics.size.width
-        return CGRect(
-            x: x, y: Metrics.dividerInset, width: Metrics.dividerWidth,
+        CGRect(
+            x: MonthMetrics.size.width, y: Metrics.dividerInset, width: Metrics.dividerWidth,
             height: bounds.height - Metrics.dividerInset * 2)
     }
 
@@ -174,9 +172,8 @@ final class GraphicalPickerView: PickerPartView {
             return
         }
         let clockArea = ClockMetrics.diameter + Metrics.clockMargin * 2
-        let monthX = isRightToLeft ? bounds.maxX - MonthMetrics.size.width : 0
-        let clockAreaX = isRightToLeft ? 0 : MonthMetrics.size.width + Metrics.dividerWidth
-        monthView.frame = CGRect(origin: CGPoint(x: monthX, y: 0), size: MonthMetrics.size)
+        let clockAreaX = MonthMetrics.size.width + Metrics.dividerWidth
+        monthView.frame = CGRect(origin: .zero, size: MonthMetrics.size)
         clockView.frame = CGRect(
             x: clockAreaX + (clockArea - ClockMetrics.diameter) / 2,
             y: (bounds.height - ClockMetrics.diameter) / 2,

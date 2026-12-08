@@ -43,10 +43,13 @@ import Testing
         #expect(view.dayIndex(at: CGPoint(x: 1, y: 1)) == nil)
     }
 
-    @Test func rightToLeftMirrorsTheColumnsAndTheNavigation() {
+    @Test func aRightToLeftLocaleMirrorsTheColumnsAndTheNavigation() {
         let view = Self.view()
         let leftToRight = view.dayRect(at: 0).minX
+        // A layout direction moves nothing, as in the native month.
         view.userInterfaceLayoutDirection = .rightToLeft
+        #expect(view.dayRect(at: 0).minX == leftToRight)
+        view.model.locale = Locale(identifier: "ar")
 
         #expect(view.dayRect(at: 6).minX == leftToRight)
         #expect(view.navigationRect(.previous).minX > view.navigationRect(.next).minX)
