@@ -113,13 +113,34 @@ enum Snapshot {
     private static let margin: CGFloat = 12
     private static let scale = 3
 
-    private static func bitmap(of size: CGSize) -> NSBitmapImageRep? {
+    private static func bitmap(of size: CGSize, scale: Int) -> NSBitmapImageRep? {
         let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
             bytesPerRow: 0, bitsPerPixel: 0)
         bitmap?.size = size
         return bitmap
+    }
+
+    /// A view drawn in its own appearance on the window's background of an appearance, with a
+    /// margin around it, at a scale. A test reads the pixels of the page.
+    static func page(of view: NSView, on appearance: NSAppearance?, margin: CGFloat = 0, scale: Int)
+        -> NSBitmapImageRep?
+    {
+        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
+        guard let page = bitmap(of: size, scale: scale), let context = NSGraphicsContext(bitmapImageRep: page) else {
+            return nil
+        }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        appearance?.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            CGRect(origin: .zero, size: size).fill()
+        }
+        context.cgContext.translateBy(x: margin, y: margin)
+        view.displayIgnoringOpacity(view.bounds, in: context)
+        NSGraphicsContext.restoreGraphicsState()
+        return page
     }
 
     /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
@@ -130,17 +151,7 @@ enum Snapshot {
         view.appearance = appearance
         defer { view.appearance = previous }
         view.layoutSubtreeIfNeeded()
-        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
-        guard let page = bitmap(of: size), let context = NSGraphicsContext(bitmapImageRep: page) else { return }
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = context
-        appearance?.performAsCurrentDrawingAppearance {
-            NSColor.windowBackgroundColor.setFill()
-            CGRect(origin: .zero, size: size).fill()
-        }
-        context.cgContext.translateBy(x: margin, y: margin)
-        view.displayIgnoringOpacity(view.bounds, in: context)
-        NSGraphicsContext.restoreGraphicsState()
+        guard let page = page(of: view, on: appearance, margin: margin, scale: scale) else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
         try page.representation(using: .png, properties: [:])?.write(to: url)
     }

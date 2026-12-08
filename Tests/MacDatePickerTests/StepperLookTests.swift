@@ -47,23 +47,7 @@ import Testing
     private static func look(of view: NSView, dark: Bool) throws -> Look {
         let appearance = try #require(NSAppearance(named: dark ? .darkAqua : .aqua))
         view.appearance = appearance
-        let scale = 2
-        let size = view.bounds.size
-        let bitmap = try #require(
-            NSBitmapImageRep(
-                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
-                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                bytesPerRow: 0, bitsPerPixel: 0))
-        bitmap.size = size
-        let context = try #require(NSGraphicsContext(bitmapImageRep: bitmap))
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = context
-        appearance.performAsCurrentDrawingAppearance {
-            NSColor.windowBackgroundColor.setFill()
-            CGRect(origin: .zero, size: size).fill()
-            view.displayIgnoringOpacity(view.bounds, in: context)
-        }
-        NSGraphicsContext.restoreGraphicsState()
+        let bitmap = try #require(Snapshot.page(of: view, on: appearance, scale: 2))
 
         var counts: [Pixel: Int] = [:]
         var pixels: [Pixel] = []
