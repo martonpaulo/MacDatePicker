@@ -12,7 +12,7 @@
     }
   ],
   "environment": {
-    "commit": "5c02ae3",
+    "commit": "c38022b",
     "macos": "27.2.1",
     "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
     "xcode": "Xcode 27.2"
@@ -20,72 +20,72 @@
   "extensions": [
     {
       "name": "minuteInterval",
-      "native_ns": 1337500,
-      "ours_ns": 1163791,
-      "spread": 0.02919550031120234,
+      "native_ns": 2686250,
+      "ours_ns": 1968208,
+      "spread": 0.13608582112298445,
       "style": "graphical"
     },
     {
       "name": "canSelectDate",
-      "native_ns": 1328500,
-      "ours_ns": 1154750,
-      "spread": 0.014705288786030547,
+      "native_ns": 2557667,
+      "ours_ns": 1893417,
+      "spread": 0.03070012652598697,
       "style": "graphical"
     },
     {
       "name": "dayMark",
-      "native_ns": 1353292,
-      "ours_ns": 1501458,
-      "spread": 0.017495446673050072,
+      "native_ns": 2383750,
+      "ours_ns": 2221250,
+      "spread": 0.023561102488115174,
       "style": "graphical"
     },
     {
       "name": "allowsMonthYearJump",
-      "native_ns": 1202459,
-      "ours_ns": 1113334,
-      "spread": 0.03480503306778666,
+      "native_ns": 2355958,
+      "ours_ns": 1830250,
+      "spread": 0.009248662704961177,
       "style": "graphical"
     },
     {
       "name": "selectionKind: optionalDate",
-      "native_ns": 1124208,
-      "ours_ns": 979750,
-      "spread": 0.018155347294603455,
+      "native_ns": 2383042,
+      "ours_ns": 1773458,
+      "spread": 0.03978066950440757,
       "style": "graphical"
     },
     {
       "name": "selectionKind: multipleDates",
-      "native_ns": 1100083,
-      "ours_ns": 872916,
-      "spread": 0.033405638032230435,
+      "native_ns": 2756042,
+      "ours_ns": 1565541,
+      "spread": 0.18618514031926708,
       "style": "graphical"
     },
     {
       "name": "selectionKind: weekOfYear",
-      "native_ns": 1092875,
-      "ours_ns": 1022833,
-      "spread": 0.014459342425891758,
+      "native_ns": 2791125,
+      "ours_ns": 2423666,
+      "spread": 0.09755267676057991,
       "style": "graphical"
     },
     {
       "name": "fieldFormat",
-      "native_ns": 1496375,
-      "ours_ns": 549083,
-      "spread": 0.026940488221088528,
+      "native_ns": 2220792,
+      "ours_ns": 841750,
+      "spread": 0.021991843614321757,
       "style": "text field"
     },
     {
       "name": "selectionKind: optionalDate",
-      "native_ns": 1467459,
-      "ours_ns": 496875,
-      "spread": 0.01598219322088008,
+      "native_ns": 2450625,
+      "ours_ns": 836291,
+      "spread": 0.23480698266888653,
       "style": "text field"
     },
     {
       "name": "selectionKind: duration",
-      "native_ns": 1448375,
-      "ours_ns": 262792,
-      "spread": 0.04025025894296309,
+      "native_ns": 2299750,
+      "ours_ns": 437000,
+      "spread": 0.0689474934241185,
       "style": "text field"
     }
   ],
@@ -118,21 +118,21 @@
   "schema": 2,
   "size": {
     "native_app_bytes": 51208,
-    "ours_app_bytes": 783256
+    "ours_app_bytes": 727784
   },
   "speed": [
     {
       "name": "a new date, redrawn",
-      "native_ns": 1715208,
-      "ours_ns": 1449292,
-      "spread": 0.0663024526345145,
+      "native_ns": 2761125,
+      "ours_ns": 2070333,
+      "spread": 0.18796179907590188,
       "style": "graphical"
     },
     {
       "name": "a new date, redrawn",
-      "native_ns": 1964083,
-      "ours_ns": 672125,
-      "spread": 0.04801512451183578,
+      "native_ns": 2515708,
+      "ours_ns": 903833,
+      "spread": 0.07380471467998671,
       "style": "text field"
     }
   ]
