@@ -125,6 +125,30 @@ extension MacDatePicker {
     }
 }
 
+// MARK: A length of time, which neither native control has on the Mac
+
+extension MacDatePicker {
+    /// A picker of a length of time in seconds, shown as hours, minutes and seconds in a field
+    /// with a stepper, as `MacDatePickerControl.duration` describes. Every style shows the field,
+    /// and the plain field style hides the stepper.
+    /// - Parameter maxDuration: The longest length of time, or `nil` for 23 hours 59 minutes
+    ///   59 seconds.
+    public init(
+        duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil, @ViewBuilder label: () -> Label
+    ) {
+        self.init(.duration(duration, longest: maxDuration), label: label())
+    }
+
+    /// A picker of a length of time as a `Duration`, in whole seconds.
+    public init(duration: Binding<Duration>, maxDuration: Duration? = nil, @ViewBuilder label: () -> Label) {
+        let seconds = Binding<TimeInterval>(
+            get: { TimeInterval(duration.wrappedValue.components.seconds) },
+            set: { duration.wrappedValue = .seconds($0) })
+        self.init(
+            duration: seconds, maxDuration: maxDuration.map { TimeInterval($0.components.seconds) }, label: label)
+    }
+}
+
 // MARK: A text label
 
 extension MacDatePicker where Label == Text {
@@ -195,6 +219,16 @@ extension MacDatePicker where Label == Text {
     /// A picker of a whole week, with a text label.
     public init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>) {
         self.init(weekOfYear: weekOfYear) { Text(titleKey) }
+    }
+
+    /// A picker of a length of time in seconds, with a text label.
+    public init(_ titleKey: LocalizedStringKey, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(titleKey) }
+    }
+
+    /// A picker of a length of time as a `Duration`, with a text label.
+    public init(_ titleKey: LocalizedStringKey, duration: Binding<Duration>, maxDuration: Duration? = nil) {
+        self.init(duration: duration, maxDuration: maxDuration) { Text(titleKey) }
     }
 
     /// A picker of a whole week inside a range of dates, with a text label.

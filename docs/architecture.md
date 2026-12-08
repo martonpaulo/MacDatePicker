@@ -45,7 +45,7 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   `scripts/dry_check.py`.
 - **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
   measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
-  shows gives a source: `DateFieldSource` for a date
+  shows gives a source: `DateFieldSource` for a date and `DurationFieldSource` for a length of time
   ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
   written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
   `DateFieldEditing` itself.
