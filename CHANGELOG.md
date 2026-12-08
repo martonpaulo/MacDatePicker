@@ -40,6 +40,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The selected segment of the field, read and set by code: `selectedElement` on the control, a `MacDatePickerElement`, observable under the key `selectedElement`, with `selectedElementDidChange` when the person selects another segment and `macDatePickerSelectedElement(_:)` as a binding in SwiftUI. Assistive technology reports the same segment as selected ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
 - A documentation article about time zones: what `dateValue` is, how `calendar`, `locale` and `timeZone` change what is shown, and the three common mistakes with a correct example each, every example also a test of the rules target.
 - A demo app in the package, `MacDatePickerDemo`, which is no product: every style and capability in AppKit and in SwiftUI beside the native control, with a Debug menu for the appearance, the locale and the layout direction. `make demo` opens it ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).
+- The duration rule in the rules target, for the duration field: a length of time from 0 to a stated longest in hours, minutes and seconds, stepped with carry and stopped at both ends, the minutes on the minute interval, typed digits, and the separators and digits of the locale. The field itself is not built yet.
 
 ### Changed
 
