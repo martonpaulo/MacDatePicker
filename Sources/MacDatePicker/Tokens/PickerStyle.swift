@@ -22,7 +22,8 @@ enum PickerStyle {
         /// The half of the stepper under a press.
         static var pressed: NSColor { text.withAlphaComponent(PickerPrimitive.Opacity.pressed) }
         static var outline: NSColor { .separatorColor }
-        static var secondsHand: NSColor { .systemRed }
+        /// The system orange, as the hand of Apple's Clock; red keeps its meaning of an error (#94).
+        static var secondsHand: NSColor { .systemOrange }
         static func rangeBand(_ tint: NSColor?) -> NSColor {
             accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
         }
