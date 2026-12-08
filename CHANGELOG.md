@@ -6,77 +6,83 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+The first release, and the finished product. MacDatePicker is a drop-in date and time picker for
+macOS 27 and later: the native control's parameters and behaviour, with a month grid in the look of
+the iOS calendar. It is one Swift package with one library product, `MacDatePicker`, for AppKit
+and SwiftUI, with no dependency and no bundled image, font or other resource.
+
 ### Added
 
-- The package, with a rules target that builds on Linux and a control target for macOS. Neither
-  holds the date picker yet.
-- Selection rules in the rules target: the allowed dates from `minDate` and `maxDate`, clamping, and a range as `dateValue` plus `timeInterval`.
-- Month navigation: the months before and after, and the month of today or the selection, kept inside the allowed dates.
-- The clock face model: hand angles, hour numerals in the locale's digits and the AM/PM symbol.
-- The typing field's segments for every element set, in the locale's order, and stepping one segment with wrap-around inside the allowed dates.
-- The minute interval rule of the iOS extensions: a valid interval, rounding down to it with the seconds kept, and the next allowed minute for a stepper or a clock hand. Off by default.
-- The day selections of the iOS extensions: several separate days and a whole week by its week of the year. Off by default.
-- Unavailable days of the iOS extensions: a rule that refuses single days inside the allowed range, and arrow keys that skip refused days and stop at the range's end. Off by default.
-- The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.
-- The keyboard rules of the typing field: stepping one segment on the minute interval, typing digits into a segment with the value clamped, and moving between segments, mirrored for right-to-left.
-- The text styles of the AppKit control: an editable field with one segment per part of the date and a stepper, with the keys, sizes and limits of the native field, right-to-left locales, other calendars and an optional calendar pop-up. Each segment and the stepper are separate elements for assistive technology.
-- Marks on days in the month grid: a dot or an image, given by the app per day and kept across selections. Off by default.
-- The parity lists in `docs/parity`: every public member of the native macOS and iOS date controls, read from Apple's documentation, with a test that rejects a malformed or repeated entry.
-- The parity check: a test fails when the package lacks a member of the native macOS date picker that `docs/parity/macos.json` lists, unless the list records it as an exception or as missing, with its reason. The iOS list is documentation only.
-- `MacDatePicker` initializers that take a `LocalizedStringResource` title, as `DatePicker` has.
-- The minute interval on the control: `minuteInterval` and `roundsToMinuteInterval`, as on `UIDatePicker`. The minute segment, the stepper and the clock's minute hand follow the interval, and `dateValue` reads rounded down to it. Off by default.
-- Unavailable days on the control: `canSelectDate`, as the `canSelectDate` methods of `UICalendarView`. The month draws a refused day dimmed, a press does nothing, the arrow keys go past it and assistive technology reads it as unavailable. Off by default.
-- Selection kinds on the control, as `UICalendarView`: `selectionKind` with an optional date (`selectedDate`, cleared with Delete or forward Delete), several separate days (`selectedDates`, picked as in a Mac list: a click selects only that day, Command-click adds or removes one, Shift-click adds the days up to it, and Space or Return toggles the focused day) and a whole week (`selectedWeekOfYear`), drawn in the month of the graphical style. Off by default.
-- Marks on days on the control: `dayMark` gives a `MacDatePickerMark` (a dot or an image, in three sizes) per day, drawn under the day number, and `reloadDayMarks(for:)` asks again for the days named. The answers are kept, so a redraw asks nothing. Off by default.
-- The month and year jump on the control: with `allowsMonthYearJump`, a click on the month title opens a menu of the months and years inside the limits. Off by default. A field of a month and a year alone is the native `.yearMonth` element set.
-- The extensions in SwiftUI: the modifiers `macDatePickerMinuteInterval(_:rounds:)`, `macDatePickerSelectableDates(_:)`, `macDatePickerDayMarks(_:)` and `macDatePickerMonthYearJump(_:)`; `MacDatePicker` initializers for an optional date and a week of the year; and `MacMultiDatePicker`, with the initializers of `MultiDatePicker`.
-- The frame and the colours of the AppKit control in SwiftUI, which `DatePicker` lacks: `macDatePickerBezeled(_:)`, `macDatePickerBordered(_:)`, `macDatePickerBackground(_:)` and `macDatePickerTextColor(_:)`.
-- A colour for the selection: `tintColor` on the control, the system accent colour by default, which follows SwiftUI's `tint(_:)` in a `MacDatePicker`.
-- No date in the text styles, for the `optionalDate` kind of `selectionKind`: each segment shows dashes, forward Delete clears the date, Delete clears it once the selected segment has no digit left, and a step or a typed value starts from today. A `MacDatePicker` bound to an optional date keeps its style. Off by default.
-- A display format for the text styles: `fieldFormat` takes a `MacDatePickerFieldFormat` with leading zeros on or off, a weekday, a 12-hour or 24-hour clock, or the year alone, and `macDatePickerFieldFormat(_:)` sets it in SwiftUI. The segments stay editable, and the weekday is a segment whose step moves the day. Off by default: without it the field is the native one.
-- Copy, Paste and Cut in the text styles: Command with C, V and X, the app's Edit menu and a context menu with the system's own titles. Copy writes the date as the field shows it; Paste reads that format or ISO 8601, keeps the date inside the limits, asks the delegate and sends the action for a real change; a text that is no date changes nothing and the alert sound plays; Cut exists only in the `optionalDate` kind. On by default; `allowsCopyAndPaste` and `macDatePickerCopyAndPaste(_:)` turn them off.
-- Seconds in SwiftUI: `macDatePickerSeconds(_:)` shows and edits the seconds of a `MacDatePicker` that shows the time, in place of `DatePickerComponents.hourMinuteAndSecond`, which macOS lacks ([#9](https://github.com/martonpaulo/MacDatePicker/issues/9)).
-- Cocoa bindings and key-value observing on the control, as `NSDatePicker`: every binding the native control exposes (`value`, `minValue`, `maxValue`, `textColor`, `enabled` and those of every control), with the null placeholder, and `dateValue`, `timeInterval`, `minDate` and `maxDate` told to an observer once for each change, by code or by the person ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
-- The selected segment of the field, read and set by code: `selectedElement` on the control, a `MacDatePickerElement`, observable under the key `selectedElement`, with `selectedElementDidChange` when the person selects another segment and `macDatePickerSelectedElement(_:)` as a binding in SwiftUI. Assistive technology reports the same segment as selected ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
-- The DocC catalog of the control: a landing page, a getting-started article, «Replacing NSDatePicker and DatePicker» with each native member and the five exceptions, and one article per capability group. Every code example in the catalog and the README is also a test, `DocumentationExampleTests`, and `make docs`, part of `make check`, builds the catalog and fails on a warning in it or a new one in the Swift sources ([#25](https://github.com/martonpaulo/MacDatePicker/issues/25)).
-- A documentation article about time zones: what `dateValue` is, how `calendar`, `locale` and `timeZone` change what is shown, and the three common mistakes with a correct example each, every example also a test of the rules target.
-- A demo app in the package, `MacDatePickerDemo`, which is no product: every style and capability in AppKit and in SwiftUI beside the native control, with a Debug menu for the appearance, the locale and the layout direction. `make demo` opens it ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).
-- The duration rule in the rules target, for the duration field: a length of time from 0 to a stated longest in hours, minutes and seconds, stepped with carry and stopped at both ends, the minutes on the minute interval, typed digits, and the separators and digits of the locale. The field itself is not built yet.
-- The measurements against the native control, on a Mac: `make measure` times a change and its redraw, one line per extension, the growth of a sample app, the controls a pointer acts on and the accessibility elements into `docs/measurements.json`, and `make measure-readme` writes the README section from it, which `make validate` checks is current.
-- The duration field: `selectionKind = .duration` shows `duration`, a length of time from 0 to `maxDuration`, as hours, minutes and seconds in the field with its stepper, in every style, with no date and no AM or PM. The minutes follow `minuteInterval`, a step carries and stops at the limits, the action is sent once for each change, `duration` is key-value observing compliant, the `value` binding and `selectedElement` work as for a date, Copy writes the text and Paste reads one, and each part is an element for assistive technology. In SwiftUI, `MacDatePicker(duration:maxDuration:)` binds a `TimeInterval` or a `Duration`. Off by default ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)).
-- The captures and the release workflow: `make captures` draws each section of the demo app with the native control beside MacDatePicker, and the Measure workflow attaches the pictures to its run. The Release workflow rehearses a release by hand with no tag and no release made (`make release-check VERSION=X.Y.Z` does the same locally), and makes the GitHub Release from the changelog section when a signed tag `X.Y.Z` is pushed ([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)).
+- `MacDatePickerControl`, the AppKit control. It has every property of `NSDatePicker`, with the
+  same names, types and defaults: `dateValue`, `timeInterval`, `minDate`, `maxDate`,
+  `datePickerStyle`, `datePickerMode`, `datePickerElements`, `calendar`, `locale`, `timeZone`,
+  `isBezeled`, `isBordered`, `drawsBackground`, `backgroundColor`, `textColor` and
+  `presentsCalendarOverlay`. The target and action, the `delegate` (a `MacDatePickerDelegate`,
+  which validates a proposed date), the Cocoa bindings of `NSDatePicker` and key-value observing
+  of `dateValue`, `timeInterval`, `minDate` and `maxDate` work as they do natively.
+- `MacDatePicker`, the SwiftUI view, with every initializer of `DatePicker`: a
+  `LocalizedStringKey`, a `LocalizedStringResource`, a string or a label view; with or without
+  `in:` and a closed, from or through range; and `displayedComponents`. `macDatePickerStyle(_:)`
+  takes the five system styles (`.automatic`, `.field`, `.stepperField`, `.compact`,
+  `.graphical`) or a style of the app's own, written as a `MacDatePickerStyle` with
+  `makeBody(configuration:)`, as `DatePickerStyle` is.
+- `MacMultiDatePicker`, with the initializers of `MultiDatePicker`.
+- The text styles: an editable field with one segment for each part of the date and a stepper,
+  with the keys, sizes and limits of the native field, in the order, separators, words and digits
+  of the locale, mirrored for a right-to-left locale, and an optional calendar overlay in a
+  popover.
+- The graphical style: the month grid, drawn in the look of the iOS calendar (each day a circle,
+  the selection in the tint or the accent colour, a bold month title), beside an analogue clock
+  with its AM/PM word in every locale.
+- The calendar, the locale and the time zone, from `calendar`, `locale` and `timeZone` in AppKit
+  and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a drag or a key keeps the era
+  and the wall-clock time, also on the day of a daylight-saving change.
+- Accessibility: the control is one date and time area whose value is the date, and assistive
+  technology reaches each day of the month (a button with its full date), each segment of the
+  field, the stepper and the clock. The month is navigated with the arrow keys, by day and by week,
+  and Full Keyboard Access works.
+- The capabilities of the iOS date controls that macOS lacks, each off by default:
+  - the month and year jump: `allowsMonthYearJump`, `macDatePickerMonthYearJump(_:)`;
+  - a date that can be absent: the `optionalDate` kind of `selectionKind`, `selectedDate`, or a
+    `Binding<Date?>`; the field shows dashes, and Delete clears the date;
+  - several days and a whole week: the `multipleDates` and `weekOfYear` kinds, `selectedDates` and
+    `selectedWeekOfYear`, `MacMultiDatePicker` and `MacDatePicker(weekOfYear:)`;
+  - unavailable days: `canSelectDate`, `macDatePickerSelectableDates(_:)`;
+  - marks on days, a dot or an image in three sizes: `dayMark`, `reloadDayMarks(for:)`,
+    `macDatePickerDayMarks(_:)`;
+  - the minute interval: `minuteInterval`, `roundsToMinuteInterval`,
+    `macDatePickerMinuteInterval(_:rounds:)`.
+- The capabilities developers ask for and neither native control has:
+  - a length of time: the `duration` kind, `duration` and `maxDuration`, as hours, minutes and
+    seconds with no date, and `MacDatePicker(duration:)` for a `TimeInterval` or a `Duration`;
+    off by default;
+  - a display format for the text styles: `fieldFormat`, a `MacDatePickerFieldFormat` with leading
+    zeros, a weekday, a 12-hour or 24-hour clock, or the year alone, and
+    `macDatePickerFieldFormat(_:)`; off by default;
+  - the selected segment of the field, read and set by code: `selectedElement`, a
+    `MacDatePickerElement`, `selectedElementDidChange` and `macDatePickerSelectedElement(_:)`;
+    none set by default;
+  - Copy, Paste and Cut in the text styles, from the keyboard, the Edit menu and a context menu:
+    `allowsCopyAndPaste`, `macDatePickerCopyAndPaste(_:)`. On by default: they change nothing
+    until the person uses them.
+- In SwiftUI, what `DatePicker` lacks and `NSDatePicker` has: the seconds
+  (`macDatePickerSeconds(_:)`), the bezel (`macDatePickerBezeled(_:)`), the border
+  (`macDatePickerBordered(_:)`), the background (`macDatePickerBackground(_:)`) and the text
+  colour (`macDatePickerTextColor(_:)`). The selection follows `tint(_:)`, as `tintColor` on the
+  control.
+- A DocC catalog: a getting-started article, the member-by-member mapping from `NSDatePicker` and
+  `DatePicker`, an article for each capability, and one about time zones. Its code examples are
+  also tests of the package.
 
-- Every kind of picker takes the three kinds of title `DatePicker` takes: `MacMultiDatePicker` takes a `LocalizedStringResource`, as `MultiDatePicker` does, and the optional date, the week and the duration of `MacDatePicker` take a `LocalizedStringResource` and any `StringProtocol` title beside the `LocalizedStringKey` ([#66](https://github.com/martonpaulo/MacDatePicker/issues/66)).
+### Known limits
 
-### Changed
-
-- The released manifest declares the library alone: the demo app and the measurement tools are a package of their own in `Tools/`, and the manifest no longer turns warnings into errors, so an app that vendors the package keeps building when a newer SDK adds a warning. The size limit, 786,432 bytes, now holds what an app gains by showing MacDatePicker in place of the native control, the number the README publishes ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)).
-- Every comparison reads the native control first and MacDatePicker second. The README's measured tables have the columns Native, MacDatePicker and Result, and a result is in words with a mark (`🟢 2.8× faster`, `⚪ about the same`, `🔴 native is smaller by N bytes`); the counts of hit targets and accessibility elements have a sentence and no mark. `docs/measurements.json` carries the spread of each time, which decides «about the same», and a row for the duration kind. `CONTRIBUTING.md` records the rule, and the README's limits are the current ones ([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)).
-- The README's measured tables use units a reader takes in at a glance: every time in milliseconds with three decimals (`1.108 ms`, no longer `1108.0 µs`) and every size in decimal kilobytes or megabytes, as Finder shows them (`783 KB`, no longer `782,568`), with a result such as `▼▼ native is smaller by 731 KB`. The mark of a result is a triangle in place of a coloured circle: `▲` better, `–` about the same, `▼` worse, and two triangles from a factor of 2.0, green or red on GitHub. `docs/measurements.json` keeps the measured nanoseconds and bytes, and `CONTRIBUTING.md` records both rules ([#67](https://github.com/martonpaulo/MacDatePicker/issues/67)).
-- The README reads with no sideways scrolling in GitHub's README column: the capabilities are a table of two columns with the AppKit and the SwiftUI name on a line each, the SwiftUI modifiers for the look are a table, no code line is over 72 characters, and in the measured tables a narrow page never breaks a number from its unit or a mark from its words ([#80](https://github.com/martonpaulo/MacDatePicker/issues/80)).
-- **Breaking:** `MacDatePickerStyle` is a protocol, as SwiftUI's `DatePickerStyle`, and no longer an enum. The five system styles are types (`MacDefaultDatePickerStyle`, `MacFieldDatePickerStyle`, `MacStepperFieldDatePickerStyle`, `MacCompactDatePickerStyle`, `MacGraphicalDatePickerStyle`) with the same short names, so `.macDatePickerStyle(.compact)` is unchanged. An app writes a style of its own with `makeBody(configuration:)` and a `MacDatePickerStyleConfiguration`. Code that stored or compared a `MacDatePickerStyle` value must name a style type ([#12](https://github.com/martonpaulo/MacDatePicker/issues/12)).
-
-### Fixed
-
-- A drag of a clock hand keeps the era of the date, so a date of an earlier Japanese era, a year before the Republic of China or a year before the common era stays in its year: it moved to the present era. A click on a day keeps the wall-clock time on the day of a daylight-saving change, where it gave an hour more or less, and so do a day picked for an empty field and the AM/PM word of the clock. The views now take every such date from the rules target, and a check fails when a view builds one itself ([#52](https://github.com/martonpaulo/MacDatePicker/issues/52), [#64](https://github.com/martonpaulo/MacDatePicker/issues/64)).
-- An arrow key reaches the day of `minDate` when the selection's time of day is earlier than `minDate`'s: the selection moves to that day at the limit's time. Before, only a click reached it ([#62](https://github.com/martonpaulo/MacDatePicker/issues/62)).
-- A twelve-hour field whose hour counts from 0, as Japanese writes it (`aK:mm`), takes a typed 0 to 11 and refuses 12. It took 1 to 12, so a typed 0 set nothing and a typed 12 showed as 0 ([#62](https://github.com/martonpaulo/MacDatePicker/issues/62)).
-- The month and the calendar overlay mark the new today after midnight: the control reads today from one source, which it reads again when the calendar day changes, and which a test sets. Before, the control read the date once when it was made, and its tests drew the real today, so two days of the year turned them red ([#47](https://github.com/martonpaulo/MacDatePicker/issues/47)).
-- The month grid of a zone whose daylight-saving change is at midnight, such as Asia/Beirut or Atlantic/Azores, takes each day at its first instant, so it marks today and the selected day again. An edit of the field in the hour an autumn change repeats (a typed minute, a step on the minute interval, a paste of the field's own text) stays in that occurrence of the hour ([#52](https://github.com/martonpaulo/MacDatePicker/issues/52)).
-- The analogue clock of the graphical style shows the AM/PM word in every locale and under every system clock setting, as the native clock does: with a 24-hour clock it showed none, so a time on the twelve-hour face did not say which half of the day it was. A click on the word changes the half of the day. The field keeps the clock of the locale ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
-- In a right-to-left field, the comma between the date and the time stands beside the date, as in the native field: the rules give the comma and the space as two runs, so the line places each one. Drawn as one text, the space stood between the date and the comma ([#41](https://github.com/martonpaulo/MacDatePicker/issues/41)).
-- In SwiftUI, each text style shows the calendar in a pop-up for a date part, as the `NSDatePicker` that SwiftUI makes for the native style: the automatic, field and stepper field styles too, not only the compact one. In AppKit, `presentsCalendarOverlay` stays off until the app turns it on ([#31](https://github.com/martonpaulo/MacDatePicker/issues/31)).
-- With `canSelectDate` set, an arrow key onto the day of `minDate` or `maxDate` stops at that limit's time when the selection's time of day lies outside it: the day was reached at a time the allowed range refuses ([#64](https://github.com/martonpaulo/MacDatePicker/issues/64)).
-- A 12-hour or 24-hour clock that the person's system setting forces now reaches the field and the clock in every locale an app gives the control, as natively. `fieldFormat.hourCycle` still wins ([#32](https://github.com/martonpaulo/MacDatePicker/issues/32)).
-- Code outside the main actor builds a picker and a format, as it does with SwiftUI's `DatePicker`: `MacDatePicker`, `MacMultiDatePicker`, their initializers, the five style types and their configuration, the `macDatePickerStyle(_:)` modifier, the range protocol with its conformances, and the value types (`MacDatePickerFieldFormat`, `MacDatePickerSelectionKind`, `MacDatePickerElement`, `MacDatePickerMark`) are nonisolated. Before, the target's main-actor default made each of them main-actor isolated, so comparing a format or calling an initializer in a nonisolated function did not compile ([#53](https://github.com/martonpaulo/MacDatePicker/issues/53)).
-- The calendar overlay of an empty field marks no day and shows the month of today, and a day picked there takes today's time of day ([#13](https://github.com/martonpaulo/MacDatePicker/issues/13)).
-- Assistive technology keeps the limits of a click and reads Foundation's words: a press on a refused day, or in a disabled control, changes nothing in every selection kind; a month arrow with no month to go to is reported disabled; the label of today starts with the locale's word for today; an empty date has no value description, where it read dashes; and a duration's value description is its length in words, such as «1 hour, 2 minutes, 3 seconds». At 12:00 a press on the hour hand takes the hour hand, where the minute hand on top of it won ([#59](https://github.com/martonpaulo/MacDatePicker/issues/59)).
-- A field taken out of its window while it has the focus no longer draws its selection, and closes its calendar overlay ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
-- The calendar overlay of a text style closes when the app is no longer active, as the native overlay does, and one click on a day of the overlay picks it, even before the overlay's window is the key window ([#51](https://github.com/martonpaulo/MacDatePicker/issues/51)).
-- Escape closes the calendar overlay of a text style, keeps the value and leaves the keys with the field. Without an overlay the key still goes to the next responder, as natively ([#10](https://github.com/martonpaulo/MacDatePicker/issues/10)).
-- In SwiftUI, the update that follows a change the person made (a key, a click, a step of a drag) asks the app's `canSelectDate` and `dayMark` nothing again, as the documentation of `dayMark` says. The month draws again only when its days changed, and the clock only when its face changed, so a step of a hand redraws no month and another day at the same time redraws no clock ([#61](https://github.com/martonpaulo/MacDatePicker/issues/61)).
-- `selectedDates` and the binding of `MacMultiDatePicker` mark every day they are given, whatever its `isLeapMonth` flag and its other components, and read the days back in one form: a day read with `Calendar.dateComponents(_:from:)` was not marked ([#19](https://github.com/martonpaulo/MacDatePicker/issues/19)).
-- `isBezeled` and `isBordered` read as the native switches after every change: the control has one frame at a time, so turning the border on turns the bezel off. In SwiftUI `macDatePickerBordered()` gives the border in either order with `macDatePickerBezeled(false)`, and alone: written after it, as its documentation said, it gave no border ([#20](https://github.com/martonpaulo/MacDatePicker/issues/20)).
-- The compact style is a field with a stepper, as the native `CompactDatePickerStyle` on macOS, which makes an `NSDatePicker` in the `textFieldAndStepper` style with the calendar overlay: it was a field without a stepper ([#21](https://github.com/martonpaulo/MacDatePicker/issues/21)).
-- The month takes its order from the locale alone, as the native control: a right-to-left locale mirrors the days, the title and the arrows in AppKit and in SwiftUI, and a layout direction (`userInterfaceLayoutDirection`, SwiftUI's `layoutDirection`) moves nothing. The month stays at the left of the clock. Before, the AppKit control never mirrored and the SwiftUI view followed the layout direction, so the two forms differed ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).
-- Assistive technology reaches the parts of the control from the window down: the control answers as one date and time area whose value is the date, as the native one, and holds the month with each day, the clock, the field with each segment and the stepper. Before, the walk stopped at the control and reached none of them ([#24](https://github.com/martonpaulo/MacDatePicker/issues/24)).
+- macOS 27 or later only. There is no iOS version.
+- The native control is part of AppKit and adds nothing to an app. MacDatePicker adds its own
+  compiled code, at most 768 KiB (786,432 bytes) to an app built in release.
+- The month and clock take more room than the native graphical style. When disabled, the whole
+  control is dimmed; the native control dims its title alone.
+- A day mark is a dot or an image, never a view of the app's own.
+- The control ignores the font, the dynamic type sizes and the layout direction of the
+  environment, as the native control does.
+- The accessibility tree is tested from the window down in AppKit. The speech of VoiceOver and the
+  tree inside a SwiftUI host are checked by reading the code, not by a test.

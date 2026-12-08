@@ -94,6 +94,48 @@ class NotesTests(unittest.TestCase):
         self.assertTrue(release.notes(changelog, "1.0.0", dry_run=True).strip())
 
 
+class DocumentTests(unittest.TestCase):
+    """A tracked document that says the package has no release fails the check (#55)."""
+
+    def repository(self, files: dict[str, str]) -> Path:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, env=TagRehearsalTests.ENV)
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=root, check=True, env=TagRehearsalTests.ENV)
+        return root
+
+    def test_a_sentence_that_says_no_release_exists_fails(self) -> None:
+        root = self.repository({
+            "README.md": "# Title\n\nThe package has no release yet, so until\n`1.0.0` exists, depend on the `main` branch.\n",
+            "Sources/Pkg.docc/GettingStarted.md": "The first release, `1.0.0`, is not\npublished yet.\n",
+        })
+        claims = release.unreleased_claims(root)
+        self.assertEqual(claims, [
+            "README.md:3: has no release",
+            "README.md:4: depend on the `main` branch",
+            "Sources/Pkg.docc/GettingStarted.md:1: not published",
+        ])
+        with self.assertRaisesRegex(release.ReleaseError, "no release"):
+            release.check_documents(root)
+
+    def test_the_history_and_untracked_files_are_not_read(self) -> None:
+        root = self.repository({
+            "docs/decisions.md": "The package has no release yet.\n",
+            "docs/research/2026-12-note.md": "No release exists yet.\n",
+            "README.md": "The script makes no tag and no release.\n",
+        })
+        (root / "draft.md").write_text("The package has no release yet.\n", encoding="utf-8")
+        self.assertEqual(release.unreleased_claims(root), [])
+        release.check_documents(root)
+
+    def test_the_documents_of_the_repository_say_no_release_is_missing(self) -> None:
+        self.assertEqual(release.unreleased_claims(Path(__file__).resolve().parent.parent), [])
+
+
 class TagRehearsalTests(unittest.TestCase):
     """The tag path of the Release workflow, rehearsed in throwaway local repositories (#50).
 

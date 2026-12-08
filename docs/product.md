@@ -196,5 +196,5 @@ search.
   height of 6 weeks, and Calendr's grid visuals.
 - **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
   `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
-- **What does not exist:** a screenshot and a release. The demo app is `Tools/Sources/MacDatePickerDemo`
+- **What does not exist:** a screenshot. The demo app is `Tools/Sources/MacDatePickerDemo`
   ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).

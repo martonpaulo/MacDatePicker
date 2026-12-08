@@ -84,8 +84,7 @@ In Xcode, choose File > Add Package Dependencies and enter
 ),
 ```
 
-Then add the `MacDatePicker` product to your target. The package has no release yet, so until
-`1.0.0` exists, depend on the `main` branch.
+Then add the `MacDatePicker` product to your target.
 
 ---
 
@@ -239,7 +238,6 @@ These counts are no score either. The native control is one element for its whol
 ## Limitations
 
 - macOS 27 or later only. There is no iOS version, and none is planned.
-- The package has no release yet.
 - It has no dependency and no colour or font of its own: every colour, font and word is the
   system's.
 - A capability the native control lacks is off until you turn it on, except Copy, Paste and Cut.
