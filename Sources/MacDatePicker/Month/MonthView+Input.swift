@@ -75,14 +75,24 @@ extension MonthView {
     override func moveUpAndModifySelection(_ sender: Any?) { extendSelection(byDays: -MonthGrid.daysPerWeek) }
     override func moveDownAndModifySelection(_ sender: Any?) { extendSelection(byDays: MonthGrid.daysPerWeek) }
 
-    /// Return and Space add or remove the focused day of several days. In the other kinds they
-    /// stay the next responder's.
+    /// Return and Space add or remove the focused day of several days. In the other kinds Space
+    /// opens the month and year menu while the jump is allowed, as Space opens a focused pop-up
+    /// button (#91); otherwise the keys stay the next responder's.
     override func insertNewline(_ sender: Any?) {
         if !toggleFocusedDay() { super.insertNewline(sender) }
     }
 
     override func insertText(_ insertString: Any) {
-        if insertString as? String != " " || !toggleFocusedDay() { super.insertText(insertString) }
+        guard insertString as? String == " ", toggleFocusedDay() || openJumpMenuWithKey() else {
+            return super.insertText(insertString)
+        }
+    }
+
+    /// Space opens the month and year menu. `false` when the jump is off or the month disabled.
+    private func openJumpMenuWithKey() -> Bool {
+        guard isEnabled, model.jumps else { return false }
+        openJumpMenu()
+        return true
     }
 
     func toggleFocusedDay() -> Bool {

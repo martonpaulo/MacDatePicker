@@ -69,6 +69,6 @@ extension MonthView {
     func openJumpMenu() {
         guard isEnabled else { return }
         let rect = jumpRect
-        jumpMenu().popUp(positioning: nil, at: CGPoint(x: rect.minX, y: rect.maxY), in: self)
+        popUpMenu(jumpMenu(), nil, CGPoint(x: rect.minX, y: rect.maxY), self)
     }
 }
