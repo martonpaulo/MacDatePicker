@@ -184,17 +184,10 @@ package struct DateFieldEditing: Equatable, Sendable {
     // MARK: - Moving
 
     /// The segment an arrow key moves to from `field`, or the first segment on that side when no
-    /// segment is focused. Arrows follow the screen, so in a right-to-left field the right arrow
-    /// goes back in reading order. At the last segment on a side the focus wraps to the other end, as
-    /// in the native field.
-    package func field(from field: DateFieldSegments.Field?, _ arrow: Arrow) -> DateFieldSegments.Field? {
-        let fields = segments.fields
-        return self.field(from: field, arrow, drawn: segments.isRightToLeft ? fields.reversed() : fields)
-    }
-
-    /// The same move when the view knows where each segment is drawn: `drawn` holds the editable
-    /// segments from left to right. A right-to-left field keeps its numbers left to right, so its
-    /// picture is not its reading order reversed.
+    /// segment is focused. Arrows follow the screen: `drawn` holds the editable segments from left
+    /// to right, as the view draws them. A right-to-left field keeps its numbers left to right, so
+    /// its picture is not its reading order reversed. At the last segment on a side the focus wraps
+    /// to the other end, as in the native field.
     package func field(
         from field: DateFieldSegments.Field?,
         _ arrow: Arrow,

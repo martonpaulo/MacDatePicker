@@ -241,20 +241,12 @@ import Testing
 
     @Test func arrowsMoveBetweenSegmentsAndWrapAtTheEnds() {
         let editing = Self.editing(afternoon, .yearMonthDay)
+        let drawn: [DateFieldSegments.Field] = [.month, .day, .year]
 
-        #expect(editing.field(from: nil, .right) == .month)
-        #expect(editing.field(from: .month, .right) == .day)
-        #expect(editing.field(from: .year, .right) == .month)
-        #expect(editing.field(from: .month, .left) == .year)
-    }
-
-    @Test func arrowsAreMirroredInARightToLeftField() {
-        // Arabic reads day, month, year from the right.
-        let editing = Self.editing(afternoon, .yearMonthDay, locale: "ar_EG")
-
-        #expect(editing.field(from: nil, .left) == .day)
-        #expect(editing.field(from: .day, .left) == .month)
-        #expect(editing.field(from: .month, .right) == .day)
+        #expect(editing.field(from: nil, .right, drawn: drawn) == .month)
+        #expect(editing.field(from: .month, .right, drawn: drawn) == .day)
+        #expect(editing.field(from: .year, .right, drawn: drawn) == .month)
+        #expect(editing.field(from: .month, .left, drawn: drawn) == .year)
     }
 
     @Test func arrowsFollowThePictureWhenTheViewGivesIt() {

@@ -39,6 +39,18 @@ if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift
   fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
 fi
 
+# docs/architecture.md: the control target decides nothing about dates. A view that adds to a date
+# or takes one apart writes a rule the Linux tests never reach (#64). The two files allowed read
+# the week of the public `selectedWeekOfYear`, which is the value's own form, not a rule.
+while IFS= read -r file; do
+  case $file in
+    Sources/MacDatePicker/Control/MacDatePickerControl.swift | Sources/MacDatePicker/SwiftUI/MacDatePickerHost.swift) continue ;;
+  esac
+  if grep -qE 'date\(byAdding:|dateComponents\(' "$file"; then
+    fail "$file builds or takes apart a date; call a rule of Sources/MacDatePickerKit instead (#64)"
+  fi
+done < <(find Sources/MacDatePicker -name '*.swift' | sort)
+
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 
