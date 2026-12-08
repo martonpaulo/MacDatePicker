@@ -20,6 +20,11 @@ done < <(cat Sources/MacDatePickerKit/*.swift | grep -oE '^import [A-Za-z]+' | s
 if grep -qF '.package(' Package.swift; then fail "Package.swift declares a package dependency; the product has none"; fi
 if grep -qF 'resources:' Package.swift; then fail "Package.swift bundles resources; the product ships no asset of its own"; fi
 
+# docs/architecture.md: the field view reads its rule through FieldSource, never a rule itself.
+if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift; then
+  fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
+fi
+
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"
 
