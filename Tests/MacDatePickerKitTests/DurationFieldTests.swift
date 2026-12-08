@@ -200,6 +200,14 @@ import Testing
         #expect(field.possibleTexts(of: .hours).allSatisfy { $0.count == 2 })
     }
 
+    @Test func aThousandHoursAreOnePartWithNoGroupingSeparator() {
+        let field = Self.field(1_234, 56, 7, longest: DurationField.largestLongest)
+
+        #expect(field.parts == [.hours, .minutes, .seconds])
+        #expect(field.segments.map(\.text) == ["1234", ":", "56", ":", "07"])
+        #expect(Self.parts(field.stepped(.hours, .up)) == [1_235, 56, 7])
+    }
+
     // MARK: - The field view
 
     @Test func thePartsAreTheHourMinuteAndSecondSegmentsOfTheField() {

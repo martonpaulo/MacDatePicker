@@ -63,6 +63,9 @@ enum DemoData {
         return Set(later.map { calendar.dateComponents([.era, .year, .month, .day], from: $0) })
     }
 
+    /// A length of time of 1 hour 2 minutes 3 seconds.
+    static let duration: TimeInterval = 3_723
+
     /// The week of the sample date, as a picker of a week holds it.
     static func weekOfYear(in calendar: Calendar) -> DateComponents {
         calendar.dateComponents([.era, .weekOfYear, .yearForWeekOfYear], from: date)

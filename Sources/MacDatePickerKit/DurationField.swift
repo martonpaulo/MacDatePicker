@@ -198,7 +198,9 @@ package struct DurationField: Equatable, Sendable {
     /// The locale's text of a duration, split into its digit runs, which are the hours, the
     /// minutes and the seconds in that order, and the separators between them.
     private static func segments(of seconds: Int, locale: Locale) -> [Segment] {
-        let text = Duration.seconds(seconds).formatted(.time(pattern: .hourMinuteSecond).locale(locale))
+        // No grouping separator: in 1,234 hours it would read as the end of the hours.
+        let text = Duration.seconds(seconds).formatted(
+            .time(pattern: .hourMinuteSecond).grouping(.never).locale(locale))
         var segments: [Segment] = []
         var parts = Part.allCases[...]
         var run = ""

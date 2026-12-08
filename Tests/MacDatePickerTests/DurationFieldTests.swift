@@ -267,6 +267,36 @@ import Testing
         #expect(arabic.control.duration == 3_600 + 2 * 60 + 45)
     }
 
+    // MARK: Pictures
+
+    @Test func theDurationFieldIsDrawn() throws {
+        let english = Self.harness()
+        try Snapshot.write(english.control, named: "duration-en")
+        try Snapshot.write(english.control, named: "duration-en-dark", dark: true)
+
+        let selected = Self.harness()
+        let window = Offscreen.window(holding: selected.control)
+        selected.field.marksSelectionWithoutKeyWindow = true
+        window.makeFirstResponder(selected.control)
+        selected.control.selectedElement = .minute
+        try Snapshot.write(selected.control, named: "duration-selected-minute")
+        try Snapshot.write(selected.control, named: "duration-selected-minute-dark", dark: true)
+        window.makeFirstResponder(nil)
+
+        for (locale, name) in [("he_IL", "he"), ("ar_SA", "ar")] {
+            let rightToLeft = Self.harness(locale: locale)
+            try Snapshot.write(rightToLeft.control, named: "duration-right-to-left-\(name)")
+            try Snapshot.write(rightToLeft.control, named: "duration-right-to-left-\(name)-dark", dark: true)
+        }
+
+        let long = Self.harness()
+        long.control.maxDuration = 9_999 * 3_600
+        long.control.duration = 1_234 * 3_600 + 56 * 60 + 7
+        long.control.datePickerStyle = .textField
+        long.control.sizeToFit()
+        try Snapshot.write(long.control, named: "duration-long-plain-field")
+    }
+
     // MARK: SwiftUI
 
     private final class Box {
