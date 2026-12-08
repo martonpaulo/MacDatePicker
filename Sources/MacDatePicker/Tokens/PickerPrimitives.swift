@@ -18,6 +18,7 @@ enum PickerPrimitive {
         static let pt22: CGFloat = 22
         static let pt24: CGFloat = 24
         static let pt26: CGFloat = 26
+        static let pt28: CGFloat = 28
         static let pt30: CGFloat = 30
         static let pt36: CGFloat = 36
         static let pt40: CGFloat = 40

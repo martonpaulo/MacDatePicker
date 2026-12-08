@@ -3,8 +3,8 @@ import Testing
 
 @testable import MacDatePicker
 
-/// The month's arrows and dot are drawn at the value of their colour token, as the weekday labels
-/// in the same token are, and stand out from the surface (#49).
+/// The month's arrows and dot are drawn at the value of their colour, the tint or the accent colour
+/// as in the iPad's date controls, and stand out from the surface (#49, #87).
 @Suite struct MonthSymbolContrastTests {
     private static func view(dark: Bool) -> MonthView {
         var calendar = Calendar(identifier: .gregorian)
@@ -69,10 +69,10 @@ import Testing
         let surfacePixel = try #require(
             picture.colorAt(x: (Int(previous.minX) + 1) * Self.scale, y: (Int(previous.minY) + 1) * Self.scale))
         let surface = Self.luminance(surfacePixel)
-        // The token over the surface, as a weekday label in the same token is drawn.
+        // The colour over the surface.
         var token = NSColor.clear
         view.effectiveAppearance.performAsCurrentDrawingAppearance {
-            token = PickerStyle.Color.secondaryText.usingColorSpace(.sRGB) ?? .clear
+            token = PickerStyle.Color.accent(nil).usingColorSpace(.sRGB) ?? .clear
         }
         let ground = surfacePixel.usingColorSpace(.sRGB) ?? surfacePixel
         let alpha = token.alphaComponent
@@ -88,6 +88,32 @@ import Testing
             #expect(
                 abs(Self.contrast(symbol, surface) - Self.contrast(expected, surface)) < 0.3,
                 "\(control): \(Self.contrast(symbol, surface)) against the token's \(Self.contrast(expected, surface))")
+        }
+    }
+
+    /// Each target of the title row has the size the Human Interface Guidelines recommend on macOS,
+    /// and none overlaps another or the title with its menu symbol, in long titles too (#87).
+    @Test(arguments: ["en_US", "pt_BR", "de_DE", "ru_RU", "fi_FI", "ar", "ja_JP", "fr_FR"])
+    func theTargetsOfTheTitleRowHaveTheRecommendedSizeAndRoom(locale: String) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        for month in 1...12 {
+            let day = calendar.date(from: DateComponents(year: 2026, month: month, day: 15)) ?? .distantPast
+            let view = MonthView(
+                model: MonthView.Model(
+                    displayedMonth: day, selection: day...day, today: day, allowed: nil, calendar: calendar,
+                    locale: Locale(identifier: locale)))
+            view.model.jumps = true
+            view.frame = CGRect(origin: .zero, size: view.intrinsicContentSize)
+            let rects = MonthNavigationControl.allCases.map(view.navigationRect)
+
+            for rect in rects {
+                #expect(rect.width >= 28 && rect.height >= 28)
+                #expect(view.bounds.contains(rect))
+                #expect(!rect.intersects(view.jumpRect), "\(locale) \(month)")
+            }
+            #expect(!rects[0].intersects(rects[1].insetBy(dx: 0.5, dy: 0.5)))
+            #expect(!rects[1].intersects(rects[2].insetBy(dx: 0.5, dy: 0.5)))
         }
     }
 

@@ -37,17 +37,19 @@ extension MonthView {
         guard model.jumps else { return }
         let offset = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth / 2
         draw(
-            symbol: MonthMetrics.jumpSymbol, color: PickerStyle.Color.secondaryText,
+            symbol: MonthMetrics.jumpSymbol, color: accent,
             centeredAt: CGPoint(x: isRightToLeft ? rect.minX - offset : rect.maxX + offset, y: rect.midY))
     }
 
-    /// The arrows and the dot are system symbols, so their weight and size follow the system.
+    /// The arrows and the dot are system symbols in the tint, buttons as in the iPad's date
+    /// controls (#87); their weight and size follow the system.
     private func drawNavigation() {
         for control in MonthNavigationControl.allCases {
             let rect = navigationRect(control)
             draw(
-                symbol: control.symbolName(rightToLeft: isRightToLeft), color: PickerStyle.Color.secondaryText,
-                centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+                symbol: control.symbolName(rightToLeft: isRightToLeft),
+                configuration: control == .today ? PickerStyle.Font.glyph : PickerStyle.Font.navigationGlyph,
+                color: accent, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
 

@@ -58,9 +58,15 @@ enum PickerStyle {
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .bold)
         }
-        /// The arrows and the dot of the month's title row.
+        /// The dot of the month's title row and the symbol of the month and year menu.
         static var glyph: NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: smallSize, weight: .semibold)
+        }
+        /// The month's arrows: the `title3` style in semibold, as the iPad's date controls draw
+        /// their chevrons (#87).
+        static var navigationGlyph: NSImage.SymbolConfiguration {
+            NSImage.SymbolConfiguration(
+                pointSize: NSFont.preferredFont(forTextStyle: .title3).pointSize, weight: .semibold)
         }
     }
 
@@ -169,6 +175,8 @@ enum PickerStyle {
     enum Target {
         /// The smallest pointer target of the control.
         static let minimum = PickerPrimitive.Points.pt20
+        /// The pointer target the Human Interface Guidelines recommend on macOS (#87).
+        static let recommended = PickerPrimitive.Points.pt28
         /// How near a press must be to a thin part, such as a clock hand, to take it.
         static let grabDistance = PickerPrimitive.Points.pt8
     }
