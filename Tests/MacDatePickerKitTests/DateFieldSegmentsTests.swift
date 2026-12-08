@@ -276,10 +276,13 @@ import Testing
         #expect(field.possibleTexts(of: .era) == Set(["明治", "大正", "昭和", "平成", "令和", shown]))
     }
 
-    /// The Republic of China calendar keeps the room of its widest era, as the native field.
-    @Test func theRepublicOfChinaEraIsMeasuredWithBothEras() {
+    /// The Republic of China calendar keeps the room of its widest era and of a year of four
+    /// digits, as the native field.
+    @Test func theRepublicOfChinaEraIsMeasuredWithBothErasAndAFourDigitYear() {
         let field = Self.field(afternoon, .yearMonthDay, calendar: .republicOfChina, locale: "zh_TW")
 
         #expect(field.possibleTexts(of: .era) == ["民國前", "民國"])
+        #expect(field.possibleTexts(of: .year).contains("8888"))
+        #expect(field.placeholder(of: .year) == "----")
     }
 }
