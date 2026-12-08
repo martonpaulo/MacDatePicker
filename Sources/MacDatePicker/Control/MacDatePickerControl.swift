@@ -529,7 +529,7 @@ open class MacDatePickerControl: NSControl {
     /// no year and month change nothing. A month outside `minDate` and `maxDate` shows the
     /// nearest allowed month, where `UICalendarView` raises an exception. A date set in code shows
     /// its own month, as natively.
-    public var visibleDateComponents: DateComponents {
+    open var visibleDateComponents: DateComponents {
         get {
             MonthNavigation.visibleDateComponents(
                 of: graphical.monthView.model.displayedMonth, calendar: resolvedCalendar)
@@ -548,7 +548,7 @@ open class MacDatePickerControl: NSControl {
     /// month. A month shown by code calls nothing, as
     /// `UICalendarViewDelegate.calendarView(_:didChangeVisibleDateComponentsFrom:)` and as
     /// ``selectedElementDidChange``.
-    public var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
+    open var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
 
     /// Whether the month the graphical style shows changes because of code, not the person.
     private var isShowingMonthByCode = false

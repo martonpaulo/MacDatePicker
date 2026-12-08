@@ -47,10 +47,16 @@ struct PlannerMonth: View {
     @State private var month = DateComponents()
 
     var body: some View {
-        MacDatePicker("Day", selection: $day, displayedComponents: .date)
-            .macDatePickerStyle(.graphical)
-            .macDatePickerVisibleDateComponents($month)
-        Button("January 2027") { month = DateComponents(year: 2027, month: 1) }
+        MacDatePicker(
+            "Day",
+            selection: $day,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.graphical)
+        .macDatePickerVisibleDateComponents($month)
+        Button("January 2027") {
+            month = DateComponents(year: 2027, month: 1)
+        }
     }
 }
 ```
