@@ -58,13 +58,20 @@ problem, or a custom calendar that loses the native control's behaviour.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
   redraws only their spacing, corners and type. The iOS capsule shape was compared and not chosen.
-- **Adds four extensions, each off by default.** With none of them set, the control behaves as
-  the native one, so a plain replacement changes nothing. Each is an added parameter with a
-  default, never a changed native one.
-  - Jump to a month and year from the month title.
+- **Adds what the iOS controls offer, each off by default.** The rule: everything the native
+  macOS control offers, plus everything the native iOS controls offer and macOS lacks, as
+  extensions. The iOS list is read from the iOS SDK (`UIDatePicker`, `UICalendarView` and its
+  selection and decoration types, SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
+  With no extension set, the control behaves as the native macOS one, so a plain replacement
+  changes nothing. Each extension is an added parameter with a default, never a changed native one.
+  - Jump to a month and year from the month title, and a true year-and-month mode.
   - An optional date: no date selected, and a way to clear it.
   - Unavailable days: single days that cannot be selected, shown dimmed.
-  - A minute interval for the time.
+  - A minute interval for the time, with rounding to it.
+  - Several separate days, and a whole week, as selections.
+  - Marks on days: a colour dot, an image or a custom view.
+  - The visible month, set and observed by code apart from the selection.
+  - A countdown duration, wheels, a font design and animated setters.
 - **Draws only the month grid.** The month grid opens in a native popover, in the look of the iOS
   calendar. Each day is a circle, the tint is the accent colour, and the month title is bold.
 - **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
@@ -80,7 +87,7 @@ Each of the three parities is checked by a test wherever a test can check it.
 | Never | Reason | Reopens when |
 | :--- | :--- | :--- |
 | iOS or any platform other than macOS | The native iOS picker is already good; the owner wants macOS only. | Never, by the owner's choice. |
-| A new control, field or option beyond the native ones and the four listed extensions | A plain replacement must stay plain. The owner allowed those four on 2026-12-08. | The owner names another extension. |
+| A control, field or option that neither the native macOS control nor the native iOS controls offer | The package follows Apple's own controls and invents nothing. | The owner names an exception. |
 | A capability the native control lacks, turned on by default | It is a drop-in replacement. | Never, by the owner's choice. |
 | A dependency | Other developers embed the component. | Never, by the owner's choice. |
 | Its own colour or font assets | It uses system tokens only, to feel native. | Never, by the owner's choice. |
@@ -109,7 +116,7 @@ baseline or target number exists yet.
 | Disabled look | The whole control dims: title, weekdays, days and clock. The native graphical style dims only the title. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Graphical size | Larger than native: 13 pt text and 30 pt day cells, against the native 139 by 148 pt month. Date and time share one surface. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Text styles | Field and stepper, as on the Mac (option B of the comparison sheet) | the text views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
-| Extensions beyond native | 4: month and year jump, optional date, unavailable days, minute interval. Each off by default. | the parity allowlist of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
+| Extensions beyond native macOS | Every member of the native iOS date controls that macOS lacks. Each off by default. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
 
