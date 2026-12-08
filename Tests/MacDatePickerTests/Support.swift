@@ -1,0 +1,187 @@
+import AppKit
+
+@testable import MacDatePicker
+
+/// Counts the actions a control sends and the dates its delegate is asked about.
+final class ActionReceiver: NSObject, MacDatePickerDelegate {
+    var actions = 0
+    var replacement: Date?
+    var proposals: [Date] = []
+
+    @objc func changed(_ sender: Any?) { actions += 1 }
+
+    func datePicker(
+        _ datePicker: MacDatePickerControl,
+        validateProposedDateValue proposedDateValue: inout Date,
+        timeInterval proposedTimeInterval: inout TimeInterval
+    ) {
+        proposals.append(proposedDateValue)
+        if let replacement { proposedDateValue = replacement }
+    }
+
+    /// Makes the receiver the target and the delegate of a control.
+    func listen(to control: MacDatePickerControl) {
+        // A control sends its action through the application object, which a test must create.
+        _ = NSApplication.shared
+        control.delegate = self
+        control.target = self
+        control.action = #selector(changed(_:))
+    }
+}
+
+/// Stands in for time: it keeps the work a view schedules, and a test runs it when it chooses.
+final class ManualScheduler {
+    private struct Scheduled {
+        let id: Int
+        let delay: TimeInterval
+        let interval: TimeInterval?
+        let work: @MainActor () -> Void
+    }
+
+    private var scheduled: [Scheduled] = []
+    private var count = 0
+
+    var scheduler: PickerScheduler {
+        PickerScheduler { [self] delay, interval, work in
+            count += 1
+            let id = count
+            scheduled.append(Scheduled(id: id, delay: delay, interval: interval, work: work))
+            return { self.scheduled.removeAll { $0.id == id } }
+        }
+    }
+
+    /// The delays of the work that waits.
+    var delays: [TimeInterval] { scheduled.map(\.delay) }
+    var isRepeating: Bool { scheduled.contains { $0.interval != nil } }
+
+    /// Lets the time of everything that waits pass once.
+    func fire() {
+        let due = scheduled
+        scheduled.removeAll { $0.interval == nil }
+        for item in due { item.work() }
+    }
+}
+
+enum Offscreen {
+    /// A window that holds a view and is never shown, so the view can have the keyboard focus.
+    static func window(holding view: NSView) -> NSWindow {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled], backing: .buffered,
+            defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(view)
+        return window
+    }
+}
+
+/// A picture of a view on the window's background, written only when `MDP_SNAPSHOT_DIR` names a
+/// folder, for a person to look at.
+enum Snapshot {
+    private final class Backdrop: NSView {
+        override var isFlipped: Bool { true }
+
+        override func draw(_ dirtyRect: NSRect) {
+            NSColor.windowBackgroundColor.setFill()
+            bounds.fill()
+        }
+    }
+
+    private static let margin: CGFloat = 12
+    private static let scale = 3
+
+    static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
+        guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
+        let parent = view.superview
+        let frame = view.frame
+        let backdrop = Backdrop(frame: view.bounds.insetBy(dx: -margin, dy: -margin).offsetBy(dx: margin, dy: margin))
+        backdrop.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        backdrop.addSubview(view)
+        view.setFrameOrigin(CGPoint(x: margin, y: margin))
+        backdrop.layoutSubtreeIfNeeded()
+        defer {
+            view.removeFromSuperview()
+            parent?.addSubview(view)
+            view.frame = frame
+        }
+        let size = backdrop.bounds.size
+        guard
+            let bitmap = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                bytesPerRow: 0, bitsPerPixel: 0)
+        else { return }
+        bitmap.size = size
+        backdrop.cacheDisplay(in: backdrop.bounds, to: bitmap)
+        let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
+        try bitmap.representation(using: .png, properties: [:])?.write(to: url)
+    }
+}
+
+/// A control in a text style with its receiver and its stand-in for time, at the instant the
+/// native field was observed at: 17 December 2026, 15:30:20 UTC, Gregorian, `en_US`.
+final class FieldHarness {
+    let control = MacDatePickerControl(frame: .zero)
+    let receiver = ActionReceiver()
+    let time = ManualScheduler()
+    let calendar: Calendar
+
+    var field: DateFieldView { control.field }
+
+    init(
+        _ elements: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond],
+        locale: String = "en_US",
+        calendar identifier: Calendar.Identifier = .gregorian
+    ) {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = .gmt
+        self.calendar = calendar
+        control.calendar = calendar
+        control.locale = Locale(identifier: locale)
+        control.datePickerElements = elements
+        control.dateValue = Self.date(2026, 12, 17, 15, 30, 20)
+        control.field.scheduler = time.scheduler
+        control.stepper.scheduler = time.scheduler
+        control.sizeToFit()
+        control.layoutSubtreeIfNeeded()
+        receiver.listen(to: control)
+    }
+
+    static func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 15, _ minute: Int = 30, _ second: Int = 20)
+        -> Date
+    {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let parts = DateComponents(year: year, month: month, day: day, hour: hour, minute: minute, second: second)
+        return calendar.date(from: parts) ?? .distantPast
+    }
+
+    /// Sets a date in code and forgets what the receiver counted so far.
+    func start(at date: Date) {
+        control.dateValue = date
+        reset()
+    }
+
+    func reset() {
+        receiver.actions = 0
+        receiver.proposals = []
+    }
+
+    /// The text of the field as it is drawn, with the digits that wait.
+    var text: String { field.segments.segments.map(field.text(of:)).joined() }
+
+    func text(of part: DateFieldPart) -> String? {
+        field.segments.segments.first { $0.field == part }.map(field.text(of:))
+    }
+
+    @discardableResult
+    func press(_ keys: DateFieldKey...) -> Bool {
+        var handled = true
+        for key in keys { handled = field.handle(key) }
+        return handled
+    }
+
+    func type(_ text: String, into part: DateFieldPart? = nil) {
+        if let part { field.select(part) }
+        for character in text { _ = field.handle(.character(character)) }
+    }
+}

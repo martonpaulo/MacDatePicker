@@ -4,22 +4,7 @@ import Testing
 @testable import MacDatePicker
 
 @Suite struct MacDatePickerControlTests {
-    private final class Receiver: NSObject, MacDatePickerDelegate {
-        var actions = 0
-        var replacement: Date?
-        var proposals: [Date] = []
-
-        @objc func changed(_ sender: Any?) { actions += 1 }
-
-        func datePicker(
-            _ datePicker: MacDatePickerControl,
-            validateProposedDateValue proposedDateValue: inout Date,
-            timeInterval proposedTimeInterval: inout TimeInterval
-        ) {
-            proposals.append(proposedDateValue)
-            if let replacement { proposedDateValue = replacement }
-        }
-    }
+    private typealias Receiver = ActionReceiver
 
     private static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
@@ -34,6 +19,7 @@ import Testing
 
     private static func control() -> MacDatePickerControl {
         let control = MacDatePickerControl(frame: .zero)
+        control.datePickerStyle = .clockAndCalendar
         control.calendar = calendar
         control.dateValue = date(17)
         return control

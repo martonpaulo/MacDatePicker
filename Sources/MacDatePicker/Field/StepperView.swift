@@ -1,0 +1,122 @@
+import AppKit
+import MacDatePickerKit
+
+/// The two arrows beside the field of the text styles. A press steps once and repeats while it is
+/// held; the owner decides what a step changes.
+final class StepperView: PickerPartView {
+    /// The control size, which sets the stepper's size as natively.
+    var controlSize: NSControl.ControlSize = .regular {
+        didSet {
+            guard controlSize != oldValue else { return }
+            // The arrows are kept at the size they were drawn with.
+            forgetDrawnText()
+            invalidateIntrinsicContentSize()
+            needsDisplay = true
+        }
+    }
+
+    var isEnabled = true {
+        didSet {
+            dim(!isEnabled)
+            if !isEnabled { release() }
+        }
+    }
+
+    /// Called once per step: on a press, and again for each repeat while the press is held.
+    var onStep: ((DateFieldStep) -> Void)?
+    /// Runs the repeats of a held press.
+    var scheduler = PickerScheduler.timer
+
+    /// The arrow under a press.
+    private(set) var pressed: DateFieldStep? {
+        didSet { if pressed != oldValue { needsDisplay = true } }
+    }
+    private var stopRepeating: PickerScheduler.Cancel?
+
+    init() {
+        super.init(frame: .zero)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.incrementor)
+        setFrameSize(intrinsicContentSize)
+    }
+
+    override var intrinsicContentSize: NSSize { FieldMetrics.stepperSize(for: controlSize) }
+
+    // MARK: Geometry
+
+    /// The half of the stepper of one arrow: up above, down below.
+    func rect(of step: DateFieldStep) -> CGRect {
+        let half = bounds.height / 2
+        return CGRect(x: 0, y: step == .up ? 0 : half, width: bounds.width, height: half)
+    }
+
+    func step(at point: CGPoint) -> DateFieldStep? {
+        [DateFieldStep.up, .down].first { rect(of: $0).contains(point) }
+    }
+
+    // MARK: Pointer
+
+    override func mouseDown(with event: NSEvent) {
+        if let step = step(at: convert(event.locationInWindow, from: nil)) { press(step) }
+    }
+
+    /// The press ends when the pointer leaves the arrow.
+    override func mouseDragged(with event: NSEvent) {
+        if step(at: convert(event.locationInWindow, from: nil)) != pressed { release() }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        release()
+    }
+
+    /// One step now, then one per repeat, at the system's key repeat pace, until `release()`.
+    func press(_ step: DateFieldStep) {
+        guard isEnabled else { return }
+        release()
+        pressed = step
+        onStep?(step)
+        stopRepeating = scheduler.schedule(NSEvent.keyRepeatDelay, NSEvent.keyRepeatInterval) { [weak self] in
+            self?.onStep?(step)
+        }
+    }
+
+    func release() {
+        stopRepeating?()
+        stopRepeating = nil
+        pressed = nil
+    }
+
+    // MARK: Drawing
+
+    override func draw(_ dirtyRect: NSRect) {
+        let radius = min(FieldMetrics.cornerRadius, bounds.width / 2)
+        let surface = NSBezierPath(roundedRect: outlineRect, xRadius: radius, yRadius: radius)
+        surface.drawAsSurface()
+        if let pressed {
+            NSGraphicsContext.saveGraphicsState()
+            surface.addClip()
+            PickerStyle.Color.pressed.setFill()
+            rect(of: pressed).fill()
+            NSGraphicsContext.restoreGraphicsState()
+        }
+        for step in [DateFieldStep.up, .down] {
+            let rect = rect(of: step)
+            draw(
+                symbol: step.symbolName, configuration: PickerStyle.Font.stepperGlyph(for: controlSize),
+                color: PickerStyle.Color.secondaryText, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+        }
+    }
+
+    // MARK: Accessibility
+
+    override func isAccessibilityEnabled() -> Bool { isEnabled }
+
+    override func accessibilityPerformIncrement() -> Bool { perform(.up) }
+    override func accessibilityPerformDecrement() -> Bool { perform(.down) }
+
+    private func perform(_ step: DateFieldStep) -> Bool {
+        guard isEnabled, let onStep else { return false }
+        onStep(step)
+        return true
+    }
+}

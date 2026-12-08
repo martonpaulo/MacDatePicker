@@ -6,7 +6,9 @@ import AppKit
 enum PickerPrimitive {
     /// Lengths on a 2-point grid, named by their value.
     enum Points {
+        static let pt3: CGFloat = 3
         static let pt4: CGFloat = 4
+        static let pt5: CGFloat = 5
         static let pt6: CGFloat = 6
         static let pt8: CGFloat = 8
         static let pt10: CGFloat = 10
@@ -24,6 +26,22 @@ enum PickerPrimitive {
         static let pt180: CGFloat = 180
     }
 
+    /// Sizes measured on the native control's text styles, recorded in
+    /// `docs/research/2026-12-native-picker-internals.md`. A list holds one value per control
+    /// size: mini, small, regular, large, extra large.
+    enum NativeField {
+        /// From the edge of the field to its text, on each of the four sides.
+        static let textInset: CGFloat = 2.5
+        static let stepperCellWidths: [CGFloat] = [13, 17, 20, 23, 30]
+        /// The height the stepper is drawn with.
+        static let stepperHeights: [CGFloat] = [16, 18, 20, 28, 36]
+        /// The height of the control in the stepper style.
+        static let stepperStyleHeights: [CGFloat] = [16, 20, 24, 28, 36]
+        static let stepperGlyphSizes: [CGFloat] = [5, 6, 7, 9, 11]
+        /// The seconds a typed digit waits for a second one.
+        static let pendingDigitDelay: TimeInterval = 1
+    }
+
     /// Line widths.
     enum Stroke {
         static let hairline: CGFloat = 1
@@ -35,6 +53,7 @@ enum PickerPrimitive {
     enum Opacity {
         static let band: CGFloat = 0.27
         static let dimmed: CGFloat = 0.45
+        static let pressed: CGFloat = 0.12
         static let faint: CGFloat = 0.55
     }
 

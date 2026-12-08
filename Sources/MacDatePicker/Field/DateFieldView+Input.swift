@@ -1,0 +1,162 @@
+import AppKit
+import MacDatePickerKit
+
+/// A key the field handles. Every other key goes to the next responder, as natively.
+enum DateFieldKey: Equatable {
+    case left
+    case right
+    case up
+    case down
+    case tab
+    case backTab
+    case delete
+    case forwardDelete
+    case confirm
+    case character(Character)
+
+    /// The key of an event. An arrow means the same with Shift, Option or Command; a character
+    /// typed with Command is not the field's.
+    init?(_ event: NSEvent) {
+        switch event.specialKey {
+        case .leftArrow?: self = .left
+        case .rightArrow?: self = .right
+        case .upArrow?: self = .up
+        case .downArrow?: self = .down
+        case .tab?: self = event.modifierFlags.contains(.shift) ? .backTab : .tab
+        case .backTab?: self = .backTab
+        case .delete?, .backspace?: self = .delete
+        case .deleteForward?: self = .forwardDelete
+        case .carriageReturn?, .enter?: self = .confirm
+        default:
+            guard !event.modifierFlags.contains(.command), let characters = event.characters,
+                let character = characters.first, characters.count == 1
+            else { return nil }
+            self = .character(character)
+        }
+    }
+}
+
+extension DateFieldView {
+    // MARK: Pointer
+
+    override func mouseDown(with event: NSEvent) {
+        guard isEnabled else { return }
+        window?.makeFirstResponder(self)
+        press(at: convert(event.locationInWindow, from: nil))
+    }
+
+    /// A press selects the segment under it.
+    func press(at point: CGPoint) {
+        guard isEnabled, let part = part(at: point) else { return }
+        commitEntry()
+        if part == selectedPart { onSelectionChange?() } else { select(part) }
+    }
+
+    // MARK: Keyboard
+
+    override func keyDown(with event: NSEvent) {
+        guard isEnabled, let key = DateFieldKey(event), handle(key) else { return super.keyDown(with: event) }
+    }
+
+    /// Does what a key does in the native field. `false` means the key is not the field's and goes
+    /// to the next responder: Tab at the last segment, Return with nothing typed, an unknown letter.
+    func handle(_ key: DateFieldKey) -> Bool {
+        guard let selected = selectedPart else { return false }
+        switch key {
+        case .left:
+            commitEntry()
+            select(editing.field(from: selected, .left, drawn: drawnParts))
+        case .right:
+            commitEntry()
+            select(editing.field(from: selected, .right, drawn: drawnParts))
+        case .tab, .backTab:
+            commitEntry()
+            let next = key == .tab ? editing.field(after: selected) : editing.field(before: selected)
+            guard let next else { return false }
+            select(next)
+        case .up: step(.up)
+        case .down: step(.down)
+        case .confirm:
+            guard entry != nil else { return false }
+            commitEntry()
+        case .delete: deleteLastDigit()
+        case .forwardDelete: break
+        case .character(let character): return type(character)
+        }
+        return true
+    }
+
+    /// One step of the selected segment, for the arrow keys, the stepper and assistive
+    /// technology alike. Digits that wait become final first.
+    func step(_ step: DateFieldStep) {
+        commitEntry()
+        guard isEnabled, let selected = selectedPart else { return }
+        onChange?(editing.stepped(selected, step, allowed: model.allowed))
+    }
+
+    private func type(_ character: Character) -> Bool {
+        guard let selected = selectedPart else { return false }
+        if DateFieldEditing.movesToNextSegment(character) {
+            commitEntry()
+            select(editing.field(after: selected))
+            return true
+        }
+        if editing.dayPeriod(typing: character, allowed: model.allowed) != nil {
+            commitEntry()
+            if let date = editing.dayPeriod(typing: character, allowed: model.allowed) { onChange?(date) }
+            return true
+        }
+        guard character.isWholeNumber else { return false }
+        // A segment that takes no digit, or none yet, still consumes the key.
+        guard !isTypingLocked,
+            let typed = editing.typing(character, into: selected, after: entry, allowed: model.allowed)
+        else { return true }
+        if let waiting = typed.entry {
+            entry = waiting
+        } else {
+            entry = nil
+            onChange?(typed.date)
+            isTypingLocked = true
+        }
+        restartDelay()
+        return true
+    }
+
+    private func deleteLastDigit() {
+        guard !isTypingLocked, let selected = selectedPart, let shorter = editing.deleting(in: selected, after: entry)
+        else { return }
+        entry = shorter
+        restartDelay()
+    }
+
+    // MARK: Typing state
+
+    /// Makes the digits that wait final. The owner is told even when they change nothing, so its
+    /// delegate is asked, as natively.
+    func commitEntry() {
+        guard let waiting = entry else { return }
+        endTyping()
+        onChange?(editing.date(committing: waiting, allowed: model.allowed))
+    }
+
+    /// Forgets the typing state without a change.
+    func endTyping() {
+        cancelDelay?()
+        cancelDelay = nil
+        isTypingLocked = false
+        if entry != nil { entry = nil }
+    }
+
+    private func restartDelay() {
+        cancelDelay?()
+        cancelDelay = scheduler.schedule(FieldMetrics.pendingDigitDelay, nil) { [weak self] in
+            self?.delayEnded()
+        }
+    }
+
+    private func delayEnded() {
+        cancelDelay = nil
+        isTypingLocked = false
+        commitEntry()
+    }
+}

@@ -84,13 +84,17 @@ class PickerPartView: NSView {
         CTLineDraw(line.line, context)
     }
 
-    /// Draws a system symbol with its centre at a point. The configured image is kept.
-    func draw(symbol name: String, color: NSColor, centeredAt center: CGPoint) {
+    /// Draws a system symbol with its centre at a point. The configured image is kept, so a view
+    /// that changes the configuration of a symbol forgets its drawn text first.
+    func draw(
+        symbol name: String, configuration: NSImage.SymbolConfiguration = PickerStyle.Font.glyph, color: NSColor,
+        centeredAt center: CGPoint
+    ) {
         let image: NSImage
         if let kept = symbols[name] {
             image = kept
         } else {
-            let configuration = PickerStyle.Font.glyph.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
+            let configuration = configuration.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard
                 let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
                     .withSymbolConfiguration(configuration)

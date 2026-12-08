@@ -38,6 +38,9 @@ final class MonthView: PickerPartView {
 
     /// Called when the person picks a day or a range of days.
     var onSelect: ((ClosedRange<Date>) -> Void)?
+    /// Called when Tab or Shift-Tab leaves the view, in place of the window's key view loop. The
+    /// calendar overlay sets it, to close and give the focus back to its field's window.
+    var onLeave: ((_ forward: Bool) -> Void)?
 
     private let gridCache = MonthGridCache()
     private(set) var grid: MonthGrid

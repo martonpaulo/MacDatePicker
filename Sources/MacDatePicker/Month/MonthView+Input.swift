@@ -65,6 +65,14 @@ extension MonthView {
     override func moveUpAndModifySelection(_ sender: Any?) { extendSelection(byDays: -MonthGrid.daysPerWeek) }
     override func moveDownAndModifySelection(_ sender: Any?) { extendSelection(byDays: MonthGrid.daysPerWeek) }
 
+    override func insertTab(_ sender: Any?) { leave(forward: true) }
+    override func insertBacktab(_ sender: Any?) { leave(forward: false) }
+
+    private func leave(forward: Bool) {
+        if let onLeave { return onLeave(forward) }
+        if forward { window?.selectNextKeyView(self) } else { window?.selectPreviousKeyView(self) }
+    }
+
     /// Shift with an arrow: in range mode the start stays and the end moves, as the native control;
     /// in single mode it is the arrow alone.
     func extendSelection(byDays days: Int) {

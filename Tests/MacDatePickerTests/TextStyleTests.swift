@@ -1,0 +1,380 @@
+import AppKit
+import MacDatePickerKit
+import Testing
+
+@testable import MacDatePicker
+
+/// The text styles as a whole: sizes, the stepper, the reading direction, the calendar overlay
+/// and what assistive technology sees.
+@Suite struct TextStyleTests {
+    private typealias Harness = FieldHarness
+
+    private static let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinute]
+
+    private static func native(_ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style) -> NSDatePicker {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let native = NSDatePicker(frame: .zero)
+        native.calendar = calendar
+        native.locale = Locale(identifier: "en_US")
+        native.datePickerStyle = style
+        native.datePickerElements = elements
+        native.sizeToFit()
+        return native
+    }
+
+    // MARK: Sizes
+
+    @Test func theFieldFitsTheSizeOfTheNativeField() {
+        let sets: [NSDatePicker.ElementFlags] = [
+            .yearMonth, .yearMonthDay, .hourMinute, .hourMinuteSecond, Self.dateAndTime,
+            [.yearMonthDay, .hourMinuteSecond],
+        ]
+        for elements in sets {
+            let harness = Harness(elements)
+            harness.control.datePickerStyle = .textField
+
+            #expect(harness.control.intrinsicContentSize == Self.native(elements, .textField).frame.size)
+        }
+    }
+
+    @Test func theStepperStyleFitsTheSizeOfTheNativeOneAtEveryControlSize() {
+        let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
+        let fieldSize = CGSize(width: 143, height: 21)
+        let expected = [(156, 21), (160, 21), (163, 24), (166, 28), (173, 36)].map { CGSize(width: $0.0, height: $0.1) }
+        let harness = Harness(Self.dateAndTime)
+
+        for (size, expected) in zip(sizes, expected) {
+            harness.control.controlSize = size
+
+            harness.control.datePickerStyle = .textFieldAndStepper
+            #expect(harness.control.intrinsicContentSize == expected)
+            // The control size changes only the stepper.
+            harness.control.datePickerStyle = .textField
+            #expect(harness.control.intrinsicContentSize == fieldSize)
+        }
+        harness.control.controlSize = .regular
+        harness.control.datePickerStyle = .textFieldAndStepper
+        #expect(harness.control.fittingSize == Self.native(Self.dateAndTime, .textFieldAndStepper).frame.size)
+    }
+
+    @Test func theSizeDoesNotChangeWithTheDate() {
+        let cases: [(String, Calendar.Identifier)] = [
+            ("en_US", .gregorian), ("de_DE", .gregorian), ("ko_KR", .gregorian), ("en_US", .hebrew),
+            ("ja_JP", .japanese), ("fa_IR", .persian), ("ar_SA", .islamicUmmAlQura),
+        ]
+        for (locale, calendar) in cases {
+            let harness = Harness(locale: locale, calendar: calendar)
+            harness.start(at: Harness.date(2026, 1, 1, 1, 1, 1))
+            let narrow = harness.control.intrinsicContentSize
+            let frames = harness.field.segmentRects()
+
+            for date in [Harness.date(2026, 12, 28, 22, 58, 58), Harness.date(2027, 3, 20, 10, 0, 0)] {
+                harness.control.dateValue = date
+                #expect(harness.control.intrinsicContentSize == narrow)
+                #expect(harness.field.segmentRects() == frames)
+            }
+        }
+    }
+
+    @Test func aLargerFontMakesTheFieldLarger() {
+        let harness = Harness(Self.dateAndTime)
+        let regular = harness.control.intrinsicContentSize
+
+        harness.control.font = .systemFont(ofSize: 20)
+
+        #expect(harness.control.intrinsicContentSize.height > regular.height)
+        #expect(harness.control.intrinsicContentSize.width > regular.width)
+    }
+
+    @Test func theTextIsPinnedToTheLeadingEdgeOfAWiderFrame() throws {
+        let harness = Harness(.yearMonthDay)
+        let fitted = try #require(harness.field.rect(of: .month))
+
+        harness.control.setFrameSize(CGSize(width: 300, height: 40))
+        harness.control.layoutSubtreeIfNeeded()
+
+        #expect(harness.field.rect(of: .month)?.minX == fitted.minX)
+        #expect(harness.field.frame.midY == 19.5)
+    }
+
+    // MARK: Styles
+
+    @Test func eachStyleShowsItsParts() throws {
+        let harness = Harness()
+        let graphical = try #require(harness.control.subviews.first as? GraphicalPickerView)
+
+        #expect(graphical.isHidden && !harness.field.isHidden && !harness.control.stepper.isHidden)
+
+        harness.control.datePickerStyle = .textField
+        #expect(graphical.isHidden && !harness.field.isHidden && harness.control.stepper.isHidden)
+
+        harness.control.datePickerStyle = .clockAndCalendar
+        #expect(!graphical.isHidden && harness.field.isHidden && harness.control.stepper.isHidden)
+        #expect(harness.control.intrinsicContentSize == graphical.intrinsicContentSize)
+        // The part a style shows holds the value set while another style was shown.
+        #expect(graphical.model.date == Harness.date(2026, 12, 17))
+    }
+
+    @Test func theStepperStandsAfterTheFieldWithTheNativeGap() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+
+        #expect(stepper.frame.minX == harness.field.frame.maxX + 4)
+        #expect(stepper.frame.maxX == harness.control.bounds.maxX)
+        #expect(stepper.frame.size == CGSize(width: 16, height: 20))
+
+        // Without the bezel the stepper moves to the field and the size stays.
+        let size = harness.control.intrinsicContentSize
+        harness.control.isBezeled = false
+        harness.control.layoutSubtreeIfNeeded()
+        #expect(stepper.frame.minX == harness.field.frame.maxX)
+        #expect(harness.control.intrinsicContentSize == size)
+    }
+
+    @Test func turningOneFrameSwitchOffTurnsTheOtherOff() {
+        let harness = Harness()
+
+        harness.control.isBordered = false
+        #expect(!harness.control.isBezeled && !harness.control.isBordered)
+
+        harness.control.isBordered = true
+        #expect(harness.field.look.isBordered && !harness.field.look.isBezeled)
+
+        harness.control.isBezeled = true
+        harness.control.isBezeled = false
+        #expect(!harness.control.isBordered)
+    }
+
+    @Test func aDisabledControlDimsEverythingAndRefusesTheFocus() {
+        let harness = Harness()
+
+        harness.control.isEnabled = false
+
+        #expect(harness.field.alphaValue < 1 && harness.control.stepper.alphaValue < 1)
+        #expect(!harness.field.acceptsFirstResponder)
+        harness.control.stepper.press(.up)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
+    }
+
+    // MARK: Pointer
+
+    @Test func aPressSelectsTheSegmentUnderIt() throws {
+        let harness = Harness()
+        let day = try #require(harness.field.rect(of: .day))
+        let year = try #require(harness.field.rect(of: .year))
+
+        harness.field.press(at: CGPoint(x: day.midX, y: day.midY))
+        #expect(harness.field.selectedPart == .day)
+        // On the fixed text after the year, and past the end of the text: the nearest segment.
+        harness.field.press(at: CGPoint(x: year.maxX + 1, y: year.midY))
+        #expect(harness.field.selectedPart == .year)
+        harness.field.press(at: CGPoint(x: harness.field.bounds.maxX + 50, y: 0))
+        #expect(harness.field.selectedPart == .dayPeriod)
+    }
+
+    // MARK: Stepper
+
+    @Test func theStepperStepsTheSelectedSegmentAndTheFirstOneAtTheStart() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+
+        stepper.press(.up)
+        stepper.release()
+        #expect(harness.control.dateValue == Harness.date(2027, 1, 17) && harness.receiver.actions == 1)
+
+        harness.field.select(.minute)
+        stepper.press(.down)
+        stepper.release()
+        #expect(harness.control.dateValue == Harness.date(2027, 1, 17, 15, 29))
+    }
+
+    @Test func aHeldPressRepeatsUntilItIsReleased() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+        harness.field.select(.day)
+
+        stepper.press(.up)
+        #expect(stepper.pressed == .up && harness.time.isRepeating)
+        harness.time.fire()
+        harness.time.fire()
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 20) && harness.receiver.actions == 3)
+
+        stepper.release()
+        harness.time.fire()
+        #expect(stepper.pressed == nil && !harness.time.isRepeating)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 20))
+    }
+
+    @Test func eachHalfOfTheStepperIsOneArrow() {
+        let stepper = Harness().control.stepper
+
+        #expect(stepper.step(at: CGPoint(x: stepper.bounds.midX, y: 1)) == .up)
+        #expect(stepper.step(at: CGPoint(x: stepper.bounds.midX, y: stepper.bounds.maxY - 1)) == .down)
+    }
+
+    @Test func aStepMakesADigitThatWaitsFinalFirst() {
+        let harness = Harness()
+        harness.type("1", into: .month)
+
+        harness.control.stepper.press(.up)
+        harness.control.stepper.release()
+
+        #expect(harness.control.dateValue == Harness.date(2026, 2, 17) && harness.receiver.actions == 2)
+    }
+
+    // MARK: Right to left
+
+    @Test func aRightToLeftLocalePutsTheStepperBeforeTheField() {
+        let harness = Harness(locale: "he_IL")
+
+        #expect(harness.field.segments.isRightToLeft)
+        #expect(harness.control.stepper.frame.minX == 0)
+        #expect(harness.field.frame.minX == harness.control.stepper.frame.maxX + 4)
+    }
+
+    @Test func aRightToLeftFieldKeepsEachNumberLeftToRight() throws {
+        let harness = Harness(locale: "he_IL")
+        let drawn = harness.field.drawnParts
+        let hour = try #require(drawn.firstIndex(of: .hour))
+        let minute = try #require(drawn.firstIndex(of: .minute))
+        let second = try #require(drawn.firstIndex(of: .second))
+        let day = try #require(drawn.firstIndex(of: .day))
+
+        // The time is drawn to the left of the date, as natively, and reads left to right.
+        #expect(hour < minute && minute < second && second < day)
+        #expect(Set(drawn) == Set(harness.field.segments.fields))
+        // The text ends at the right edge, where the locale's reading starts.
+        let rects = harness.field.segmentRects()
+        #expect(rects.map(\.maxX).max() == harness.field.bounds.maxX - 2.5)
+    }
+
+    @Test func theArrowsFollowThePictureAndTheSelectionStartsInReadingOrder() {
+        let harness = Harness(locale: "he_IL")
+        let drawn = harness.field.drawnParts
+
+        #expect(harness.field.selectedPart == harness.field.segments.fields.first)
+        harness.field.select(.hour)
+        harness.press(.right)
+        #expect(harness.field.selectedPart == .minute)
+        harness.field.select(drawn.last)
+        harness.press(.right)
+        #expect(harness.field.selectedPart == drawn.first)
+    }
+
+    // MARK: Calendar overlay
+
+    @Test func theOverlayShowsTheMonthForADateSegmentAndADayPickedThereChangesTheValue() throws {
+        let harness = Harness()
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        #expect(harness.control.overlay.monthView == nil)
+
+        #expect(window.makeFirstResponder(harness.field))
+        let month = try #require(harness.control.overlay.monthView)
+        #expect(month.model.selection?.lowerBound == Harness.date(2026, 12, 17))
+        #expect(!month.isBezeled)
+
+        // 10 December, in the second week of the grid.
+        let index = try #require(month.grid.days.firstIndex { $0.label == "10" && $0.isInDisplayedMonth })
+        month.press(dayAt: index)
+
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 10))
+        #expect(harness.receiver.actions == 1)
+        #expect(harness.text(of: .day) == "10")
+    }
+
+    @Test func theOverlayClosesForATimeSegmentAndWhenTheFocusLeaves() {
+        let harness = Harness()
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        #expect(window.makeFirstResponder(harness.field))
+
+        harness.field.select(.hour)
+        #expect(harness.control.overlay.monthView == nil)
+        harness.field.select(.year)
+        #expect(harness.control.overlay.monthView != nil)
+
+        #expect(window.makeFirstResponder(nil))
+        #expect(harness.control.overlay.monthView == nil)
+    }
+
+    @Test func theOverlayTakesTheLimitsAndFollowsTheKeys() throws {
+        let harness = Harness()
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        harness.control.maxDate = Harness.date(2026, 12, 20)
+        #expect(window.makeFirstResponder(harness.field))
+
+        harness.press(.down)
+
+        let month = try #require(harness.control.overlay.monthView)
+        #expect(month.model.allowed?.upperBound == Harness.date(2026, 12, 20))
+        #expect(month.model.selection?.lowerBound == Harness.date(2026, 11, 17))
+        #expect(month.model.displayedMonth == Harness.date(2026, 11, 17))
+    }
+
+    @Test func noOverlayWithoutTheSwitchOrInTheGraphicalStyle() {
+        let harness = Harness()
+        let window = Offscreen.window(holding: harness.control)
+
+        #expect(window.makeFirstResponder(harness.field))
+        #expect(harness.control.overlay.monthView == nil)
+
+        harness.control.presentsCalendarOverlay = true
+        #expect(harness.control.overlay.monthView != nil)
+        harness.control.datePickerStyle = .clockAndCalendar
+        #expect(harness.control.overlay.monthView == nil)
+    }
+
+    // MARK: Accessibility
+
+    @Test func everySegmentIsAnAdjustableElementWithANameAndAValue() {
+        let harness = Harness()
+        let children = harness.field.accessibilityChildren() as? [NSAccessibilityElement] ?? []
+
+        #expect(
+            children.map { $0.accessibilityLabel() } == ["month", "day", "year", "hour", "minute", "second", "AM/PM"])
+        #expect(children.map { $0.accessibilityValue() as? String } == ["12", "17", "2026", "3", "30", "20", "PM"])
+        #expect(children.allSatisfy { $0.accessibilityRole() == .incrementor })
+        #expect(children.map { $0.isAccessibilitySelected() } == [true] + Array(repeating: false, count: 6))
+        #expect(harness.field.accessibilityValue() as? Date == Harness.date(2026, 12, 17))
+        #expect(harness.field.accessibilityValueDescription() == "12/17/2026, 3:30:20\u{202F}PM")
+    }
+
+    @Test func theNamesOfTheSegmentsComeFromTheLocale() {
+        let harness = Harness(.yearMonthDay, locale: "pt_BR")
+        let children = harness.field.accessibilityChildren() as? [NSAccessibilityElement] ?? []
+
+        #expect(children.map { $0.accessibilityLabel() } == ["dia", "mês", "ano"])
+    }
+
+    @Test func anElementStepsItsOwnSegmentAndTheChildrenAreBuiltOnlyWhenAsked() throws {
+        let harness = Harness()
+        let children = harness.field.accessibilityChildren() as? [NSAccessibilityElement] ?? []
+        let day = try #require(children.dropFirst().first)
+        #expect(!harness.field.accessibilityIsStale)
+
+        #expect(day.accessibilityPerformIncrement())
+
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 18) && harness.receiver.actions == 1)
+        #expect(harness.field.selectedPart == .day)
+        #expect(harness.field.accessibilityIsStale)
+        let rebuilt = harness.field.accessibilityChildren() as? [NSAccessibilityElement] ?? []
+        #expect(rebuilt.dropFirst().first?.accessibilityValue() as? String == "18")
+    }
+
+    @Test func theStepperOffersIncrementAndDecrement() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+        harness.field.select(.year)
+
+        #expect(stepper.accessibilityRole() == .incrementor)
+        #expect(stepper.accessibilityPerformIncrement() && stepper.accessibilityPerformDecrement())
+        #expect(stepper.accessibilityPerformDecrement())
+        #expect(harness.control.dateValue == Harness.date(2025, 12, 17))
+
+        harness.control.isEnabled = false
+        #expect(!stepper.accessibilityPerformIncrement())
+    }
+}

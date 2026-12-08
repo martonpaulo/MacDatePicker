@@ -13,6 +13,10 @@ enum PickerStyle {
         /// Text on the accent colour.
         static var onAccent: NSColor { .alternateSelectedControlTextColor }
         static var surface: NSColor { .controlBackgroundColor }
+        /// The text of the text styles, the native default of `textColor`.
+        static var controlText: NSColor { .controlTextColor }
+        /// The half of the stepper under a press.
+        static var pressed: NSColor { text.withAlphaComponent(PickerPrimitive.Opacity.pressed) }
         static var outline: NSColor { .separatorColor }
         static var secondsHand: NSColor { .systemRed }
         static var rangeBand: NSColor { accent.withAlphaComponent(PickerPrimitive.Opacity.band) }
@@ -31,6 +35,13 @@ enum PickerStyle {
         static var today: NSFont { .monospacedDigitSystemFont(ofSize: bodySize, weight: .bold) }
         static var numeral: NSFont { .monospacedDigitSystemFont(ofSize: bodySize, weight: .medium) }
         static var dayPeriod: NSFont { .systemFont(ofSize: smallSize, weight: .medium) }
+        /// The text styles' field: the system font at its own size, as the native default, with
+        /// digits of one width.
+        static var field: NSFont { .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) }
+        /// The arrows of the stepper, which grow with the control size.
+        static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
+            NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .bold)
+        }
         /// The arrows and the dot of the month's title row.
         static var glyph: NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: smallSize, weight: .semibold)
@@ -48,10 +59,57 @@ enum PickerStyle {
         static let dividerInset = PickerPrimitive.Points.pt14
         /// Around a part that shares a surface with another.
         static let partMargin = PickerPrimitive.Points.pt22
+        /// From the edge of the text styles' field to its text.
+        static let fieldInset = PickerPrimitive.NativeField.textInset
+        /// Between the field and its stepper, when the field has its bezel.
+        static let stepperGap = PickerPrimitive.Points.pt4
+    }
+
+    /// The stepper of the text styles, which alone follows the control size, as natively.
+    enum Stepper {
+        fileprivate static let glyphSizes = PickerPrimitive.NativeField.stepperGlyphSizes
+
+        fileprivate static func value(of values: [CGFloat], for size: NSControl.ControlSize) -> CGFloat {
+            let regular = 2
+            let index: Int
+            switch size {
+            case .mini: index = 0
+            case .small: index = 1
+            case .regular: index = regular
+            case .large: index = 3
+            case .extraLarge: index = 4
+            @unknown default: index = regular
+            }
+            return values[index]
+        }
+
+        /// The room the stepper takes beside the field, the gap included.
+        static func cellWidth(for size: NSControl.ControlSize) -> CGFloat {
+            value(of: PickerPrimitive.NativeField.stepperCellWidths, for: size)
+        }
+
+        /// The height the stepper is drawn with.
+        static func height(for size: NSControl.ControlSize) -> CGFloat {
+            value(of: PickerPrimitive.NativeField.stepperHeights, for: size)
+        }
+
+        /// The height of the control when it shows the stepper.
+        static func controlHeight(for size: NSControl.ControlSize) -> CGFloat {
+            value(of: PickerPrimitive.NativeField.stepperStyleHeights, for: size)
+        }
+    }
+
+    enum Timing {
+        /// How long a typed digit waits for a second one before it becomes final.
+        static let pendingDigit = PickerPrimitive.NativeField.pendingDigitDelay
     }
 
     enum Radius {
         static let surface = PickerPrimitive.Points.pt14
+        /// The bezel of the text styles' field, and its stepper.
+        static let field = PickerPrimitive.Points.pt5
+        /// The mark behind the selected segment.
+        static let segment = PickerPrimitive.Points.pt3
     }
 
     enum Stroke {

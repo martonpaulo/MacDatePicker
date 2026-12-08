@@ -1,0 +1,290 @@
+import AppKit
+import MacDatePickerKit
+
+typealias DateFieldPart = DateFieldSegments.Field
+typealias DateFieldStep = DateFieldSegments.Step
+
+/// The editable field of the text styles: one segment per part of the date, in the locale's
+/// order, with the keys of the native `NSDatePicker` field.
+///
+/// The view changes nothing itself: it tells its owner the date a key gives, and the owner sets
+/// the model, after its limits and its delegate.
+final class DateFieldView: PickerPartView {
+    /// What the view shows. Setting it redraws the field.
+    struct Model: Equatable {
+        var date: Date
+        var elements: DatePickerElements
+        var allowed: ClosedRange<Date>?
+        /// The calendar, with its time zone.
+        var calendar: Calendar
+        var locale: Locale
+    }
+
+    /// How the field is framed and coloured, with the meaning of the native properties.
+    struct Look: Equatable {
+        var isBezeled = true
+        var isBordered = false
+        var drawsBackground = false
+        var backgroundColor = PickerStyle.Color.surface
+        var textColor = PickerStyle.Color.controlText
+    }
+
+    /// One run of the field where it is drawn.
+    private enum ShapePart: Equatable {
+        case part(DateFieldPart)
+        case text(String)
+    }
+
+    var model: Model {
+        didSet { if model != oldValue { reload() } }
+    }
+
+    var look = Look() {
+        didSet { if look != oldValue { needsDisplay = true } }
+    }
+
+    /// The font of the text. Its size sets the size of the field, as natively.
+    var font = PickerStyle.Font.field {
+        didSet { if font != oldValue { measure() } }
+    }
+
+    var isEnabled = true {
+        didSet {
+            dim(!isEnabled)
+            if !isEnabled { endTyping() }
+        }
+    }
+
+    /// Called with the date a key, a typed value or a step gives. The owner sets the model.
+    var onChange: ((Date) -> Void)?
+    /// Called when another segment is selected, on a press, and when focus arrives or leaves.
+    var onSelectionChange: (() -> Void)?
+    /// Runs the delay after which a typed digit becomes final.
+    var scheduler = PickerScheduler.timer
+    /// Whether the selected segment is marked while the window is not the key window. The native
+    /// field marks it only in the key window.
+    var marksSelectionWithoutKeyWindow = false {
+        didSet { needsDisplay = true }
+    }
+
+    private(set) var segments: DateFieldSegments
+    /// The digits typed into the selected segment that are not final yet.
+    var entry: DateFieldEditing.Entry? {
+        didSet {
+            needsDisplay = true
+            accessibilityIsStale = true
+        }
+    }
+    /// Whether the selected segment holds a complete typed value and takes no digit until the
+    /// delay ends or the selection moves, as natively.
+    var isTypingLocked = false
+    var cancelDelay: PickerScheduler.Cancel?
+    var accessibilityIsStale = true
+
+    private var storedSelection: DateFieldPart?
+    private var shape: [ShapePart] = []
+    private var widths: [DateFieldPart: CGFloat] = [:]
+    /// The segments' indexes from left to right as drawn.
+    private var drawnOrder: [Int] = []
+    private var contentWidth: CGFloat = 0
+
+    init(model: Model) {
+        self.model = model
+        segments = Self.segments(for: model)
+        super.init(frame: .zero)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        measure()
+        setFrameSize(intrinsicContentSize)
+    }
+
+    private static func segments(for model: Model) -> DateFieldSegments {
+        DateFieldSegments(
+            date: model.date, elements: model.elements, calendar: model.calendar, locale: model.locale,
+            timeZone: model.calendar.timeZone)
+    }
+
+    var editing: DateFieldEditing { DateFieldEditing(segments) }
+
+    /// The selected segment: the one selected before, whatever the focus, and the first in
+    /// reading order until another is selected.
+    var selectedPart: DateFieldPart? {
+        if let storedSelection, segments.fields.contains(storedSelection) { return storedSelection }
+        return segments.fields.first
+    }
+
+    /// Whether the view is its window's first responder.
+    private(set) var isFocused = false
+
+    var marksSelection: Bool {
+        isFocused && (marksSelectionWithoutKeyWindow || window?.isKeyWindow == true)
+    }
+
+    private var currentShape: [ShapePart] {
+        segments.segments.map { segment in segment.field.map { .part($0) } ?? .text(segment.text) }
+    }
+
+    // MARK: Model
+
+    private func reload() {
+        // A date set from outside ends the typing: the digits belonged to the date before.
+        if entry != nil { endTyping() }
+        segments = Self.segments(for: model)
+        if currentShape != shape { measure() }
+        needsDisplay = true
+        accessibilityIsStale = true
+    }
+
+    /// Gives each segment the width of its widest text, so the field has one size for every date.
+    private func measure() {
+        shape = currentShape
+        widths = [:]
+        for part in segments.fields {
+            widths[part] = segments.possibleTexts(of: part).map { width(of: $0, font: font) }.max()
+        }
+        contentWidth = segments.segments.reduce(0) { $0 + width(of: $1) }
+        drawnOrder =
+            segments.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.segments.indices)
+        // The lines of every possible text are not needed again.
+        forgetDrawnText()
+        invalidateIntrinsicContentSize()
+        noteFocusRingMaskChanged()
+        needsDisplay = true
+        accessibilityIsStale = true
+    }
+
+    private func width(of segment: DateFieldSegments.Segment) -> CGFloat {
+        segment.field.flatMap { widths[$0] } ?? width(of: segment.text, font: font)
+    }
+
+    /// The order a right-to-left line draws the segments in, from left to right. The line keeps
+    /// each number left to right, so the order is not the reading order reversed; Core Text lays
+    /// the whole text out once and each segment is placed where its first glyph falls.
+    private static func drawnOrder(of segments: DateFieldSegments, font: NSFont) -> [Int] {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.baseWritingDirection = .rightToLeft
+        let text = segments.segments.map(\.text).joined()
+        let line = CTLineCreateWithAttributedString(
+            NSAttributedString(string: text, attributes: [.font: font, .paragraphStyle: paragraph]))
+        var ends: [Int] = []
+        for segment in segments.segments { ends.append((ends.last ?? 0) + segment.text.utf16.count) }
+        var leftEdges = [CGFloat](repeating: .greatestFiniteMagnitude, count: ends.count)
+        for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
+            let count = CTRunGetGlyphCount(run)
+            var indexes = [CFIndex](repeating: 0, count: count)
+            var positions = [CGPoint](repeating: .zero, count: count)
+            CTRunGetStringIndices(run, CFRange(), &indexes)
+            CTRunGetPositions(run, CFRange(), &positions)
+            for (index, position) in zip(indexes, positions) {
+                guard let segment = ends.firstIndex(where: { index < $0 }) else { continue }
+                leftEdges[segment] = min(leftEdges[segment], position.x)
+            }
+        }
+        return leftEdges.indices.sorted { leftEdges[$0] < leftEdges[$1] }
+    }
+
+    // MARK: Geometry
+
+    override var intrinsicContentSize: NSSize {
+        let inset = FieldMetrics.textInset * 2
+        return CGSize(width: (contentWidth + inset).rounded(.up), height: FieldMetrics.lineHeight(of: font) + inset)
+    }
+
+    /// The rectangle of each segment, in the order of the segments. The text is pinned to the
+    /// leading edge of the locale and centred vertically.
+    func segmentRects() -> [CGRect] {
+        let height = FieldMetrics.lineHeight(of: font)
+        var x =
+            segments.isRightToLeft ? bounds.maxX - FieldMetrics.textInset - contentWidth : FieldMetrics.textInset
+        var rects = [CGRect](repeating: .zero, count: segments.segments.count)
+        for index in drawnOrder {
+            let width = width(of: segments.segments[index])
+            rects[index] = CGRect(x: x, y: (bounds.height - height) / 2, width: width, height: height)
+            x += width
+        }
+        return rects
+    }
+
+    /// The editable segments from left to right as drawn, which the arrow keys follow.
+    var drawnParts: [DateFieldPart] {
+        drawnOrder.compactMap { segments.segments[$0].field }
+    }
+
+    func rect(of part: DateFieldPart) -> CGRect? {
+        segments.segments.firstIndex { $0.field == part }.map { segmentRects()[$0] }
+    }
+
+    /// The editable segment under a point, or the nearest one beside it: a press on the fixed
+    /// text or past the last segment still selects a segment.
+    func part(at point: CGPoint) -> DateFieldPart? {
+        let rects = segmentRects()
+        let editable = segments.segments.indices.filter { segments.segments[$0].field != nil }
+        let nearest = editable.min { first, second in
+            Self.distance(from: point.x, to: rects[first]) < Self.distance(from: point.x, to: rects[second])
+        }
+        return nearest.flatMap { segments.segments[$0].field }
+    }
+
+    private static func distance(from x: CGFloat, to rect: CGRect) -> CGFloat {
+        max(rect.minX - x, x - rect.maxX, 0)
+    }
+
+    // MARK: Selection and focus
+
+    func select(_ part: DateFieldPart?) {
+        guard let part, part != selectedPart else { return }
+        commitEntry()
+        storedSelection = part
+        // A move away lets the segment take digits again.
+        endTyping()
+        needsDisplay = true
+        accessibilityIsStale = true
+        onSelectionChange?()
+    }
+
+    override var acceptsFirstResponder: Bool { isEnabled }
+    override var needsPanelToBecomeKey: Bool { true }
+
+    override func becomeFirstResponder() -> Bool {
+        isFocused = true
+        needsDisplay = true
+        onSelectionChange?()
+        return true
+    }
+
+    override func resignFirstResponder() -> Bool {
+        commitEntry()
+        endTyping()
+        isFocused = false
+        needsDisplay = true
+        onSelectionChange?()
+        return true
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
+        center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
+        guard let window else { return }
+        let changed = #selector(windowKeyChanged(_:))
+        center.addObserver(self, selector: changed, name: NSWindow.didBecomeKeyNotification, object: window)
+        center.addObserver(self, selector: changed, name: NSWindow.didResignKeyNotification, object: window)
+    }
+
+    @objc private func windowKeyChanged(_ notification: Notification) {
+        needsDisplay = true
+    }
+
+    // MARK: Focus ring
+
+    var framePath: NSBezierPath {
+        NSBezierPath(roundedRect: outlineRect, xRadius: FieldMetrics.cornerRadius, yRadius: FieldMetrics.cornerRadius)
+    }
+
+    override func drawFocusRingMask() {
+        if look.isBezeled { framePath.fill() } else { bounds.fill() }
+    }
+
+    override var focusRingMaskBounds: NSRect { bounds }
+}

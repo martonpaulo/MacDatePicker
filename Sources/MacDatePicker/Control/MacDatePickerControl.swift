@@ -13,33 +13,65 @@ public final class MacDatePickerControl: NSControl {
         didSet { if datePickerStyle != oldValue { applyAppearance() } }
     }
 
-    /// Whether the control draws its surface and outline.
+    /// Whether the control draws its surface and outline. Turning it off turns `isBordered` off
+    /// too, as natively.
     public var isBezeled = true {
-        didSet { applyAppearance() }
+        didSet {
+            if !isBezeled, isBordered { isBordered = false }
+            applyAppearance()
+        }
     }
 
-    /// Whether the text styles draw a plain border when they have no bezel.
+    /// Whether the text styles draw a plain border when they have no bezel. Turning it off turns
+    /// the bezel off too, as natively: one switch removes the frame.
     public var isBordered = false {
-        didSet { needsDisplay = true }
+        didSet {
+            if !isBordered, isBezeled { isBezeled = false }
+            applyAppearance()
+        }
     }
 
-    /// Whether the text styles fill their background with `backgroundColor`. Off by default, as natively.
+    /// Whether the text styles fill their background with `backgroundColor` when they have no
+    /// bezel. Off by default, as natively.
     public var drawsBackground = false {
-        didSet { needsDisplay = true }
+        didSet { applyAppearance() }
     }
 
     /// The background of the text styles.
     public var backgroundColor: NSColor = PickerStyle.Color.surface {
-        didSet { needsDisplay = true }
+        didSet { applyAppearance() }
     }
 
     /// The colour of the text of the text styles.
-    public var textColor: NSColor = PickerStyle.Color.text {
-        didSet { needsDisplay = true }
+    public var textColor: NSColor = PickerStyle.Color.controlText {
+        didSet { applyAppearance() }
     }
 
-    /// Whether a text style shows the graphical calendar in a pop-up. Off by default, as natively.
-    public var presentsCalendarOverlay = false
+    /// Whether a text style shows the graphical calendar in a pop-up while a day, month or year
+    /// segment is selected. Off by default, as natively.
+    public var presentsCalendarOverlay = false {
+        didSet { updateOverlay() }
+    }
+
+    /// The font of the text styles. Its size sets the size of the field; `nil` gives the system
+    /// font, as natively. The graphical style ignores it.
+    public override var font: NSFont? {
+        get { field.font }
+        set {
+            field.font = newValue ?? PickerStyle.Font.field
+            sizeChanged()
+        }
+    }
+
+    /// The control size. In the text styles it changes only the stepper, as natively; the text
+    /// follows `font`.
+    public override var controlSize: NSControl.ControlSize {
+        get { stepper.controlSize }
+        set {
+            stepper.controlSize = newValue
+            sizeChanged()
+        }
+    }
 
     // MARK: Range of the selection
 
@@ -100,17 +132,34 @@ public final class MacDatePickerControl: NSControl {
 
     private var selection: SelectionRules.RangeSelection
     private let graphical: GraphicalPickerView
+    let field: DateFieldView
+    let stepper = StepperView()
+    let overlay = CalendarOverlay()
 
     public override init(frame frameRect: NSRect) {
         let now = Date.now
         selection = SelectionRules.range(dateValue: now, timeInterval: 0)
         graphical = GraphicalPickerView(
             model: GraphicalPickerView.Model(date: now, today: now, calendar: .current, locale: .current))
+        field = DateFieldView(
+            model: DateFieldView.Model(date: now, elements: [], calendar: .current, locale: .current))
         super.init(frame: frameRect)
         addSubview(graphical)
+        addSubview(field)
+        addSubview(stepper)
         graphical.onChange = { [weak self] date, timeInterval in
             self?.personChanged(date: date, timeInterval: timeInterval)
         }
+        // In range mode the field steps the start and the length stays, as natively.
+        let changeDate: (Date) -> Void = { [weak self] date in
+            guard let self else { return }
+            personChanged(date: date, timeInterval: timeInterval)
+        }
+        field.onChange = changeDate
+        overlay.onSelect = changeDate
+        field.onSelectionChange = { [weak self] in self?.updateOverlay() }
+        stepper.onStep = { [weak self] step in self?.field.step(step) }
+        overlay.onLeave = { [weak self] forward in self?.leaveOverlay(forward: forward) }
         applyModel()
         applyAppearance()
     }
@@ -123,10 +172,25 @@ public final class MacDatePickerControl: NSControl {
     public override var isFlipped: Bool { true }
 
     public override var isEnabled: Bool {
-        didSet { graphical.isEnabled = isEnabled }
+        didSet {
+            graphical.isEnabled = isEnabled
+            field.isEnabled = isEnabled
+            stepper.isEnabled = isEnabled
+            updateOverlay()
+        }
     }
 
-    public override var intrinsicContentSize: NSSize { graphical.intrinsicContentSize }
+    private var showsStepper: Bool { datePickerStyle == .textFieldAndStepper }
+
+    /// The native fitting size of each text style: the field alone, or the field beside the room
+    /// of the stepper, as high as the higher of the two.
+    public override var intrinsicContentSize: NSSize {
+        if datePickerStyle == .clockAndCalendar { return graphical.intrinsicContentSize }
+        let fieldSize = field.intrinsicContentSize
+        guard showsStepper else { return fieldSize }
+        let cell = FieldMetrics.stepperCell(for: controlSize)
+        return CGSize(width: fieldSize.width + cell.width, height: max(fieldSize.height, cell.height))
+    }
 
     public override var fittingSize: NSSize { intrinsicContentSize }
 
@@ -137,6 +201,28 @@ public final class MacDatePickerControl: NSControl {
     public override func layout() {
         super.layout()
         graphical.frame = CGRect(origin: .zero, size: graphical.intrinsicContentSize)
+        // The stepper is on the trailing side of the locale, whatever the layout direction, as
+        // natively. The field takes the rest of the width and keeps its own height.
+        let rightToLeft = field.segments.isRightToLeft
+        let cellWidth = showsStepper ? FieldMetrics.stepperCell(for: controlSize).width : 0
+        let size = FieldMetrics.stepperSize(for: controlSize)
+        // Beside a higher stepper the field grows to the stepper's height, as natively at the
+        // large sizes, and its text stays centred.
+        let ownHeight = field.intrinsicContentSize.height
+        let fieldHeight = showsStepper ? max(ownHeight, size.height) : ownHeight
+        field.frame = CGRect(
+            x: rightToLeft ? cellWidth : 0, y: top(centering: fieldHeight),
+            width: max(bounds.width - cellWidth, 0), height: fieldHeight)
+        // Without the bezel the stepper moves the gap's width toward the field.
+        let gap = isBezeled ? FieldMetrics.stepperGap : 0
+        stepper.frame = CGRect(
+            x: rightToLeft ? cellWidth - gap - size.width : bounds.maxX - cellWidth + gap,
+            y: top(centering: size.height), width: size.width, height: size.height)
+    }
+
+    /// The top of a part centred on the control's line, on a whole point.
+    private func top(centering height: CGFloat) -> CGFloat {
+        ((bounds.height - height) / 2).rounded(.down)
     }
 
     // MARK: Resolved settings
@@ -189,7 +275,23 @@ public final class MacDatePickerControl: NSControl {
             dateValue: proposedDate, timeInterval: datePickerMode == .range ? proposedInterval : 0, allowed: allowed)
     }
 
+    /// Brings the part the style shows up to date. The other part is brought up to date when the
+    /// style shows it, so a change pays for one part.
     private func applyModel() {
+        let before = intrinsicContentSize
+        if datePickerStyle == .clockAndCalendar { applyGraphicalModel() } else { applyFieldModel() }
+        updateOverlay()
+        if intrinsicContentSize != before { sizeChanged() }
+    }
+
+    private func sizeChanged() {
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    private var resolvedLocale: Locale { locale ?? resolvedCalendar.locale ?? .current }
+
+    private func applyGraphicalModel() {
         let elements = datePickerElements
         let showsTime = !elements.isDisjoint(with: .hourMinuteSecond)
         var model = graphical.model
@@ -202,16 +304,54 @@ public final class MacDatePickerControl: NSControl {
         model.selectsRange = datePickerMode == .range
         model.allowed = allowed
         model.calendar = resolvedCalendar
-        model.locale = locale ?? resolvedCalendar.locale ?? .current
+        model.locale = resolvedLocale
         graphical.model = model
-        invalidateIntrinsicContentSize()
-        needsLayout = true
+    }
+
+    private func applyFieldModel() {
+        // The era flag adds no segment, as natively: a calendar that needs its era shows it
+        // whatever the flag says. With no element at all the field still shows the date.
+        let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond]
+        let shown = datePickerElements.intersection(dateAndTime)
+        let elements = shown.isEmpty ? NSDatePicker.ElementFlags.yearMonthDay : shown
+        field.model = DateFieldView.Model(
+            date: selection.dateValue, elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
+            calendar: resolvedCalendar, locale: resolvedLocale)
     }
 
     private func applyAppearance() {
-        // shortcut: every style shows the graphical view, upgrade when the text field with its
-        // stepper exists (issue #3).
+        let isGraphical = datePickerStyle == .clockAndCalendar
+        graphical.isHidden = !isGraphical
+        field.isHidden = isGraphical
+        stepper.isHidden = !showsStepper
         graphical.isBezeled = isBezeled
+        field.look = DateFieldView.Look(
+            isBezeled: isBezeled, isBordered: isBordered, drawsBackground: drawsBackground,
+            backgroundColor: backgroundColor, textColor: textColor)
+        applyModel()
+        sizeChanged()
         needsDisplay = true
+    }
+
+    // MARK: Calendar overlay
+
+    /// The overlay is shown in both text styles while the field has the focus on a day, month or
+    /// year segment, and never for a time segment or the graphical style, as natively.
+    private func updateOverlay() {
+        let dateParts: [DateFieldPart] = [.day, .month, .year]
+        let wanted =
+            presentsCalendarOverlay && isEnabled && datePickerStyle != .clockAndCalendar && field.isFocused
+            && field.selectedPart.map(dateParts.contains) ?? false
+        guard wanted else { return overlay.close() }
+        overlay.present(
+            date: selection.dateValue, allowed: allowed, calendar: resolvedCalendar, locale: resolvedLocale,
+            under: field)
+    }
+
+    /// Tab in the overlay: the focus goes back to the field's window and moves on from the field.
+    private func leaveOverlay(forward: Bool) {
+        guard let window else { return }
+        window.makeKey()
+        if forward { window.selectKeyView(following: field) } else { window.selectKeyView(preceding: field) }
     }
 }
