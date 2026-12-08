@@ -119,6 +119,26 @@ import Testing
         #expect(receiver.actions == 0)
     }
 
+    @Test func focusGivenToTheControlGoesToThePartThatTakesKeys() {
+        let control = Self.control()
+        // The window is never shown: it only gives the control a responder chain.
+        let window = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)
+        window.contentView?.addSubview(control)
+
+        control.datePickerStyle = .textFieldAndStepper
+        #expect(window.makeFirstResponder(control))
+        #expect(window.firstResponder === control.field)
+
+        control.datePickerStyle = .clockAndCalendar
+        control.datePickerElements = .hourMinute
+        #expect(window.makeFirstResponder(control))
+        #expect(window.firstResponder is ClockView)
+
+        control.datePickerElements = .yearMonthDay
+        #expect(window.makeFirstResponder(control))
+        #expect(window.firstResponder is MonthView)
+    }
+
     @Test func theElementsChooseThePartsAndTheSize() {
         let control = Self.control()
 

@@ -27,7 +27,6 @@ extension MacDatePicker {
 
         func makeNSView(context: Context) -> MacDatePickerControl {
             let control = MacDatePickerControl(frame: .zero)
-            control.datePickerStyle = .clockAndCalendar
             control.target = context.coordinator
             control.action = #selector(Coordinator.changed(_:))
             control.setContentHuggingPriority(.required, for: .horizontal)
@@ -52,6 +51,11 @@ extension MacDatePicker {
             _ control: MacDatePickerControl, date: Date, minDate: Date?, maxDate: Date?, components: Components,
             environment: EnvironmentValues
         ) {
+            let style = environment.macDatePickerStyle
+            if control.datePickerStyle != style.controlStyle { control.datePickerStyle = style.controlStyle }
+            if control.presentsCalendarOverlay != style.presentsCalendarOverlay {
+                control.presentsCalendarOverlay = style.presentsCalendarOverlay
+            }
             let elements = Self.elements(for: components)
             if control.datePickerElements != elements { control.datePickerElements = elements }
             if control.calendar != environment.calendar { control.calendar = environment.calendar }

@@ -128,6 +128,22 @@ public final class MacDatePickerControl: NSControl {
     /// Checks each change, attempted by the person or set in code, as the native control's does.
     public weak var delegate: (any MacDatePickerDelegate)?
 
+    // MARK: Focus
+
+    public override var acceptsFirstResponder: Bool { isEnabled }
+
+    /// Focus given to the control goes to the part that takes keys: the field, or the month, or
+    /// the clock when the control shows no date.
+    public override func becomeFirstResponder() -> Bool {
+        let part: NSView
+        if datePickerStyle != .clockAndCalendar {
+            part = field
+        } else {
+            part = graphical.monthView.isHidden ? graphical.clockView : graphical.monthView
+        }
+        return window?.makeFirstResponder(part) ?? false
+    }
+
     // MARK: State
 
     private var selection: SelectionRules.RangeSelection

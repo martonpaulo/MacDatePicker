@@ -33,6 +33,30 @@ import Testing
         #expect(!control.isEnabled)
     }
 
+    @Test(arguments: [
+        (MacDatePickerStyle.automatic, NSDatePicker.Style.textFieldAndStepper, false),
+        (.stepperField, .textFieldAndStepper, false),
+        (.field, .textField, false),
+        (.compact, .textField, true),
+        (.graphical, .clockAndCalendar, false),
+    ])
+    func eachStyleReachesTheControl(style: MacDatePickerStyle, expected: NSDatePicker.Style, overlay: Bool) {
+        let control = MacDatePickerControl(frame: .zero)
+        var environment = EnvironmentValues()
+        environment.macDatePickerStyle = style
+
+        Host.configure(
+            control, date: Self.noon, minDate: nil, maxDate: nil, components: .date, environment: environment)
+
+        #expect(control.datePickerStyle == expected)
+        #expect(control.presentsCalendarOverlay == overlay)
+    }
+
+    @Test func theDefaultStyleIsTheNativeDefaultOnTheMac() {
+        #expect(EnvironmentValues().macDatePickerStyle == .automatic)
+        #expect(MacDatePickerStyle.automatic.controlStyle == NSDatePicker(frame: .zero).datePickerStyle)
+    }
+
     @Test func aChangeInTheControlWritesTheBinding() {
         var stored = Self.noon
         let binding = Binding(get: { stored }, set: { stored = $0 })
