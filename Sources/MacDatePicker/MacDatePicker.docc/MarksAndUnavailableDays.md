@@ -28,7 +28,8 @@ func makeWorkdayPicker() -> MacDatePickerControl {
         !Calendar.current.isDateInWeekend(date)
     }
     picker.dayMark = { date in
-        Calendar.current.isDateInToday(date) ? MacDatePickerMark.dot(color: .systemRed) : nil
+        let today = Calendar.current.isDateInToday(date)
+        return today ? MacDatePickerMark.dot(color: .systemRed) : nil
     }
     return picker
 }
@@ -47,12 +48,19 @@ struct WorkdayForm: View {
     @State private var day = Date.now
 
     var body: some View {
-        MacDatePicker("Day", selection: $day, displayedComponents: .date)
-            .macDatePickerStyle(.graphical)
-            .macDatePickerSelectableDates { !Calendar.current.isDateInWeekend($0) }
-            .macDatePickerDayMarks { date in
-                Calendar.current.isDateInToday(date) ? MacDatePickerMark.dot() : nil
-            }
+        MacDatePicker(
+            "Day",
+            selection: $day,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.graphical)
+        .macDatePickerSelectableDates { date in
+            !Calendar.current.isDateInWeekend(date)
+        }
+        .macDatePickerDayMarks { date in
+            let today = Calendar.current.isDateInToday(date)
+            return today ? MacDatePickerMark.dot() : nil
+        }
     }
 }
 ```

@@ -34,7 +34,8 @@ struct LabelAboveStyle: MacDatePickerStyle {
         VStack(alignment: .leading) {
             configuration.label
                 .font(.headline)
-            MacGraphicalDatePickerStyle().makeBody(configuration: configuration)
+            MacGraphicalDatePickerStyle()
+                .makeBody(configuration: configuration)
                 .labelsHidden()
         }
     }
@@ -44,8 +45,12 @@ struct StyledForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .date)
-            .macDatePickerStyle(LabelAboveStyle())
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(LabelAboveStyle())
     }
 }
 ```

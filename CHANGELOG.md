@@ -18,8 +18,10 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   `datePickerStyle`, `datePickerMode`, `datePickerElements`, `calendar`, `locale`, `timeZone`,
   `isBezeled`, `isBordered`, `drawsBackground`, `backgroundColor`, `textColor` and
   `presentsCalendarOverlay`. The target and action, the `delegate` (a `MacDatePickerDelegate`,
-  which validates a proposed date), the Cocoa bindings of `NSDatePicker` and key-value observing
-  of `dateValue`, `timeInterval`, `minDate` and `maxDate` work as they do natively.
+  whose one optional method validates a proposed date), the Cocoa bindings of `NSDatePicker` and
+  key-value observing of `dateValue`, `timeInterval`, `minDate` and `maxDate` work as they do
+  natively. It loads from a nib or an archive with its default values, and it is `open` for a
+  subclass, as `NSDatePicker` is.
 - `MacDatePicker`, the SwiftUI view, with every initializer of `DatePicker`: a
   `LocalizedStringKey`, a `LocalizedStringResource`, a string or a label view; with or without
   `in:` and a closed, from or through range; and `displayedComponents`. `macDatePickerStyle(_:)`
