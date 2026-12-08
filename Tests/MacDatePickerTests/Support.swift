@@ -1,4 +1,6 @@
 import AppKit
+import SwiftUI
+import Testing
 
 @testable import MacDatePicker
 
@@ -71,6 +73,18 @@ enum Offscreen {
         window.isReleasedWhenClosed = false
         window.contentView?.addSubview(view)
         return window
+    }
+
+    /// The control a SwiftUI view makes, after one layout in a window that is never shown.
+    static func control(hosting view: some View) throws -> MacDatePickerControl {
+        let host = NSHostingView(rootView: view)
+        host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
+        _ = window(holding: host)
+        host.layoutSubtreeIfNeeded()
+        func find(in view: NSView) -> MacDatePickerControl? {
+            (view as? MacDatePickerControl) ?? view.subviews.lazy.compactMap(find).first
+        }
+        return try #require(find(in: host))
     }
 }
 
