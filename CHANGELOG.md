@@ -13,3 +13,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Selection rules in the rules target: the allowed dates from `minDate` and `maxDate`, clamping, and a range as `dateValue` plus `timeInterval`.
 - Month navigation: the months before and after, and the month of today or the selection, kept inside the allowed dates.
 - The clock face model: hand angles, hour numerals in the locale's digits and the AM/PM symbol.
+- The typing field's segments for every element set, in the locale's order, and stepping one segment with wrap-around inside the allowed dates.
