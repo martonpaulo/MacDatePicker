@@ -38,6 +38,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Seconds in SwiftUI: `macDatePickerSeconds(_:)` shows and edits the seconds of a `MacDatePicker` that shows the time, in place of `DatePickerComponents.hourMinuteAndSecond`, which macOS lacks ([#9](https://github.com/martonpaulo/MacDatePicker/issues/9)).
 - Cocoa bindings and key-value observing on the control, as `NSDatePicker`: every binding the native control exposes (`value`, `minValue`, `maxValue`, `textColor`, `enabled` and those of every control), with the null placeholder, and `dateValue`, `timeInterval`, `minDate` and `maxDate` told to an observer once for each change, by code or by the person ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
 - The selected segment of the field, read and set by code: `selectedElement` on the control, a `MacDatePickerElement`, observable under the key `selectedElement`, with `selectedElementDidChange` when the person selects another segment and `macDatePickerSelectedElement(_:)` as a binding in SwiftUI. Assistive technology reports the same segment as selected ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
+- A documentation article about time zones: what `dateValue` is, how `calendar`, `locale` and `timeZone` change what is shown, and the three common mistakes with a correct example each, every example also a test of the rules target.
 
 ### Changed
 
