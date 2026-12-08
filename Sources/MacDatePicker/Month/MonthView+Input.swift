@@ -112,6 +112,10 @@ extension MonthView {
     override func insertTab(_ sender: Any?) { leave(forward: true) }
     override func insertBacktab(_ sender: Any?) { leave(forward: false) }
 
+    override func cancelOperation(_ sender: Any?) {
+        if let onCancel { onCancel() } else { super.cancelOperation(sender) }
+    }
+
     private func leave(forward: Bool) {
         if let onLeave { return onLeave(forward) }
         if forward { window?.selectNextKeyView(self) } else { window?.selectPreviousKeyView(self) }

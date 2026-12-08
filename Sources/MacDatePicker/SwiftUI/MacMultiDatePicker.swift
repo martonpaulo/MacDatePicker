@@ -10,7 +10,10 @@ import SwiftUI
 public struct MacMultiDatePicker<Label: View>: View {
     private let picker: MacDatePicker<Label>
 
-    public var body: some View { picker }
+    /// The month in every style, as `MultiDatePicker`, which has no style.
+    public var body: some View {
+        MacDatePickerSystemBody(configuration: picker.configuration, look: .graphical)
+    }
 
     public init(selection: Binding<Set<DateComponents>>, @ViewBuilder label: () -> Label) {
         picker = MacDatePicker(.dates(selection), label: label())

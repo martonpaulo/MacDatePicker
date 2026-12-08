@@ -44,7 +44,9 @@ problem, or a custom calendar that loses the native control's behaviour.
     `timeInterval`, `minDate`, `maxDate`, `datePickerStyle`, `datePickerMode`,
     `datePickerElements`, `calendar`, `locale`, `timeZone`, `isBezeled`, `isBordered`,
     `drawsBackground`, `backgroundColor`, `textColor`, `presentsCalendarOverlay`, and `delegate`
-    validation).
+    validation). The Cocoa bindings the native control exposes work both ways, and `dateValue`,
+    `timeInterval`, `minDate` and `maxDate` are key-value observing compliant
+    ([#8](https://github.com/martonpaulo/MacDatePicker/issues/8)).
 - **Environment parity.** It reacts to every SwiftUI environment value and modifier the native
   control reacts to, the same way other native controls do.
   - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
@@ -90,6 +92,10 @@ problem, or a custom calendar that loses the native control's behaviour.
      - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
+     - The selected segment of the field, read and set by code: `selectedElement`, a
+       `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
+       `macDatePickerSelectedElement` in SwiftUI
+       ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
 - **Gives every iOS capability a Mac form.** An extension takes what the iOS control can do, not
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the
@@ -176,4 +182,5 @@ search.
   height of 6 weeks, and Calendr's grid visuals.
 - **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
   `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
-- **What does not exist:** a screenshot, a release, an example app, and the component itself.
+- **What does not exist:** a screenshot and a release. The demo app is `Sources/MacDatePickerDemo`
+  ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).

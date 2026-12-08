@@ -61,7 +61,9 @@ script keeps both when it runs again.
 
 A type takes the `Mac` name of its replacement, and its members keep their names: `NSDatePicker` is
 `MacDatePickerControl`, `NSDatePickerCellDelegate` is `MacDatePickerDelegate`, `DatePicker` is
-`MacDatePicker` and `DatePickerStyle` is `MacDatePickerStyle`. The package takes the native
+`MacDatePicker` and `DatePickerStyle` is `MacDatePickerStyle`. A style keeps its own word after
+`Mac`: `CompactDatePickerStyle` is `MacCompactDatePickerStyle`, and `DatePickerStyleConfiguration`
+is `MacDatePickerStyleConfiguration`. The package takes the native
 `NSDatePicker.Style`, `Mode` and `ElementFlags` and SwiftUI's `DatePickerComponents` as they are.
 A property of `NSDatePickerCell` counts as offered by the property of the same name on the control.
 

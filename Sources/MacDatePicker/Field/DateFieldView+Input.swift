@@ -14,6 +14,9 @@ enum DateFieldKey: Equatable {
     case confirm
     case character(Character)
 
+    /// The character of the Escape key.
+    static let escape: Character = "\u{1B}"
+
     /// The key of an event. An arrow means the same with Shift, Option or Command; a character
     /// typed with Command is not the field's.
     init?(_ event: NSEvent) {
@@ -102,6 +105,8 @@ extension DateFieldView {
 
     private func type(_ character: Character) -> Bool {
         guard let selected = selectedPart else { return false }
+        // Escape is the field's only while its owner has something to close with it.
+        if character == DateFieldKey.escape { return onCancel?() ?? false }
         if DateFieldEditing.movesToNextSegment(character) {
             commitEntry()
             select(editing.field(after: selected))

@@ -299,6 +299,25 @@ import Testing
         #expect(harness.control.overlay.monthView == nil)
     }
 
+    /// AppKit gives the focus to the window when the focused view leaves it, and does not ask
+    /// the view to resign.
+    @Test func aFieldTakenOutOfItsWindowNoLongerHasTheFocus() {
+        let harness = Harness()
+        let window = Offscreen.window(holding: harness.control)
+        harness.control.presentsCalendarOverlay = true
+        harness.field.marksSelectionWithoutKeyWindow = true
+        #expect(window.makeFirstResponder(harness.field))
+        harness.type("1", into: .day)
+        #expect(harness.field.marksSelection && harness.control.overlay.monthView != nil)
+
+        harness.control.removeFromSuperview()
+        #expect(!harness.field.isFocused && harness.field.entry == nil)
+        #expect(harness.control.overlay.monthView == nil)
+
+        window.contentView?.addSubview(harness.control)
+        #expect(!harness.field.marksSelection && window.firstResponder !== harness.field)
+    }
+
     @Test func theOverlayTakesTheLimitsAndFollowsTheKeys() throws {
         let harness = Harness()
         let window = Offscreen.window(holding: harness.control)

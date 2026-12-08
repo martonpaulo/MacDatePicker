@@ -34,16 +34,16 @@ import Testing
     }
 
     @Test(arguments: [
-        (MacDatePickerStyle.automatic, NSDatePicker.Style.textFieldAndStepper, false),
+        (MacDatePickerLook.automatic, NSDatePicker.Style.textFieldAndStepper, false),
         (.stepperField, .textFieldAndStepper, false),
         (.field, .textField, false),
         (.compact, .textField, true),
         (.graphical, .clockAndCalendar, false),
     ])
-    func eachStyleReachesTheControl(style: MacDatePickerStyle, expected: NSDatePicker.Style, overlay: Bool) {
+    func eachLookReachesTheControl(style: MacDatePickerLook, expected: NSDatePicker.Style, overlay: Bool) {
         let control = MacDatePickerControl(frame: .zero)
         var environment = EnvironmentValues()
-        environment.macDatePickerStyle = style
+        environment.macDatePickerLook = style
 
         Host.configure(
             control, value: .date(.constant(Self.noon)), minDate: nil, maxDate: nil, elements: .yearMonthDay,
@@ -54,8 +54,9 @@ import Testing
     }
 
     @Test func theDefaultStyleIsTheNativeDefaultOnTheMac() {
-        #expect(EnvironmentValues().macDatePickerStyle == .automatic)
-        #expect(MacDatePickerStyle.automatic.controlStyle == NSDatePicker(frame: .zero).datePickerStyle)
+        #expect(EnvironmentValues().macDatePickerStyle is MacDefaultDatePickerStyle)
+        #expect(EnvironmentValues().macDatePickerLook == .automatic)
+        #expect(MacDatePickerLook.automatic.controlStyle == NSDatePicker(frame: .zero).datePickerStyle)
     }
 
     @Test func aChangeInTheControlWritesTheBinding() {
