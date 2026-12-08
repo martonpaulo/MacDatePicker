@@ -4,8 +4,10 @@ What assistive technology reads, and how the control follows the accessibility s
 
 ## Overview
 
-- **The month.** Each day is a button with its full date, after three navigation buttons whose words
-  come from the system's own strings. A day that ``MacDatePickerControl/canSelectDate`` refuses
+- **The month.** Each day is a button with its full date, after three navigation buttons. The two
+  arrows are named in words, as UIKit names those of `UICalendarView`: Foundation's words for one
+  month back and forward, such as «last month» and «next month», with the month they lead to as
+  their help. The button between them is named by the month of the selected date. A day that ``MacDatePickerControl/canSelectDate`` refuses
   reads as unavailable, and a mark's `accessibilityLabel` is read after the date. The selected day
   of an optional date has the Delete action.
 - **The field.** Each editable segment is its own adjustable element, in reading order, named with

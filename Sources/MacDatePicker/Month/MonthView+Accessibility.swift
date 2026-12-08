@@ -65,6 +65,8 @@ extension MonthView {
             let element = button(label: navigationLabel(control), rect: navigationRect(control)) { [weak self] in
                 self?.navigate(control)
             }
+            // The month an arrow leads to stays available, as its help.
+            if control != .today { element.setAccessibilityHelp(navigationMonth(control)) }
             // An arrow with no month to go to is reported disabled (#59).
             switch control {
             case .previous: element.setAccessibilityEnabled(isEnabled && months.previous != nil)
@@ -115,8 +117,24 @@ extension MonthView {
         return element
     }
 
-    /// The navigation words come from the system's own strings where it has them.
+    /// The two arrows are named in words, as UIKit names those of `UICalendarView` («Previous
+    /// Month», «Next Month»): Foundation's named words for one month back and forward, «last
+    /// month» and «next month» in English, so the package holds no word (#90). The button of the
+    /// selected date is named by the date it leads to, as UIKit has no such button to follow.
     private func navigationLabel(_ control: MonthNavigationControl) -> String {
+        let words = RelativeDateTimeFormatter()
+        words.dateTimeStyle = .named
+        words.calendar = model.calendar
+        words.locale = model.locale
+        switch control {
+        case .previous: return words.localizedString(from: DateComponents(month: -1))
+        case .next: return words.localizedString(from: DateComponents(month: 1))
+        case .today: return navigationMonth(control)
+        }
+    }
+
+    /// The month an arrow leads to, or the selected date's month, as its name and year.
+    private func navigationMonth(_ control: MonthNavigationControl) -> String {
         let formatter = DateFormatter()
         formatter.calendar = model.calendar
         formatter.locale = model.locale
