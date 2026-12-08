@@ -82,6 +82,7 @@ final class MonthView: PickerPartView {
 
     init(model: Model) {
         self.model = model
+        isRightToLeft = Self.isRightToLeft(model.locale)
         grid = Self.grid(for: model, from: gridCache)
         super.init(frame: CGRect(origin: .zero, size: MonthMetrics.size))
         setAccessibilityElement(true)
@@ -91,7 +92,14 @@ final class MonthView: PickerPartView {
     override var intrinsicContentSize: NSSize { MonthMetrics.size }
     override var acceptsFirstResponder: Bool { isEnabled }
 
-    var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
+    /// Whether the days run from the right, the title is at the right and the arrows at the left.
+    /// It follows the locale alone, as the native month: a layout direction set on the control or
+    /// by SwiftUI moves nothing (https://github.com/martonpaulo/MacDatePicker/issues/22).
+    private(set) var isRightToLeft: Bool
+
+    private static func isRightToLeft(_ locale: Locale) -> Bool {
+        locale.language.characterDirection == .rightToLeft
+    }
 
     private static func grid(for model: Model, from cache: MonthGridCache) -> MonthGrid {
         var selection = model.selection
@@ -118,6 +126,7 @@ final class MonthView: PickerPartView {
     }
 
     private func reload(previous: Model) {
+        if model.locale != previous.locale { isRightToLeft = Self.isRightToLeft(model.locale) }
         if model.calendar != previous.calendar || model.locale != previous.locale { forgetDrawnText() }
         reloadGrid()
     }

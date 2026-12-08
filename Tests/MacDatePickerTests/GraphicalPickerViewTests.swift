@@ -80,14 +80,6 @@ import Testing
         #expect(!view.monthView.isEnabled && !view.clockView.isEnabled)
     }
 
-    @Test func rightToLeftPutsTheMonthAtTheRight() {
-        let view = Self.view()
-        view.userInterfaceLayoutDirection = .rightToLeft
-        view.layoutSubtreeIfNeeded()
-
-        #expect(view.monthView.frame.minX > view.clockView.frame.minX)
-    }
-
     @Test func theSharedSurfaceDrawsBothParts() throws {
         let view = Self.view()
         view.layoutSubtreeIfNeeded()

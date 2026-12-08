@@ -51,7 +51,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   control reacts to, the same way other native controls do.
   - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
     colour, `colorScheme`, `labelsHidden`, `font` and the dynamic type sizes.
-  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`.
+  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`. The order of the parts comes
+    from the locale alone, as natively: a layout direction moves nothing
+    ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).
   - Interaction: focus (`focused`, `focusable`) and `help`.
   - Accessibility settings: Increase Contrast, Reduce Motion, Reduce Transparency and
     Differentiate Without Colour.
