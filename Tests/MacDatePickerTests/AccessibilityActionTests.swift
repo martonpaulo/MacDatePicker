@@ -77,7 +77,7 @@ import Testing
 
     @Test func theLabelOfTodaySaysSoInTheWordsOfFoundation() throws {
         let harness = Self.harness()
-        harness.control.graphical.model.today = Harness.date(2026, 12, 9)
+        harness.control.now = { Harness.date(2026, 12, 9) }
         let month = harness.control.graphical.monthView
 
         let today = try Self.day("December 9, 2026", in: month)
