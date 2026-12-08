@@ -62,7 +62,7 @@ package struct MonthGrid: Equatable, Sendable {
         let selected = selection.map {
             calendar.startOfDay(for: $0.lowerBound)...calendar.startOfDay(for: $0.upperBound)
         }
-        let allowedDays = allowed.map { calendar.startOfDay(for: $0.lowerBound)...$0.upperBound }
+        let allowedDays = DayAvailability.allowedDays(allowed, calendar: calendar)
 
         formatter.dateFormat = "d"
         days = (0..<Self.dayCount).map { offset in
