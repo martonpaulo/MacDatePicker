@@ -18,7 +18,10 @@ In a `Package.swift`, add the package and the `MacDatePicker` product:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/martonpaulo/MacDatePicker", from: "1.0.0"),
+    .package(
+        url: "https://github.com/martonpaulo/MacDatePicker",
+        from: "1.0.0"
+    ),
 ],
 targets: [
     .target(name: "MyApp", dependencies: ["MacDatePicker"]),

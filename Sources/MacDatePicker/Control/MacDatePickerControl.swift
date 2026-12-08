@@ -5,24 +5,24 @@ import MacDatePickerKit
 ///
 /// Replace `NSDatePicker` with this class and keep the same properties, target and action. The
 /// style, mode and element types are AppKit's own, so existing values pass through unchanged.
-public final class MacDatePickerControl: NSControl {
+open class MacDatePickerControl: NSControl {
     // MARK: Appearance
 
     /// The style of the control. The default is the native default, a text field with a stepper.
-    public var datePickerStyle: NSDatePicker.Style = .textFieldAndStepper {
+    open var datePickerStyle: NSDatePicker.Style = .textFieldAndStepper {
         didSet { if datePickerStyle != oldValue { applyAppearance() } }
     }
 
     /// Whether the control draws its surface and outline. The control has one frame at a time, as
     /// natively: turning the bezel on or off turns `isBordered` off.
-    public var isBezeled: Bool {
+    open var isBezeled: Bool {
         get { frameKind == .bezel }
         set { frameKind = newValue ? .bezel : .none }
     }
 
     /// Whether the text styles draw a plain border in place of the bezel. The control has one
     /// frame at a time, as natively: turning the border on or off turns `isBezeled` off.
-    public var isBordered: Bool {
+    open var isBordered: Bool {
         get { frameKind == .border }
         set { frameKind = newValue ? .border : .none }
     }
@@ -35,24 +35,24 @@ public final class MacDatePickerControl: NSControl {
 
     /// Whether the text styles fill their background with `backgroundColor` when they have no
     /// bezel. Off by default, as natively.
-    public var drawsBackground = false {
+    open var drawsBackground = false {
         didSet { applyAppearance() }
     }
 
     /// The background of the text styles.
-    public var backgroundColor: NSColor = PickerStyle.Color.surface {
+    open var backgroundColor: NSColor = PickerStyle.Color.surface {
         didSet { applyAppearance() }
     }
 
     /// The colour of the text of the text styles. The `textColor` binding sets it.
-    @objc public var textColor: NSColor = PickerStyle.Color.controlText {
+    @objc open var textColor: NSColor = PickerStyle.Color.controlText {
         didSet { applyAppearance() }
     }
 
     /// The colour of the selection: the selected day, a range, the clock's hub and the selected
     /// segment of the field. `nil`, the default, is the system accent colour, as natively.
     /// SwiftUI's `tint(_:)` sets it for a `MacDatePicker`.
-    public var tintColor: NSColor? {
+    open var tintColor: NSColor? {
         didSet {
             for part in [graphical.monthView, graphical.clockView, field] { part.tint = tintColor }
             overlay.tint = tintColor
@@ -64,13 +64,13 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// Escape, in the field or in the calendar, closes the pop-up, keeps the value and leaves
     /// the keys with the field. The pop-up opens again when another segment is selected.
-    public var presentsCalendarOverlay = false {
+    open var presentsCalendarOverlay = false {
         didSet { updateOverlay() }
     }
 
     /// The font of the text styles. Its size sets the size of the field; `nil` gives the system
     /// font, as natively. The graphical style ignores it.
-    public override var font: NSFont? {
+    open override var font: NSFont? {
         get { field.font }
         set {
             field.font = newValue ?? PickerStyle.Font.field
@@ -80,7 +80,7 @@ public final class MacDatePickerControl: NSControl {
 
     /// The control size. In the text styles it changes only the stepper, as natively; the text
     /// follows `font`.
-    public override var controlSize: NSControl.ControlSize {
+    open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {
             stepper.controlSize = newValue
@@ -91,17 +91,17 @@ public final class MacDatePickerControl: NSControl {
     // MARK: Range of the selection
 
     /// Whether the control selects one date or a range of dates.
-    public var datePickerMode: NSDatePicker.Mode = .single {
+    open var datePickerMode: NSDatePicker.Mode = .single {
         didSet { if datePickerMode != oldValue { storeAgain() } }
     }
 
     /// The parts of a date the control shows and edits.
-    public var datePickerElements: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond] {
+    open var datePickerElements: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond] {
         didSet { if datePickerElements != oldValue { applyModel() } }
     }
 
     /// The calendar of the control. `nil` uses the person's current calendar.
-    public var calendar: Calendar? {
+    open var calendar: Calendar? {
         didSet { applyModel() }
     }
 
@@ -109,12 +109,12 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// A 12-hour or 24-hour clock that the person's system setting forces applies to every
     /// locale, as natively. ``MacDatePickerFieldFormat/hourCycle`` wins over it.
-    public var locale: Locale? {
+    open var locale: Locale? {
         didSet { applyModel() }
     }
 
     /// The time zone of the control. `nil` uses the calendar's time zone.
-    public var timeZone: TimeZone? {
+    open var timeZone: TimeZone? {
         didSet { applyModel() }
     }
 
@@ -126,7 +126,7 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// It is key-value observing compliant, as natively: an observer is told once for each
     /// change of the value, by code or by the person.
-    @objc public dynamic var dateValue: Date {
+    @objc open dynamic var dateValue: Date {
         get {
             guard interval != .standard else { return selection.dateValue }
             return interval.rounding(
@@ -137,25 +137,25 @@ public final class MacDatePickerControl: NSControl {
 
     /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
     /// Key-value observing compliant, as `dateValue`.
-    @objc public dynamic var timeInterval: TimeInterval {
+    @objc open dynamic var timeInterval: TimeInterval {
         get { selection.timeInterval }
         set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
     /// The earliest date the control allows. `nil` sets no limit. Key-value observing compliant,
     /// and the `minValue` binding sets it.
-    @objc public dynamic var minDate: Date? {
+    @objc open dynamic var minDate: Date? {
         didSet { limitsChanged() }
     }
 
     /// The latest date the control allows. `nil` sets no limit. Key-value observing compliant,
     /// and the `maxValue` binding sets it.
-    @objc public dynamic var maxDate: Date? {
+    @objc open dynamic var maxDate: Date? {
         didSet { limitsChanged() }
     }
 
     /// Checks each change, attempted by the person or set in code, as the native control's does.
-    public weak var delegate: (any MacDatePickerDelegate)?
+    open weak var delegate: (any MacDatePickerDelegate)?
 
     // MARK: Cocoa bindings
 
@@ -165,7 +165,7 @@ public final class MacDatePickerControl: NSControl {
     /// so a model without a date needs the binding's null placeholder; in the `optionalDate`
     /// kind it is `selectedDate`, and no value clears the date. In the `duration` kind it is
     /// `duration`, as a number of seconds.
-    public override var objectValue: Any? {
+    open override var objectValue: Any? {
         get { extras.kind == .duration ? duration : selectedDate }
         set {
             if extras.kind == .duration {
@@ -228,7 +228,7 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// The minute segment of the field, the stepper and the keys step by the interval, and the
     /// minute hand of the clock stops on it while it is dragged.
-    public var minuteInterval: Int {
+    open var minuteInterval: Int {
         get { interval.minutes }
         set {
             let wanted = MinuteInterval(newValue)
@@ -245,7 +245,7 @@ public final class MacDatePickerControl: NSControl {
     /// The rounding is done when the value is read: the date that was set is kept, so a later
     /// change of the interval or of this switch loses nothing. The seconds are kept, the hour and
     /// the day never move, and the value never goes below `minDate`.
-    public var roundsToMinuteInterval = true {
+    open var roundsToMinuteInterval = true {
         didSet { if roundsToMinuteInterval != oldValue { applyModel() } }
     }
 
@@ -260,7 +260,7 @@ public final class MacDatePickerControl: NSControl {
     /// keys go past it, and assistive technology reads it as unavailable. Code may still set any
     /// date, and a refused day that is selected stays selected, both as on iOS. The text field
     /// does not ask the rule.
-    public var canSelectDate: (@MainActor (Date) -> Bool)? {
+    open var canSelectDate: (@MainActor (Date) -> Bool)? {
         didSet { applyDayRules() }
     }
 
@@ -272,7 +272,7 @@ public final class MacDatePickerControl: NSControl {
     /// the kind's own value changes. `timeInterval` is 0 in the kinds other than `native`. The
     /// text styles show `dateValue`, and in the `optionalDate` kind they show `selectedDate`,
     /// which can be absent.
-    public var selectionKind: MacDatePickerSelectionKind {
+    open var selectionKind: MacDatePickerSelectionKind {
         get { extras.kind }
         set {
             extras.kind = newValue
@@ -294,7 +294,7 @@ public final class MacDatePickerControl: NSControl {
     /// picked in the calendar overlay starts from today, moved inside `minDate` and `maxDate`:
     /// the first step gives that date, and a typed value replaces its segment of it.
     /// A new `minDate` or `maxDate` that leaves the date outside clears it, as on iOS.
-    public var selectedDate: Date? {
+    open var selectedDate: Date? {
         get { extras.kind == .optionalDate && extras.isEmpty ? nil : dateValue }
         set {
             extras.isEmpty = newValue == nil
@@ -314,7 +314,7 @@ public final class MacDatePickerControl: NSControl {
     /// Only the era, year, month and day of a given day count, and its leap month. The days read
     /// back in one form: those four components, with `isLeapMonth` set only in a leap month. So a
     /// day read with `Calendar.dateComponents(_:from:)` and a day written by hand are the same.
-    public var selectedDates: Set<DateComponents> {
+    open var selectedDates: Set<DateComponents> {
         get { extras.days.days }
         set {
             let days = DaySelection.Days(newValue, calendar: resolvedCalendar)
@@ -331,7 +331,7 @@ public final class MacDatePickerControl: NSControl {
     /// Setting it moves `dateValue` to the first day of that week, unless `dateValue` is already
     /// in it. A year, month and day name the week of that day, and a week number the year lacks
     /// is normalised by the calendar.
-    public var selectedWeekOfYear: DateComponents {
+    open var selectedWeekOfYear: DateComponents {
         get {
             let calendar = resolvedCalendar
             var week = calendar.dateComponents([.era, .weekOfYear, .yearForWeekOfYear], from: dateValue)
@@ -356,7 +356,7 @@ public final class MacDatePickerControl: NSControl {
     /// action is sent when the value changed. A text that is no date changes nothing and the
     /// system's alert sound plays. Cut copies and clears, so it exists only in the
     /// `optionalDate` kind. No pasteboard type for a date exists, so only text is written.
-    public var allowsCopyAndPaste = true {
+    open var allowsCopyAndPaste = true {
         didSet { field.allowsPasteboard = allowsCopyAndPaste }
     }
 
@@ -367,7 +367,7 @@ public final class MacDatePickerControl: NSControl {
     /// Neither native control has it: `NSDatePicker` ignores its `formatter` for display. The
     /// order, the separators and the words stay those of the locale, every segment stays
     /// editable, and a step or a typed value means what it means without a format.
-    public var fieldFormat: MacDatePickerFieldFormat? {
+    open var fieldFormat: MacDatePickerFieldFormat? {
         didSet { if fieldFormat != oldValue { applyModel() } }
     }
 
@@ -383,7 +383,7 @@ public final class MacDatePickerControl: NSControl {
     /// value set in code. It is key-value observing compliant, and the `value` binding reads and
     /// writes it in the `duration` kind. The delegate, `minDate` and `maxDate` are for dates and
     /// take no part.
-    @objc public dynamic var duration: TimeInterval {
+    @objc open dynamic var duration: TimeInterval {
         get { seconds }
         set {
             storeDuration(newValue)
@@ -394,7 +394,7 @@ public final class MacDatePickerControl: NSControl {
     /// The longest `duration` the control allows: 23 hours 59 minutes 59 seconds by default, and
     /// at most 9,999 hours 59 minutes 59 seconds. A value that is no number of 0 or more gives the
     /// default. A longer `duration` moves down to it.
-    public var maxDuration: TimeInterval {
+    open var maxDuration: TimeInterval {
         get { longest }
         set {
             longest = DurationField(longest: newValue).longest
@@ -437,7 +437,7 @@ public final class MacDatePickerControl: NSControl {
     /// Setting a segment the field does not show, or `nil`, changes nothing. An observer of the
     /// key `selectedElement` is told once for each change, by code, by the person or because the
     /// field no longer shows the segment; the observed value is the raw value as a number.
-    public var selectedElement: MacDatePickerElement? {
+    open var selectedElement: MacDatePickerElement? {
         get { isGraphical ? nil : field.selectedPart.flatMap(MacDatePickerElement.init) }
         set {
             guard !isGraphical, let part = newValue?.part, field.source.parts.contains(part) else { return }
@@ -449,7 +449,7 @@ public final class MacDatePickerControl: NSControl {
 
     /// Called with the selected segment when the person selects another one, with the pointer,
     /// the keys or assistive technology. A segment selected by code calls nothing.
-    public var selectedElementDidChange: (@MainActor (MacDatePickerElement) -> Void)?
+    open var selectedElementDidChange: (@MainActor (MacDatePickerElement) -> Void)?
 
     private var isSelectingByCode = false
     /// The selected segment as the observers were last told.
@@ -497,13 +497,13 @@ public final class MacDatePickerControl: NSControl {
     /// It is called with the first instant of a day, once for each day the month shows, and the
     /// answers are kept, so a new selection or a redraw asks nothing. Another month asks for its
     /// own days; `reloadDayMarks(for:)` asks again for the days whose marks changed.
-    public var dayMark: (@MainActor (Date) -> MacDatePickerMark?)? {
+    open var dayMark: (@MainActor (Date) -> MacDatePickerMark?)? {
         didSet { applyDayRules() }
     }
 
     /// Asks `dayMark` again for the days of the dates given and draws only those days again, as
     /// `UICalendarView.reloadDecorations(forDateComponents:animated:)`.
-    public func reloadDayMarks(for dates: [Date]) {
+    open func reloadDayMarks(for dates: [Date]) {
         graphical.monthView.reloadMarks(for: dates)
         overlay.monthView?.reloadMarks(for: dates)
     }
@@ -514,7 +514,7 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
-    public var allowsMonthYearJump: Bool {
+    open var allowsMonthYearJump: Bool {
         get { graphical.monthView.model.jumps }
         set { graphical.monthView.model.jumps = newValue }
     }
@@ -527,11 +527,11 @@ public final class MacDatePickerControl: NSControl {
 
     // MARK: Focus
 
-    public override var acceptsFirstResponder: Bool { isEnabled }
+    open override var acceptsFirstResponder: Bool { isEnabled }
 
     /// Focus given to the control goes to the part that takes keys: the field, or the month, or
     /// the clock when the control shows no date.
-    public override func becomeFirstResponder() -> Bool {
+    open override func becomeFirstResponder() -> Bool {
         let part: NSView
         if !isGraphical {
             part = field
@@ -543,20 +543,38 @@ public final class MacDatePickerControl: NSControl {
 
     // MARK: State
 
-    private var selection: SelectionRules.RangeSelection
-    let graphical: GraphicalPickerView
-    let field: DateFieldView
+    // Each starts at now; `setUp()` then gives every part the control's one value.
+    private var selection = SelectionRules.range(dateValue: .now, timeInterval: 0)
+    let graphical = GraphicalPickerView(
+        model: GraphicalPickerView.Model(date: .now, today: .now, calendar: .current, locale: .current))
+    let field = DateFieldView(
+        model: DateFieldView.Model(date: .now, elements: [], calendar: .current, locale: .current))
     let stepper = StepperView()
     let overlay = CalendarOverlay()
 
     public override init(frame frameRect: NSRect) {
-        let now = Date.now
-        selection = SelectionRules.range(dateValue: now, timeInterval: 0)
-        graphical = GraphicalPickerView(
-            model: GraphicalPickerView.Model(date: now, today: now, calendar: .current, locale: .current))
-        field = DateFieldView(
-            model: DateFieldView.Model(date: now, elements: [], calendar: .current, locale: .current))
         super.init(frame: frameRect)
+        setUp()
+    }
+
+    /// Builds the control from a nib or an archive with the default values, as for a control made
+    /// in code. The archive holds what `NSControl` stores, such as the frame, the tag and the
+    /// enabled state; the date picker's own properties are set in code after loading.
+    public required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUp()
+    }
+
+    /// Archives what `NSControl` stores, without the parts the control draws with: they are made
+    /// again when the archive is read.
+    open override func encode(with coder: NSCoder) {
+        let parts = subviews
+        subviews = []
+        super.encode(with: coder)
+        subviews = parts
+    }
+
+    private func setUp() {
         addSubview(graphical)
         addSubview(field)
         addSubview(stepper)
@@ -619,14 +637,9 @@ public final class MacDatePickerControl: NSControl {
         MainActor.assumeIsolated { self.applyModel() }
     }
 
-    @available(*, unavailable)
-    public required init?(coder: NSCoder) {
-        fatalError("MacDatePickerControl is created in code")
-    }
+    open override var isFlipped: Bool { true }
 
-    public override var isFlipped: Bool { true }
-
-    public override var isEnabled: Bool {
+    open override var isEnabled: Bool {
         didSet {
             graphical.isEnabled = isEnabled
             field.isEnabled = isEnabled
@@ -641,7 +654,7 @@ public final class MacDatePickerControl: NSControl {
 
     /// The native fitting size of each text style: the field alone, or the field beside the room
     /// of the stepper, as high as the higher of the two.
-    public override var intrinsicContentSize: NSSize {
+    open override var intrinsicContentSize: NSSize {
         if isGraphical { return graphical.intrinsicContentSize }
         let fieldSize = field.intrinsicContentSize
         guard showsStepper else { return fieldSize }
@@ -649,13 +662,13 @@ public final class MacDatePickerControl: NSControl {
         return CGSize(width: fieldSize.width + cell.width, height: max(fieldSize.height, cell.height))
     }
 
-    public override var fittingSize: NSSize { intrinsicContentSize }
+    open override var fittingSize: NSSize { intrinsicContentSize }
 
-    public override func sizeToFit() {
+    open override func sizeToFit() {
         setFrameSize(intrinsicContentSize)
     }
 
-    public override func layout() {
+    open override func layout() {
         super.layout()
         graphical.frame = CGRect(origin: .zero, size: graphical.intrinsicContentSize)
         // The stepper is on the trailing side of the locale, whatever the layout direction, as
