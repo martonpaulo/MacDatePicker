@@ -157,6 +157,7 @@ import Testing
         let control = Self.control()
         let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
         control.timeZone = tokyo
+        control.forcedClock = nil
         control.locale = Locale(identifier: "pt_BR")
         let graphical = try #require(control.subviews.first as? GraphicalPickerView)
 

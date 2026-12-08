@@ -52,6 +52,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Fixed
 
+- A 12-hour or 24-hour clock that the person's system setting forces now reaches the field and the clock in every locale an app gives the control, as natively. `fieldFormat.hourCycle` still wins ([#32](https://github.com/martonpaulo/MacDatePicker/issues/32)).
 - The calendar overlay of an empty field marks no day and shows the month of today, and a day picked there takes today's time of day ([#13](https://github.com/martonpaulo/MacDatePicker/issues/13)).
 - A field taken out of its window while it has the focus no longer draws its selection, and closes its calendar overlay ([#6](https://github.com/martonpaulo/MacDatePicker/issues/6)).
 - Escape closes the calendar overlay of a text style, keeps the value and leaves the keys with the field. Without an overlay the key still goes to the next responder, as natively ([#10](https://github.com/martonpaulo/MacDatePicker/issues/10)).

@@ -31,6 +31,39 @@ extension DateFormatter {
     private static let twelveHourSymbols = "hK"
 }
 
+extension DateFieldFormat.HourCycle {
+    /// The clock the person's system setting forces on every locale, or `nil` when the setting
+    /// leaves each locale its own.
+    package static func forced(by defaults: UserDefaults) -> Self? {
+        forced(
+            twelveHour: defaults.object(forKey: "AppleICUForce12HourTime"),
+            twentyFourHour: defaults.object(forKey: "AppleICUForce24HourTime"))
+    }
+
+    /// The clock that the two values of the system setting force. The 24-hour value wins over the
+    /// 12-hour one, and a value that is no Boolean forces nothing, as natively.
+    static func forced(twelveHour: Any?, twentyFourHour: Any?) -> Self? {
+        if twentyFourHour as? Bool == true { return .twentyFourHour }
+        if twelveHour as? Bool == true { return .twelveHour }
+        return nil
+    }
+}
+
+extension Locale {
+    /// The locale with the clock the person's system setting forces, as the native control shows
+    /// a locale that an app sets: the setting wins over the locale's own clock and over its
+    /// `hours` keyword. `nil` forces nothing and returns the locale as it is.
+    package func following(forcedClock: DateFieldFormat.HourCycle?) -> Locale {
+        guard let forcedClock else { return self }
+        var components = Locale.Components(locale: self)
+        switch forcedClock {
+        case .twelveHour: components.hourCycle = .oneToTwelve
+        case .twentyFourHour: components.hourCycle = .zeroToTwentyThree
+        }
+        return Locale(components: components)
+    }
+}
+
 /// One run of a date format pattern: a field symbol such as `yyyy`, or literal text.
 enum DatePatternToken: Equatable {
     case symbol(String)

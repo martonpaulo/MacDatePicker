@@ -106,6 +106,9 @@ public final class MacDatePickerControl: NSControl {
     }
 
     /// The locale of the control. `nil` uses the person's current locale.
+    ///
+    /// A 12-hour or 24-hour clock that the person's system setting forces applies to every
+    /// locale, as natively. ``MacDatePickerFieldFormat/hourCycle`` wins over it.
     public var locale: Locale? {
         didSet { applyModel() }
     }
@@ -737,7 +740,27 @@ public final class MacDatePickerControl: NSControl {
         needsLayout = true
     }
 
-    private var resolvedLocale: Locale { locale ?? resolvedCalendar.locale ?? .current }
+    /// The locale the views show: the control's, with the clock the person's setting forces.
+    private var resolvedLocale: Locale {
+        let source = locale ?? resolvedCalendar.locale ?? .current
+        guard let forcedClock else { return source }
+        if let shown = shownLocale, shown.source == source, shown.clock == forcedClock { return shown.locale }
+        let forced = source.following(forcedClock: forcedClock)
+        shownLocale = (source, forcedClock, forced)
+        return forced
+    }
+
+    /// The last locale made for a forced clock, so that a change of the date makes none.
+    private var shownLocale: (source: Locale, clock: DateFieldFormat.HourCycle, locale: Locale)?
+
+    /// The clock the person's system setting forces on every locale, as natively
+    /// ([#32](https://github.com/martonpaulo/MacDatePicker/issues/32)). A test gives its own.
+    ///
+    /// shortcut: read once for each control, to be observed when a control must follow a change
+    /// of the setting while it is alive.
+    var forcedClock = DateFieldFormat.HourCycle.forced(by: .standard) {
+        didSet { if forcedClock != oldValue { applyModel() } }
+    }
 
     private func applyGraphicalModel() {
         let elements = datePickerElements

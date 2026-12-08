@@ -1,4 +1,5 @@
 import AppKit
+import MacDatePickerKit
 import SwiftUI
 import Testing
 
@@ -146,7 +147,8 @@ enum Snapshot {
 }
 
 /// A control in a text style with its receiver and its stand-in for time, at the instant the
-/// native field was observed at: 17 December 2026, 15:30:20 UTC, Gregorian, `en_US`.
+/// native field was observed at: 17 December 2026, 15:30:20 UTC, Gregorian, `en_US`, with no
+/// clock forced by the system setting.
 final class FieldHarness {
     let control = MacDatePickerControl(frame: .zero)
     let receiver = ActionReceiver()
@@ -158,8 +160,11 @@ final class FieldHarness {
     init(
         _ elements: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond],
         locale: String = "en_US",
-        calendar identifier: Calendar.Identifier = .gregorian
+        calendar identifier: Calendar.Identifier = .gregorian,
+        forcedClock: DateFieldFormat.HourCycle? = nil
     ) {
+        // The clock the Mac's own setting forces never reaches a test: each gives its own (#32).
+        control.forcedClock = forcedClock
         var calendar = Calendar(identifier: identifier)
         calendar.timeZone = .gmt
         self.calendar = calendar
