@@ -1,0 +1,107 @@
+import Foundation
+import Testing
+
+@testable import MacDatePickerKit
+
+@Suite struct DaySelectionTests {
+    private let calendar = Fixtures.calendar()
+
+    // MARK: - Several days
+
+    @Test func aPressAddsADayAndASecondPressRemovesIt() {
+        var selection = DaySelection.Days()
+
+        selection.toggle(Fixtures.date(2026, 12, 8, 9), calendar: calendar)
+        selection.toggle(Fixtures.date(2026, 12, 24, 18), calendar: calendar)
+        #expect(
+            selection.days == [
+                DateComponents(era: 1, year: 2026, month: 12, day: 8),
+                DateComponents(era: 1, year: 2026, month: 12, day: 24),
+            ])
+
+        selection.toggle(Fixtures.date(2026, 12, 8, 23), calendar: calendar)
+        #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 24)])
+    }
+
+    @Test func aDayIsSelectedAtEveryInstantOfIt() {
+        let selection = DaySelection.Days([DateComponents(era: 1, year: 2026, month: 12, day: 8)])
+
+        #expect(selection.contains(Fixtures.date(2026, 12, 8), calendar: calendar))
+        #expect(selection.contains(Fixtures.date(2026, 12, 8, 23, 59, 59), calendar: calendar))
+        #expect(selection.contains(Fixtures.date(2026, 12, 9), calendar: calendar) == false)
+    }
+
+    @Test func theDayFollowsTheCalendarsTimeZone() {
+        // 20:00 in New York on the 8th is already the 9th in Tokyo.
+        let instant = Fixtures.date(2026, 12, 8, 20, in: Fixtures.newYork)
+        var selection = DaySelection.Days()
+        selection.toggle(instant, calendar: Fixtures.calendar(timeZone: Fixtures.tokyo))
+
+        #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 9)])
+    }
+
+    @Test func aChineseLeapMonthIsADifferentDayFromItsOrdinaryMonth() {
+        // 2025 has a leap sixth month: the 1st of the sixth month is 25 June, of the leap one 25 July.
+        let chinese = Fixtures.calendar(.chinese)
+        var selection = DaySelection.Days()
+        selection.toggle(Fixtures.date(2025, 6, 25), calendar: chinese)
+        selection.toggle(Fixtures.date(2025, 7, 25), calendar: chinese)
+
+        #expect(selection.days.count == 2)
+        #expect(selection.days.filter { $0.isLeapMonth == true }.map(\.month) == [6])
+        #expect(selection.days.allSatisfy { $0.month == 6 && $0.day == 1 })
+    }
+
+    // MARK: - An optional day
+
+    @Test func anOptionalDayStartsEmptyAndClears() {
+        var selection = DaySelection.OptionalDay()
+        #expect(selection.day == nil)
+        #expect(selection.range(calendar: calendar) == nil)
+
+        selection.select(Fixtures.date(2026, 12, 8, 15, 30), calendar: calendar)
+        #expect(selection.range(calendar: calendar) == Fixtures.date(2026, 12, 8)...Fixtures.date(2026, 12, 8))
+
+        selection.select(Fixtures.date(2026, 12, 8, 9), calendar: calendar)
+        #expect(selection.day == DateComponents(era: 1, year: 2026, month: 12, day: 8))
+
+        selection.clear()
+        #expect(selection.day == nil)
+    }
+
+    // MARK: - A week
+
+    @Test func anAmericanWeekStartsOnSundayAndBelongsToTheYearOfItsSaturday() {
+        // 1 January 2027 is a Friday; the American week 1 of 2027 holds it.
+        var american = calendar
+        american.firstWeekday = 1
+        american.minimumDaysInFirstWeek = 1
+        let week = DaySelection.Week(containing: Fixtures.date(2026, 12, 29, 15), calendar: american)
+
+        #expect(week == DaySelection.Week(weekOfYear: 1, yearForWeekOfYear: 2027))
+        #expect(
+            week.days(calendar: american) == (27...31).map { Fixtures.date(2026, 12, $0) }
+                + [1, 2].map { Fixtures.date(2027, 1, $0) })
+    }
+
+    @Test func anISOWeekStartsOnMondayAndCanBeTheFiftyThirdWeek() {
+        // 2026 starts on a Thursday, so it has an ISO week 53, from 28 December to 3 January.
+        let iso = Calendar(identifier: .iso8601)
+        var utc = iso
+        utc.timeZone = .gmt
+        let week = DaySelection.Week(containing: Fixtures.date(2027, 1, 2), calendar: utc)
+
+        #expect(week == DaySelection.Week(weekOfYear: 53, yearForWeekOfYear: 2026))
+        #expect(week.range(calendar: utc) == Fixtures.date(2026, 12, 28)...Fixtures.date(2027, 1, 3))
+    }
+
+    @Test func everyDayOfAWeekSelectsTheSameWeek() {
+        let iso = Calendar(identifier: .iso8601)
+        var utc = iso
+        utc.timeZone = .gmt
+        let weeks = Set((7...13).map { DaySelection.Week(containing: Fixtures.date(2026, 12, $0, 12), calendar: utc) })
+
+        #expect(weeks == [DaySelection.Week(weekOfYear: 50, yearForWeekOfYear: 2026)])
+    }
+
+}

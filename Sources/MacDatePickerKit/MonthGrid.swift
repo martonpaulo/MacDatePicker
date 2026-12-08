@@ -15,6 +15,17 @@ package struct MonthGrid: Equatable, Sendable {
             case end
         }
 
+        /// A mark the view draws on a day, as the decorations of `UICalendarView`: a kind with no
+        /// colour, size or image of its own, which the view takes from the app and the tokens.
+        package enum Mark: Equatable, Hashable, Sendable {
+            /// A small dot below the day number, as `UICalendarView.Decoration.default`.
+            case dot
+            /// An image the app gives, as `UICalendarView.Decoration.image`.
+            case image
+            /// A view the app gives, as `UICalendarView.Decoration.customView`.
+            case custom
+        }
+
         /// The first instant of the day in the grid's calendar.
         package let date: Date
         /// The day number, in the digits of the locale.
@@ -26,6 +37,8 @@ package struct MonthGrid: Equatable, Sendable {
         package let isSelectable: Bool
         /// The day's place in the selection, or `nil` when it is not selected.
         package let rangePosition: RangePosition?
+        /// The day's mark, an extension, or `nil` for none, the native default.
+        package var mark: Mark? = nil
     }
 
     package static let dayCount = 42
@@ -34,7 +47,7 @@ package struct MonthGrid: Equatable, Sendable {
     package let title: String
     /// Seven symbols, starting at the calendar's first weekday.
     package let weekdaySymbols: [String]
-    package let days: [Day]
+    package private(set) var days: [Day]
 
     /// - Parameters:
     ///   - month: Any instant inside the month to display.
@@ -62,7 +75,7 @@ package struct MonthGrid: Equatable, Sendable {
         let selected = selection.map {
             calendar.startOfDay(for: $0.lowerBound)...calendar.startOfDay(for: $0.upperBound)
         }
-        let allowedDays = allowed.map { calendar.startOfDay(for: $0.lowerBound)...$0.upperBound }
+        let allowedDays = DayAvailability.allowedDays(allowed, calendar: calendar)
 
         formatter.dateFormat = "d"
         days = (0..<Self.dayCount).map { offset in
@@ -102,10 +115,20 @@ package struct MonthGrid: Equatable, Sendable {
                 isInDisplayedMonth: day.isInDisplayedMonth,
                 isToday: day.isToday,
                 isSelectable: day.isSelectable,
-                rangePosition: selected.flatMap { Self.position(of: day.date, in: $0) }
+                rangePosition: selected.flatMap { Self.position(of: day.date, in: $0) },
+                mark: day.mark
             )
         }
         return MonthGrid(title: title, weekdaySymbols: weekdaySymbols, days: days)
+    }
+
+    /// The same month with each day's mark from `mark`, which is called once per day with the
+    /// day's first instant, as `UICalendarView` asks its delegate. Nothing is formatted, and the
+    /// selection is kept, so the view calls it again only when the app reloads its marks.
+    package func marking(_ mark: (Date) -> Day.Mark?) -> MonthGrid {
+        var marked = self
+        for index in marked.days.indices { marked.days[index].mark = mark(marked.days[index].date) }
+        return marked
     }
 
     private init(title: String, weekdaySymbols: [String], days: [Day]) {

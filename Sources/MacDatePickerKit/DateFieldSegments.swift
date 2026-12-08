@@ -49,8 +49,8 @@ package struct DateFieldSegments: Equatable, Sendable {
     package let isRightToLeft: Bool
     /// Whether the hour segment counts on a twelve-hour clock beside an AM/PM segment.
     package let usesTwelveHourClock: Bool
-    private let date: Date
-    private let calendar: Calendar
+    let date: Date
+    let calendar: Calendar
 
     /// The editable fields, in the order the field shows them.
     package var fields: [Field] { segments.compactMap(\.field) }
@@ -142,7 +142,7 @@ package struct DateFieldSegments: Equatable, Sendable {
 
     private static let dayPeriods = 0..<2
 
-    private func value(of field: Field) -> Int {
+    func value(of field: Field) -> Int {
         switch field {
         case .day: calendar.component(.day, from: date)
         case .month: calendar.component(.month, from: date)
@@ -155,12 +155,12 @@ package struct DateFieldSegments: Equatable, Sendable {
         }
     }
 
-    private var hoursPerCycle: Int {
+    var hoursPerCycle: Int {
         usesTwelveHourClock ? ClockFace.hourCount : calendar.maximumRange(of: .hour)?.count ?? ClockFace.hourCount * 2
     }
 
     /// The values a field wraps through, or `nil` for the year, which does not wrap.
-    private func cycle(of field: Field) -> Range<Int>? {
+    func cycle(of field: Field) -> Range<Int>? {
         switch field {
         case .day: calendar.range(of: .day, in: .month, for: date)
         case .month: calendar.range(of: .month, in: .year, for: date)
@@ -174,7 +174,7 @@ package struct DateFieldSegments: Equatable, Sendable {
     }
 
     /// The date with one field set to a value, or `nil` when that value does not exist there.
-    private func replacing(_ field: Field, with value: Int) -> Date? {
+    func replacing(_ field: Field, with value: Int) -> Date? {
         let units: Set<Calendar.Component> = [.era, .year, .month, .day, .hour, .minute, .second, .nanosecond]
         var parts = calendar.dateComponents(units, from: date)
         let hour = parts.hour ?? 0
