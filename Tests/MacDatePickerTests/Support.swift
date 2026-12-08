@@ -195,3 +195,43 @@ final class FieldHarness {
         for character in text { _ = field.handle(.character(character)) }
     }
 }
+
+/// Stands after a control in the responder chain and counts the keys nobody handled.
+final class KeySpy: NSView {
+    var keys = 0
+
+    override func keyDown(with event: NSEvent) { keys += 1 }
+}
+
+/// The events of a person, made for a view in a window that is never shown.
+enum Keys {
+    typealias Key = (characters: String, code: UInt16)
+
+    static let returnKey: Key = ("\r", 36)
+    static let escapeKey: Key = ("\u{1B}", 53)
+
+    static func down(_ key: Key) throws -> NSEvent {
+        try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                characters: key.characters, charactersIgnoringModifiers: key.characters, isARepeat: false,
+                keyCode: key.code))
+    }
+
+    static func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView) throws -> NSEvent {
+        try #require(
+            NSEvent.mouseEvent(
+                with: type, location: view.convert(point, to: nil), modifierFlags: [], timestamp: 0,
+                windowNumber: view.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1,
+                pressure: 1))
+    }
+
+    /// Puts a harness's control in a window that is never shown, before a spy, with the focus.
+    static func inWindow(_ harness: FieldHarness) -> (NSWindow, KeySpy) {
+        let spy = KeySpy(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
+        spy.addSubview(harness.control)
+        let window = Offscreen.window(holding: spy)
+        window.makeFirstResponder(harness.control)
+        return (window, spy)
+    }
+}
