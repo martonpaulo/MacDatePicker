@@ -17,6 +17,8 @@ package final class MonthGridCache {
     /// Each kept month by its first instant. At most `limit` entries, so a search through them
     /// costs less than the code of a dictionary.
     private var months: [(start: Date, grid: MonthGrid)] = []
+    /// The grids built from words and digits so far, which a test reads to prove the reuse (#57).
+    package private(set) var built = 0
 
     package init() {}
 
@@ -42,6 +44,7 @@ package final class MonthGridCache {
         }
         let made = MonthGrid(
             displaying: month, selection: nil, today: today, allowed: allowed, calendar: calendar, locale: locale)
+        built += 1
         months.append((start, made))
         return made.selecting(selection, calendar: calendar)
     }

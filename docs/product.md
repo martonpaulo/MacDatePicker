@@ -64,9 +64,15 @@ problem, or a custom calendar that loses the native control's behaviour.
   - Not measured against the native control: `focused` and `help`. Focus needs a key window and a
     tooltip needs a pointer over a shown view, and the measurement shows no window. Both are
     SwiftUI's own behaviour for any view.
-  - Accessibility settings: it follows Increase Contrast and Differentiate Without Colour. Reduce
-    Motion and Reduce Transparency have nothing to change: the control has no animation and no
-    material, as the native one.
+  - Accessibility settings: under Increase Contrast the system colours take their stronger
+    variants, a pressed part and the disabled look take stronger fixed values, and the band of a
+    range gains an outline in the accent colour, at least 3:1 against the surface, over its usual
+    fill, so its ends and today's number keep their contrast
+    ([#96](https://github.com/martonpaulo/MacDatePicker/issues/96)). Differentiate Without Colour
+    needs no change: no state is told by colour alone, as the selected day is a filled circle, a
+    range is a band, and a disabled control is dimmed as a whole. Reduce Motion and Reduce
+    Transparency have nothing to change: the control has no animation and no material, as the
+    native one.
 - **Native layout.** Spacing, sizes, alignment and arrangement come from the system's own metrics
   for each control size, so it reads as a system control.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a

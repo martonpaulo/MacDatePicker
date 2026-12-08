@@ -158,5 +158,49 @@ class TagRehearsalTests(unittest.TestCase):
             release.annotated_tag("9.9.9", cwd=clone)
 
 
+class MeasurementTests(unittest.TestCase):
+    """The published numbers must be of the released sources (#57), in a throwaway repository."""
+
+    ENV = TagRehearsalTests.ENV
+    git = TagRehearsalTests.git
+    setUp = TagRehearsalTests.setUp
+
+    def repository_measured(self) -> Path:
+        repository = self.folder / "repository"
+        (repository / "Sources" / "MacDatePicker").mkdir(parents=True)
+        (repository / "docs").mkdir()
+        self.git(repository, "init", "-q", "-b", "main")
+        (repository / "Sources" / "MacDatePicker" / "A.swift").write_text("let a = 1\n")
+        self.git(repository, "add", "-A")
+        self.git(repository, "commit", "-q", "--no-gpg-sign", "-m", "sources")
+        commit = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=repository, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        (repository / "docs" / "measurements.json").write_text(f'{{"environment": {{"commit": "{commit}"}}}}\n')
+        self.git(repository, "add", "-A")
+        self.git(repository, "commit", "-q", "--no-gpg-sign", "-m", "measurements")
+        return repository
+
+    def test_numbers_of_the_current_sources_pass(self) -> None:
+        repository = self.repository_measured()
+        (repository / "README.md").write_text("words\n")
+        self.git(repository, "add", "-A")
+        self.git(repository, "commit", "-q", "--no-gpg-sign", "-m", "docs only")
+        release.check_measurements(cwd=repository)
+
+    def test_a_later_change_of_the_sources_is_refused(self) -> None:
+        repository = self.repository_measured()
+        (repository / "Sources" / "MacDatePicker" / "A.swift").write_text("let a = 2\n")
+        self.git(repository, "commit", "-q", "--no-gpg-sign", "-am", "change")
+        with self.assertRaisesRegex(release.ReleaseError, "1 later commits change the sources"):
+            release.check_measurements(cwd=repository)
+
+    def test_a_file_without_a_commit_is_refused(self) -> None:
+        repository = self.repository_measured()
+        (repository / "docs" / "measurements.json").write_text("{}\n")
+        with self.assertRaisesRegex(release.ReleaseError, "names no measured commit"):
+            release.check_measurements(cwd=repository)
+
+
 if __name__ == "__main__":
     unittest.main()
