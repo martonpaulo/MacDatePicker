@@ -262,6 +262,17 @@ public final class MacDatePickerControl: NSControl {
         }
     }
 
+    /// How the text styles write the date where the native layout is not what the app wants:
+    /// leading zeros, a weekday, the clock of the hour, or the year alone. `nil`, the default, is
+    /// exactly the native layout, and the graphical style ignores it.
+    ///
+    /// Neither native control has it: `NSDatePicker` ignores its `formatter` for display. The
+    /// order, the separators and the words stay those of the locale, every segment stays
+    /// editable, and a step or a typed value means what it means without a format.
+    public var fieldFormat: MacDatePickerFieldFormat? {
+        didSet { if fieldFormat != oldValue { applyModel() } }
+    }
+
     private var extras = SelectionExtension()
     /// The present instant, which a field with no date starts from. A test sets it.
     var now: () -> Date = { .now }
@@ -545,8 +556,8 @@ public final class MacDatePickerControl: NSControl {
         field.model = DateFieldView.Model(
             date: isEmpty ? SelectionRules.clamp(now(), to: allowed) : dateValue,
             elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
-            calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval, isEmpty: isEmpty,
-            canBeEmpty: canBeEmpty)
+            calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval,
+            format: fieldFormat?.rules ?? .native, isEmpty: isEmpty, canBeEmpty: canBeEmpty)
     }
 
     private func applyAppearance() {
@@ -567,7 +578,7 @@ public final class MacDatePickerControl: NSControl {
     /// The overlay is shown in both text styles while the field has the focus on a day, month or
     /// year segment, and never for a time segment or the graphical style, as natively.
     private func updateOverlay() {
-        let dateParts: [DateFieldPart] = [.day, .month, .year]
+        let dateParts: [DateFieldPart] = [.day, .month, .year, .weekday]
         let wanted =
             presentsCalendarOverlay && isEnabled && !isGraphical && field.isFocused
             && field.selectedPart.map(dateParts.contains) ?? false

@@ -11,6 +11,7 @@ struct MacDatePickerExtensions {
     var backgroundColor: NSColor?
     /// The colour of the text of the text styles, or `nil` for the control's own.
     var textColor: NSColor?
+    var fieldFormat: MacDatePickerFieldFormat?
     var minuteInterval = 1
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
@@ -28,6 +29,7 @@ struct MacDatePickerExtensions {
         if control.backgroundColor != background { control.backgroundColor = background }
         let text = textColor ?? PickerStyle.Color.controlText
         if control.textColor != text { control.textColor = text }
+        if control.fieldFormat != fieldFormat { control.fieldFormat = fieldFormat }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
         if control.roundsToMinuteInterval != roundsToMinuteInterval {
             control.roundsToMinuteInterval = roundsToMinuteInterval
@@ -77,6 +79,12 @@ extension View {
     /// view, as `NSDatePicker.textColor`. `nil` gives the control's own colour.
     public func macDatePickerTextColor(_ color: Color?) -> some View {
         macDatePickerExtension { $0.textColor = color.map(PickerStyle.Tint.color) }
+    }
+
+    /// Sets how the text styles of the `MacDatePicker` views inside this view write the date, as
+    /// `MacDatePickerControl.fieldFormat`. `nil` gives the native layout.
+    public func macDatePickerFieldFormat(_ format: MacDatePickerFieldFormat?) -> some View {
+        macDatePickerExtension { $0.fieldFormat = format }
     }
 
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as

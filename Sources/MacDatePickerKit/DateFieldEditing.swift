@@ -172,7 +172,7 @@ package struct DateFieldEditing: Equatable, Sendable {
         switch field {
         case .year: return Self.typedYears
         case .hour where segments.usesTwelveHourClock: return 1...ClockFace.hourCount
-        case .era, .dayPeriod: return nil
+        case .era, .dayPeriod, .weekday: return nil
         case .day, .month, .hour, .minute, .second:
             guard let cycle = segments.cycle(of: field), !cycle.isEmpty else { return nil }
             return cycle.lowerBound...(cycle.upperBound - 1)

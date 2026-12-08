@@ -77,6 +77,8 @@ extension DateFieldView {
         let unit: NSCalendar.Unit
         var one = DateComponents()
         switch part {
+        // Foundation has no word for the weekday as a unit, and the day's name says what it is.
+        case .weekday: return nil
         case .dayPeriod: return [model.calendar.amSymbol, model.calendar.pmSymbol].joined(separator: "/")
         case .era: return model.locale.localizedString(for: model.calendar.identifier)
         case .year: (unit, one.year) = (.year, 1)

@@ -14,6 +14,55 @@ package struct DatePickerElements: OptionSet, Hashable, Sendable {
     package static let era = Self(rawValue: 0x0100)
 }
 
+/// How the field writes a date where an app wants something else than the locale's own layout,
+/// which is all the native field has. Every choice is off by default, and the order, the
+/// separators and the words stay the locale's own.
+package struct DateFieldFormat: Hashable, Sendable {
+    package enum HourCycle: Sendable {
+        case twelveHour
+        case twentyFourHour
+    }
+
+    package enum Weekday: Sendable {
+        case abbreviated
+        case wide
+    }
+
+    /// Whether the day, the month and the hour have two digits. `nil` keeps the locale's own.
+    package var leadingZeros: Bool?
+    /// The weekday beside a date with its day, or `nil` for none.
+    package var weekday: Weekday?
+    /// The clock of the hour. `nil` keeps the locale's and the person's own.
+    package var hourCycle: HourCycle?
+    /// Whether the date is the year alone.
+    package var showsYearAlone: Bool
+
+    package init(
+        leadingZeros: Bool? = nil, weekday: Weekday? = nil, hourCycle: HourCycle? = nil, showsYearAlone: Bool = false
+    ) {
+        self.leadingZeros = leadingZeros
+        self.weekday = weekday
+        self.hourCycle = hourCycle
+        self.showsYearAlone = showsYearAlone
+    }
+
+    /// The native layout: nothing chosen.
+    package static let native = Self()
+
+    /// The symbols a leading zero applies to, when they are written in digits.
+    private static let zeroPadded: Set<Character> = ["d", "M", "L", "h", "H", "k", "K"]
+    private static let paddedLength = 2
+
+    /// A symbol of the locale's pattern with the leading zero chosen: `d` or `dd`. A month's name
+    /// (`MMM`) and the symbols that always have two digits stay as they are.
+    func applied(to symbol: String) -> String {
+        guard let leadingZeros, let letter = symbol.first, Self.zeroPadded.contains(letter),
+            symbol.count <= Self.paddedLength
+        else { return symbol }
+        return String(repeating: letter, count: leadingZeros ? Self.paddedLength : 1)
+    }
+}
+
 /// The text styles' field for one date: its segments in the locale's order, and the date that
 /// stepping one segment up or down gives.
 ///
@@ -31,6 +80,8 @@ package struct DateFieldSegments: Equatable, Sendable {
         case minute
         case second
         case dayPeriod
+        /// The name of the day, shown only by a format that asks for it. A step moves the day.
+        case weekday
     }
 
     /// One run of the field's text. A segment without a field is a separator.
@@ -57,7 +108,10 @@ package struct DateFieldSegments: Equatable, Sendable {
     /// The editable fields, in the order the field shows them.
     package var fields: [Field] { segments.compactMap(\.field) }
 
-    package init(date: Date, elements: DatePickerElements, calendar: Calendar, locale: Locale, timeZone: TimeZone) {
+    package init(
+        date: Date, elements: DatePickerElements, calendar: Calendar, locale: Locale, timeZone: TimeZone,
+        format: DateFieldFormat = .native
+    ) {
         var calendar = calendar
         calendar.locale = locale
         calendar.timeZone = timeZone
@@ -66,7 +120,7 @@ package struct DateFieldSegments: Equatable, Sendable {
         isRightToLeft = locale.language.characterDirection == .rightToLeft
 
         let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
-        let template = Self.template(for: elements)
+        let template = Self.template(for: elements, format: format)
         if template.isEmpty {
             segments = []
             usesTwelveHourClock = false
@@ -79,7 +133,8 @@ package struct DateFieldSegments: Equatable, Sendable {
             switch token {
             case .literal(let text):
                 return Segment(field: nil, text: text, symbol: nil)
-            case .symbol(let symbol):
+            case .symbol(let written):
+                let symbol = format.applied(to: written)
                 formatter.dateFormat = symbol
                 let field = symbol.first.flatMap { Self.fields[$0] }
                 return Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)
@@ -136,7 +191,7 @@ package struct DateFieldSegments: Equatable, Sendable {
         case .era:
             let eras = calendar.maximumRange(of: .era) ?? 0..<0
             dates = eras.compactMap { calendar.date(from: DateComponents(era: $0, year: 1, month: 1, day: 1)) }
-        case .day, .month, .hour, .minute, .second, .dayPeriod:
+        case .day, .month, .hour, .minute, .second, .dayPeriod, .weekday:
             let unit = Self.unit(of: field)
             let count = (calendar.maximumRange(of: unit)?.count ?? 0) * (Self.walkedCycles[field] ?? 1)
             dates = (0..<count).compactMap { calendar.date(byAdding: unit, value: $0, to: date) }
@@ -166,23 +221,38 @@ package struct DateFieldSegments: Equatable, Sendable {
         "y": .year, "Y": .year, "u": .year, "U": .year, "r": .year,
         "M": .month, "L": .month,
         "d": .day,
+        "E": .weekday, "e": .weekday, "c": .weekday,
         "h": .hour, "H": .hour, "k": .hour, "K": .hour,
         "m": .minute,
         "s": .second,
         "a": .dayPeriod, "b": .dayPeriod, "B": .dayPeriod,
     ]
 
-    private static func template(for elements: DatePickerElements) -> String {
+    private static func template(for elements: DatePickerElements, format: DateFieldFormat) -> String {
         var template = elements.contains(.era) ? "G" : ""
-        if elements.contains(.yearMonthDay) {
+        if format.showsYearAlone, elements.contains(.yearMonth) {
+            template += "y"
+        } else if elements.contains(.yearMonthDay) {
             template += "yMd"
+            switch format.weekday {
+            case .abbreviated?: template += "EEE"
+            case .wide?: template += "EEEE"
+            case nil: break
+            }
         } else if elements.contains(.yearMonth) {
             template += "yM"
         }
+        // `j` is the hour of the locale and of the person's own setting.
+        let hour: String
+        switch format.hourCycle {
+        case .twelveHour?: hour = "h"
+        case .twentyFourHour?: hour = "H"
+        case nil: hour = "j"
+        }
         if elements.contains(.hourMinuteSecond) {
-            template += "jmmss"
+            template += hour + "mmss"
         } else if elements.contains(.hourMinute) {
-            template += "jmm"
+            template += hour + "mm"
         }
         return template
     }
@@ -201,6 +271,7 @@ package struct DateFieldSegments: Equatable, Sendable {
         case .minute: calendar.component(.minute, from: date)
         case .second: calendar.component(.second, from: date)
         case .dayPeriod: calendar.component(.hour, from: date) / ClockFace.hourCount
+        case .weekday: calendar.component(.weekday, from: date)
         }
     }
 
@@ -213,7 +284,7 @@ package struct DateFieldSegments: Equatable, Sendable {
         switch field {
         case .day: calendar.range(of: .day, in: .month, for: date)
         case .month: calendar.range(of: .month, in: .year, for: date)
-        case .year: nil
+        case .year, .weekday: nil
         case .era: calendar.maximumRange(of: .era)
         case .hour: 0..<hoursPerCycle
         case .minute: calendar.maximumRange(of: .minute)
@@ -236,6 +307,8 @@ package struct DateFieldSegments: Equatable, Sendable {
         case .minute: parts.minute = value
         case .second: parts.second = value
         case .dayPeriod: parts.hour = hour % ClockFace.hourCount + value * ClockFace.hourCount
+        // A weekday is not set by its number: a step moves the day.
+        case .weekday: break
         }
         if [.month, .year, .era].contains(field), let day = parts.day {
             parts.day = 1
@@ -252,7 +325,7 @@ package struct DateFieldSegments: Equatable, Sendable {
 
     private static func unit(of field: Field) -> Calendar.Component {
         switch field {
-        case .day: .day
+        case .day, .weekday: .day
         case .month: .month
         case .year: .year
         case .era: .era

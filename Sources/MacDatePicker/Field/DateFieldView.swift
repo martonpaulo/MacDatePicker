@@ -20,6 +20,9 @@ final class DateFieldView: PickerPartView {
         var locale: Locale
         /// The minutes a step of the minute segment stops at: an extension, every minute by default.
         var minuteInterval = MinuteInterval.standard
+        /// How the field writes the date where the app chose something else than the native
+        /// layout: an opt-in, the native layout by default.
+        var format = DateFieldFormat.native
         /// Whether the field holds no date and shows a placeholder in each segment. `date` is
         /// then the date a step or a typed value starts from.
         var isEmpty = false
@@ -110,7 +113,7 @@ final class DateFieldView: PickerPartView {
     private static func segments(for model: Model) -> DateFieldSegments {
         DateFieldSegments(
             date: model.date, elements: model.elements, calendar: model.calendar, locale: model.locale,
-            timeZone: model.calendar.timeZone)
+            timeZone: model.calendar.timeZone, format: model.format)
     }
 
     var editing: DateFieldEditing { DateFieldEditing(segments) }
