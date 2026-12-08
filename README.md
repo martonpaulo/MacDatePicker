@@ -41,6 +41,7 @@ git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker &
 | `make test` | Runs the Swift Testing suites. |
 | `make lint` | Runs SwiftLint and swift-format lint without changing files. |
 | `make format` | Rewrites the sources with swift-format. |
+| `make demo` | Opens the demo app: every style and capability beside the native control. |
 | `make validate` | Checks the repository's invariants, text and links; needs no compiler. |
 | `make clean` | Removes the build folders. |
 

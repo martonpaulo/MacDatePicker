@@ -11,8 +11,9 @@ the product is and never does is in [`product.md`](product.md).
 | :--- | :--- | :--- | :--- | :--- |
 | `MacDatePickerKit` | `Sources/MacDatePickerKit` | The date rules: the month grid's arithmetic, ranges, steps and validation. | Foundation only | macOS and Linux |
 | `MacDatePicker` | `Sources/MacDatePicker` | The control: an AppKit control and its SwiftUI wrapper. | AppKit, SwiftUI, `MacDatePickerKit` | macOS |
+| `MacDatePickerDemo` | `Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. An executable that is no product. | AppKit, SwiftUI, `MacDatePicker` | macOS |
 
-Each target has one Swift Testing target beside it in `Tests/`. The library product is
+Each of the first two targets has one Swift Testing target beside it in `Tests/`. The library product is
 `MacDatePicker`, and `MacDatePickerKit` is not a product.
 
 ## Patterns
@@ -47,7 +48,7 @@ A change that would break one of these, or set a new one, stops and asks the own
 | Command | When |
 | :--- | :--- |
 | `make validate` | On every change: the invariants and the text checks, in seconds, with no compiler. |
-| `make check` | Before every commit: build, lint, tests, then `make validate`. |
+| `make check` | Before every commit: build, lint, tests, the demo app's self-check, then `make validate`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
