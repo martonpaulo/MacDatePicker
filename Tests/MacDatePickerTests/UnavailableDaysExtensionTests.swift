@@ -127,6 +127,9 @@ import Testing
         #expect(month?.grid.days.contains { !$0.isSelectable } == true)
     }
 
+    /// The least difference in brightness between a day number and the surface that still reads.
+    private let legibleStrength: CGFloat = 0.12
+
     @Test(arguments: [false, true])
     func refusedDaysAreDrawnDimmed(dark: Bool) throws {
         let harness = Self.harness()
@@ -139,8 +142,8 @@ import Testing
         func brightness(x: Int, y: Int) -> CGFloat {
             bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB)?.brightnessComponent ?? 0
         }
-        func strength(ofDay day: Int) -> CGFloat {
-            let rect = month.dayRect(at: Self.index(ofDay: day, in: month))
+        func strength(ofDay day: Int, rect: CGRect? = nil) -> CGFloat {
+            let rect = rect ?? month.dayRect(at: Self.index(ofDay: day, in: month))
             let surface = brightness(x: Int(rect.minX) + 1, y: Int(rect.minY) + 1)
             var strongest: CGFloat = 0
             for x in Int(rect.minX)..<Int(rect.maxX) {
@@ -151,6 +154,16 @@ import Testing
             return strongest
         }
         #expect(strength(ofDay: 18) < strength(ofDay: 16))
+        // A refused day is no stronger than a day of another month, refused or not, and stays
+        // readable against the surface.
+        let otherMonth = try #require(month.grid.days.firstIndex { !$0.isInDisplayedMonth && $0.isSelectable })
+        let refusedOtherMonth = month.grid.days.firstIndex { !$0.isInDisplayedMonth && !$0.isSelectable }
+        func strength(at index: Int) -> CGFloat {
+            strength(ofDay: 0, rect: month.dayRect(at: index))
+        }
+        #expect(strength(ofDay: 18) <= strength(at: otherMonth))
+        if let refusedOtherMonth { #expect(strength(at: refusedOtherMonth) <= strength(at: otherMonth)) }
+        #expect(strength(ofDay: 18) > legibleStrength)
 
         try Snapshot.write(month, named: "month-unavailable-days\(dark ? "-dark" : "")", dark: dark)
     }

@@ -22,8 +22,10 @@ enum PickerStyle {
         static var rangeBand: NSColor { accent.withAlphaComponent(PickerPrimitive.Opacity.band) }
         /// A mark under a day number that has no colour of its own.
         static var mark: NSColor { secondaryText }
-        /// A day outside the allowed dates.
-        static var unavailableText: NSColor { quietText.withAlphaComponent(PickerPrimitive.Opacity.faint) }
+        /// A day that cannot be selected. It reads no stronger than a day of another month: the
+        /// system's own quiet label, which keeps its contrast in each appearance and under
+        /// Increase Contrast. A fixed alpha here replaced the label's lower one and read stronger.
+        static var unavailableText: NSColor { quietText }
     }
 
     enum Font {
