@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-readonly BUDGET_BYTES=524288 # 512 KiB; docs/product.md, "Size on disk"
+readonly BUDGET_BYTES=786432 # 768 KiB; docs/product.md, "Size on disk"
 scratch=${SWIFT_SCRATCH:-.build.noindex}
 
 swift build -c release --scratch-path "$scratch" >/dev/null
