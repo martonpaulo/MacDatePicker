@@ -48,7 +48,7 @@ import Testing
             harness.control.controlSize = size
 
             harness.control.datePickerStyle = .textFieldAndStepper
-            #expect(harness.control.intrinsicContentSize == expected)
+            #expect(harness.control.fittingSize == expected)
             // The control size changes only the stepper.
             harness.control.datePickerStyle = .textField
             #expect(harness.control.intrinsicContentSize == fieldSize)

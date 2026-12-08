@@ -38,6 +38,10 @@ enum PickerPrimitive {
         /// The height of the control in the stepper style.
         static let stepperStyleHeights: [CGFloat] = [16, 20, 24, 28, 36]
         static let stepperGlyphSizes: [CGFloat] = [5, 6, 7, 9, 11]
+        /// The alignment insets of the stepper style: at the top, and at the trailing side,
+        /// which is the side of the stepper.
+        static let stepperAlignmentTops: [CGFloat] = [0, 2, 4, 4, 4]
+        static let stepperAlignmentSides: [CGFloat] = [2, 2, 3, 3, 3]
         /// The seconds a typed digit waits for a second one.
         static let pendingDigitDelay: TimeInterval = 1
     }
