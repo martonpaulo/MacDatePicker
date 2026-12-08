@@ -63,9 +63,10 @@ extension MonthView {
         }
     }
 
-    /// One rounded band per week row, from the first to the last selected day of that row.
+    /// One rounded band per week row, from the first to the last selected day of that row, with an
+    /// outline in the accent colour under Increase Contrast (#96).
     private func drawRangeBands() {
-        PickerStyle.Color.rangeBand(tint, highContrast: increasesContrast).setFill()
+        let outline = PickerStyle.Stroke.rangeBandHighContrast
         for row in 0..<MonthMetrics.weeks {
             let start = row * MonthGrid.daysPerWeek
             let selected = (start..<start + MonthGrid.daysPerWeek).filter {
@@ -75,7 +76,14 @@ extension MonthView {
             guard let first = selected.first, let last = selected.last else { continue }
             let band = markRect(at: first).union(markRect(at: last))
             let radius = MonthMetrics.mark / 2
+            PickerStyle.Color.rangeBand(tint).setFill()
             NSBezierPath(roundedRect: band, xRadius: radius, yRadius: radius).fill()
+            guard increasesContrast else { continue }
+            let edge = band.insetBy(dx: outline / 2, dy: outline / 2)
+            let path = NSBezierPath(roundedRect: edge, xRadius: radius - outline / 2, yRadius: radius - outline / 2)
+            path.lineWidth = outline
+            accent.setStroke()
+            path.stroke()
         }
     }
 

@@ -49,23 +49,45 @@ import Testing
         return view
     }
 
+    /// The view drawn at four pixels for each point, so a thin outline has whole pixels.
+    private static func picture(_ view: NSView) throws -> NSBitmapImageRep {
+        let scale = 4
+        let bitmap = try #require(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width) * scale,
+                pixelsHigh: Int(view.bounds.height) * scale, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = view.bounds.size
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap
+    }
+
+    /// Under Increase Contrast the band has an edge of at least 3:1 against the surface, and its
+    /// fill stays as it is, so the ends and today's number keep their contrast against it.
     @Test(arguments: appearances)
-    func theBandOfARangeIsStrongerAndReachesThreeToOne(appearance: NSAppearance.Name) throws {
-        func band(high: Bool) throws -> CGFloat {
+    func theBandOfARangeGainsAnEdgeOfThreeToOneAndKeepsItsFill(appearance: NSAppearance.Name) throws {
+        func band(high: Bool) throws -> (edge: CGFloat, fill: NSColor) {
             let view = Self.month(appearance, high: high)
             let index = try #require(
                 view.grid.days.firstIndex { Calendar(identifier: .gregorian).component(.day, from: $0.date) == 10 })
             let mark = view.markRect(at: index)
-            // The band between two day numbers, and the surface above the grid.
-            let inside = try Self.pixel(view, at: CGPoint(x: mark.minX + 1, y: mark.midY))
-            let surface = try Self.pixel(view, at: CGPoint(x: mark.midX, y: mark.minY - 2))
-            return Self.contrast(inside, surface)
+            let picture = try Self.picture(view)
+            let x = Int(mark.minX + 1) * 4
+            let surface = try #require(picture.colorAt(x: x, y: Int(mark.minY - 3) * 4))
+            // The strongest pixel across the band's top edge, and the fill in its middle.
+            let edge =
+                try (Int(mark.minY - 1) * 4..<Int(mark.minY + 3) * 4).map { y in
+                    Self.contrast(try #require(picture.colorAt(x: x, y: y)), surface)
+                }.max() ?? 0
+            let fill = try #require(picture.colorAt(x: x, y: Int(mark.midY) * 4))
+            return (edge, fill)
         }
         let normal = try band(high: false)
         let high = try band(high: true)
 
-        #expect(high > normal)
-        #expect(high >= 3, "\(high)")
+        #expect(high.edge > normal.edge)
+        #expect(high.edge >= 3, "\(high.edge)")
+        #expect(Self.contrast(high.fill, normal.fill) < 1.05, "the fill is unchanged")
     }
 
     @Test(arguments: appearances)

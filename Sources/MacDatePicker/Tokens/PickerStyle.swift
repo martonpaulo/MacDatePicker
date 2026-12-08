@@ -27,10 +27,10 @@ enum PickerStyle {
         static var outline: NSColor { .separatorColor }
         /// The system orange, as the hand of Apple's Clock; red keeps its meaning of an error (#94).
         static var secondsHand: NSColor { .systemOrange }
-        /// The band of a range, stronger under Increase Contrast (#96).
-        static func rangeBand(_ tint: NSColor?, highContrast: Bool) -> NSColor {
-            accent(tint).withAlphaComponent(
-                highContrast ? PickerPrimitive.Opacity.bandHighContrast : PickerPrimitive.Opacity.band)
+        /// The band of a range. Under Increase Contrast it keeps this fill and gains an outline in
+        /// the accent colour: a stronger fill would hide the ends and today's number (#96).
+        static func rangeBand(_ tint: NSColor?) -> NSColor {
+            accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
         }
         /// A mark under a day number that has no colour of its own.
         static var mark: NSColor { secondaryText }
@@ -161,6 +161,8 @@ enum PickerStyle {
         static let outline = PickerPrimitive.Stroke.hairline
         /// The outline sits on whole pixels when it is inset by half its width.
         static let outlineInset = outline / 2
+        /// The outline of a range's band under Increase Contrast (#96).
+        static let rangeBandHighContrast = PickerPrimitive.Stroke.fine
     }
 
     enum Opacity {

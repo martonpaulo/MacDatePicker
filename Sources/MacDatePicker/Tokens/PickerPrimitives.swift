@@ -56,9 +56,7 @@ enum PickerPrimitive {
         static let dimmed: CGFloat = 0.45
         static let pressed: CGFloat = 0.12
         /// The stronger values under Increase Contrast, as Apple's system colours have a stronger
-        /// variant (#96): a band of at least 3:1 against the surface, a darker press, and a
-        /// disabled look that keeps more of the control.
-        static let bandHighContrast: CGFloat = 0.8
+        /// variant (#96): a darker press, and a disabled look that keeps more of the control.
         static let dimmedHighContrast: CGFloat = 0.6
         static let pressedHighContrast: CGFloat = 0.3
         /// Two steps of an 8-bit colour component.

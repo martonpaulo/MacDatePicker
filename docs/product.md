@@ -65,8 +65,9 @@ problem, or a custom calendar that loses the native control's behaviour.
     tooltip needs a pointer over a shown view, and the measurement shows no window. Both are
     SwiftUI's own behaviour for any view.
   - Accessibility settings: under Increase Contrast the system colours take their stronger
-    variants, and the band of a range, a pressed part and the disabled look take stronger fixed
-    values, the band at least 3:1 against the surface
+    variants, a pressed part and the disabled look take stronger fixed values, and the band of a
+    range gains an outline in the accent colour, at least 3:1 against the surface, over its usual
+    fill, so its ends and today's number keep their contrast
     ([#96](https://github.com/martonpaulo/MacDatePicker/issues/96)). Differentiate Without Colour
     needs no change: no state is told by colour alone, as the selected day is a filled circle, a
     range is a band, and a disabled control is dimmed as a whole. Reduce Motion and Reduce
