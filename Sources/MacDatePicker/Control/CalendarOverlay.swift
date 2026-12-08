@@ -18,6 +18,13 @@ final class CalendarOverlay {
         didSet { monthView?.tint = tint }
     }
 
+    /// Whether a click on the month title opens the menu of months and years, for the month shown
+    /// now and the next one: the same calendar as the graphical style's, as the compact
+    /// `UIDatePicker` opens the inline one.
+    var jumps = false {
+        didSet { monthView?.model.jumps = jumps }
+    }
+
     /// Called with the day the person picks, at the time of day the date had.
     var onSelect: ((Date) -> Void)?
     /// Called when Tab or Shift-Tab leaves the month: the overlay has closed, and the focus moves
@@ -61,6 +68,7 @@ final class CalendarOverlay {
         model.today = today
         model.calendar = calendar
         model.locale = locale
+        model.jumps = jumps
         month.model = model
         watchClicks()
         guard anchor.window?.isVisible == true, popover?.isShown != true else { return }

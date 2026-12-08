@@ -52,7 +52,6 @@ calendar. The package has no dependency and bundles no image, font or other reso
 - <doc:SelectionKinds>
 - ``MacDatePickerSelectionKind``
 - ``MacMultiDatePicker``
-- ``MacDatePickerRange``
 
 ### The month and the clock
 

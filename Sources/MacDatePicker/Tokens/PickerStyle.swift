@@ -22,10 +22,16 @@ enum PickerStyle {
         static var controlText: NSColor { .controlTextColor }
         /// The dashes of a field that holds no date.
         static var placeholderText: NSColor { .placeholderTextColor }
-        /// The half of the stepper under a press.
-        static var pressed: NSColor { text.withAlphaComponent(PickerPrimitive.Opacity.pressed) }
+        /// The half of the stepper under a press, stronger under Increase Contrast (#96).
+        static func pressed(highContrast: Bool) -> NSColor {
+            text.withAlphaComponent(
+                highContrast ? PickerPrimitive.Opacity.pressedHighContrast : PickerPrimitive.Opacity.pressed)
+        }
         static var outline: NSColor { .separatorColor }
-        static var secondsHand: NSColor { .systemRed }
+        /// The system orange, as the hand of Apple's Clock; red keeps its meaning of an error (#94).
+        static var secondsHand: NSColor { .systemOrange }
+        /// The band of a range. Under Increase Contrast it keeps this fill and gains an outline in
+        /// the accent colour: a stronger fill would hide the ends and today's number (#96).
         static func rangeBand(_ tint: NSColor?) -> NSColor {
             accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
         }
@@ -55,9 +61,15 @@ enum PickerStyle {
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: Stepper.value(of: Stepper.glyphSizes, for: size), weight: .bold)
         }
-        /// The arrows and the dot of the month's title row.
+        /// The dot of the month's title row and the symbol of the month and year menu.
         static var glyph: NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: smallSize, weight: .semibold)
+        }
+        /// The month's arrows: the `title3` style in semibold, as the iPad's date controls draw
+        /// their chevrons (#87).
+        static var navigationGlyph: NSImage.SymbolConfiguration {
+            NSImage.SymbolConfiguration(
+                pointSize: NSFont.preferredFont(forTextStyle: .title3).pointSize, weight: .semibold)
         }
     }
 
@@ -152,16 +164,24 @@ enum PickerStyle {
         static let outline = PickerPrimitive.Stroke.hairline
         /// The outline sits on whole pixels when it is inset by half its width.
         static let outlineInset = outline / 2
+        /// The outline of a range's band under Increase Contrast (#96).
+        static let rangeBandHighContrast = PickerPrimitive.Stroke.fine
     }
 
     enum Opacity {
-        static let disabled = PickerPrimitive.Opacity.dimmed
         static let enabled: CGFloat = 1
+
+        /// The opacity of a disabled view, stronger under Increase Contrast (#96).
+        static func disabled(highContrast: Bool) -> CGFloat {
+            highContrast ? PickerPrimitive.Opacity.dimmedHighContrast : PickerPrimitive.Opacity.dimmed
+        }
     }
 
     enum Target {
         /// The smallest pointer target of the control.
         static let minimum = PickerPrimitive.Points.pt20
+        /// The pointer target the Human Interface Guidelines recommend on macOS (#87).
+        static let recommended = PickerPrimitive.Points.pt28
         /// How near a press must be to a thin part, such as a clock hand, to take it.
         static let grabDistance = PickerPrimitive.Points.pt8
     }
@@ -183,9 +203,18 @@ extension NSView {
     var outlineRect: CGRect {
         bounds.insetBy(dx: PickerStyle.Stroke.outlineInset, dy: PickerStyle.Stroke.outlineInset)
     }
+}
 
-    /// Dims the whole view when it is disabled.
-    func dim(_ dimmed: Bool) {
-        alphaValue = dimmed ? PickerStyle.Opacity.disabled : PickerStyle.Opacity.enabled
+extension NSAppearance {
+    /// Whether the appearance is one of Increase Contrast's, light or dark. AppKit gives a view
+    /// such an appearance while the setting is on; one made by its name is the plain one, so the
+    /// system's flag is read too.
+    var isHighContrast: Bool {
+        let names: [NSAppearance.Name] = [
+            .aqua, .darkAqua, .accessibilityHighContrastAqua, .accessibilityHighContrastDarkAqua,
+        ]
+        let match = bestMatch(from: names)
+        return match == .accessibilityHighContrastAqua || match == .accessibilityHighContrastDarkAqua
+            || NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
     }
 }
