@@ -43,6 +43,11 @@ extension DateFieldView {
         return super.accessibilityChildren()
     }
 
+    /// The selected segment, the same one the field marks and `selectedElement` reads.
+    override func accessibilitySelectedChildren() -> [Any]? {
+        (accessibilityChildren() as? [NSAccessibilityElement])?.filter { $0.isAccessibilitySelected() }
+    }
+
     /// Rebuilds the children: one adjustable element per editable segment, in reading order. The
     /// native field is one block, in which a screen reader cannot tell the segments apart.
     private func rebuildAccessibility() {

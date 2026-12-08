@@ -186,14 +186,16 @@ public final class MacDatePickerControl: NSControl {
         set { maxDate = newValue }
     }
 
-    /// The Objective-C names of the two values whose observers the control tells itself.
+    /// The Objective-C names of the values whose observers the control tells itself.
     private nonisolated static let dateValueKey = "dateValue"
     private nonisolated static let timeIntervalKey = "timeInterval"
+    private nonisolated static let selectedElementKey = "selectedElement"
 
-    /// The control tells the observers of the two values itself, once for each real change, so
+    /// The control tells the observers of these values itself, once for each real change, so
     /// that a change by the person and a change by code are told the same way.
     nonisolated public override class func automaticallyNotifiesObservers(forKey key: String) -> Bool {
-        key != dateValueKey && key != timeIntervalKey && super.automaticallyNotifiesObservers(forKey: key)
+        ![dateValueKey, timeIntervalKey, selectedElementKey].contains(key)
+            && super.automaticallyNotifiesObservers(forKey: key)
     }
 
     /// Stores the selection and tells the key-value observers of each value that changed.
@@ -350,6 +352,55 @@ public final class MacDatePickerControl: NSControl {
         didSet { if fieldFormat != oldValue { applyModel() } }
     }
 
+    // MARK: Selected segment, an extension
+
+    /// The segment of the field that is selected: the one the keys, the stepper and typed digits
+    /// change. `nil` in the graphical style, which has no segments.
+    ///
+    /// Neither native control has it. A text style always has a selected segment, the first in
+    /// reading order until another is selected, and marks it only while the field has the
+    /// focus, as natively. So a form opens ready to type the day with `selectedElement = .day`
+    /// and `window.makeFirstResponder(control)`, in either order.
+    ///
+    /// Setting a segment the field does not show, or `nil`, changes nothing. An observer of the
+    /// key `selectedElement` is told once for each change, by code, by the person or because the
+    /// field no longer shows the segment; the observed value is the raw value as a number.
+    public var selectedElement: MacDatePickerElement? {
+        get { isGraphical ? nil : field.selectedPart.flatMap(MacDatePickerElement.init) }
+        set {
+            guard !isGraphical, let part = newValue?.part, field.segments.fields.contains(part) else { return }
+            isSelectingByCode = true
+            field.select(part)
+            isSelectingByCode = false
+        }
+    }
+
+    /// Called with the selected segment when the person selects another one, with the pointer,
+    /// the keys or assistive technology. A segment selected by code calls nothing.
+    public var selectedElementDidChange: (@MainActor (MacDatePickerElement) -> Void)?
+
+    private var isSelectingByCode = false
+    /// The selected segment as the observers were last told.
+    private var observedElement: MacDatePickerElement?
+
+    /// The selected segment for key-value coding and observing, under the key `selectedElement`,
+    /// as the raw value of the element.
+    @objc(selectedElement) var selectedElementValue: NSNumber? {
+        get { observedElement.map { NSNumber(value: $0.rawValue) } }
+        set { selectedElement = newValue.flatMap { MacDatePickerElement(rawValue: $0.intValue) } }
+    }
+
+    /// Tells the observers, and the app when the person made the change, that another segment
+    /// is selected.
+    private func noteSelectedElement(byPerson: Bool = false) {
+        let current = selectedElement
+        guard current != observedElement else { return }
+        willChangeValue(forKey: Self.selectedElementKey)
+        observedElement = current
+        didChangeValue(forKey: Self.selectedElementKey)
+        if byPerson, let current { selectedElementDidChange?(current) }
+    }
+
     private var extras = SelectionExtension()
     /// The present instant, which a field with no date starts from. A test sets it.
     var now: () -> Date = { .now }
@@ -456,7 +507,11 @@ public final class MacDatePickerControl: NSControl {
         }
         field.onChange = changeDate
         overlay.onSelect = changeDate
-        field.onSelectionChange = { [weak self] in self?.updateOverlay() }
+        field.onSelectionChange = { [weak self] in
+            guard let self else { return }
+            updateOverlay()
+            noteSelectedElement(byPerson: !isSelectingByCode)
+        }
         stepper.onStep = { [weak self] step in self?.field.step(step) }
         overlay.onLeave = { [weak self] forward in self?.leaveOverlay(forward: forward) }
         applyModel()
@@ -593,6 +648,7 @@ public final class MacDatePickerControl: NSControl {
         let before = intrinsicContentSize
         if isGraphical { applyGraphicalModel() } else { applyFieldModel() }
         updateOverlay()
+        noteSelectedElement()
         if intrinsicContentSize != before { sizeChanged() }
     }
 
