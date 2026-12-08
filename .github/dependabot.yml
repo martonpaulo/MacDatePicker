@@ -1,0 +1,16 @@
+# Fleet Dependabot configuration, from Workbench's bench-setup template
+# (templates/dependabot.template.yml). Only GitHub Actions: Package.swift declares no package
+# dependency, so there is no `swift` entry. The cooldown keeps a day-old release out of a pull
+# request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:17"
+      timezone: UTC
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5

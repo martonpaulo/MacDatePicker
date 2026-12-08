@@ -1,0 +1,6 @@
+# Swift Package Index: build the DocC documentation of the control target.
+version: 1
+builder:
+  configs:
+    - documentation_targets: [MacDatePicker]
+      platform: macos-spm

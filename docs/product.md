@@ -1,0 +1,130 @@
+# MacDatePicker: product definition
+
+What MacDatePicker is, for whom, and what it never does. A proposed feature belongs only when this
+page allows it. Decision history lives in `docs/decisions.md` once a consequential decision exists.
+
+## Contents
+
+- [What it is](#what-it-is)
+- [Who it is for](#who-it-is-for)
+- [The job](#the-job)
+- [What it does](#what-it-does)
+- [What it will never do](#what-it-will-never-do)
+- [How you know it worked](#how-you-know-it-worked)
+- [Constraints](#constraints)
+- [Limits the owner set](#limits-the-owner-set)
+- [Accepted evidence gaps](#accepted-evidence-gaps)
+- [Alternatives considered](#alternatives-considered)
+- [Evidence on hand](#evidence-on-hand)
+
+## What it is
+
+MacDatePicker is an open-source Swift package with one component: a date and time picker for
+macOS. It keeps the native control's parameters and capabilities and changes only how it looks.
+
+## Who it is for
+
+A macOS developer who uses the native graphical date picker and finds it ugly. The owner's own
+apps come first, such as Panoram.
+
+## The job
+
+The developer wants a date picker that looks good in a modern Mac app and behaves exactly as the
+native one. Today the choice is the native graphical `NSDatePicker`, whose look is the only
+problem, or a custom calendar that loses the native control's behaviour.
+
+## What it does
+
+- **Parameter parity.** The package exposes exactly the native picker's parameters: all of them
+  and nothing more, with the same names and defaults. The full list is read from the SDK headers
+  when the work starts, never from memory.
+  - SwiftUI: every `DatePicker` initializer (the title or label, `selection`, `in:` with closed
+    and partial ranges, `displayedComponents`).
+  - AppKit: every public `NSDatePicker` property and delegate method (`dateValue`,
+    `timeInterval`, `minDate`, `maxDate`, `datePickerStyle`, `datePickerMode`,
+    `datePickerElements`, `calendar`, `locale`, `timeZone`, `isBezeled`, `isBordered`,
+    `drawsBackground`, `backgroundColor`, `textColor`, `presentsCalendarOverlay`, and `delegate`
+    validation).
+- **Environment parity.** It reacts to every SwiftUI environment value and modifier the native
+  control reacts to, the same way other native controls do.
+  - State and look: `controlSize`, `disabled` and `isEnabled`, `tint` and the system accent
+    colour, `colorScheme`, `labelsHidden`, `font` and the dynamic type sizes.
+  - Region: `locale`, `calendar`, `timeZone` and `layoutDirection`.
+  - Interaction: focus (`focused`, `focusable`) and `help`.
+  - Accessibility settings: Increase Contrast, Reduce Motion, Reduce Transparency and
+    Differentiate Without Colour.
+- **Native layout.** Spacing, sizes, alignment and arrangement come from the system's own metrics
+  for each control size, so it reads as a system control.
+- **Leaves the typing field native.** The typing field is the native `NSDatePicker` text field,
+  untouched in behaviour. The package gives it a capsule shape only.
+- **Draws only the month grid.** The month grid opens in a native popover, in the look of the iOS
+  calendar. Each day is a circle, the tint is the accent colour, and the month title is bold.
+- **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
+  full date. The grid is navigated by week, and Full Keyboard Access works. It follows the system accent
+  colour, Increase Contrast and Reduce Motion.
+- **Follows the system's regional settings.** The locale, the first weekday and the calendar come
+  from Foundation, and every word in the interface comes from a Foundation formatter.
+
+Each of the three parities is checked by a test wherever a test can check it.
+
+## What it will never do
+
+| Never | Reason | Reopens when |
+| :--- | :--- | :--- |
+| iOS or any platform other than macOS | The native iOS picker is already good; the owner wants macOS only. | Never, by the owner's choice. |
+| A new control, field or option beyond what `NSDatePicker` and SwiftUI `DatePicker` offer, not even an optional one | The owner's only complaint about the native control is its look. | Never, by the owner's choice. |
+| A capability the native control lacks, turned on by default | It is a drop-in replacement. | Never, by the owner's choice. |
+| A dependency | Other developers embed the component. | Never, by the owner's choice. |
+| Its own colour or font assets | It uses system tokens only, to feel native. | Never, by the owner's choice. |
+
+## How you know it worked
+
+An app replaces its native graphical date picker with MacDatePicker and changes no other code
+than the type name. It keeps the same behaviour in every environment the native control supports. No
+baseline or target number exists yet.
+
+## Constraints
+
+- macOS only, on AppKit and SwiftUI.
+- The date rules (the month grid's arithmetic, ranges, steps and validation) live in a target with
+  no interface code, which builds and tests on Linux. The control target needs macOS
+  ([martonpaulo/workbench#2659](https://github.com/martonpaulo/workbench/issues/2659)).
+- English is the only language of the package's own text. It holds no interface word of its own.
+- No landing page.
+
+## Limits the owner set
+
+| Limit | Value | Owner of the rule | Decided | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Minimum platform | macOS 27 | `platforms` in `Package.swift` | owner, 2026-12-08 | current |
+| Package dependencies | 0 | `scripts/validate.sh` | owner, 2026-12-08 | current |
+
+## Accepted evidence gaps
+
+- **Accessibility.** No automated accessibility test exists yet. The evidence is the view code,
+  reviewed in each change that touches it.
+
+## Alternatives considered
+
+The new-project gate ran on 2026-12-08 and the owner chose to build the new project.
+
+| Candidate | Found by | Why it was rejected | Reopens when |
+| :--- | :--- | :--- | :--- |
+| Smart Desk (the owner's archived project) | `own_projects.py` over the owner's projects | It is an app, not a component. No owner project does this job; its month grid is the code base to start from. | Never: its code is reused here. |
+| [gkopel/nmdatepicker](https://github.com/gkopel/nmdatepicker) (MIT, 62 stars) | GitHub search | Two old AppKit files with no tests. | It gains tests and the native control's parameters. |
+| [boscojwho/MacTimePicker](https://github.com/boscojwho/MacTimePicker) (MIT, 2 stars) | GitHub search | Stale. | It is maintained again and draws a month grid. |
+| [pakerwreah/Calendr](https://github.com/pakerwreah/Calendr) | GitHub search | An app, not a component. | It publishes its grid as a package. |
+| airbnb/HorizonCalendar, JTAppleCalendar, KVKCalendar and the other popular calendars | GitHub search | iOS only. | One of them supports macOS. |
+
+Not checked: the App Store, Homebrew, package registries other than GitHub, and a general web
+search.
+
+## Evidence on hand
+
+- **Code base to start from:** Panoram's `DatePickerPopover`, the Smart Desk month calendar (MIT,
+  the same owner).
+- **Reference only:** MacTimePicker's typing by component, nmdatepicker's day markers and its
+  height of 6 weeks, and Calendr's grid visuals.
+- **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
+  `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
+- **What does not exist:** a screenshot, a release, an example app, and the component itself.

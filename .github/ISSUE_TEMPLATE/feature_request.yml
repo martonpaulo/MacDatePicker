@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest an improvement
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      description: MacDatePicker changes only the look of the native date picker (see docs/product.md).
+      options:
+        - label: This adds no control, field or option that NSDatePicker and SwiftUI DatePicker lack
+          required: true
