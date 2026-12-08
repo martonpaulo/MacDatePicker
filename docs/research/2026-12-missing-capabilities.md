@@ -26,6 +26,7 @@ and the [iOS controls](2026-12-ios-controls-behaviour.md). This note does not re
 - [Ranked capabilities](#ranked-capabilities)
 - [Not verified](#not-verified)
 - [Second pass: counts by source](#second-pass-counts-by-source)
+- [Third pass: threads read in full](#third-pass-threads-read-in-full)
 
 ## How each claim was checked
 
@@ -401,3 +402,63 @@ For the six open items of the ranked table, the counts suggest:
 | 8. A slower typing timer, or none | 5 | After the first release. |
 | 11. A column of week numbers | 1 | Only on request. |
 | 9. Shift for a larger step in the field | 1 for Shift, 3 for any larger step | Only on request. |
+
+## Third pass: threads read in full
+
+Added on 2026-12-08. The second pass counted ten Apple forum threads from the search listing
+alone, and two cocoa-dev threads from their subjects. This pass read each one in full: the
+question and every reply. Where this section and the second pass differ, this section is the one
+to trust.
+
+A thread that names no platform stays counted, as in the second pass. A thread leaves its row when
+the asker's own words or code name an API that the Mac does not have.
+
+| Thread | Platform | What is asked | Kind | Apple reply | Letter | Effect on the count |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| [756212](https://developer.apple.com/forums/thread/756212) (2024, 1.4k views, 4 replies) | Not stated. The asker says the code is UIKit, so it is `UIDatePicker`. | A 12 or 24 hour format set by the app and not by the device. A locale does it, but then the Japanese calendar shows «6» in place of «Reiwa 6». | Missing feature, and a defect of the workaround | None | B, on iOS | B goes down by 1. |
+| [763728](https://developer.apple.com/forums/thread/763728) (2024, 735 views, 2 replies) | Not stated. SwiftUI. | The color of the dark text, and the size of the arrows of the graphical style. | Missing feature | Two, by a DTS engineer, one accepted: choose a built-in style or write a `DatePickerStyle`. Neither says how to change the color or the arrows. | C | Stays. |
+| [651686](https://developer.apple.com/forums/thread/651686) (2020, 1k views, 1 reply) | Not stated. SwiftUI; the asker compares it with `UIDatePicker`. | A countdown mode, to ask for a duration such as 2 hours 30 minutes. | Missing feature | None. The one reply is «That would be awesome». | A duration | Stays. |
+| [704888](https://developer.apple.com/forums/thread/704888) (2022, 670 views, 1 reply) | Not stated. SwiftUI. | How to build a picker for a start date and an end date. | How-to | None. The reply shows two pickers. | K | Stays. |
+| [674366](https://developer.apple.com/forums/thread/674366) (2021, 849 views, 2 replies) | Not stated. The accepted reply names `UIDatePicker`. | A check-in and check-out picker that highlights the days between. | Missing feature | None. The accepted reply says that the control cannot do it. | K | Stays. |
+| [703813](https://developer.apple.com/forums/thread/703813) (2022, 1.8k views, 1 reply) | Not stated. The code uses the wheel style, which macOS does not have. | How to show another calendar, such as the Hebrew one, without a locale. | How-to, answered: the `calendar` environment value | None | S, on iOS | S goes down by 1. |
+| [677478](https://developer.apple.com/forums/thread/677478) (2021, 1.1k views, no reply) | iPad and Mac Catalyst. UIKit. | How to block a hardware keyboard, so that the date comes only from the `UIDatePicker` of a text field. | How-to | None | None: it is the Catalyst row, not I | I goes down by 1. «`UIDatePicker` on Mac Catalyst» goes up by 1. |
+| [123844](https://developer.apple.com/forums/thread/123844) (2019, 783 views, 8 replies) | macOS 10.14. AppKit. | A text and stepper picker set as the view of a status item's menu item. The selected field has no highlight when the app runs from Finder; it has one when it runs from Xcode. | Defect, not solved | None | None: the picker in a menu | Stays. |
+| [730517](https://developer.apple.com/forums/thread/730517) (2023, 1.2k views, 1 reply) | macOS. AppKit. | A crash at `bind(_:to:withKeyPath:options:)` on a clock and calendar picker, after a port from Objective-C to Swift. | How-to, solved by the asker: the bound property needs `@objc dynamic` | None | None: Cocoa bindings | «A crash of the SwiftUI picker» goes down by 1. «Cocoa bindings» goes up by 1. |
+| [722450](https://developer.apple.com/forums/thread/722450) (2022, 848 views, no reply) | macOS 13.1. AppKit. | A graphical picker in an `NSPopover`. Since Xcode 14, AppKit logs that the picker is first responder of another window when the popover closes, and the app crashes. | Defect | None | R | «A crash of the SwiftUI picker» goes down by 1. R goes up by 1. |
+| cocoa-dev, [January 2009](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg26796.html), «How can I change the time format for NSDatePicker?» | Mac OS X. AppKit. | An app's own time format. The picker follows the system's region, and a formatter bound in Interface Builder does nothing. | Missing feature | None. The archive holds one message and no reply; the second pass wrote 5 messages. | B | Stays, if the second pass counted it under B. That pass did not record it. |
+| cocoa-dev, [December 2008](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg23758.html), «Sizing NSDatePicker to reflect chosen date format in System Prefs» | Mac OS X. AppKit. | The field does not grow when the system's short date format changes. `sizeToFit` does not help, and a month name is cut. | Defect | None. One message, no reply. | B, and the width of the field | Stays, on the same condition. |
+
+Corrected totals. The rows not listed keep the totals of the second pass.
+
+| Capability | Apple forums | Total | Reason |
+| :--- | ---: | ---: | :--- |
+| B. Display format of the field | 2 to 1 | 19 to 18 | 756212 is about `UIDatePicker`. |
+| R. A field that opens a calendar in a popover | 2 to 3 | 15 to 16 | 722450 comes in. |
+| Cocoa bindings and key-value observing | 0 to 1 | 8 to 9 | 730517 comes in. |
+| S. Localization, calendars, first weekday | 1 to 0 | 6 to 5 | 703813 uses a style of iOS. |
+| I. Typing and the timer of a pending digit | 1 to 0 | 5 to 4 | 677478 asks how to block typing on Catalyst. |
+| A crash or a hang of the SwiftUI picker on macOS | 2 to 0 | 6 to 4 | Both threads are AppKit: a bindings mistake and a popover defect. |
+| `UIDatePicker` on Mac Catalyst | 0 to 1 | 3 to 4 | 677478 comes in. |
+
+What changes in the reading:
+
+- **B and C now tie at 18.** The display format no longer leads alone.
+- **R has 16 items**, as many as the action row and one more than D. Its defects are now two:
+  Esc leaves the window deaf, and a picker in a popover is still first responder when the popover
+  closes.
+- **The typing timer has 4 items**, not 5, in the last table of the second pass. Its suggestion stays.
+- **No Apple engineer answers in nine of the ten forum threads.** The one who answers (763728)
+  repeats the answer of thread 774116: use a built-in style or write your own.
+- Six of the ten threads name no platform. Four of them (651686, 674366, 704888, 763728) stay
+  counted by the rule above, though two of them (651686, 674366) name `UIDatePicker`.
+
+Not read in this pass:
+
+- **Apple Support Community.** `https://discussions.apple.com/search?q=NSDatePicker` and the search
+  for «date picker» with «Mac app» both answer 301 to the home page of `support.apple.com`. No
+  thread was read.
+- **Replies to the two cocoa-dev threads on `lists.apple.com`.** The fetch tool cannot reach the
+  Wayback Machine. The search of mail-archive.com lists one message for each thread.
+
+Method: the fetch tool, one request at a time to the Apple forums, 45 seconds or more apart.
+6 of 16 requests returned HTTP 429. Each thread was read on a later try; 703813 took four.
