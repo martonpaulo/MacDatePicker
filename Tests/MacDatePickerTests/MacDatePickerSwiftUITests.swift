@@ -34,9 +34,9 @@ import Testing
     }
 
     @Test(arguments: [
-        (MacDatePickerLook.automatic, NSDatePicker.Style.textFieldAndStepper, false),
-        (.stepperField, .textFieldAndStepper, false),
-        (.field, .textField, false),
+        (MacDatePickerLook.automatic, NSDatePicker.Style.textFieldAndStepper, true),
+        (.stepperField, .textFieldAndStepper, true),
+        (.field, .textField, true),
         (.compact, .textFieldAndStepper, true),
         (.graphical, .clockAndCalendar, false),
     ])

@@ -12,11 +12,15 @@ Choose one of the five system styles, or write a style of your own.
 | ``MacDefaultDatePickerStyle`` | `.automatic` | A field with a stepper, as `DatePicker` shows on macOS. | `.textFieldAndStepper` |
 | ``MacFieldDatePickerStyle`` | `.field` | An editable field. | `.textField` |
 | ``MacStepperFieldDatePickerStyle`` | `.stepperField` | A field with a stepper that moves the selected part. | `.textFieldAndStepper` |
-| ``MacCompactDatePickerStyle`` | `.compact` | A field with a stepper that shows the month in a pop-up while a date part is selected. | `.textFieldAndStepper` with ``MacDatePickerControl/presentsCalendarOverlay`` |
+| ``MacCompactDatePickerStyle`` | `.compact` | A field with a stepper, the same control as `.stepperField`, as natively. | `.textFieldAndStepper` |
 | ``MacGraphicalDatePickerStyle`` | `.graphical` | The month, the clock, or both. | `.clockAndCalendar` |
 
+Each of the four text styles shows the month in a pop-up while a date part is selected, as the
+`NSDatePicker` that SwiftUI makes for the native style: SwiftUI turns
+``MacDatePickerControl/presentsCalendarOverlay`` on in all of them.
+
 In AppKit, set ``MacDatePickerControl/datePickerStyle`` to the `NSDatePicker.Style` in the last
-column.
+column. `presentsCalendarOverlay` is off there until the app turns it on, as on `NSDatePicker`.
 
 ### Write a style of your own
 

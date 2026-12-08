@@ -25,17 +25,23 @@ import Testing
         let compact = [try control(.compact), try control(MacCompactDatePickerStyle())]
         let graphical = [try control(.graphical), try control(MacGraphicalDatePickerStyle())]
 
-        #expect(field.allSatisfy { $0.datePickerStyle == .textField && !$0.presentsCalendarOverlay })
-        #expect(stepper.allSatisfy { $0.datePickerStyle == .textFieldAndStepper && !$0.presentsCalendarOverlay })
+        #expect(field.allSatisfy { $0.datePickerStyle == .textField && $0.presentsCalendarOverlay })
+        #expect(stepper.allSatisfy { $0.datePickerStyle == .textFieldAndStepper && $0.presentsCalendarOverlay })
         #expect(compact.allSatisfy { $0.datePickerStyle == .textFieldAndStepper && $0.presentsCalendarOverlay })
-        #expect(graphical.allSatisfy { $0.datePickerStyle == .clockAndCalendar })
+        #expect(graphical.allSatisfy { $0.datePickerStyle == .clockAndCalendar && !$0.presentsCalendarOverlay })
     }
 
     /// The native styles were read on macOS 27 from the `NSDatePicker` that SwiftUI makes: the
     /// compact style is a field with a stepper
-    /// (https://github.com/martonpaulo/MacDatePicker/issues/21).
+    /// (https://github.com/martonpaulo/MacDatePicker/issues/21), and each text style has the
+    /// calendar overlay on (https://github.com/martonpaulo/MacDatePicker/issues/31).
     @Test func eachSystemStyleMakesTheControlStyleOfTheNativeStyle() throws {
-        func native(_ style: some DatePickerStyle) throws -> NSDatePicker.Style {
+        /// The control style and whether the calendar overlay is on.
+        struct Made: Equatable {
+            let style: NSDatePicker.Style
+            let presentsCalendarOverlay: Bool
+        }
+        func native(_ style: some DatePickerStyle) throws -> Made {
             let host = NSHostingView(
                 rootView: DatePicker("Date", selection: .constant(Self.noon)).datePickerStyle(style))
             host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
@@ -44,10 +50,12 @@ import Testing
             func find(in view: NSView) -> NSDatePicker? {
                 (view as? NSDatePicker) ?? view.subviews.lazy.compactMap(find).first
             }
-            return try #require(find(in: host)).datePickerStyle
+            let picker = try #require(find(in: host))
+            return Made(style: picker.datePickerStyle, presentsCalendarOverlay: picker.presentsCalendarOverlay)
         }
-        func ours(_ style: some MacDatePickerStyle) throws -> NSDatePicker.Style {
-            try Offscreen.control(hosting: Self.picker().macDatePickerStyle(style)).datePickerStyle
+        func ours(_ style: some MacDatePickerStyle) throws -> Made {
+            let control = try Offscreen.control(hosting: Self.picker().macDatePickerStyle(style))
+            return Made(style: control.datePickerStyle, presentsCalendarOverlay: control.presentsCalendarOverlay)
         }
 
         #expect(try ours(.automatic) == native(.automatic))
@@ -55,7 +63,8 @@ import Testing
         #expect(try ours(.stepperField) == native(.stepperField))
         #expect(try ours(.compact) == native(.compact))
         #expect(try ours(.graphical) == native(.graphical))
-        #expect(try native(.compact) == .textFieldAndStepper)
+        #expect(try native(.compact) == Made(style: .textFieldAndStepper, presentsCalendarOverlay: true))
+        #expect(try native(.field) == Made(style: .textField, presentsCalendarOverlay: true))
     }
 
     @Test func theStyleNearestToThePickerDecides() throws {

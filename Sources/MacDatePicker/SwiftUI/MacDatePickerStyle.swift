@@ -76,7 +76,10 @@ enum MacDatePickerLook: Hashable, Sendable {
         }
     }
 
-    var presentsCalendarOverlay: Bool { self == .compact }
+    /// SwiftUI turns the calendar overlay on in each text style of its `NSDatePicker`, not only in
+    /// the compact one, measured on macOS 27
+    /// ([#31](https://github.com/martonpaulo/MacDatePicker/issues/31)).
+    var presentsCalendarOverlay: Bool { self != .graphical }
 }
 
 /// The view of a system style: the control in one of its looks, beside the label.
@@ -97,7 +100,8 @@ struct MacDatePickerSystemBody: View {
     }
 }
 
-/// The default style: a field with a stepper, as `DefaultDatePickerStyle` on macOS.
+/// The default style: a field with a stepper that shows the calendar in a pop-up for a date
+/// part, as `DefaultDatePickerStyle` on macOS.
 public struct MacDefaultDatePickerStyle: MacDatePickerStyle {
     /// The default style.
     public init() {}
@@ -107,7 +111,8 @@ public struct MacDefaultDatePickerStyle: MacDatePickerStyle {
     }
 }
 
-/// An editable field, as `FieldDatePickerStyle`.
+/// An editable field that shows the calendar in a pop-up for a date part, as
+/// `FieldDatePickerStyle`.
 public struct MacFieldDatePickerStyle: MacDatePickerStyle {
     /// The style of an editable field.
     public init() {}
@@ -117,8 +122,8 @@ public struct MacFieldDatePickerStyle: MacDatePickerStyle {
     }
 }
 
-/// An editable field with a stepper that moves the selected part, as
-/// `StepperFieldDatePickerStyle`.
+/// An editable field with a stepper that moves the selected part and shows the calendar in a
+/// pop-up for a date part, as `StepperFieldDatePickerStyle`.
 public struct MacStepperFieldDatePickerStyle: MacDatePickerStyle {
     /// The style of an editable field with a stepper.
     public init() {}
