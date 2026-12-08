@@ -23,7 +23,8 @@ enum Sample {
     static let styles: [(name: String, style: NSDatePicker.Style)] = [
         ("graphical", .clockAndCalendar), ("text field", .textFieldAndStepper),
     ]
-    /// Windows that keep the measured views on screen coordinates for their accessibility frames.
+    /// The windows of the views whose accessibility elements are read: an element reaches its
+    /// parent and its frame through the window. The speed cases use no window, as `make speed`.
     static var windows: [NSWindow] = []
 
     static func date(_ round: Int) -> Date { start.addingTimeInterval(Double(round) * secondsPerDay) }
@@ -62,7 +63,7 @@ func nativePicker(_ style: NSDatePicker.Style) -> NSDatePicker {
     picker.timeZone = Sample.calendar.timeZone
     picker.dateValue = Sample.start
     picker.sizeToFit()
-    return hosted(picker)
+    return picker
 }
 
 func ourPicker(
@@ -77,22 +78,51 @@ func ourPicker(
     picker.dateValue = Sample.start
     configure(picker)
     picker.frame.size = picker.fittingSize
-    return hosted(picker)
+    return picker
 }
 
 // MARK: - Speed
 
-/// The mean time of one change and its redraw, in nanoseconds.
-func meanNanoseconds(of view: NSView, name: String, change: (Int) -> Void) throws -> Double {
-    guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { throw MeasureError.noBitmap(name) }
-    let elapsed = ContinuousClock().measure {
-        for round in 0..<Sample.rounds {
+/// A view with the change that one round makes in it and the bitmap it redraws into.
+struct Timed {
+    let view: NSView
+    let bitmap: NSBitmapImageRep
+    let change: (Int) -> Void
+
+    init(_ view: NSView, name: String, change: @escaping (Int) -> Void) throws {
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+            throw MeasureError.noBitmap(name)
+        }
+        self.view = view
+        self.bitmap = bitmap
+        self.change = change
+    }
+
+    /// The time of one change and its redraw, in nanoseconds.
+    func nanoseconds(round: Int) -> Double {
+        let elapsed = ContinuousClock().measure {
             change(round)
             view.cacheDisplay(in: view.bounds, to: bitmap)
-        }
+        }.components
+        return Double(elapsed.seconds) * 1e9 + Double(elapsed.attoseconds) / 1e9
     }
-    let mean = (elapsed / Sample.rounds).components
-    return Double(mean.seconds) * 1e9 + Double(mean.attoseconds) / 1e9
+}
+
+func median(_ values: [Double]) -> Double {
+    let sorted = values.sorted()
+    return sorted.isEmpty ? 0 : sorted[sorted.count / 2]
+}
+
+/// The median time of one change and its redraw in each of two views, in nanoseconds. The rounds
+/// alternate between the views, so a busy moment of the Mac reaches both, and the median leaves
+/// it out. A mean of one run after the other moved with whatever else the Mac was doing.
+func medianNanoseconds(ours: Timed, native: Timed) -> (ours: Double, native: Double) {
+    var times: (ours: [Double], native: [Double]) = ([], [])
+    for round in 0..<Sample.rounds {
+        times.ours.append(ours.nanoseconds(round: round))
+        times.native.append(native.nanoseconds(round: round))
+    }
+    return (median(times.ours), median(times.native))
 }
 
 struct SpeedCase: Encodable {
@@ -100,20 +130,29 @@ struct SpeedCase: Encodable {
     let style: String
     let oursNs: Double
     let nativeNs: Double
-}
 
-func nativeSpeed(_ style: (name: String, style: NSDatePicker.Style)) throws -> Double {
-    let native = nativePicker(style.style)
-    return try meanNanoseconds(of: native, name: "native \(style.name)") { native.dateValue = Sample.date($0) }
+    /// One case: the change in MacDatePicker against a new date in the native control.
+    init(
+        name: String, style: (name: String, style: NSDatePicker.Style), ours: MacDatePickerControl,
+        change: @escaping (Int) -> Void
+    ) throws {
+        let native = nativePicker(style.style)
+        let times = medianNanoseconds(
+            ours: try Timed(ours, name: name, change: change),
+            native: try Timed(native, name: "native \(style.name)") { native.dateValue = Sample.date($0) })
+        self.name = name
+        self.style = style.name
+        oursNs = times.ours
+        nativeNs = times.native
+    }
 }
 
 func speed() throws -> [SpeedCase] {
     try Sample.styles.map { style in
         let ours = ourPicker(style.style)
-        return SpeedCase(
-            name: "a new date, redrawn", style: style.name,
-            oursNs: try meanNanoseconds(of: ours, name: style.name) { ours.dateValue = Sample.date($0) },
-            nativeNs: try nativeSpeed(style))
+        return try SpeedCase(name: "a new date, redrawn", style: style, ours: ours) {
+            ours.dateValue = Sample.date($0)
+        }
     }
 }
 
@@ -122,7 +161,9 @@ struct Extension {
     let name: String
     let style: (name: String, style: NSDatePicker.Style)
     let configure: @MainActor (MacDatePickerControl) -> Void
-    var change: @MainActor (MacDatePickerControl, Int) -> Void = { picker, round in picker.dateValue = Sample.date(round) }
+    var change: @MainActor (MacDatePickerControl, Int) -> Void = { picker, round in
+        picker.dateValue = Sample.date(round)
+    }
 }
 
 let graphical = Sample.styles[0]
@@ -156,14 +197,9 @@ let extensions: [Extension] = [
 ]
 
 func extensionSpeeds() throws -> [SpeedCase] {
-    var natives: [String: Double] = [:]
-    return try extensions.map { item in
+    try extensions.map { item in
         let ours = ourPicker(item.style.style, configure: item.configure)
-        let native = try natives[item.style.name] ?? nativeSpeed(item.style)
-        natives[item.style.name] = native
-        return SpeedCase(
-            name: item.name, style: item.style.name,
-            oursNs: try meanNanoseconds(of: ours, name: item.name) { item.change(ours, $0) }, nativeNs: native)
+        return try SpeedCase(name: item.name, style: item.style, ours: ours) { item.change(ours, $0) }
     }
 }
 
@@ -175,7 +211,7 @@ func descendants(of view: NSView) -> [NSAccessibilityProtocol] {
     var queue: [NSAccessibilityProtocol] = [view]
     while !queue.isEmpty {
         let element = queue.removeFirst()
-        let children = (element.accessibilityChildren?() ?? nil)?.compactMap { $0 as? NSAccessibilityProtocol } ?? []
+        let children = (element.accessibilityChildren() ?? []).compactMap { $0 as? NSAccessibilityProtocol }
         found += children
         queue += children
     }
@@ -191,12 +227,14 @@ struct ElementCount: Encodable {
 func accessibility() -> [ElementCount] {
     Sample.styles.map { style in
         ElementCount(
-            style: style.name, ours: descendants(of: ourPicker(style.style)).count,
-            native: descendants(of: nativePicker(style.style)).count)
+            style: style.name, ours: descendants(of: hosted(ourPicker(style.style))).count,
+            native: descendants(of: hosted(nativePicker(style.style))).count)
     }
 }
 
-/// The controls a pointer acts on, and the smallest of them.
+/// The controls a pointer acts on, and the smallest of those that report a size. The arrows of the
+/// native calendar report an empty frame, so they count and have no size: `minWidth` and
+/// `minHeight` are absent when no control reports one.
 struct Targets: Encodable {
     let count: Int
     let minWidth: Double?
@@ -205,11 +243,12 @@ struct Targets: Encodable {
     static let roles: Set<NSAccessibility.Role> = [.button, .incrementor, .popUpButton, .checkBox, .radioButton]
 
     init(_ view: NSView) {
-        let sizes = descendants(of: view).compactMap { element -> NSSize? in
-            guard let role = element.accessibilityRole?() ?? nil, Self.roles.contains(role) else { return nil }
-            return element.accessibilityFrame?().size
+        let frames = descendants(of: view).compactMap { element -> NSRect? in
+            guard let role = element.accessibilityRole(), Self.roles.contains(role) else { return nil }
+            return element.accessibilityFrame()
         }
-        count = sizes.count
+        let sizes = frames.filter { !$0.isEmpty }.map(\.size)
+        count = frames.count
         minWidth = sizes.map { Double($0.width) }.min()
         minHeight = sizes.map { Double($0.height) }.min()
     }
@@ -223,7 +262,9 @@ struct HitTargets: Encodable {
 
 func hitTargets() -> [HitTargets] {
     Sample.styles.map { style in
-        HitTargets(style: style.name, ours: Targets(ourPicker(style.style)), native: Targets(nativePicker(style.style)))
+        HitTargets(
+            style: style.name, ours: Targets(hosted(ourPicker(style.style))),
+            native: Targets(hosted(nativePicker(style.style))))
     }
 }
 

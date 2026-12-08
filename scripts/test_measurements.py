@@ -63,6 +63,20 @@ class FormatTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def test_targets_that_report_no_size_count_and_have_no_smallest_size(self) -> None:
+        parts = copy.deepcopy(PARTS)
+        parts[3]["hit_targets"][0]["native"] = {"count": 3}
+        data = measurements.merge(parts, dict(ENVIRONMENT))
+        self.assertIn("| graphical | 44 | 24 × 24 pt | 3 | not reported |", measurements.render(data))
+
+    def test_one_smallest_side_alone_and_a_size_without_a_control_are_refused(self) -> None:
+        for native, fault in (({"count": 3, "min_width": 13.0}, "or neither"),
+                              ({"count": 0, "min_width": 13.0, "min_height": 13.0}, "no control")):
+            parts = copy.deepcopy(PARTS)
+            parts[3]["hit_targets"][0]["native"] = native
+            with self.assertRaisesRegex(measurements.MeasurementError, fault):
+                measurements.merge(parts, dict(ENVIRONMENT))
+
     def test_the_section_has_its_markers_and_every_measure(self) -> None:
         text = measurements.render(sample())
         self.assertTrue(text.startswith(measurements.START))

@@ -10,7 +10,8 @@
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
 CONFIGURATION ?= debug
-SWIFT_SOURCES ?= Sources Tests
+# scripts/measure is the measurement package (#15): linted and formatted as the sources are.
+SWIFT_SOURCES ?= Sources Tests scripts/measure
 # Spotlight skips *.noindex, so the build folder is never indexed.
 SWIFT_SCRATCH ?= .build.noindex
 export SWIFT_SCRATCH

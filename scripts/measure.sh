@@ -20,10 +20,10 @@ mkdir -p "$parts"
 build() { swift build -c release --package-path "$package" --scratch-path "$scratch" --product "$1" >/dev/null; }
 binary() { echo "$(swift build -c release --package-path "$package" --scratch-path "$scratch" --show-bin-path)/$1"; }
 
-# The bytes of an executable without its symbols, as an app ships it.
+# The bytes of an executable with every symbol stripped, as Xcode ships a release app.
 stripped_bytes() {
   local copy="$scratch/stripped"
-  strip -S -x -o "$copy" "$1"
+  strip -o "$copy" "$1"
   stat -f %z "$copy"
 }
 

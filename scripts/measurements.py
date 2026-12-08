@@ -63,8 +63,13 @@ def _speed_rows(rows: object, where: str) -> None:
 def _targets(targets: object, where: str) -> None:
     _require(isinstance(targets, dict), f"{where} is not an object")
     _require(isinstance(targets.get("count"), int) and targets["count"] >= 0, f"{where}.count is not a count")
+    # A control can report an empty frame, as the arrows of the native calendar do: it counts and
+    # has no size, so the smallest size is absent when no control reports one.
     for key in ("min_width", "min_height"):
-        _number(targets.get(key), f"{where}.{key}", optional=targets["count"] == 0)
+        _number(targets.get(key), f"{where}.{key}", optional=True)
+    _require((targets.get("min_width") is None) == (targets.get("min_height") is None),
+             f"{where} needs both a smallest width and a smallest height, or neither")
+    _require(targets["count"] > 0 or targets.get("min_width") is None, f"{where} has a size and no control")
 
 
 def validate(data: dict) -> dict:
@@ -122,12 +127,14 @@ def _ratio(row: dict) -> str:
 def _size(targets: dict) -> str:
     if targets["count"] == 0:
         return "none"
+    if targets.get("min_width") is None:
+        return "not reported"
     return f"{targets['min_width']:g} × {targets['min_height']:g} pt"
 
 
 def _smaller(ours: dict, native: dict) -> bool:
     """Whether the native control's smallest target is larger on both sides than ours."""
-    if ours["count"] == 0 or native["count"] == 0:
+    if ours.get("min_width") is None or native.get("min_width") is None:
         return False
     return native["min_width"] > ours["min_width"] and native["min_height"] > ours["min_height"]
 

@@ -60,13 +60,28 @@ line names one.
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Measurement package | `scripts/measure` | Its own manifest, so the library keeps no dependency. `Measure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. `SampleNative` and `SampleMacDatePicker` are one window that differs only in its date picker. |
+| Measurement package | `scripts/measure` | Its own manifest, which depends on the library by path; the library's manifest never names it, so it is no product, an app that adds MacDatePicker never builds it, and `make size` does not count it. `Measure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. `SampleNative` and `SampleMacDatePicker` are one window that differs only in its date picker. `make lint` covers it; `make check` does not build it, the Measure workflow does. |
 | Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 
+How each number is read:
+
+- A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window, as
+  `make speed`. The rounds alternate between MacDatePicker and the native control, so a busy
+  moment of the Mac reaches both.
+- A size is the bytes of the sample app's executable in a release build with every symbol stripped.
+- A hit target and an accessibility element are what the control reports through
+  `NSAccessibilityProtocol` from inside a window. A control that reports an empty frame counts and
+  has no size.
+
+The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on the macOS runner for a
+push or a pull request that changes what it reads, and by hand. It attaches
+`docs/measurements.json` and the README with its section to the run, and commits nothing.
+
 `docs/measurements.json` has one key per measure: `speed` and `extensions` (each case's `name`,
 `style`, `ours_ns` and `native_ns`), `size` (`native_app_bytes` and `ours_app_bytes`),
-`hit_targets` (per style, the `count`, `min_width` and `min_height` of each control) and
+`hit_targets` (per style, the `count` of each control and its `min_width` and `min_height`, absent
+when no target reports a size) and
 `accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.
 
 ## Versions
@@ -76,7 +91,7 @@ Chosen on 2026-12-08, the newest stable of each, read from its official source.
 | Tool | Version | Where it is pinned |
 | :--- | :--- | :--- |
 | Swift tools (the anchor) | 6.4 | `Package.swift` |
-| Xcode | 27.2, which carries Swift 6.4.2 | `XCODE_VERSION` in `validate.yml` |
+| Xcode | 27.2, which carries Swift 6.4.2 | `XCODE_VERSION` in `validate.yml` and in `measure.yml` |
 | Swift on Linux | 6.4.2, the `swift:6.4.2-noble` image | the `rules` job in `validate.yml` |
 | SwiftLint | 0.65.1 | `SWIFTLINT_VERSION` in `validate.yml` |
 
