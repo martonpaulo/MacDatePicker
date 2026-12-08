@@ -98,6 +98,8 @@ baseline or target number exists yet.
 | :--- | :--- | :--- | :--- | :--- |
 | Minimum platform | macOS 27 | `platforms` in `Package.swift` | owner, 2026-12-08 | current |
 | Package dependencies | 0 | `scripts/validate.sh` | owner, 2026-12-08 | current |
+| Disabled look | The whole control dims: title, weekdays, days and clock. The native graphical style dims only the title. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
+| Graphical size | Larger than native: 13 pt text and 30 pt day cells, against the native 139 by 148 pt month. Date and time share one surface. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
 
