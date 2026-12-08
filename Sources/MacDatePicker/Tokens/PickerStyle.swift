@@ -24,7 +24,7 @@ enum PickerStyle {
         static var outline: NSColor { .separatorColor }
         /// The ground of the stepper: the native stepper's grey, black at 8 % in light and white
         /// at 8 % in dark, measured in the captures of #14.
-        static var stepperGround: NSColor { .secondarySystemFillColor }
+        static var stepperGround: NSColor { .secondarySystemFill }
         static var secondsHand: NSColor { .systemRed }
         static func rangeBand(_ tint: NSColor?) -> NSColor {
             accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
