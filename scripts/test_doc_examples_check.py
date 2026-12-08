@@ -45,6 +45,14 @@ MANIFEST = """```swift
 ```
 """
 
+WRAPPED_MANIFEST = """```swift
+.package(
+    url: "https://example.com/Package",
+    from: "0.1.0"
+),
+```
+"""
+
 ARTICLE = "Sources/MacDatePicker/MacDatePicker.docc/Article.md"
 
 
@@ -71,6 +79,9 @@ class DocExamplesCheckTests(unittest.TestCase):
 
     def test_a_manifest_excerpt_needs_no_copy(self) -> None:
         self.assertEqual(self.run_check({"README.md": MANIFEST}), [])
+
+    def test_a_manifest_excerpt_wrapped_over_lines_needs_no_copy(self) -> None:
+        self.assertEqual(self.run_check({"README.md": WRAPPED_MANIFEST}), [])
 
     def test_a_known_count_allows_that_many_and_asks_to_lower_it(self) -> None:
         self.assertEqual(self.run_check({ARTICLE: CHANGED}, {ARTICLE: 1}), [])

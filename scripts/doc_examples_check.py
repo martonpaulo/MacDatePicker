@@ -8,7 +8,7 @@ document and not in that file, or added to a document with no copy.
 A block matches when its lines, each stripped of its indentation and of a leading `private ` or
 `fileprivate `, with empty lines, comments of their own line and `import` lines left out, appear in
 the same order and next to each other in the test file, read the same way. A `Package.swift`
-excerpt (a block with `.package(url:`) is the one kind of block with no copy: the test target
+excerpt (a block with `.package(`) is the one kind of block with no copy: the test target
 cannot compile a manifest.
 
   doc_examples_check.py [--root DIR]
@@ -28,7 +28,7 @@ DOCUMENTS = ("README.md", "Sources/MacDatePicker/MacDatePicker.docc/*.md")
 FENCE = re.compile(r"^```swift[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTALL)
 ACCESS = re.compile(r"^(?:private|fileprivate) ")
 SKIPPED = re.compile(r"^(?://|import )")
-MANIFEST = ".package(url:"
+MANIFEST = ".package("
 # shortcut: the samples of TimeZones.md were written before their copies; upgrade by copying them
 # into DocumentationExampleTests.swift (a Swift change, #56) and lowering the count to 0. A
 # document may have at most this many blocks with no copy, and a lower count must be written here.
