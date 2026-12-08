@@ -65,6 +65,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Fixed
 
+- `allowsMonthYearJump` and `macDatePickerMonthYearJump(_:)` reach the calendar overlay of the text styles too, when it opens and when the value changes while it is open, as the compact `UIDatePicker` opens the same calendar as the inline one ([#101](https://github.com/martonpaulo/MacDatePicker/issues/101)).
 - A click outside the calendar overlay of a text style closes it and keeps the value, in the field's window or in another window of the app, as a popover closes on a click outside it. A click on the control keeps it open, and selecting a segment opens it again. Before, only a change of the focus, Escape, Tab and the app resigning active closed it ([#84](https://github.com/martonpaulo/MacDatePicker/issues/84)).
 - The month's arrows, the dot between them and the symbol of the month and year menu are drawn in the tint or the accent colour, as buttons in the iPad's date controls are. The arrows are larger, in the `title3` style, and each of the three targets is 28 points square, the size the Human Interface Guidelines recommend on macOS. An arrow with no month to go to is drawn as an unavailable day ([#87](https://github.com/martonpaulo/MacDatePicker/issues/87)).
 - Under Increase Contrast a pressed part of the stepper and the disabled look are stronger, as the system colours are, and the band of a range gains an outline in the accent colour that reaches 3:1 against the surface ([#96](https://github.com/martonpaulo/MacDatePicker/issues/96)).

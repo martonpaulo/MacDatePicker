@@ -138,6 +138,34 @@ import Testing
         #expect(harness.control.dateValue == Harness.date(2027, 1, 17))
     }
 
+    /// The calendar a text style opens under its field is the graphical style's calendar, as the
+    /// compact `UIDatePicker` opens the inline one, so it takes the jump too (#101).
+    @Test func theCalendarOverlayOfATextStyleTakesTheJump() throws {
+        let harness = Harness(.yearMonthDay)
+        harness.control.datePickerStyle = .textField
+        harness.control.presentsCalendarOverlay = true
+        harness.control.allowsMonthYearJump = true
+        let (window, _) = Keys.inWindow(harness)
+        let month = try #require(harness.control.overlay.monthView)
+
+        #expect(month.model.jumps)
+
+        harness.control.allowsMonthYearJump = false
+        #expect(!month.model.jumps)
+        harness.control.allowsMonthYearJump = true
+        #expect(month.model.jumps)
+        #expect(window.firstResponder === harness.field)
+    }
+
+    @Test func withoutTheJumpTheCalendarOverlayHasNone() throws {
+        let harness = Harness(.yearMonthDay)
+        harness.control.datePickerStyle = .textField
+        harness.control.presentsCalendarOverlay = true
+        _ = Keys.inWindow(harness)
+
+        #expect(try #require(harness.control.overlay.monthView).model.jumps == false)
+    }
+
     // MARK: Space
 
     /// The menus a month was asked to show, and where.
