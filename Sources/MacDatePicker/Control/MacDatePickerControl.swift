@@ -523,7 +523,9 @@ open class MacDatePickerControl: NSControl {
 
     /// Whether a click on the month title opens a menu to jump to a month and year inside
     /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. Off
-    /// by default. The title then shows the symbol of a pop-up button.
+    /// by default. The title then shows the symbol of a pop-up button, and the Space key opens
+    /// the menu of a focused month, as it opens a focused pop-up button, except in the
+    /// `multipleDates` kind, where Space adds or removes the focused day.
     ///
     /// A jump changes the month shown and keeps the selection, as the arrows do. For a field of
     /// a month and a year alone, set `datePickerElements` to `.yearMonth` in a text style.
