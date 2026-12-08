@@ -67,7 +67,8 @@ problem, or a custom calendar that loses the native control's behaviour.
   - Jump to a month and year from the month title, and a true year-and-month mode.
   - An optional date: no date selected, and a way to clear it.
   - Unavailable days: single days that cannot be selected, shown dimmed.
-  - A minute interval for the time, with rounding to it.
+  - A minute interval for the time, with rounding to it. Built: `minuteInterval` and
+    `roundsToMinuteInterval`.
   - Several separate days, and a whole week, as selections.
   - Marks on days: a colour dot, an image or a custom view.
   - The visible month, set and observed by code apart from the selection.

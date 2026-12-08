@@ -10,6 +10,8 @@ final class ClockView: PickerPartView {
         var allowed: ClosedRange<Date>?
         var calendar: Calendar
         var locale: Locale
+        /// The minutes the minute hand stops at. The default is every minute, as natively.
+        var minuteInterval = MinuteInterval.standard
     }
 
     /// The hand a press or a key moves.

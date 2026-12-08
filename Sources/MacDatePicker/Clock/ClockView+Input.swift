@@ -53,7 +53,7 @@ extension ClockView {
         var time = model.calendar.dateComponents([.hour, .minute], from: model.date)
         switch activeHand {
         case .minute:
-            time.minute = Int((turn * Double(Self.minutesPerHour)).rounded()) % Self.minutesPerHour
+            time.minute = model.minuteInterval.nearest(toMinute: turn * Double(Self.minutesPerHour))
         case .hour:
             let onFace = Int((turn * Double(Self.hoursPerHalfDay)).rounded()) % Self.hoursPerHalfDay
             let isAfternoon = (time.hour ?? 0) >= Self.hoursPerHalfDay
@@ -75,11 +75,19 @@ extension ClockView {
     override func moveLeft(_ sender: Any?) { activeHand = .hour }
     override func moveRight(_ sender: Any?) { activeHand = .minute }
 
-    /// Moves the time by one unit of the active hand. Minutes carry into the hour.
+    /// Moves the time by one unit of the active hand. Minutes carry into the hour, and with a
+    /// minute interval they move to the next minute it allows.
     func step(by amount: Int) {
         guard isEnabled else { return }
         let unit: Calendar.Component = activeHand == .hour ? .hour : .minute
-        guard let moved = model.calendar.date(byAdding: unit, value: amount, to: model.date) else { return }
+        var value = amount
+        if activeHand == .minute, model.minuteInterval != .standard {
+            let minute = model.calendar.component(.minute, from: model.date)
+            let target = model.minuteInterval.stepping(minute, amount > 0 ? .up : .down)
+            let wraps = amount > 0 ? target <= minute : target >= minute
+            value = target - minute + (wraps ? amount.signum() * Self.minutesPerHour : 0)
+        }
+        guard let moved = model.calendar.date(byAdding: unit, value: value, to: model.date) else { return }
         commit(moved)
     }
 

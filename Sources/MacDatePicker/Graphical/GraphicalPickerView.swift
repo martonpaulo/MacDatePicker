@@ -17,6 +17,8 @@ final class GraphicalPickerView: PickerPartView {
         var today: Date
         var calendar: Calendar
         var locale: Locale
+        /// The minutes the clock's minute hand stops at: an extension, every minute by default.
+        var minuteInterval = MinuteInterval.standard
     }
 
     enum Metrics {
@@ -62,10 +64,7 @@ final class GraphicalPickerView: PickerPartView {
                 locale: model.locale,
                 selectsRange: model.selectsRange
             ))
-        clockView = ClockView(
-            model: ClockView.Model(
-                date: model.date, showsSeconds: model.showsSeconds, allowed: model.allowed,
-                calendar: model.calendar, locale: model.locale))
+        clockView = ClockView(model: Self.clockModel(of: model))
         super.init(frame: .zero)
         monthView.dimsWhenDisabled = false
         clockView.dimsWhenDisabled = false
@@ -93,6 +92,12 @@ final class GraphicalPickerView: PickerPartView {
         return model.showsTime ? ClockMetrics.size : MonthMetrics.size
     }
 
+    private static func clockModel(of model: Model) -> ClockView.Model {
+        ClockView.Model(
+            date: model.date, showsSeconds: model.showsSeconds, allowed: model.allowed,
+            calendar: model.calendar, locale: model.locale, minuteInterval: model.minuteInterval)
+    }
+
     private static func selection(of model: Model) -> ClosedRange<Date> {
         model.date...model.date.addingTimeInterval(max(0, model.timeInterval))
     }
@@ -112,9 +117,7 @@ final class GraphicalPickerView: PickerPartView {
             month.displayedMonth = model.date
         }
         monthView.model = month
-        clockView.model = ClockView.Model(
-            date: model.date, showsSeconds: model.showsSeconds, allowed: model.allowed,
-            calendar: model.calendar, locale: model.locale)
+        clockView.model = Self.clockModel(of: model)
         if model.showsDate != previous.showsDate || model.showsTime != previous.showsTime { updateParts() }
     }
 

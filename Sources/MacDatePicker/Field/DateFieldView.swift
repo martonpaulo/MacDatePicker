@@ -18,6 +18,8 @@ final class DateFieldView: PickerPartView {
         /// The calendar, with its time zone.
         var calendar: Calendar
         var locale: Locale
+        /// The minutes a step of the minute segment stops at: an extension, every minute by default.
+        var minuteInterval = MinuteInterval.standard
     }
 
     /// How the field is framed and coloured, with the meaning of the native properties.

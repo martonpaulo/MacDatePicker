@@ -28,17 +28,26 @@ package struct MinuteInterval: Equatable, Hashable, Sendable {
     /// The minutes of an hour this interval allows, from 0.
     package var allowedMinutes: [Int] { Array(stride(from: 0, to: Self.minutesPerHour, by: minutes)) }
 
-    /// The date moved to the nearest allowed minute of its hour, with no seconds, when `rounds` is on.
+    /// The date as a picker reports it: inside the allowed dates, then moved down to an allowed
+    /// minute of its hour with its seconds kept, when `rounds` is on, as `UIDatePicker.date` reads
+    /// with `roundsToMinuteInterval`.
     ///
-    /// A date halfway between two allowed minutes goes to the later one, and a date past the last
-    /// allowed minute of its hour can go to the next hour. With the default interval, or with
-    /// `rounds` off (as `roundsToMinuteInterval = false`), the date is returned unchanged. The
-    /// calendar gives the hour, so its time zone decides where an hour starts.
-    package func rounding(_ date: Date, rounds: Bool = true, calendar: Calendar) -> Date {
-        guard rounds, self != .standard, let hour = calendar.dateInterval(of: .hour, for: date) else { return date }
-        let step = Double(minutes) * Self.secondsPerMinute
-        let steps = (date.timeIntervalSince(hour.start) / step).rounded(.toNearestOrAwayFromZero)
-        return hour.start.addingTimeInterval(steps * step)
+    /// Rounding goes down, never up or to the nearest, so it never moves the hour or the day:
+    /// 10:07:29 with an interval of 15 gives 10:00:29. It never goes below the first allowed
+    /// instant, which wins over the interval. With the default interval, or with `rounds` off, only
+    /// the allowed dates move the date. The calendar gives the hour, so its time zone decides where
+    /// an hour starts.
+    package func rounding(
+        _ date: Date, rounds: Bool = true, allowed: ClosedRange<Date>? = nil, calendar: Calendar
+    ) -> Date {
+        let clamped = SelectionRules.clamp(date, to: allowed)
+        guard rounds, self != .standard, let hour = calendar.dateInterval(of: .hour, for: clamped) else {
+            return clamped
+        }
+        let sinceHour = clamped.timeIntervalSince(hour.start)
+        let pastStep = sinceHour.truncatingRemainder(dividingBy: Double(minutes) * Self.secondsPerMinute)
+        let seconds = sinceHour.truncatingRemainder(dividingBy: Self.secondsPerMinute)
+        return SelectionRules.clamp(clamped.addingTimeInterval(seconds - pastStep), to: allowed)
     }
 
     /// The allowed minute after or before `minute`, inside one hour: after the last allowed minute

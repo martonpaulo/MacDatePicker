@@ -77,7 +77,7 @@ public final class MacDatePickerControl: NSControl {
 
     /// Whether the control selects one date or a range of dates.
     public var datePickerMode: NSDatePicker.Mode = .single {
-        didSet { if datePickerMode != oldValue { store(dateValue: dateValue, timeInterval: timeInterval) } }
+        didSet { if datePickerMode != oldValue { storeAgain() } }
     }
 
     /// The parts of a date the control shows and edits.
@@ -103,30 +103,65 @@ public final class MacDatePickerControl: NSControl {
     // MARK: Value
 
     /// The selected date, or the start of the selected range. A value outside `minDate` and
-    /// `maxDate` moves to the nearest allowed date.
+    /// `maxDate` moves to the nearest allowed date. With a `minuteInterval` it reads rounded down
+    /// to the interval while `roundsToMinuteInterval` is on.
     public var dateValue: Date {
-        get { selection.dateValue }
+        get {
+            guard interval != .standard else { return selection.dateValue }
+            return interval.rounding(
+                selection.dateValue, rounds: roundsToMinuteInterval, allowed: allowed, calendar: resolvedCalendar)
+        }
         set { store(dateValue: newValue, timeInterval: timeInterval) }
     }
 
     /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
     public var timeInterval: TimeInterval {
         get { selection.timeInterval }
-        set { store(dateValue: dateValue, timeInterval: newValue) }
+        set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
     /// The earliest date the control allows. `nil` sets no limit.
     public var minDate: Date? {
-        didSet { store(dateValue: dateValue, timeInterval: timeInterval) }
+        didSet { storeAgain() }
     }
 
     /// The latest date the control allows. `nil` sets no limit.
     public var maxDate: Date? {
-        didSet { store(dateValue: dateValue, timeInterval: timeInterval) }
+        didSet { storeAgain() }
     }
 
     /// Checks each change, attempted by the person or set in code, as the native control's does.
     public weak var delegate: (any MacDatePickerDelegate)?
+
+    // MARK: Extensions from the iOS controls, each off by default
+
+    /// The step between the minutes the control offers, as `UIDatePicker.minuteInterval`: a
+    /// divisor of 60 from 1 to 30. The default of 1 is the native behaviour. Any other value is
+    /// ignored and the interval stays as it was, as on iOS.
+    ///
+    /// The minute segment of the field, the stepper and the keys step by the interval, and the
+    /// minute hand of the clock stops on it while it is dragged.
+    public var minuteInterval: Int {
+        get { interval.minutes }
+        set {
+            let wanted = MinuteInterval(newValue)
+            guard wanted.minutes == newValue, wanted != interval else { return }
+            interval = wanted
+            applyModel()
+        }
+    }
+
+    /// Whether `dateValue` reads rounded down to the `minuteInterval`, as
+    /// `UIDatePicker.roundsToMinuteInterval`. On by default, with no effect while the interval is 1.
+    ///
+    /// The rounding is done when the value is read: the date that was set is kept, so a later
+    /// change of the interval or of this switch loses nothing. The seconds are kept, the hour and
+    /// the day never move, and the value never goes below `minDate`.
+    public var roundsToMinuteInterval = true {
+        didSet { if roundsToMinuteInterval != oldValue { applyModel() } }
+    }
+
+    private var interval = MinuteInterval.standard
 
     // MARK: Focus
 
@@ -147,7 +182,7 @@ public final class MacDatePickerControl: NSControl {
     // MARK: State
 
     private var selection: SelectionRules.RangeSelection
-    private let graphical: GraphicalPickerView
+    let graphical: GraphicalPickerView
     let field: DateFieldView
     let stepper = StepperView()
     let overlay = CalendarOverlay()
@@ -258,6 +293,11 @@ public final class MacDatePickerControl: NSControl {
 
     /// Stores a value set in code: clamped, checked by the delegate as the native control does,
     /// with no interval outside range mode, and no action sent.
+    /// Checks the stored value again, after a limit or the mode changed.
+    private func storeAgain() {
+        store(dateValue: selection.dateValue, timeInterval: selection.timeInterval)
+    }
+
     private func store(dateValue: Date, timeInterval: TimeInterval) {
         let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
         guard stored != selection else { return applyModel() }
@@ -311,8 +351,9 @@ public final class MacDatePickerControl: NSControl {
         let elements = datePickerElements
         let showsTime = !elements.isDisjoint(with: .hourMinuteSecond)
         var model = graphical.model
-        model.date = selection.dateValue
+        model.date = dateValue
         model.timeInterval = selection.timeInterval
+        model.minuteInterval = interval
         // With no element at all the control still shows the days, so it is never empty.
         model.showsDate = !elements.isDisjoint(with: .yearMonthDay) || !showsTime
         model.showsTime = showsTime
@@ -331,8 +372,8 @@ public final class MacDatePickerControl: NSControl {
         let shown = datePickerElements.intersection(dateAndTime)
         let elements = shown.isEmpty ? NSDatePicker.ElementFlags.yearMonthDay : shown
         field.model = DateFieldView.Model(
-            date: selection.dateValue, elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
-            calendar: resolvedCalendar, locale: resolvedLocale)
+            date: dateValue, elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
+            calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval)
     }
 
     private func applyAppearance() {
@@ -360,7 +401,7 @@ public final class MacDatePickerControl: NSControl {
             && field.selectedPart.map(dateParts.contains) ?? false
         guard wanted else { return overlay.close() }
         overlay.present(
-            date: selection.dateValue, allowed: allowed, calendar: resolvedCalendar, locale: resolvedLocale,
+            date: dateValue, allowed: allowed, calendar: resolvedCalendar, locale: resolvedLocale,
             under: field)
     }
 

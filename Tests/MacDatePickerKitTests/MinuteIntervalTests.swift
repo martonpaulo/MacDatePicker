@@ -22,30 +22,36 @@ import Testing
         #expect(MinuteInterval.standard.allowedMinutes.count == 60)
     }
 
-    @Test func roundingGoesToTheNearestAllowedMinuteAndDropsTheSeconds() {
-        let interval = MinuteInterval(5)
+    // The values `UIDatePicker` read back, in docs/research/2026-12-ios-controls-behaviour.md.
+    @Test(arguments: [
+        ((10, 7, 0), (10, 0, 0)), ((10, 8, 0), (10, 0, 0)), ((10, 52, 0), (10, 45, 0)),
+        ((10, 53, 0), (10, 45, 0)), ((23, 59, 0), (23, 45, 0)), ((10, 7, 29), (10, 0, 29)),
+    ])
+    func roundingGoesDownToAnAllowedMinuteAndKeepsTheSeconds(set: (Int, Int, Int), read: (Int, Int, Int)) {
+        let date = Fixtures.date(2026, 12, 17, set.0, set.1, set.2)
 
         #expect(
-            interval.rounding(Fixtures.date(2026, 12, 8, 14, 7, 20), calendar: calendar)
-                == Fixtures.date(2026, 12, 8, 14, 5))
-        #expect(
-            interval.rounding(Fixtures.date(2026, 12, 8, 14, 8), calendar: calendar)
-                == Fixtures.date(2026, 12, 8, 14, 10))
-        #expect(
-            interval.rounding(Fixtures.date(2026, 12, 8, 14, 7, 30), calendar: calendar)
-                == Fixtures.date(2026, 12, 8, 14, 10))
+            MinuteInterval(15).rounding(date, calendar: calendar)
+                == Fixtures.date(2026, 12, 17, read.0, read.1, read.2))
     }
 
-    @Test func roundingPastTheLastAllowedMinuteReachesTheNextDay() {
-        let late = Fixtures.date(2026, 12, 31, 23, 53)
+    @Test func roundingClampsFirstAndNeverGoesBelowTheMinimum() {
+        let interval = MinuteInterval(30)
+        let untilTwentyToEleven = Date.distantPast...Fixtures.date(2026, 12, 17, 10, 40)
+        let fromTenPastTen = Fixtures.date(2026, 12, 17, 10, 10)...Date.distantFuture
 
-        #expect(MinuteInterval(15).rounding(late, calendar: calendar) == Fixtures.date(2027, 1, 1))
+        #expect(
+            interval.rounding(Fixtures.date(2026, 12, 17, 10, 50), allowed: untilTwentyToEleven, calendar: calendar)
+                == Fixtures.date(2026, 12, 17, 10, 30))
+        #expect(
+            interval.rounding(Fixtures.date(2026, 12, 17, 10, 5), allowed: fromTenPastTen, calendar: calendar)
+                == Fixtures.date(2026, 12, 17, 10, 10))
     }
 
     @Test func roundingFollowsTheHourOfTheCalendarsTimeZone() {
         // India is five and a half hours ahead of UTC, so its hours start at half past in UTC.
         let india = TimeZone(identifier: "Asia/Kolkata") ?? .gmt
-        let date = Fixtures.date(2026, 12, 8, 14, 22, in: india)
+        let date = Fixtures.date(2026, 12, 8, 14, 52, in: india)
 
         #expect(
             MinuteInterval(30).rounding(date, calendar: Fixtures.calendar(timeZone: india))

@@ -14,8 +14,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Month navigation: the months before and after, and the month of today or the selection, kept inside the allowed dates.
 - The clock face model: hand angles, hour numerals in the locale's digits and the AM/PM symbol.
 - The typing field's segments for every element set, in the locale's order, and stepping one segment with wrap-around inside the allowed dates.
-<<<<<<< HEAD
-- The minute interval rule of the iOS extensions: a valid interval, rounding to it, and the next allowed minute for a stepper or a clock hand. Off by default.
+- The minute interval rule of the iOS extensions: a valid interval, rounding down to it with the seconds kept, and the next allowed minute for a stepper or a clock hand. Off by default.
 - The day selections of the iOS extensions: several separate days, an optional day that can be cleared, and a whole week by its week of the year. Off by default.
 - Unavailable days of the iOS extensions: a rule that refuses single days inside the allowed range, and arrow keys that skip refused days and stop at the range's end. Off by default.
 - The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.
@@ -23,6 +22,5 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The keyboard rules of the typing field: stepping one segment on the minute interval, typing digits into a segment with the value clamped, and moving between segments, mirrored for right-to-left.
 - The text styles of the AppKit control: an editable field with one segment per part of the date and a stepper, with the keys, sizes and limits of the native field, right-to-left locales, other calendars and an optional calendar pop-up. Each segment and the stepper are separate elements for assistive technology.
 - Marks on days in the month grid: a dot, an image or a custom view, given by the app per day and kept across selections. Off by default.
-=======
 - The parity lists in `docs/parity`: every public member of the native macOS and iOS date controls, read from Apple's documentation, all pending, with a test that rejects a malformed or repeated entry.
->>>>>>> origin/cloud/2
+- The minute interval on the control: `minuteInterval` and `roundsToMinuteInterval`, as on `UIDatePicker`. The minute segment, the stepper and the clock's minute hand follow the interval, and `dateValue` reads rounded down to it. Off by default.
