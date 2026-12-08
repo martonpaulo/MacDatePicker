@@ -23,28 +23,54 @@ import Testing
         menu.performActionForItem(at: index)
     }
 
-    @Test func theMenuListsTheMonthsOfTheYearThenTheYears() throws {
+    /// Two flat lists, as two pop-up buttons: the months of the year, then the years (#86).
+    @Test func theMonthAndTheYearAreEachAFlatList() {
         let month = Self.harness().control.graphical.monthView
-        let menu = month.jumpMenu()
-        let years = try #require(menu.items.last?.submenu)
+        let months = month.monthMenu()
+        let years = month.yearMenu()
 
-        #expect(menu.items.prefix(12).map(\.title).first == "January")
-        #expect(menu.items.filter { $0.state == .on }.map(\.title) == ["December"])
-        #expect(menu.items[12].isSeparatorItem)
-        #expect(menu.items.last?.title == "2026")
+        #expect(months.items.count == 12 && months.items.first?.title == "January")
+        #expect(months.items.filter { $0.state == .on }.map(\.title) == ["December"])
         #expect(years.items.count == MonthYearJump.yearsEachSide * 2 + 1)
         #expect(years.items.filter { $0.state == .on }.map(\.title) == ["2026"])
+        for item in months.items + years.items { #expect(!item.hasSubmenu && !item.isSeparatorItem) }
+    }
+
+    /// A press on the month opens the months, and a press on the year or its symbol the years,
+    /// each with its checked item placed over its part, as `NSPopUpButton` opens.
+    @Test func eachPartOpensItsListWithTheCheckedItemOverIt() throws {
+        let harness = Self.harness()
+        let month = harness.control.graphical.monthView
+        var shown: [(titles: [String], item: String?, point: CGPoint)] = []
+        month.popUpMenu = { menu, item, point, _ in shown.append((menu.items.map(\.title), item?.title, point)) }
+        let parts = try #require(month.jumpParts)
+        #expect(parts.monthText == "Dec" && parts.yearText == "2026")
+        #expect(parts.month.maxX <= parts.year.minX && parts.month.minX == month.titleRect.minX)
+
+        let window = Offscreen.window(holding: harness.control)
+        for point in [
+            CGPoint(x: parts.month.midX, y: parts.month.midY), CGPoint(x: parts.year.midX, y: parts.year.midY),
+        ] {
+            month.mouseDown(with: try Keys.mouse(.leftMouseDown, at: point, in: month))
+        }
+        // The symbol after the year opens the years.
+        let title = month.titleRect
+        month.mouseDown(with: try Keys.mouse(.leftMouseDown, at: CGPoint(x: title.maxX + 6, y: title.midY), in: month))
+        _ = window
+
+        #expect(shown.map(\.item) == ["December", "2026", "2026"])
+        #expect(shown.first?.titles.count == 12 && shown.last?.titles.count == MonthYearJump.yearsEachSide * 2 + 1)
+        #expect(shown.first?.point.x == parts.month.minX && shown[1].point.x == parts.year.minX)
     }
 
     @Test func choosingAMonthOrAYearShowsItAndKeepsTheSelection() throws {
         let harness = Self.harness()
         let month = harness.control.graphical.monthView
 
-        try Self.perform("March", in: month.jumpMenu())
+        try Self.perform("March", in: month.monthMenu())
         #expect(month.grid.title == "Mar 2026")
 
-        let years = try #require(month.jumpMenu().items.last?.submenu)
-        try Self.perform("2031", in: years)
+        try Self.perform("2031", in: month.yearMenu())
         #expect(month.grid.title == "Mar 2031")
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
         #expect(harness.receiver.actions == 0)
@@ -55,8 +81,8 @@ import Testing
         harness.control.minDate = Harness.date(2026, 10, 20)
         harness.control.maxDate = Harness.date(2027, 2, 10)
         let month = harness.control.graphical.monthView
-        let menu = month.jumpMenu()
-        let years = try #require(menu.items.last?.submenu)
+        let menu = month.monthMenu()
+        let years = month.yearMenu()
 
         #expect(menu.items.prefix { !$0.isSeparatorItem }.map(\.title) == ["October", "November", "December"])
         #expect(years.items.map(\.title) == ["2026", "2027"])
@@ -68,7 +94,7 @@ import Testing
 
     @Test func aCalendarWithThirteenMonthsListsThemAll() {
         let month = Self.harness(locale: "he_IL", calendar: .hebrew).control.graphical.monthView
-        #expect(month.jumpMenu().items.prefix { !$0.isSeparatorItem }.count == 13)
+        #expect(month.monthMenu().items.count == 13)
     }
 
     @Test func aPressOnTheTitleIsTheMenusOnlyWhenTheJumpIsOn() {
@@ -83,14 +109,18 @@ import Testing
         #expect(month.titleRect.maxX > month.bounds.midX)
     }
 
-    @Test func assistiveTechnologyReadsTheTitleAsAPopUpButtonAfterTheDays() throws {
+    @Test func assistiveTechnologyReadsTheMonthAndTheYearAsTwoPopUpButtonsAfterTheDays() throws {
         let month = Self.harness().control.graphical.monthView
+        var shown: [String?] = []
+        month.popUpMenu = { _, item, _, _ in shown.append(item?.title) }
         let children = month.accessibilityChildren() as? [NSAccessibilityElement] ?? []
-        let title = try #require(children.last)
+        let buttons = children.suffix(2)
 
-        #expect(children.count == MonthNavigationControl.allCases.count + MonthGrid.dayCount + 1)
-        #expect(title.accessibilityRole() == .popUpButton)
-        #expect(title.accessibilityLabel() == "Dec 2026")
+        #expect(children.count == MonthNavigationControl.allCases.count + MonthGrid.dayCount + 2)
+        #expect(buttons.map { $0.accessibilityRole() } == [.popUpButton, .popUpButton])
+        #expect(buttons.map { $0.accessibilityLabel() } == ["Dec", "2026"])
+        for button in buttons { #expect(button.accessibilityPerformPress()) }
+        #expect(shown == ["December", "2026"])
     }
 
     @Test(arguments: [false, true])
