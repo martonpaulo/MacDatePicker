@@ -46,18 +46,42 @@ extension MonthView {
         formatter.locale = model.locale
         formatter.timeZone = model.calendar.timeZone
         formatter.dateStyle = .full
+        // The word for today comes from Foundation, in the locale of the month. Relative
+        // formatting compares with the system's clock, so the word is read from the present
+        // instant and given to the day the month marks as today. A locale with no such word
+        // gives the date again, and the label then has no word.
+        let relative = DateFormatter()
+        relative.calendar = model.calendar
+        relative.locale = model.locale
+        relative.timeZone = model.calendar.timeZone
+        relative.dateStyle = .full
+        relative.doesRelativeDateFormatting = true
+        let present = Date.now
+        let todayWord = relative.string(from: present)
+        let hasTodayWord = todayWord != formatter.string(from: present)
 
+        let months = MonthNavigation(displaying: model.displayedMonth, allowed: model.allowed, calendar: model.calendar)
         let navigation = MonthNavigationControl.allCases.map { control in
-            button(label: navigationLabel(control), rect: navigationRect(control)) { [weak self] in
+            let element = button(label: navigationLabel(control), rect: navigationRect(control)) { [weak self] in
                 self?.navigate(control)
             }
+            // An arrow with no month to go to is reported disabled (#59).
+            switch control {
+            case .previous: element.setAccessibilityEnabled(isEnabled && months.previous != nil)
+            case .next: element.setAccessibilityEnabled(isEnabled && months.next != nil)
+            case .today: element.setAccessibilityEnabled(isEnabled)
+            }
+            return element
         }
         let days = grid.days.indices.map { index in
             let day = grid.days[index]
             var label = formatter.string(from: day.date)
+            if day.isToday, hasTodayWord { label = todayWord + ", " + label }
             if case let mark?? = marks[day.date], let words = mark.accessibilityLabel { label += ", " + words }
             let element = button(label: label, rect: dayRect(at: index)) { [weak self] in
                 guard let self else { return }
+                // A press is a click: a refused day or a disabled month changes nothing (#59).
+                guard isEnabled, grid.days.indices.contains(index), grid.days[index].isSelectable else { return }
                 // A press has no modifier key, so among several days it adds or removes the day.
                 if model.extras.kind == .native { select(day.date...day.date) } else { press(dayAt: index, .toggle) }
             }
