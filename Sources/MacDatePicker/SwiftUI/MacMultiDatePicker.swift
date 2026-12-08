@@ -37,6 +37,23 @@ nonisolated extension MacMultiDatePicker where Label == Text {
         self.init(selection: selection, in: bounds) { Text(titleKey) }
     }
 
+    /// A picker of several days whose label is a localized string resource, as `MultiDatePicker`
+    /// takes one ([#66](https://github.com/martonpaulo/MacDatePicker/issues/66)).
+    @_disfavoredOverload
+    public init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>) {
+        self.init(selection: selection) { Text(titleResource) }
+    }
+
+    /// A picker of several days inside a range, whose label is a localized string resource. The
+    /// range takes every form `MultiDatePicker` takes: `a..<b`, `a...` and `..<b`.
+    @_disfavoredOverload
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>,
+        in bounds: some MacDatePickerRange
+    ) {
+        self.init(selection: selection, in: bounds) { Text(titleResource) }
+    }
+
     @_disfavoredOverload
     public init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>) {
         self.init(selection: selection) { Text(title) }
