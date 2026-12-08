@@ -70,7 +70,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   for each control size, so it reads as a system control.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
-  redraws only their spacing, corners and type. The iOS capsule shape was compared and not chosen.
+  redraws only their spacing, corners and type. A focused field draws no ring, as the native one:
+  the marked segment shows the focus, in the system's selected content colour, or the tint
+  ([#37](https://github.com/martonpaulo/MacDatePicker/issues/37)). The iOS capsule shape was compared and not chosen.
 - **Has three kinds of capability.** A capability belongs to exactly one kind, and with none set
   the control behaves as the native macOS one, so a plain replacement changes nothing. Each added
   capability is an added parameter with a default, never a changed native one.

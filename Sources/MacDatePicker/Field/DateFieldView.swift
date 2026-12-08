@@ -347,9 +347,7 @@ final class DateFieldView: PickerPartView {
         NSBezierPath(roundedRect: outlineRect, xRadius: FieldMetrics.cornerRadius, yRadius: FieldMetrics.cornerRadius)
     }
 
-    override func drawFocusRingMask() {
-        if look.isBezeled { framePath.fill() } else { bounds.fill() }
-    }
-
-    override var focusRingMaskBounds: NSRect { bounds }
+    /// No ring, as the native field: its focus is the marked segment, and `focusRingMaskBounds`
+    /// of the native text styles is empty, also as first responder (#37).
+    override var focusRingMaskBounds: NSRect { .zero }
 }

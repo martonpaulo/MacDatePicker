@@ -12,6 +12,9 @@ enum PickerStyle {
         static var quietText: NSColor { .tertiaryLabelColor }
         /// The colour of the selection: the tint the app gave, or the system accent colour.
         static func accent(_ tint: NSColor?) -> NSColor { tint ?? .controlAccentColor }
+        /// The mark of the field's selected segment: the tint the app gave, or the colour the
+        /// native field marks it with in a key window, the system's selected content (#37).
+        static func segmentMark(_ tint: NSColor?) -> NSColor { tint ?? .selectedContentBackgroundColor }
         /// Text on the accent colour.
         static var onAccent: NSColor { .alternateSelectedControlTextColor }
         static var surface: NSColor { .controlBackgroundColor }
