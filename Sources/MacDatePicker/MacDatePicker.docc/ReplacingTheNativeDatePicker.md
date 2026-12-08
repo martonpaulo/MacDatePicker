@@ -1,0 +1,71 @@
+# Replacing NSDatePicker and DatePicker
+
+Each member of the native date picker, and where MacDatePicker has it.
+
+## Overview
+
+The members below are those of `docs/parity/macos.json` in the repository, read from Apple's
+documentation. A test, `ParitySupersetTests`, fails when the package lacks a member of that list
+that is not recorded as an exception.
+
+### SwiftUI
+
+Change `DatePicker` to ``MacDatePicker/MacDatePicker`` and `datePickerStyle(_:)` to
+`macDatePickerStyle(_:)`. The arguments stay the same:
+
+```swift
+struct ReplacedForm: View {
+    @State private var start = Date.now
+
+    var body: some View {
+        MacDatePicker("Start", selection: $start, in: Date.now..., displayedComponents: .date)
+            .macDatePickerStyle(.compact)
+    }
+}
+```
+
+| Native | MacDatePicker |
+| :--- | :--- |
+| `DatePicker` and each of its initializers: a `LocalizedStringKey`, a `LocalizedStringResource`, a string or a label view; with or without `in:` and a closed, from or through range | ``MacDatePicker/MacDatePicker``, the same initializers |
+| `DatePicker.Components`, `DatePickerComponents.date`, `.hourAndMinute` | `MacDatePicker.Components`, the same `DatePickerComponents` type |
+| `DatePickerStyle`, its `makeBody(configuration:)`, `Body` and `Configuration` | ``MacDatePickerStyle`` with ``MacDatePickerStyleConfiguration`` |
+| `DefaultDatePickerStyle` and `.automatic` | ``MacDefaultDatePickerStyle`` and `.automatic` |
+| `FieldDatePickerStyle` and `.field` | ``MacFieldDatePickerStyle`` and `.field` |
+| `StepperFieldDatePickerStyle` and `.stepperField` | ``MacStepperFieldDatePickerStyle`` and `.stepperField` |
+| `CompactDatePickerStyle` and `.compact` | ``MacCompactDatePickerStyle`` and `.compact` |
+| `GraphicalDatePickerStyle` and `.graphical` | ``MacGraphicalDatePickerStyle`` and `.graphical` |
+| `View.datePickerStyle(_:)` | `macDatePickerStyle(_:)`: an exception, see below |
+
+The calendar, the locale, the time zone, the enabled state, the tint, the control size, the font
+and the layout direction come from the environment, as they do for `DatePicker`.
+
+### AppKit
+
+Change `NSDatePicker` to ``MacDatePickerControl``. Each property has the same name, type and
+default, and the style, mode and element types are AppKit's own:
+
+| `NSDatePicker` | ``MacDatePickerControl`` |
+| :--- | :--- |
+| `dateValue`, `timeInterval` | ``MacDatePickerControl/dateValue``, ``MacDatePickerControl/timeInterval`` |
+| `minDate`, `maxDate` | ``MacDatePickerControl/minDate``, ``MacDatePickerControl/maxDate`` |
+| `datePickerStyle`, `datePickerMode`, `datePickerElements` | ``MacDatePickerControl/datePickerStyle``, ``MacDatePickerControl/datePickerMode``, ``MacDatePickerControl/datePickerElements`` |
+| `calendar`, `locale`, `timeZone` | ``MacDatePickerControl/calendar``, ``MacDatePickerControl/locale``, ``MacDatePickerControl/timeZone`` |
+| `isBezeled`, `isBordered`, `drawsBackground` | ``MacDatePickerControl/isBezeled``, ``MacDatePickerControl/isBordered``, ``MacDatePickerControl/drawsBackground`` |
+| `backgroundColor`, `textColor` | ``MacDatePickerControl/backgroundColor``, ``MacDatePickerControl/textColor`` |
+| `presentsCalendarOverlay` | ``MacDatePickerControl/presentsCalendarOverlay`` |
+| `delegate` | ``MacDatePickerControl/delegate``, a ``MacDatePickerDelegate`` |
+| `NSDatePicker.Style`, `NSDatePicker.Mode`, `NSDatePicker.ElementFlags` | the same types |
+
+The Cocoa bindings of `NSDatePicker` work too: <doc:CocoaBindings>.
+
+### The five exceptions
+
+These members are not offered, each for the reason given:
+
+| Native member | Why | What takes its place |
+| :--- | :--- | :--- |
+| `NSDatePickerCell` | The control is drawn by views and has no cell. | Every property of the cell is on ``MacDatePickerControl``, with the same name. |
+| `NSDatePickerCell.init(coder:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
+| `NSDatePickerCell.init(textCell:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
+| `NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)` | There is no cell to pass. | ``MacDatePickerDelegate``, whose method takes the control and the proposed values as `inout`. |
+| `View.datePickerStyle(_:)` | A second `datePickerStyle(_:)` would make `.datePickerStyle(.graphical)` ambiguous for a native `DatePicker` in the same app. | `macDatePickerStyle(_:)`. |

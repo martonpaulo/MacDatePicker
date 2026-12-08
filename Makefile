@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint format validate speed size demo demo-check check clean \
+.PHONY: help build test lint format validate speed size docs demo demo-check check clean \
 	measure measure-speed measure-size measure-extensions measure-targets measure-accessibility \
 	measure-readme measure-check
 
@@ -47,6 +47,9 @@ speed: ## Compare the time of a change and its redraw with the native control's
 size: ## Build in release and fail when the compiled package is over its size budget
 	@scripts/size_check.sh
 
+docs: ## Build the DocC catalog of the control target; fails on a catalog warning or a new source warning (macOS)
+	@scripts/docs_check.sh
+
 demo: ## Open the demo app: every style and capability beside the native control
 	@swift run --scratch-path $(SWIFT_SCRATCH) MacDatePickerDemo
 
@@ -79,7 +82,7 @@ measure-readme: ## Write the README's measurement section from docs/measurements
 measure-check: ## Fail when the README's measurement section differs from docs/measurements.json
 	@python3 -B scripts/measurements.py check
 
-check: build lint test demo-check validate speed size ## Everything a commit needs, stopping at the first failure
+check: build lint test demo-check docs validate speed size ## Everything a commit needs, stopping at the first failure
 
 clean: ## Remove the SwiftPM build folders
 	rm -rf $(SWIFT_SCRATCH) .build

@@ -1,0 +1,75 @@
+# ``MacDatePicker``
+
+A date and time picker for macOS with the parameters and behaviour of the native control, and a
+month grid in the look of the iOS calendar.
+
+## Overview
+
+MacDatePicker replaces `NSDatePicker` in AppKit and `DatePicker` in SwiftUI. Change the type name
+and keep the same arguments: ``MacDatePickerControl`` has every property of `NSDatePicker`, and
+``MacDatePicker/MacDatePicker`` has every initializer of `DatePicker`.
+
+With no extension turned on, the control behaves as the native one. Each capability that the native
+macOS control lacks is an added parameter with a default that turns it off, except Copy, Paste and
+Cut, which are on and change nothing until the person uses them.
+
+Every word the control shows comes from a Foundation formatter, in the person's locale and
+calendar. The package has no dependency and bundles no image, font or other resource.
+
+## Topics
+
+### Essentials
+
+- <doc:GettingStarted>
+- <doc:ReplacingTheNativeDatePicker>
+- ``MacDatePickerControl``
+- ``MacDatePicker/MacDatePicker``
+
+### Styles
+
+- <doc:Styles>
+- ``MacDatePickerStyle``
+- ``MacDatePickerStyleConfiguration``
+- ``MacDefaultDatePickerStyle``
+- ``MacFieldDatePickerStyle``
+- ``MacStepperFieldDatePickerStyle``
+- ``MacCompactDatePickerStyle``
+- ``MacGraphicalDatePickerStyle``
+
+### The text styles
+
+- <doc:FieldFormat>
+- <doc:CopyAndPaste>
+- <doc:SelectedElement>
+- <doc:Seconds>
+- ``MacDatePickerFieldFormat``
+- ``MacDatePickerElement``
+
+### Selections
+
+- <doc:SelectionKinds>
+- ``MacDatePickerSelectionKind``
+- ``MacMultiDatePicker``
+- ``MacDatePickerRange``
+
+### The month and the clock
+
+- <doc:MarksAndUnavailableDays>
+- <doc:MinuteInterval>
+- <doc:MonthYearJump>
+- ``MacDatePickerMark``
+
+### SwiftUI
+
+- <doc:LookInSwiftUI>
+
+### AppKit
+
+- <doc:CocoaBindings>
+- ``MacDatePickerDelegate``
+
+### Region and accessibility
+
+- <doc:TimeZones>
+- <doc:RightToLeftAndCalendars>
+- <doc:Accessibility>

@@ -10,19 +10,120 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 
 </div>
 
-MacDatePicker is a Swift package with one component, for a developer who finds the native graphical
-date picker of macOS ugly. **It changes only the look.** The typing field stays the native
-`NSDatePicker` field, in a capsule shape. The month grid opens in a native popover, in the look of
-the iOS calendar.
+MacDatePicker is a Swift package with one component, for a developer who uses the native date
+picker of macOS and wants a better month grid. **It changes the look, not the behaviour.**
 
-**The control is not written yet.** The package builds and its two targets are in place. The rules
-below are what the work follows, and [`docs/product.md`](docs/product.md) is their source.
+- `MacDatePickerControl` has every property of `NSDatePicker`, with the same names, types and
+  defaults. `MacDatePicker` has every initializer of SwiftUI's `DatePicker`.
+- The text styles stay an editable field with a stepper, as on the Mac. The month grid is drawn in
+  the look of the iOS calendar: each day a circle, the selection in the accent colour.
+- Every word comes from a Foundation formatter, in the person's locale and calendar.
+- With no extension turned on, it behaves as the native control.
 
 ---
 
 <br />
 
-## 🌱 Quick Start
+## Usage
+
+### SwiftUI
+
+Change `DatePicker` to `MacDatePicker` and `datePickerStyle(_:)` to `macDatePickerStyle(_:)`:
+
+```swift
+import MacDatePicker
+import SwiftUI
+
+struct EventForm: View {
+    @State private var start = Date.now
+
+    var body: some View {
+        MacDatePicker("Start", selection: $start, displayedComponents: [.date, .hourAndMinute])
+            .macDatePickerStyle(.graphical)
+    }
+}
+```
+
+### AppKit
+
+Change `NSDatePicker` to `MacDatePickerControl`:
+
+```swift
+import AppKit
+import MacDatePicker
+
+func makeStartPicker() -> MacDatePickerControl {
+    let picker = MacDatePickerControl(frame: .zero)
+    picker.datePickerStyle = .clockAndCalendar
+    picker.datePickerElements = [.yearMonthDay, .hourMinute]
+    picker.dateValue = .now
+    picker.sizeToFit()
+    return picker
+}
+```
+
+The target, the action, the delegate and the Cocoa bindings work as they do for `NSDatePicker`.
+
+<br />
+
+## Installation
+
+macOS 27 or later, Swift 6.4 (Xcode 27).
+
+In Xcode, choose File > Add Package Dependencies and enter
+`https://github.com/martonpaulo/MacDatePicker`. In a `Package.swift`:
+
+```swift
+.package(url: "https://github.com/martonpaulo/MacDatePicker", from: "0.1.0"),
+```
+
+Then add the `MacDatePicker` product to your target. The package has no release yet, so until
+`0.1.0` exists, depend on the `main` branch.
+
+---
+
+<br />
+
+## Capabilities
+
+Beyond the native control, each capability is a parameter with a default that turns it off, so a
+plain replacement changes nothing. Copy, Paste and Cut are the one exception: on by default, they
+change nothing until the person uses them.
+
+| Capability | AppKit | SwiftUI | Default |
+| :--- | :--- | :--- | :--- |
+| Month and year jump | `allowsMonthYearJump` | `macDatePickerMonthYearJump(_:)` | off |
+| A date that can be absent | `selectionKind = .optionalDate`, `selectedDate` | a `Binding<Date?>` | off |
+| Several days | `selectionKind = .multipleDates`, `selectedDates` | `MacMultiDatePicker` | off |
+| A whole week | `selectionKind = .weekOfYear`, `selectedWeekOfYear` | `MacDatePicker(weekOfYear:)` | off |
+| Unavailable days | `canSelectDate` | `macDatePickerSelectableDates(_:)` | off |
+| Marks on days | `dayMark`, `reloadDayMarks(for:)` | `macDatePickerDayMarks(_:)` | off |
+| Minute interval | `minuteInterval`, `roundsToMinuteInterval` | `macDatePickerMinuteInterval(_:rounds:)` | off (1 minute) |
+| Field format | `fieldFormat` | `macDatePickerFieldFormat(_:)` | off (the native layout) |
+| Selected segment of the field | `selectedElement`, `selectedElementDidChange` | `macDatePickerSelectedElement(_:)` | none set |
+| Copy, Paste and Cut | `allowsCopyAndPaste` | `macDatePickerCopyAndPaste(_:)` | **on** |
+
+SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has: the seconds
+(`macDatePickerSeconds(_:)`), the bezel, the border, the background and the text colour
+(`macDatePickerBezeled(_:)`, `macDatePickerBordered(_:)`, `macDatePickerBackground(_:)`,
+`macDatePickerTextColor(_:)`).
+
+The DocC catalog in `Sources/MacDatePicker/MacDatePicker.docc` has one article per capability, a
+getting-started article and the member-by-member mapping from the native control.
+
+<br />
+
+## Size
+
+The native control is part of AppKit, so it adds nothing to an app. MacDatePicker adds its own
+compiled code to every app that links it: the growth of a sample app is in
+[Measured against the native control](#-measured-against-the-native-control), which `make measure` writes.
+
+---
+
+<br />
+
+## 🛠 Commands
 
 Xcode 27.2 with Swift 6.4, and SwiftLint 0.65.1.
 
@@ -30,15 +131,12 @@ Xcode 27.2 with Swift 6.4, and SwiftLint 0.65.1.
 git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker && make check
 ```
 
-<br />
-
-## 🛠 Commands
-
 | Command | What it does |
 | :--- | :--- |
-| `make check` | Runs build, lint, tests and the repository checks; the gate before every commit. |
+| `make check` | Runs build, lint, tests, the documentation build and the repository checks; the gate before every commit. |
 | `make build` | Builds the package and fails on any warning. |
 | `make test` | Runs the Swift Testing suites. |
+| `make docs` | Builds the DocC catalog and fails on a warning in it or a new one in the Swift sources. |
 | `make lint` | Runs SwiftLint and swift-format lint without changing files. |
 | `make format` | Rewrites the sources with swift-format. |
 | `make demo` | Opens the demo app: every style and capability beside the native control. |
@@ -47,20 +145,6 @@ git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker &
 | `make clean` | Removes the build folders. |
 
 On Linux, `make build test` builds and tests the date rules alone.
-
----
-
-<br />
-
-## What the control follows
-
-Three rules decide every part of the control.
-
-| Rule | Meaning |
-| :--- | :--- |
-| Parameter parity | It exposes exactly the native picker's parameters, with the same names and defaults: every SwiftUI `DatePicker` initializer, and every public `NSDatePicker` property and delegate method. No extra option and no missing one. |
-| Environment parity | It reacts to every SwiftUI environment value and modifier the native control reacts to, such as `controlSize`, `disabled`, `tint`, `locale`, `calendar`, `timeZone`, `layoutDirection`, `colorScheme`, `labelsHidden`, `font`, focus and `help`, and to the accessibility settings. |
-| Native layout | Spacing, sizes, alignment and arrangement come from the system's own metrics for each control size. |
 
 <br />
 
@@ -134,9 +218,9 @@ The controls a pointer acts on (buttons, steppers, pop-up buttons), as assistive
 
 ## Limitations
 
-- The control is not written yet, and the package has no release.
 - macOS 27 or later only. There is no iOS version, and none is planned.
-- It adds no control, field or option that the native date picker lacks.
+- The package has no release yet.
+- No automated test of assistive technology exists; the evidence is the view code.
 
 <br />
 
