@@ -28,17 +28,37 @@ enum PickerPrimitive {
     }
 
     /// Sizes measured on the native control's text styles, recorded in
-    /// `docs/research/2026-12-native-picker-internals.md`. A list holds one value per control
-    /// size: mini, small, regular, large, extra large.
+    /// `docs/research/2026-12-native-picker-internals.md`.
     enum NativeField {
         /// From the edge of the field to its text, on each of the four sides.
         static let textInset: CGFloat = 2.5
-        static let stepperCellWidths: [CGFloat] = [13, 17, 20, 23, 30]
-        /// The height the stepper is drawn with.
-        static let stepperHeights: [CGFloat] = [16, 18, 20, 28, 36]
-        /// The height of the control in the stepper style.
-        static let stepperStyleHeights: [CGFloat] = [16, 20, 24, 28, 36]
-        static let stepperGlyphSizes: [CGFloat] = [5, 6, 7, 9, 11]
+
+        /// The stepper at one control size.
+        struct Stepper: Equatable {
+            /// The room the stepper takes beside the field, the gap included.
+            let cellWidth: CGFloat
+            /// The height the stepper is drawn with.
+            let height: CGFloat
+            /// The height of the control in the stepper style.
+            let controlHeight: CGFloat
+            /// The point size of the arrows.
+            let glyphSize: CGFloat
+        }
+
+        private static let regularStepper = Stepper(cellWidth: 20, height: 20, controlHeight: 24, glyphSize: 7)
+
+        /// The stepper of a control size, read by its name, so every size has its own values.
+        static func stepper(for size: NSControl.ControlSize) -> Stepper {
+            switch size {
+            case .mini: Stepper(cellWidth: 13, height: 16, controlHeight: 16, glyphSize: 5)
+            case .small: Stepper(cellWidth: 17, height: 18, controlHeight: 20, glyphSize: 6)
+            case .regular: regularStepper
+            case .large: Stepper(cellWidth: 23, height: 28, controlHeight: 28, glyphSize: 9)
+            case .extraLarge: Stepper(cellWidth: 30, height: 36, controlHeight: 36, glyphSize: 11)
+            @unknown default: regularStepper
+            }
+        }
+
         /// The seconds a typed digit waits for a second one.
         static let pendingDigitDelay: TimeInterval = 1
     }
@@ -61,13 +81,5 @@ enum PickerPrimitive {
         static let pressedHighContrast: CGFloat = 0.3
         /// Two steps of an 8-bit colour component.
         static let sameColor: CGFloat = 0.008
-    }
-
-    /// Angles in degrees, and the marks of a clock face.
-    enum Turn {
-        static let full = 360.0
-        static let half = full / 2
-        static let minutes = 60
-        static let minutesPerNumeral = 5
     }
 }

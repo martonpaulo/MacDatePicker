@@ -103,7 +103,7 @@ extension DateFieldView {
         guard let selected = selectedPart else { return false }
         // Escape is the field's only while its owner has something to close with it.
         if character == DateFieldKey.escape { return onCancel?() ?? false }
-        if DateFieldEditing.movesToNextSegment(character) {
+        if source.movesToNextPart(character) {
             commitEntry()
             select(source.part(after: selected))
             return true
@@ -163,10 +163,7 @@ extension DateFieldView {
 
     /// Tells the owner the value a key, a typed value, a step or a pasted text gives.
     func tell(_ value: FieldValue) {
-        switch value {
-        case .date(let date): onChange?(date)
-        case .duration(let seconds): onDurationChange?(seconds)
-        }
+        onChange?(value)
     }
 
     /// Forgets the typing state without a change.

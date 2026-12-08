@@ -76,7 +76,8 @@ package struct ClockFace: Equatable, Sendable {
         dayPeriodSymbol = dayPeriodSymbols[isAfternoon ? 1 : 0]
     }
 
-    private static let degreesPerTurn = 360.0
+    /// The degrees of one turn of a hand.
+    package static let degreesPerTurn = 360.0
     /// Sixty seconds in a minute and sixty minutes in an hour.
     private static let secondsPerMinute = 60.0
     private static let secondsPerHour = secondsPerMinute * secondsPerMinute
