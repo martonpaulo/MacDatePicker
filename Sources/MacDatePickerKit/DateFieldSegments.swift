@@ -272,7 +272,7 @@ package struct DateFieldSegments: Equatable, Sendable {
             let days = calendar.date(from: parts).flatMap { calendar.range(of: .day, in: .month, for: $0) }
             parts.day = min(day, (days?.upperBound ?? day + 1) - 1)
         }
-        return calendar.date(from: parts) ?? other
+        return date(keepingOccurrence: parts) ?? other
     }
 
     // MARK: - No date
@@ -392,11 +392,31 @@ package struct DateFieldSegments: Equatable, Sendable {
             else { return nil }
             parts.day = min(day, days.upperBound - 1)
         }
-        guard let result = calendar.date(from: parts) else { return nil }
+        guard let result = date(keepingOccurrence: parts) else { return nil }
         // Foundation moves a value that does not exist to a neighbour; reading the date back
         // tells the two apart.
         let unit = Self.unit(of: field)
         return calendar.component(unit, from: result) == parts.value(for: unit) ? result : nil
+    }
+
+    private static let wallClockUnits: Set<Calendar.Component> = [
+        .era, .year, .month, .day, .hour, .minute, .second, .nanosecond,
+    ]
+
+    /// The date of the components in the same occurrence of a repeated wall-clock time as the
+    /// field's date. Foundation gives the first occurrence, so in the hour that an autumn change
+    /// repeats, an edit of the second 01:30 would move the date back by an hour.
+    private func date(keepingOccurrence parts: DateComponents) -> Date? {
+        guard let first = calendar.date(from: parts) else { return nil }
+        guard let own = calendar.date(from: calendar.dateComponents(Self.wallClockUnits, from: date)) else {
+            return first
+        }
+        let shift = date.timeIntervalSince(own).rounded()
+        guard shift > 0 else { return first }
+        let later = first.addingTimeInterval(shift)
+        let shown = Self.wallClockUnits.subtracting([.nanosecond])
+        return calendar.dateComponents(shown, from: later) == calendar.dateComponents(shown, from: first)
+            ? later : first
     }
 
     private static func unit(of field: Field) -> Calendar.Component {
