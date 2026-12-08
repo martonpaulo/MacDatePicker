@@ -122,13 +122,12 @@ extension MonthView {
         formatter.locale = model.locale
         formatter.timeZone = model.calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate("yMMMM")
-        let offset: Int
+        // The month before or after, whether or not its dates are allowed: the label names it.
+        let months = MonthNavigation(displaying: model.displayedMonth, calendar: model.calendar)
         switch control {
-        case .previous: offset = -1
-        case .next: offset = 1
+        case .previous: return formatter.string(from: months.previous ?? months.displayed)
+        case .next: return formatter.string(from: months.next ?? months.displayed)
         case .today: return formatter.string(from: model.selection?.lowerBound ?? model.today)
         }
-        let month = model.calendar.date(byAdding: .month, value: offset, to: model.displayedMonth)
-        return formatter.string(from: month ?? model.displayedMonth)
     }
 }

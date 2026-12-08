@@ -123,4 +123,24 @@ import Testing
         #expect(calendar.dateComponents([.hour, .minute], from: picked) == DateComponents(hour: 14, minute: 30))
         #expect(calendar.dateComponents([.hour, .minute], from: next) == DateComponents(hour: 14, minute: 30))
     }
+
+    @Test func extendingMovesTheEndByDaysAndKeepsTheStart() {
+        let calendar = Fixtures.calendar(timeZone: Fixtures.newYork)
+        // 8 March 2026 is the day the clocks go forward in New York: a day there has 23 hours.
+        let start = Fixtures.date(2026, 3, 6, 14, 30, in: Fixtures.newYork)
+        let end = Fixtures.date(2026, 3, 7, 14, 30, in: Fixtures.newYork)
+
+        let longer = SelectionRules.extending(start...end, byDays: 2, calendar: calendar)
+
+        #expect(longer == start...Fixtures.date(2026, 3, 9, 14, 30, in: Fixtures.newYork))
+    }
+
+    @Test func extendingRefusesAnEndThatIsNotAllowedOrComesBeforeTheStart() {
+        let calendar = Fixtures.calendar()
+        let range = low...Fixtures.date(2026, 12, 6, 9)
+
+        #expect(SelectionRules.extending(range, byDays: 30, allowed: low...high, calendar: calendar) == nil)
+        #expect(SelectionRules.extending(range, byDays: -7, calendar: calendar) == nil)
+        #expect(SelectionRules.extending(range, byDays: -1, calendar: calendar) == low...low)
+    }
 }
