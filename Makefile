@@ -4,7 +4,7 @@
 .DEFAULT_GOAL := help
 
 .PHONY: help build test lint format validate speed size docs demo demo-check check clean \
-	measure measure-speed measure-size measure-extensions measure-targets measure-accessibility \
+	measure measure-speed measure-size size-report measure-extensions measure-targets measure-accessibility \
 	measure-readme measure-check captures release-check
 
 # Any compiler warning fails `build` and `test`: SWIFT_STRICT turns warnings into errors here, in
@@ -46,6 +46,7 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 scripts/dry_check.py >/dev/null
 	@python3 scripts/sleep_guard.py .
 	@python3 scripts/shortcut_check.py .
+	@python3 -B scripts/doc_examples_check.py
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
 
@@ -71,6 +72,9 @@ measure-speed: ## Time a change and its redraw against the native control, every
 
 measure-size: ## The growth in bytes of a sample app that shows MacDatePicker in place of the native control
 	@scripts/measure.sh size
+
+size-report: ## Where the bytes of the sample app with MacDatePicker are, by segment and section, and its growth
+	@scripts/measure.sh size-report
 
 measure-extensions: ## One line per extension: its time with it turned on alone, against the native control
 	@scripts/measure.sh extensions
