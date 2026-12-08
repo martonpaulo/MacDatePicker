@@ -221,10 +221,10 @@ final class FieldHarness {
     }
 
     /// The text of the field as it is drawn, with the digits that wait.
-    var text: String { field.segments.segments.map(field.text(of:)).joined() }
+    var text: String { field.source.segments.map(field.text(of:)).joined() }
 
     func text(of part: DateFieldPart) -> String? {
-        field.segments.segments.first { $0.field == part }.map(field.text(of:))
+        field.source.segments.first { $0.field == part }.map(field.text(of:))
     }
 
     @discardableResult
@@ -278,5 +278,14 @@ enum Keys {
         let window = Offscreen.window(holding: spy)
         window.makeFirstResponder(harness.control)
         return (window, spy)
+    }
+}
+
+extension DateFieldView {
+    /// The date rule of the source the control gave the field, for a test that reads the date's
+    /// segments. The field receives its source and keeps no rule of its own (#65).
+    var segments: DateFieldSegments {
+        guard let date = source as? DateFieldSource else { preconditionFailure("the field shows no date") }
+        return date.rule
     }
 }

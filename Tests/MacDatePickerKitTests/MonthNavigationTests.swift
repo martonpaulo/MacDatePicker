@@ -49,6 +49,45 @@ import Testing
                 == Fixtures.date(2027, 2, 1))
     }
 
+    // MARK: The visible month (#100)
+
+    @Test func theVisibleMonthReadsTheEraYearAndMonthWithTheCalendar() {
+        let components = MonthNavigation.visibleDateComponents(of: Fixtures.date(2026, 12, 17, 9), calendar: gregorian)
+
+        #expect(components.era == 1 && components.year == 2026 && components.month == 12)
+        #expect(components.day == nil)
+        #expect(components.calendar?.identifier == .gregorian)
+    }
+
+    @Test func aNamedMonthIgnoresItsDayAndNeedsAYearAndAMonth() {
+        let march = DateComponents(year: 2027, month: 3, day: 31)
+
+        #expect(MonthNavigation.month(named: march, calendar: gregorian) == Fixtures.date(2027, 3, 1))
+        #expect(MonthNavigation.month(named: DateComponents(month: 3), calendar: gregorian) == nil)
+        #expect(MonthNavigation.month(named: DateComponents(year: 2027), calendar: gregorian) == nil)
+    }
+
+    @Test func aNamedMonthOutsideTheAllowedDatesIsTheNearestAllowedMonth() {
+        let allowed = Fixtures.date(2026, 12, 10)...Fixtures.date(2027, 2, 10)
+
+        #expect(
+            MonthNavigation.month(named: DateComponents(year: 2027, month: 6), allowed: allowed, calendar: gregorian)
+                == Fixtures.date(2027, 2, 1))
+        #expect(
+            MonthNavigation.month(named: DateComponents(year: 2025, month: 1), allowed: allowed, calendar: gregorian)
+                == Fixtures.date(2026, 12, 1))
+        #expect(
+            MonthNavigation.month(named: DateComponents(year: 2027, month: 1), allowed: allowed, calendar: gregorian)
+                == Fixtures.date(2027, 1, 1))
+    }
+
+    @Test func aMonthOfAnotherCalendarIsConverted() {
+        var tevet = DateComponents(year: 5787, month: 4, day: 7)
+        tevet.calendar = Fixtures.calendar(.hebrew)
+
+        #expect(MonthNavigation.month(named: tevet, calendar: gregorian) == Fixtures.date(2026, 12, 1))
+    }
+
     @Test func aHebrewLeapYearStepsThroughBothAdars() {
         let hebrew = Fixtures.calendar(.hebrew)
         let shevat = Fixtures.month(.hebrew, year: 5787, month: 5)
