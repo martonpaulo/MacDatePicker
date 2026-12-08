@@ -18,6 +18,22 @@ package enum DaySelection {
         return day
     }
 
+    /// The day that `components` name, in the one form the selections keep: only the era, year,
+    /// month, day and leap month count, and the calendar fills a missing era.
+    ///
+    /// `DateComponents` that are equal can hash differently: `Calendar.dateComponents(_:from:)`
+    /// sets `isLeapMonth` to `false`, and components written by hand leave it `nil`. A set of
+    /// days therefore holds this form alone.
+    package static func day(named components: DateComponents, calendar: Calendar) -> DateComponents? {
+        var named = DateComponents()
+        named.era = components.era
+        named.year = components.year
+        named.month = components.month
+        named.day = components.day
+        named.isLeapMonth = components.isLeapMonth
+        return calendar.date(from: named).map { day(of: $0, calendar: calendar) }
+    }
+
     /// Several separate days, as `UICalendarSelectionMultiDate` and `MultiDatePicker` hold them,
     /// picked as the rows of a Mac list are.
     package struct Days: Equatable, Sendable {
@@ -36,7 +52,13 @@ package enum DaySelection {
 
         package private(set) var days: Set<DateComponents>
 
-        package init(_ days: Set<DateComponents> = []) { self.days = days }
+        package init() { days = [] }
+
+        /// Keeps each given day in the form of `DaySelection.day(of:calendar:)`, so a day is found
+        /// whatever else its components carry. Components that name no day are left out.
+        package init(_ given: Set<DateComponents>, calendar: Calendar) {
+            days = Set(given.compactMap { DaySelection.day(named: $0, calendar: calendar) })
+        }
 
         /// Picks the day of `date`.
         /// - Parameters:

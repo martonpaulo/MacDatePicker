@@ -300,10 +300,16 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// Each day is kept once, and a day outside `minDate` and `maxDate` is removed, when it is set
     /// and when a limit changes. A day that `canSelectDate` refuses stays when code sets it.
+    ///
+    /// Only the era, year, month and day of a given day count, and its leap month. The days read
+    /// back in one form: those four components, with `isLeapMonth` set only in a leap month. So a
+    /// day read with `Calendar.dateComponents(_:from:)` and a day written by hand are the same.
     public var selectedDates: Set<DateComponents> {
         get { extras.days.days }
         set {
-            extras.days = DaySelection.Days(newValue)
+            let days = DaySelection.Days(newValue, calendar: resolvedCalendar)
+            guard days != extras.days else { return }
+            extras.days = days
             removeSelectedDatesOutsideLimits()
             applyModel()
         }
@@ -415,7 +421,7 @@ public final class MacDatePickerControl: NSControl {
         extras.days = DaySelection.Days(
             extras.days.days.filter { day in
                 calendar.date(from: day).map { limits.isSelectable($0, calendar: calendar) } ?? false
-            })
+            }, calendar: calendar)
     }
 
     /// Gives the mark the month draws under a day number, as the decorations of `UICalendarView`.

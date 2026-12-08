@@ -54,19 +54,13 @@ enum DemoData {
         calendar.date(byAdding: .weekOfYear, value: 1, to: date)?.timeIntervalSince(date) ?? 0
     }
 
-    /// The sample day, the day after it and the same day of the next week. The leap month flag
-    /// is cleared, because the control does not mark a day that carries it as `false`
-    /// (https://github.com/martonpaulo/MacDatePicker/issues/19).
+    /// The sample day, the day after it and the same day of the next week, as an app reads them
+    /// from its calendar.
     static func days(in calendar: Calendar) -> Set<DateComponents> {
         let later = [(Calendar.Component.day, 0), (.day, 1), (.weekOfYear, 1)].compactMap {
             calendar.date(byAdding: $0.0, value: $0.1, to: date)
         }
-        return Set(
-            later.map {
-                var day = calendar.dateComponents([.era, .year, .month, .day], from: $0)
-                day.isLeapMonth = nil
-                return day
-            })
+        return Set(later.map { calendar.dateComponents([.era, .year, .month, .day], from: $0) })
     }
 
     /// The week of the sample date, as a picker of a week holds it.

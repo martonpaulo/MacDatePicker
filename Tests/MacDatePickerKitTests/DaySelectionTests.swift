@@ -23,6 +23,21 @@ import Testing
         #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 24)])
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/19
+    @Test func givenDaysAreKeptInOneFormWhateverTheirOtherParts() {
+        let noon = Fixtures.date(2026, 12, 8, 12)
+        var read = calendar.dateComponents([.era, .year, .month, .day], from: noon)
+        read.isLeapMonth = false
+        let written = DateComponents(year: 2026, month: 12, day: 8, hour: 9)
+
+        for given in [read, written] {
+            let selection = DaySelection.Days([given], calendar: calendar)
+            #expect(selection.days == [DateComponents(era: 1, year: 2026, month: 12, day: 8)])
+            #expect(selection.contains(noon, calendar: calendar))
+        }
+        #expect(DaySelection.Days([read, written], calendar: calendar).days.count == 1)
+    }
+
     @Test func aPlainPickKeepsOnlyThatDayAndCommandAddsOrRemoves() {
         var selection = DaySelection.Days()
         selection.pick(Fixtures.date(2026, 12, 8), .toggle, calendar: calendar)
@@ -64,7 +79,7 @@ import Testing
     }
 
     @Test func aDayIsSelectedAtEveryInstantOfIt() {
-        let selection = DaySelection.Days([DateComponents(era: 1, year: 2026, month: 12, day: 8)])
+        let selection = DaySelection.Days([DateComponents(era: 1, year: 2026, month: 12, day: 8)], calendar: calendar)
 
         #expect(selection.contains(Fixtures.date(2026, 12, 8), calendar: calendar))
         #expect(selection.contains(Fixtures.date(2026, 12, 8, 23, 59, 59), calendar: calendar))

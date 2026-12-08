@@ -56,6 +56,21 @@ import Testing
         #expect(harness.control.timeInterval == 0)
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/19
+    @Test func daysReadFromTheCalendarAreAllMarkedAndReadBackInOneForm() {
+        let harness = Self.harness(.multipleDates)
+        let read = [8, 9, 24].map {
+            harness.calendar.dateComponents([.era, .year, .month, .day], from: Harness.date(2026, 12, $0))
+        }
+        // An app's own way to write a day: no era, and parts that name no day.
+        let written = DateComponents(year: 2026, month: 12, day: 3, hour: 14)
+
+        harness.control.selectedDates = Set(read + [written])
+
+        #expect(Self.selectedLabels(harness) == ["3", "8", "9", "24"])
+        #expect(harness.control.selectedDates == [Self.day(3), Self.day(8), Self.day(9), Self.day(24)])
+    }
+
     @Test func aPlainClickSelectsOnlyThatDay() {
         let harness = Self.harness(.multipleDates)
         harness.control.selectedDates = [Self.day(3), Self.day(8), Self.day(24)]

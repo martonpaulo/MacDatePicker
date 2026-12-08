@@ -30,10 +30,11 @@ import Testing
     }
 
     @Test func severalSeparateDaysAreEachASingleSelection() {
-        let days = DaySelection.Days([
-            DateComponents(era: 1, year: 2026, month: 12, day: 8),
-            DateComponents(era: 1, year: 2026, month: 12, day: 9),
-        ])
+        let days = DaySelection.Days(
+            [
+                DateComponents(era: 1, year: 2026, month: 12, day: 8),
+                DateComponents(era: 1, year: 2026, month: 12, day: 9),
+            ], calendar: calendar)
         let selected = grid(selection: december...december).selecting(days, calendar: calendar)
 
         #expect(selected.days.filter { $0.rangePosition == .single }.map(\.label) == ["8", "9"])

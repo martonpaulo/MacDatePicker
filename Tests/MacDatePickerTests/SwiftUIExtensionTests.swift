@@ -154,6 +154,23 @@ import Testing
         #expect(stored().isEmpty)
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/19
+    @Test func aBindingOfDaysReadFromTheCalendarMarksEveryDay() {
+        // The month of several days opens on today, so the days are of this month.
+        let calendar = Calendar(identifier: .gregorian)
+        let month = calendar.dateComponents([.year, .month], from: .now)
+        let days = [8, 9, 24].compactMap {
+            calendar.date(from: DateComponents(year: month.year, month: month.month, day: $0))
+        }
+        let read = days.map { calendar.dateComponents([.era, .year, .month, .day], from: $0) }
+        let (binding, _) = Self.binding(Set(read))
+        let control = Self.control(.dates(binding), style: .graphical)
+        control.layoutSubtreeIfNeeded()
+
+        let marked = control.graphical.monthView.grid.days.filter { $0.rangePosition != nil }.map(\.label)
+        #expect(marked == ["8", "9", "24"])
+    }
+
     @Test func anOptionalDateBindsToNoDateAndKeepsItsStyle() {
         let (binding, stored) = Self.binding(Date?.none)
         let control = Self.control(.optionalDate(binding), style: .compact)
