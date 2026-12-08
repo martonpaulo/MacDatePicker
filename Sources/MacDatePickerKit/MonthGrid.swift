@@ -50,7 +50,7 @@ package struct MonthGrid: Equatable, Sendable {
     ) {
         var calendar = calendar
         calendar.locale = locale
-        let formatter = Self.formatter(calendar: calendar, locale: locale)
+        let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
 
         let monthStart = calendar.dateInterval(of: .month, for: month)?.start ?? month
         let leading =
@@ -98,20 +98,5 @@ package struct MonthGrid: Equatable, Sendable {
         if day == selected.lowerBound { return .start }
         if day == selected.upperBound { return .end }
         return .middle
-    }
-
-    /// A formatter whose locale names the calendar, so its patterns are that calendar's own, and
-    /// whose digits are the Hebrew numerals for the Hebrew calendar in Hebrew, as the native control.
-    private static func formatter(calendar: Calendar, locale: Locale) -> DateFormatter {
-        var components = Locale.Components(locale: locale)
-        components.calendar = calendar.identifier
-        if calendar.identifier == .hebrew, locale.language.languageCode == .hebrew {
-            components.numberingSystem = Locale.NumberingSystem("hebr")
-        }
-        let formatter = DateFormatter()
-        formatter.calendar = calendar
-        formatter.locale = Locale(components: components)
-        formatter.timeZone = calendar.timeZone
-        return formatter
     }
 }
