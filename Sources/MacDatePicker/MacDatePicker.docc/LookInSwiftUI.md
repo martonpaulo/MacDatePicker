@@ -19,10 +19,12 @@ The control has one frame at a time, as natively: a border replaces the bezel, s
 does not matter. A background is drawn only without the bezel.
 
 The selection follows `tint(_:)`, as ``MacDatePickerControl/tintColor`` does in AppKit, and is the
-system accent colour without one. In the month, the selected day is a filled circle of the tint,
-and today is a light circle of the tint behind its number, which keeps the text colour so that it
-reads at 4.5:1 or more with any tint, as in Apple's iOS calendar. `controlSize(_:)` changes the stepper of the text styles, as
-natively.
+system accent colour without one. The native control ignores the tint in the field and in the
+graphical style, so this is an addition. In the month, the selected day is a filled circle of the
+tint, and today is a light circle of the tint behind its number, which keeps the text colour so
+that it reads at 4.5:1 or more with any tint, as in Apple's iOS calendar. `controlSize(_:)` changes
+the stepper of the text styles and nothing in the graphical style, as natively. `font(_:)` and the
+dynamic type size change only the label, and the layout direction changes nothing, as natively.
 
 ```swift
 struct PlainForm: View {
