@@ -97,7 +97,7 @@ line names one.
 | Part | Path | Does |
 | :--- | :--- | :--- |
 | Measurement tools | `Tools/Sources/MacDatePickerMeasure`, `Tools/Sources/MeasureSampleNative`, `Tools/Sources/MeasureSampleMacDatePicker` | Three executables of the nested package `Tools`, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
-| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
+| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. `make size-report` prints the segments and sections of the sample app with MacDatePicker beside its growth. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 
 How each number is read:
