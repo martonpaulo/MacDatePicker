@@ -24,13 +24,26 @@ final class CalendarOverlay {
     /// on in the field's window.
     var onLeave: ((_ forward: Bool) -> Void)?
 
+    /// The date a day picked for a field with no date takes its time of day from, or `nil` while
+    /// the field holds a date.
+    private var startOfEmptyField: Date?
+
     /// Shows the month of a date under a view, or brings the month already shown up to date. A
     /// view whose window is not on screen gets the month and no popover.
-    func present(date: Date, allowed: ClosedRange<Date>?, calendar: Calendar, locale: Locale, under anchor: NSView) {
-        let month = monthView ?? makeMonthView(date: date, calendar: calendar, locale: locale)
+    /// - Parameters:
+    ///   - date: The selected date, or the date a field with no date starts from.
+    ///   - isEmpty: Whether the field holds no date: the month then marks no day.
+    func present(
+        date: Date, isEmpty: Bool, allowed: ClosedRange<Date>?, calendar: Calendar, locale: Locale,
+        under anchor: NSView
+    ) {
+        let selection = isEmpty ? nil : date...date
+        startOfEmptyField = isEmpty ? date : nil
+        let month = monthView ?? makeMonthView(date: date, selection: selection, calendar: calendar, locale: locale)
         var model = month.model
-        if model.selection?.lowerBound != date { model.displayedMonth = date }
-        model.selection = date...date
+        // A field that stays empty keeps the month the person moved to.
+        if model.selection != selection { model.displayedMonth = date }
+        model.selection = selection
         model.allowed = allowed
         model.calendar = calendar
         model.locale = locale
@@ -46,22 +59,37 @@ final class CalendarOverlay {
         monthView = nil
     }
 
-    private func makeMonthView(date: Date, calendar: Calendar, locale: Locale) -> MonthView {
+    private func makeMonthView(
+        date: Date, selection: ClosedRange<Date>?, calendar: Calendar, locale: Locale
+    ) -> MonthView {
         let month = MonthView(
             model: MonthView.Model(
-                displayedMonth: date, selection: date...date, today: .now, allowed: nil, calendar: calendar,
+                displayedMonth: date, selection: selection, today: .now, allowed: nil, calendar: calendar,
                 locale: locale))
         // The popover is the surface.
         month.isBezeled = false
         month.dayRules = dayRules
         month.tint = tint
-        month.onSelect = { [weak self] days in self?.onSelect?(days.lowerBound) }
+        month.onSelect = { [weak self, unowned month] days in
+            self?.picked(days.lowerBound, calendar: month.model.calendar)
+        }
         month.onLeave = { [weak self] forward in
             self?.close()
             self?.onLeave?(forward)
         }
         monthView = month
         return month
+    }
+
+    /// A day picked in the month. The month keeps the time of day of its selection; without one,
+    /// the day takes the time of the date the empty field starts from.
+    private func picked(_ day: Date, calendar: Calendar) {
+        guard let start = startOfEmptyField else {
+            onSelect?(day)
+            return
+        }
+        let time = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: start)
+        onSelect?(calendar.date(byAdding: time, to: day) ?? day)
     }
 
     private func makePopover(holding month: MonthView) -> NSPopover {
