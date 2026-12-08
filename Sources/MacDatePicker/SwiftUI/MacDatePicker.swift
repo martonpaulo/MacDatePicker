@@ -131,8 +131,10 @@ extension MacDatePicker {
     /// A picker of a length of time in seconds, shown as hours, minutes and seconds in a field
     /// with a stepper, as `MacDatePickerControl.duration` describes. Every style shows the field,
     /// and the plain field style hides the stepper.
-    /// - Parameter maxDuration: The longest length of time, or `nil` for 23 hours 59 minutes
-    ///   59 seconds.
+    /// - Parameters:
+    ///   - duration: The length of time in seconds.
+    ///   - maxDuration: The longest length of time, or `nil` for 23 hours 59 minutes 59 seconds.
+    ///   - label: The label of the picker.
     public init(
         duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil, @ViewBuilder label: () -> Label
     ) {

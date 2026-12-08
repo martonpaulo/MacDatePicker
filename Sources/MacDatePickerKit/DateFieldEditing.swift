@@ -136,7 +136,7 @@ package struct DateFieldEditing: Equatable, Sendable {
         nextSegmentCharacters.contains(character)
     }
 
-    private static let nextSegmentCharacters: Set<Character> = ["/", "-", ".", ",", ":", " "]
+    private static let nextSegmentCharacters = "/-.,: "
 
     /// The date after a letter is typed anywhere in a field with an AM/PM segment: the first
     /// letter of the locale's AM or PM symbol sets that half of the day, capital or not. Any
@@ -146,7 +146,7 @@ package struct DateFieldEditing: Equatable, Sendable {
         guard segments.usesTwelveHourClock, segments.fields.contains(.dayPeriod) else { return nil }
         let calendar = segments.calendar
         let initials = [calendar.amSymbol, calendar.pmSymbol].map { $0.first?.lowercased() }
-        guard Set(initials).count == initials.count, let half = initials.firstIndex(of: character.lowercased()),
+        guard initials[0] != initials[1], let half = initials.firstIndex(of: character.lowercased()),
             let date = segments.replacing(.dayPeriod, with: half), allowed?.contains(date) ?? true
         else { return nil }
         return date

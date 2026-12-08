@@ -17,7 +17,7 @@ package struct DatePickerElements: OptionSet, Hashable, Sendable {
 /// How the field writes a date where an app wants something else than the locale's own layout,
 /// which is all the native field has. Every choice is off by default, and the order, the
 /// separators and the words stay the locale's own.
-package struct DateFieldFormat: Hashable, Sendable {
+package struct DateFieldFormat: Equatable, Sendable {
     package enum HourCycle: Sendable {
         case twelveHour
         case twentyFourHour
@@ -50,7 +50,7 @@ package struct DateFieldFormat: Hashable, Sendable {
     package static let native = Self()
 
     /// The symbols a leading zero applies to, when they are written in digits.
-    private static let zeroPadded: Set<Character> = ["d", "M", "L", "h", "H", "k", "K"]
+    private static let zeroPadded = "dMLhHkK"
     private static let paddedLength = 2
 
     /// A symbol of the locale's pattern with the leading zero chosen: `d` or `dd`. A month's name
@@ -233,7 +233,7 @@ package struct DateFieldSegments: Equatable, Sendable {
             if let instant = iso.date(from: text) { return taking(shown, from: instant) }
         }
         iso.formatOptions = .withFullDate
-        return iso.date(from: text).map { taking(shown.intersection(DaySelection.dayUnits), from: $0) }
+        return iso.date(from: text).map { taking(shown.filter(DaySelection.dayUnits.contains), from: $0) }
     }
 
     /// The field's date with the units given taken from another date. A day the new month lacks
