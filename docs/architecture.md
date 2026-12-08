@@ -52,6 +52,23 @@ A change that would break one of these, or set a new one, stops and asks the own
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
 
+## Measurements
+
+The README's numbers against the native control come from `make measure`, on a Mac
+([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)). Every extension is off unless a
+line names one.
+
+| Part | Path | Does |
+| :--- | :--- | :--- |
+| Measurement package | `scripts/measure` | Its own manifest, so the library keeps no dependency. `Measure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. `SampleNative` and `SampleMacDatePicker` are one window that differs only in its date picker. |
+| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
+| Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
+
+`docs/measurements.json` has one key per measure: `speed` and `extensions` (each case's `name`,
+`style`, `ours_ns` and `native_ns`), `size` (`native_app_bytes` and `ours_app_bytes`),
+`hit_targets` (per style, the `count`, `min_width` and `min_height` of each control) and
+`accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.
+
 ## Versions
 
 Chosen on 2026-12-08, the newest stable of each, read from its official source.
