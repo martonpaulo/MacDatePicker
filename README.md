@@ -16,7 +16,8 @@ picker of macOS and wants a better month grid. **It changes the look, not the be
 - `MacDatePickerControl` has every property of `NSDatePicker`, with the same names, types and
   defaults. `MacDatePicker` has every initializer of SwiftUI's `DatePicker`.
 - The text styles stay an editable field with a stepper, as on the Mac. The month grid is drawn in
-  the look of the iOS calendar: each day a circle, the selection in the accent colour.
+  the look of the iOS calendar: each day a circle, the selection in the accent colour, and today
+  a light circle of it behind a number that stays readable.
 - Every word comes from a Foundation formatter, in the person's locale and calendar.
 - With no extension turned on, it behaves as the native control.
 

@@ -19,7 +19,9 @@ The control has one frame at a time, as natively: a border replaces the bezel, s
 does not matter. A background is drawn only without the bezel.
 
 The selection follows `tint(_:)`, as ``MacDatePickerControl/tintColor`` does in AppKit, and is the
-system accent colour without one. `controlSize(_:)` changes the stepper of the text styles, as
+system accent colour without one. In the month, the selected day is a filled circle of the tint,
+and today is a light circle of the tint behind its number, which keeps the text colour so that it
+reads at 4.5:1 or more with any tint, as in Apple's iOS calendar. `controlSize(_:)` changes the stepper of the text styles, as
 natively.
 
 ```swift

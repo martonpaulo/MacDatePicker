@@ -26,6 +26,11 @@ enum PickerStyle {
         static func rangeBand(_ tint: NSColor?) -> NSColor {
             accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
         }
+        /// The circle behind today's number: the tint at the strength `UICalendarView` of
+        /// iPadOS 27.2 draws it with (#105).
+        static func todayCircle(_ tint: NSColor?) -> NSColor {
+            accent(tint).withAlphaComponent(PickerPrimitive.Opacity.todayCircle)
+        }
         /// A mark under a day number that has no colour of its own.
         static var mark: NSColor { secondaryText }
         /// A day that cannot be selected. It reads no stronger than a day of another month: the

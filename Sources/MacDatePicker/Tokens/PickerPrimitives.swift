@@ -52,6 +52,8 @@ enum PickerPrimitive {
 
     enum Opacity {
         static let band: CGFloat = 0.27
+        /// Today's circle, measured on `UICalendarView` of iPadOS 27.2 (#60).
+        static let todayCircle: CGFloat = 0.12
         static let dimmed: CGFloat = 0.45
         static let pressed: CGFloat = 0.12
         /// Two steps of an 8-bit colour component.
