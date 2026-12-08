@@ -12,7 +12,9 @@ enum MonthMetrics {
     static let cell = PickerPrimitive.Points.pt30
     /// The circle of a selected day and the height of a range band.
     static let mark = PickerPrimitive.Points.pt26
-    static let navigationButton = PickerStyle.Target.minimum
+    /// Each control of the title row: the recommended target, taller than the header, so it
+    /// reaches into the padding above and the gap below (#87).
+    static let navigationButton = PickerStyle.Target.recommended
     static let cornerRadius = PickerStyle.Radius.surface
     /// The title starts where the first column's digits start.
     static let titleInset = PickerStyle.Spacing.textInset
