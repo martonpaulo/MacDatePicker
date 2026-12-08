@@ -17,6 +17,15 @@ enum MonthMetrics {
     /// The title starts where the first column's digits start.
     static let titleInset = PickerStyle.Spacing.textInset
 
+    /// The diameter of a dot mark and the longer side of an image mark: small, medium and large,
+    /// in the proportions of the iOS decorations.
+    static let dotMarks = [PickerPrimitive.Points.pt3, PickerPrimitive.Points.pt4, PickerPrimitive.Points.pt5]
+    static let imageMarks = [PickerPrimitive.Points.pt6, PickerPrimitive.Points.pt8, PickerPrimitive.Points.pt10]
+    /// From the bottom of a day's square up to the centre of its mark.
+    static let markInset = PickerPrimitive.Points.pt6
+    /// How far the day numbers move up to make room, only while the app gives marks.
+    static let markedNumberLift = PickerPrimitive.Points.pt3
+
     static let weeks = MonthGrid.dayCount / MonthGrid.daysPerWeek
 
     static let size = CGSize(

@@ -20,13 +20,32 @@ extension MonthView {
 
     /// The grid with the app's answers.
     func applyingDayRules(to fresh: MonthGrid) -> MonthGrid {
-        if fresh.days.first?.date != grid.days.first?.date { availableDays.removeAll(keepingCapacity: true) }
-        return fresh.refusing(canSelect)
+        if fresh.days.first?.date != grid.days.first?.date { forgetAnswers() }
+        let refused = dayRules.canSelect == nil ? fresh : fresh.refusing(canSelect)
+        guard let mark = dayRules.mark else { return refused }
+        return refused.marking { day in
+            if let kept = marks[day] { return kept?.kind }
+            let answer = mark(day)
+            marks[day] = .some(answer)
+            return answer?.kind
+        }
+    }
+
+    private func forgetAnswers() {
+        availableDays.removeAll(keepingCapacity: true)
+        marks.removeAll(keepingCapacity: true)
+    }
+
+    /// Asks the app again for the marks of the days named, and draws only those days again.
+    func reloadMarks(for dates: [Date]) {
+        let days = dates.map(model.calendar.startOfDay(for:))
+        for day in days { marks[day] = nil }
+        reloadGrid(redrawing: grid.days.indices.filter { days.contains(grid.days[$0].date) }.map(dayRect(at:)))
     }
 
     /// Asks the app again about every day shown.
     func reloadDayRules() {
-        availableDays.removeAll(keepingCapacity: true)
+        forgetAnswers()
         reloadGrid()
     }
 }

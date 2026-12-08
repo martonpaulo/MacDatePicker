@@ -43,6 +43,10 @@ final class MonthView: PickerPartView {
     struct DayRules {
         /// Called with the first instant of a day; `false` makes the day unavailable.
         var canSelect: (@MainActor (Date) -> Bool)?
+        /// Called with the first instant of a day; the mark drawn under its number, or `nil`.
+        var mark: (@MainActor (Date) -> MacDatePickerMark?)?
+
+        var isEmpty: Bool { canSelect == nil && mark == nil }
     }
 
     var dayRules = DayRules() {
@@ -52,6 +56,8 @@ final class MonthView: PickerPartView {
     /// The answers of `dayRules.canSelect` by day, asked once and kept until the month or the
     /// rules change.
     var availableDays: [Date: Bool] = [:]
+    /// The answers of `dayRules.mark` by day, kept the same way; a day without a mark is kept too.
+    var marks: [Date: MacDatePickerMark?] = [:]
 
     /// Called when the person picks a day or a range of days.
     var onSelect: ((ClosedRange<Date>) -> Void)?
@@ -112,11 +118,12 @@ final class MonthView: PickerPartView {
     }
 
     /// Brings the grid up to date with the model and the day rules.
-    func reloadGrid() {
+    /// - Parameter days: The only days to draw again, or `nil` for the whole month.
+    func reloadGrid(redrawing days: [CGRect]? = nil) {
         // The cache formats a month once, so a new selection or a month seen before costs no words.
         let fresh = Self.grid(for: model, from: gridCache)
-        grid = dayRules.canSelect == nil ? fresh : applyingDayRules(to: fresh)
-        needsDisplay = true
+        grid = dayRules.isEmpty ? fresh : applyingDayRules(to: fresh)
+        if let days { days.forEach(setNeedsDisplay) } else { needsDisplay = true }
         noteFocusRingMaskChanged()
         accessibilityIsStale = true
     }

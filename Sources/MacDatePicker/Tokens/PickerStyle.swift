@@ -20,6 +20,8 @@ enum PickerStyle {
         static var outline: NSColor { .separatorColor }
         static var secondsHand: NSColor { .systemRed }
         static var rangeBand: NSColor { accent.withAlphaComponent(PickerPrimitive.Opacity.band) }
+        /// A mark under a day number that has no colour of its own.
+        static var mark: NSColor { secondaryText }
         /// A day outside the allowed dates.
         static var unavailableText: NSColor { quietText.withAlphaComponent(PickerPrimitive.Opacity.faint) }
     }

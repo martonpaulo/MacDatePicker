@@ -18,7 +18,9 @@ extension MonthView {
         // The fonts are read once for the 42 days.
         let fonts = DayFonts(
             day: PickerStyle.Font.day, selected: PickerStyle.Font.selectedDay, today: PickerStyle.Font.today)
-        for index in grid.days.indices { drawDay(at: index, fonts: fonts) }
+        // The numbers make room for marks only while the app gives marks.
+        let lift = dayRules.mark == nil ? 0 : MonthMetrics.markedNumberLift
+        for index in grid.days.indices { drawDay(at: index, fonts: fonts, lift: lift) }
     }
 
     private func drawSurface() {
@@ -72,7 +74,7 @@ extension MonthView {
         }
     }
 
-    private func drawDay(at index: Int, fonts: DayFonts) {
+    private func drawDay(at index: Int, fonts: DayFonts, lift: CGFloat) {
         let day = grid.days[index]
         let isEnd = day.rangePosition != nil && day.rangePosition != .middle
         var color = day.isInDisplayedMonth ? PickerStyle.Color.text : PickerStyle.Color.quietText
@@ -88,6 +90,35 @@ extension MonthView {
             font = fonts.today
         }
         let rect = dayRect(at: index)
-        draw(day.label, font: font, color: color, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+        draw(day.label, font: font, color: color, centeredAt: CGPoint(x: rect.midX, y: rect.midY - lift))
+        if let kind = day.mark, case let mark?? = marks[day.date] {
+            draw(mark, kind, color: isEnd ? color : mark.color ?? PickerStyle.Color.mark, under: rect)
+        }
+    }
+
+    /// Draws a day's mark under its number. Nothing is measured or made: a dot is one oval, and a
+    /// template image is tinted in a layer of its own.
+    private func draw(_ mark: MacDatePickerMark, _ kind: MonthGrid.Day.Mark, color: NSColor, under day: CGRect) {
+        let center = CGPoint(x: day.midX, y: day.maxY - MonthMetrics.markInset)
+        func box(_ size: CGSize) -> CGRect {
+            CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        }
+        guard kind == .image, let image = mark.image, let context = NSGraphicsContext.current?.cgContext else {
+            let side = MonthMetrics.dotMarks[mark.size.rawValue]
+            color.setFill()
+            return NSBezierPath(ovalIn: box(CGSize(width: side, height: side))).fill()
+        }
+        let longer = max(image.size.width, image.size.height, 1)
+        let scale = MonthMetrics.imageMarks[mark.size.rawValue] / longer
+        let target = box(CGSize(width: image.size.width * scale, height: image.size.height * scale))
+        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        image.draw(
+            in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
+            respectFlipped: true, hints: nil)
+        if image.isTemplate {
+            color.setFill()
+            target.fill(using: .sourceIn)
+        }
+        context.endTransparencyLayer()
     }
 }

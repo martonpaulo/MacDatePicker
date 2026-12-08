@@ -1,0 +1,37 @@
+import AppKit
+import MacDatePickerKit
+
+/// A mark the month draws under a day number, as `UICalendarView.Decoration`: a dot or an image.
+///
+/// The sizes are those of the control, in the proportions of the iOS decorations. On a selected
+/// day a dot and a template image take the colour of the day number, so they stay readable.
+public struct MacDatePickerMark {
+    /// The size of a mark, as `UICalendarView.DecorationSize`.
+    public enum Size: Int, Sendable {
+        case small
+        case medium
+        case large
+    }
+
+    /// What assistive technology reads after the day's date. `nil`, the default, adds nothing:
+    /// a mark has no word of its own.
+    public var accessibilityLabel: String?
+
+    let kind: MonthGrid.Day.Mark
+    let image: NSImage?
+    let color: NSColor?
+    let size: Size
+
+    /// A filled circle, as `UICalendarView.Decoration.default(color:size:)`.
+    /// - Parameter color: The colour of the dot. `nil` gives the control's own quiet colour.
+    public static func dot(color: NSColor? = nil, size: Size = .medium) -> Self {
+        Self(kind: .dot, image: nil, color: color, size: size)
+    }
+
+    /// An image, fitted by its longer side, as `UICalendarView.Decoration.image(_:color:size:)`.
+    /// - Parameter color: The tint of a template image, such as a system symbol. `nil` gives the
+    ///   control's own quiet colour. An image that is not a template keeps its colours.
+    public static func image(_ image: NSImage, color: NSColor? = nil, size: Size = .medium) -> Self {
+        Self(kind: .image, image: image, color: color, size: size)
+    }
+}

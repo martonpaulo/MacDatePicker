@@ -41,7 +41,9 @@ extension MonthView {
         }
         let days = grid.days.indices.map { index in
             let day = grid.days[index]
-            let element = button(label: formatter.string(from: day.date), rect: dayRect(at: index)) { [weak self] in
+            var label = formatter.string(from: day.date)
+            if case let mark?? = marks[day.date], let words = mark.accessibilityLabel { label += ", " + words }
+            let element = button(label: label, rect: dayRect(at: index)) { [weak self] in
                 guard let self else { return }
                 if model.extras.kind == .native { select(day.date...day.date) } else { press(dayAt: index) }
             }

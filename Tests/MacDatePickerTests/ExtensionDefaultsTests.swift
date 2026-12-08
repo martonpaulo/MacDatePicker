@@ -29,6 +29,8 @@ import Testing
 
         #expect(harness.control.selectionKind == .native)
         #expect(harness.control.canSelectDate == nil)
+        #expect(harness.control.dayMark == nil)
+        #expect(!month.grid.days.contains { $0.mark != nil })
         #expect(harness.control.selectedDates.isEmpty)
         #expect(harness.control.selectedDate == harness.control.dateValue)
         #expect(!harness.control.clearsSelectedDateOnSecondClick)

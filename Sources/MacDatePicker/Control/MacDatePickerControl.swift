@@ -259,8 +259,25 @@ public final class MacDatePickerControl: NSControl {
             })
     }
 
+    /// Gives the mark the month draws under a day number, as the decorations of `UICalendarView`.
+    /// `nil`, the default, draws no mark and leaves the day numbers where they are.
+    ///
+    /// It is called with the first instant of a day, once for each day the month shows, and the
+    /// answers are kept, so a new selection or a redraw asks nothing. Another month asks for its
+    /// own days; `reloadDayMarks(for:)` asks again for the days whose marks changed.
+    public var dayMark: (@MainActor (Date) -> MacDatePickerMark?)? {
+        didSet { applyDayRules() }
+    }
+
+    /// Asks `dayMark` again for the days of the dates given and draws only those days again, as
+    /// `UICalendarView.reloadDecorations(forDateComponents:animated:)`.
+    public func reloadDayMarks(for dates: [Date]) {
+        graphical.monthView.reloadMarks(for: dates)
+        overlay.monthView?.reloadMarks(for: dates)
+    }
+
     private func applyDayRules() {
-        let rules = MonthView.DayRules(canSelect: canSelectDate)
+        let rules = MonthView.DayRules(canSelect: canSelectDate, mark: dayMark)
         graphical.monthView.dayRules = rules
         overlay.dayRules = rules
     }
