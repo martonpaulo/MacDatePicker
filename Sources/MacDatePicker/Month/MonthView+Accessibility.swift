@@ -1,0 +1,76 @@
+import AppKit
+import MacDatePickerKit
+
+/// A button of the month view as assistive technology sees it: one day or one navigation control.
+///
+/// AppKit declares the element outside the main actor and calls it on the main thread.
+nonisolated final class MonthAccessibilityButton: NSAccessibilityElement {
+    nonisolated(unsafe) var press: (@MainActor () -> Void)?
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let press else { return false }
+        MainActor.assumeIsolated { press() }
+        return true
+    }
+}
+
+extension MonthView {
+    /// Rebuilds the accessibility children: three navigation buttons, then one button per day.
+    func rebuildAccessibility() {
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityLabel(grid.title)
+
+        let formatter = DateFormatter()
+        formatter.calendar = model.calendar
+        formatter.locale = model.locale
+        formatter.timeZone = model.calendar.timeZone
+        formatter.dateStyle = .full
+
+        let navigation = MonthNavigationControl.allCases.map { control in
+            button(label: navigationLabel(control), rect: navigationRect(control)) { [weak self] in
+                self?.navigate(control)
+            }
+        }
+        let days = grid.days.indices.map { index in
+            let day = grid.days[index]
+            let element = button(label: formatter.string(from: day.date), rect: dayRect(at: index)) { [weak self] in
+                self?.select(day.date...day.date)
+            }
+            element.setAccessibilityEnabled(day.isSelectable)
+            element.setAccessibilitySelected(day.rangePosition != nil)
+            return element
+        }
+        setAccessibilityChildren(navigation + days)
+    }
+
+    private func button(label: String, rect: CGRect, press: @escaping @MainActor () -> Void) -> MonthAccessibilityButton
+    {
+        let element = MonthAccessibilityButton()
+        element.setAccessibilityRole(.button)
+        element.setAccessibilityLabel(label)
+        element.setAccessibilityParent(self)
+        // The parent space has its origin at the bottom left; the view is flipped.
+        element.setAccessibilityFrameInParentSpace(
+            CGRect(x: rect.minX, y: bounds.height - rect.maxY, width: rect.width, height: rect.height))
+        element.press = press
+        return element
+    }
+
+    /// The navigation words come from the system's own strings where it has them.
+    private func navigationLabel(_ control: MonthNavigationControl) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = model.calendar
+        formatter.locale = model.locale
+        formatter.timeZone = model.calendar.timeZone
+        formatter.setLocalizedDateFormatFromTemplate("yMMMM")
+        let offset: Int
+        switch control {
+        case .previous: offset = -1
+        case .next: offset = 1
+        case .today: return formatter.string(from: model.selection?.lowerBound ?? model.today)
+        }
+        let month = model.calendar.date(byAdding: .month, value: offset, to: model.displayedMonth)
+        return formatter.string(from: month ?? model.displayedMonth)
+    }
+}

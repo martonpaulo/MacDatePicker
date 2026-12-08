@@ -1,0 +1,131 @@
+import AppKit
+import MacDatePickerKit
+
+/// One month of days with its title and navigation: the calendar half of the graphical style.
+final class MonthView: NSView {
+    /// What the view shows. Setting it redraws the month.
+    struct Model: Equatable {
+        var displayedMonth: Date
+        var selection: ClosedRange<Date>?
+        var today: Date
+        var allowed: ClosedRange<Date>?
+        var calendar: Calendar
+        var locale: Locale
+        var selectsRange = false
+    }
+
+    var model: Model {
+        didSet { if model != oldValue { reload() } }
+    }
+
+    var isEnabled = true {
+        didSet { alphaValue = isEnabled ? 1 : MonthMetrics.disabledAlpha }
+    }
+
+    /// Whether the view draws its own surface and outline.
+    var isBezeled = true {
+        didSet { needsDisplay = true }
+    }
+
+    /// Called when the person picks a day or a range of days.
+    var onSelect: ((ClosedRange<Date>) -> Void)?
+
+    private(set) var grid: MonthGrid
+    /// The first day of a range while the pointer drags.
+    var dragAnchor: Date?
+
+    init(model: Model) {
+        self.model = model
+        grid = Self.grid(for: model)
+        super.init(frame: CGRect(origin: .zero, size: MonthMetrics.size))
+        rebuildAccessibility()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("MonthView is created in code")
+    }
+
+    override var isFlipped: Bool { true }
+    override var intrinsicContentSize: NSSize { MonthMetrics.size }
+    override var acceptsFirstResponder: Bool { isEnabled }
+
+    var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
+
+    private static func grid(for model: Model) -> MonthGrid {
+        MonthGrid(
+            displaying: model.displayedMonth,
+            selection: model.selection,
+            today: model.today,
+            allowed: model.allowed,
+            calendar: model.calendar,
+            locale: model.locale
+        )
+    }
+
+    private func reload() {
+        grid = Self.grid(for: model)
+        needsDisplay = true
+        noteFocusRingMaskChanged()
+        rebuildAccessibility()
+    }
+
+    // MARK: Geometry
+
+    func dayRect(at index: Int) -> CGRect {
+        let column = index % MonthGrid.daysPerWeek
+        let row = index / MonthGrid.daysPerWeek
+        return CGRect(
+            x: columnX(column),
+            y: MonthMetrics.daysTop + CGFloat(row) * MonthMetrics.cell,
+            width: MonthMetrics.cell,
+            height: MonthMetrics.cell
+        )
+    }
+
+    func columnX(_ column: Int) -> CGFloat {
+        let visual = isRightToLeft ? MonthGrid.daysPerWeek - 1 - column : column
+        return MonthMetrics.padding + CGFloat(visual) * MonthMetrics.cell
+    }
+
+    func dayIndex(at point: CGPoint) -> Int? {
+        (0..<MonthGrid.dayCount).first { dayRect(at: $0).contains(point) }
+    }
+
+    func navigationRect(_ control: MonthNavigationControl) -> CGRect {
+        let side = MonthMetrics.navigationButton
+        let count = CGFloat(MonthNavigationControl.allCases.count)
+        let position = CGFloat(control.rawValue)
+        let x =
+            isRightToLeft
+            ? MonthMetrics.padding + (count - 1 - position) * side
+            : bounds.maxX - MonthMetrics.padding - (count - position) * side
+        return CGRect(x: x, y: MonthMetrics.padding + (MonthMetrics.headerHeight - side) / 2, width: side, height: side)
+    }
+
+    func navigationControl(at point: CGPoint) -> MonthNavigationControl? {
+        MonthNavigationControl.allCases.first { navigationRect($0).contains(point) }
+    }
+
+    /// The circle a selected day is drawn in.
+    func markRect(at index: Int) -> CGRect {
+        let inset = (MonthMetrics.cell - MonthMetrics.mark) / 2
+        return dayRect(at: index).insetBy(dx: inset, dy: inset)
+    }
+
+    /// The day that keyboard focus sits on: the start of the selection.
+    var focusedIndex: Int? {
+        grid.days.firstIndex { $0.rangePosition == .single || $0.rangePosition == .start }
+    }
+
+    // MARK: Focus ring
+
+    override func drawFocusRingMask() {
+        guard let index = focusedIndex else { return }
+        NSBezierPath(ovalIn: markRect(at: index)).fill()
+    }
+
+    override var focusRingMaskBounds: NSRect {
+        focusedIndex.map(markRect(at:)) ?? .zero
+    }
+}
