@@ -150,19 +150,13 @@ class PickerPartView: NSView {
             symbols[key] = made
             image = made
         }
-        guard let context = NSGraphicsContext.current?.cgContext else { return }
         let size = image.size
         let target = CGRect(
             x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
-        // The colour is applied once, at each draw, in the current appearance. As a palette colour
-        // of the image, a colour with its own alpha, such as the label colours, drew at about 70 %
-        // of it (#40).
-        context.beginTransparencyLayer(auxiliaryInfo: nil)
+        // The image already holds the colour, applied once (#49); filling it again here, as the
+        // merge of #40 and #49 did, applied a translucent colour's alpha twice.
         image.draw(
             in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
             respectFlipped: true, hints: nil)
-        color.setFill()
-        target.fill(using: .sourceIn)
-        context.endTransparencyLayer()
     }
 }
