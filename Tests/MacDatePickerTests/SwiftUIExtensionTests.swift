@@ -166,13 +166,23 @@ import Testing
         #expect(stored().isEmpty)
     }
 
-    @Test func anOptionalDateBindsToNoDate() {
+    @Test func anOptionalDateBindsToNoDateAndKeepsItsStyle() {
         let (binding, stored) = Self.binding(Date?.none)
         let control = Self.control(.optionalDate(binding), style: .compact)
         let coordinator = Host.Coordinator(value: .optionalDate(binding))
 
-        #expect(control.selectionKind == .optionalDate && control.datePickerStyle == .clockAndCalendar)
-        #expect(control.selectedDate == nil)
+        #expect(control.selectionKind == .optionalDate && control.datePickerStyle == .textField)
+        #expect(control.selectedDate == nil && control.field.model.isEmpty)
+        #expect(Self.control(.optionalDate(binding), style: .graphical).datePickerStyle == .clockAndCalendar)
+
+        // The person fills the field and clears it again, and the binding follows.
+        control.target = coordinator
+        control.action = #selector(Host.Coordinator.changed(_:))
+        _ = NSApplication.shared
+        control.field.step(.up)
+        #expect(stored() != nil)
+        _ = control.field.handle(.forwardDelete)
+        #expect(stored() == nil)
 
         control.selectedDate = Self.noon
         coordinator.changed(control)

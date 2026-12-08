@@ -34,6 +34,14 @@ import Testing
         #expect(field.isRightToLeft == false)
     }
 
+    @Test func aSegmentWithNoDateShowsADashForEachDigit() {
+        let field = Self.field(afternoon, [.yearMonthDay, .hourMinuteSecond])
+
+        #expect(field.placeholder(of: .year) == "----")
+        #expect(
+            DateFieldSegments.Field.allCases.filter { $0 != .year }.allSatisfy { field.placeholder(of: $0) == "--" })
+    }
+
     @Test func aBritishDateReadsDayMonthYear() {
         let field = Self.field(afternoon, .yearMonthDay, locale: "en_GB")
 

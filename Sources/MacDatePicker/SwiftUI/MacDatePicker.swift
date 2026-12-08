@@ -92,9 +92,9 @@ extension MacDatePicker {
 // MARK: The selections of the iOS controls, each an extension
 
 extension MacDatePicker {
-    /// A picker of a date that can be absent, as `UICalendarSelectionSingleDate`. It shows the
-    /// month in every style, because a field cannot show no date. `nil` selects no day, and
-    /// Delete in the month clears the date.
+    /// A picker of a date that can be absent, as `UICalendarSelectionSingleDate`, in every style.
+    /// `nil` selects no day in the month and shows dashes in the field, and Delete clears the
+    /// date, as `MacDatePickerControl.selectedDate` describes.
     public init(
         selection: Binding<Date?>,
         displayedComponents: Components = [.hourAndMinute, .date],

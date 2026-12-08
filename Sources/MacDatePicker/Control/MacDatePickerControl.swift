@@ -192,7 +192,8 @@ public final class MacDatePickerControl: NSControl {
     /// `dateValue` keeps its native meaning in every kind: it is the day the person last picked
     /// or moved to with the keys, at the time of day it had, and the action is sent when it or
     /// the kind's own value changes. `timeInterval` is 0 in the kinds other than `native`. The
-    /// text styles always show `dateValue`.
+    /// text styles show `dateValue`, and in the `optionalDate` kind they show `selectedDate`,
+    /// which can be absent.
     public var selectionKind: MacDatePickerSelectionKind {
         get { extras.kind }
         set {
@@ -207,6 +208,13 @@ public final class MacDatePickerControl: NSControl {
     ///
     /// The person clears it with Delete or forward Delete in the month, as in a Mac field, and
     /// assistive technology has the Delete action on the selected day.
+    ///
+    /// The text styles show it too. Without a date each segment shows dashes, one for each of
+    /// its digits, and the field keeps its size. Forward Delete clears the date at once. Delete
+    /// removes the last digit of the selected segment, as natively, and clears the date when the
+    /// segment has no digit left or is not written in digits. A step, a typed value or a day
+    /// picked in the calendar overlay starts from today, moved inside `minDate` and `maxDate`:
+    /// the first step gives that date, and a typed value replaces its segment of it.
     /// A new `minDate` or `maxDate` that leaves the date outside clears it, as on iOS.
     public var selectedDate: Date? {
         get { extras.kind == .optionalDate && extras.isEmpty ? nil : dateValue }
@@ -255,6 +263,8 @@ public final class MacDatePickerControl: NSControl {
     }
 
     private var extras = SelectionExtension()
+    /// The present instant, which a field with no date starts from. A test sets it.
+    var now: () -> Date = { .now }
 
     private func removeSelectedDatesOutsideLimits() {
         guard allowed != nil, !extras.days.days.isEmpty else { return }
@@ -345,7 +355,16 @@ public final class MacDatePickerControl: NSControl {
         // In range mode the field steps the start and the length stays, as natively.
         let changeDate: (Date) -> Void = { [weak self] date in
             guard let self else { return }
-            personChanged(date: date, timeInterval: timeInterval)
+            // A date for a field that had none is a change, whatever the date.
+            let fills = field.model.isEmpty
+            if fills { extras.isEmpty = false }
+            personChanged(date: date, timeInterval: timeInterval, always: fills)
+        }
+        field.onClear = { [weak self] in
+            guard let self else { return }
+            extras.isEmpty = true
+            applyModel()
+            sendAction(action, to: target)
         }
         field.onChange = changeDate
         overlay.onSelect = changeDate
@@ -521,9 +540,13 @@ public final class MacDatePickerControl: NSControl {
         let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond]
         let shown = datePickerElements.intersection(dateAndTime)
         let elements = shown.isEmpty ? NSDatePicker.ElementFlags.yearMonthDay : shown
+        let canBeEmpty = extras.kind == .optionalDate
+        let isEmpty = canBeEmpty && extras.isEmpty
         field.model = DateFieldView.Model(
-            date: dateValue, elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
-            calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval)
+            date: isEmpty ? SelectionRules.clamp(now(), to: allowed) : dateValue,
+            elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
+            calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval, isEmpty: isEmpty,
+            canBeEmpty: canBeEmpty)
     }
 
     private func applyAppearance() {

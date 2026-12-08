@@ -17,6 +17,8 @@ enum PickerStyle {
         static var surface: NSColor { .controlBackgroundColor }
         /// The text of the text styles, the native default of `textColor`.
         static var controlText: NSColor { .controlTextColor }
+        /// The dashes of a field that holds no date.
+        static var placeholderText: NSColor { .placeholderTextColor }
         /// The half of the stepper under a press.
         static var pressed: NSColor { text.withAlphaComponent(PickerPrimitive.Opacity.pressed) }
         static var outline: NSColor { .separatorColor }

@@ -144,6 +144,20 @@ package struct DateFieldSegments: Equatable, Sendable {
         return Set(dates.map(formatter.string(from:))).union([segment.text])
     }
 
+    // MARK: - No date
+
+    private static let placeholderMark: Character = "-"
+    /// The dashes of a segment that is not a year: the two digits of a day, a month or a time.
+    private static let placeholderLength = 2
+
+    /// What an editable segment shows while the field holds no date: one dash for each digit the
+    /// segment is measured with, so four for a year and two for every other segment. It is no
+    /// word, so it needs no translation.
+    package func placeholder(of field: Field) -> String {
+        let year = fields.contains(.era) ? Self.yearDigits.besideAnEra : Self.yearDigits.plain
+        return String(repeating: Self.placeholderMark, count: field == .year ? year : Self.placeholderLength)
+    }
+
     // MARK: - Pattern
 
     /// The date format symbols of each field, from the Unicode date field symbol table.

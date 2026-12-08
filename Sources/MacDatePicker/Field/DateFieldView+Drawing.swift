@@ -8,7 +8,9 @@ extension DateFieldView {
         let marked = marksSelection ? selectedPart : nil
         for (index, segment) in segments.segments.enumerated() {
             let rect = rects[index]
-            var color = look.textColor
+            // With no date the fixed text is quiet too, so the field reads as one placeholder.
+            let isQuiet = model.isEmpty && entry?.field != segment.field
+            var color = isQuiet ? PickerStyle.Color.placeholderText : look.textColor
             if let part = segment.field, part == marked {
                 drawMark(in: rect)
                 color = PickerStyle.Color.onAccent
@@ -26,10 +28,18 @@ extension DateFieldView {
         draw(text, font: font, color: color, startingAt: rect.maxX - width(of: text, font: font), centerY: rect.midY)
     }
 
-    /// The text a segment shows: the digits being typed into it, or its part of the date.
+    /// The text a segment shows: the digits being typed into it, its part of the date, or its
+    /// placeholder while the field holds no date.
     func text(of segment: DateFieldSegments.Segment) -> String {
-        guard let entry, entry.field == segment.field else { return segment.text }
-        return editing.text(of: entry)
+        if let entry, entry.field == segment.field { return editing.text(of: entry) }
+        guard let part = segment.field, showsPlaceholder(in: segment) else { return segment.text }
+        return segments.placeholder(of: part)
+    }
+
+    /// Whether a segment shows its placeholder: an editable segment of a field with no date,
+    /// unless digits are being typed into it.
+    private func showsPlaceholder(in segment: DateFieldSegments.Segment) -> Bool {
+        model.isEmpty && segment.field != nil && entry?.field != segment.field
     }
 
     /// The bezel owns the fill. Without it, the background and the border are drawn only when

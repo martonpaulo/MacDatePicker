@@ -19,7 +19,7 @@ enum MacDatePickerValue {
     }
 
     /// Whether only the month can show the value, so the picker is graphical in every style.
-    var needsMonth: Bool { kind != .native }
+    var needsMonth: Bool { kind == .multipleDates || kind == .weekOfYear }
 }
 
 /// Hosts the AppKit control and keeps it and the binding equal.

@@ -80,7 +80,8 @@ extension DateFieldView {
             guard entry != nil else { return false }
             commitEntry()
         case .delete: deleteLastDigit()
-        case .forwardDelete: break
+        // Natively the key does nothing. It clears a date that can be absent.
+        case .forwardDelete: clear()
         case .character(let character): return type(character)
         }
         return true
@@ -91,6 +92,11 @@ extension DateFieldView {
     func step(_ step: DateFieldStep) {
         commitEntry()
         guard isEnabled, let selected = selectedPart else { return }
+        // The first step of a field with no date gives the date it starts from.
+        if model.isEmpty {
+            onChange?(model.date)
+            return
+        }
         onChange?(editing.stepped(selected, step, interval: model.minuteInterval, allowed: model.allowed))
     }
 
@@ -122,11 +128,24 @@ extension DateFieldView {
         return true
     }
 
+    /// Delete removes the last digit of the selected segment, as natively. When the date can be
+    /// absent, Delete in a segment with no digit left, or in one that is not written in digits,
+    /// clears the whole date.
     private func deleteLastDigit() {
-        guard !isTypingLocked, let selected = selectedPart, let shorter = editing.deleting(in: selected, after: entry)
-        else { return }
+        guard !isTypingLocked, let selected = selectedPart else { return }
+        // A field with no date has only the digits being typed.
+        if model.isEmpty, entry == nil { return }
+        if model.canBeEmpty, entry?.count == 0 { return clear() }
+        guard let shorter = editing.deleting(in: selected, after: entry) else { return clear() }
         entry = shorter
         restartDelay()
+    }
+
+    /// Leaves the field with no date, when the date can be absent. The owner sets the model.
+    func clear() {
+        guard isEnabled, model.canBeEmpty, !model.isEmpty else { return }
+        endTyping()
+        onClear?()
     }
 
     // MARK: Typing state
@@ -136,6 +155,8 @@ extension DateFieldView {
     func commitEntry() {
         guard let waiting = entry else { return }
         endTyping()
+        // Digits that are no value leave a field with no date as it is.
+        if model.isEmpty, !editing.isValue(waiting) { return }
         onChange?(editing.date(committing: waiting, allowed: model.allowed))
     }
 

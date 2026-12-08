@@ -18,10 +18,22 @@ nonisolated final class StepAccessibilityElement: NSAccessibilityElement {
 }
 
 extension DateFieldView {
-    /// The whole date as the field shows it.
-    override func accessibilityValue() -> Any? { model.date }
+    /// The whole date as the field shows it, or nothing while it holds no date.
+    override func accessibilityValue() -> Any? { model.isEmpty ? nil : model.date }
 
-    override func accessibilityValueDescription() -> String? { segments.segments.map(\.text).joined() }
+    override func accessibilityValueDescription() -> String? { segments.segments.map(text(of:)).joined() }
+
+    /// The Delete action clears a date that can be absent, as the Delete keys do.
+    override func accessibilityPerformDelete() -> Bool {
+        guard isAccessibilitySelectorAllowed(#selector(accessibilityPerformDelete)) else { return false }
+        clear()
+        return true
+    }
+
+    override func isAccessibilitySelectorAllowed(_ selector: Selector) -> Bool {
+        if selector == #selector(accessibilityPerformDelete) { return isEnabled && model.canBeEmpty && !model.isEmpty }
+        return super.isAccessibilitySelectorAllowed(selector)
+    }
 
     override func accessibilityChildren() -> [Any]? {
         if accessibilityIsStale {

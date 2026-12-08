@@ -92,10 +92,13 @@ package struct DateFieldEditing: Equatable, Sendable {
     /// Return, or when the native field's delay ends. Digits that are no value of the segment,
     /// such as a lone 0 in the month or no digit at all, keep the date.
     package func date(committing entry: Entry, allowed: ClosedRange<Date>? = nil) -> Date {
-        guard entry.count > 0, let range = typedRange(of: entry.field), range.contains(entry.value) else {
-            return segments.date
-        }
+        guard isValue(entry) else { return segments.date }
         return date(with: entry.value, in: entry.field, allowed: allowed)
+    }
+
+    /// Whether waiting digits are a value of their segment, so making them final gives a date.
+    package func isValue(_ entry: Entry) -> Bool {
+        entry.count > 0 && typedRange(of: entry.field)?.contains(entry.value) == true
     }
 
     private func date(with value: Int, in field: DateFieldSegments.Field, allowed: ClosedRange<Date>?) -> Date {

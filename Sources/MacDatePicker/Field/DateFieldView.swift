@@ -20,6 +20,11 @@ final class DateFieldView: PickerPartView {
         var locale: Locale
         /// The minutes a step of the minute segment stops at: an extension, every minute by default.
         var minuteInterval = MinuteInterval.standard
+        /// Whether the field holds no date and shows a placeholder in each segment. `date` is
+        /// then the date a step or a typed value starts from.
+        var isEmpty = false
+        /// Whether the person can clear the date: an opt-in, off by default.
+        var canBeEmpty = false
     }
 
     /// How the field is framed and coloured, with the meaning of the native properties.
@@ -59,6 +64,8 @@ final class DateFieldView: PickerPartView {
 
     /// Called with the date a key, a typed value or a step gives. The owner sets the model.
     var onChange: ((Date) -> Void)?
+    /// Called when the person clears the date. The owner sets the model.
+    var onClear: (() -> Void)?
     /// Called when another segment is selected, on a press, and when focus arrives or leaves.
     var onSelectionChange: (() -> Void)?
     /// Runs the delay after which a typed digit becomes final.
@@ -142,7 +149,8 @@ final class DateFieldView: PickerPartView {
         shape = currentShape
         widths = [:]
         for part in segments.fields {
-            widths[part] = segments.possibleTexts(of: part).map { width(of: $0, font: font) }.max()
+            let texts = segments.possibleTexts(of: part).union([segments.placeholder(of: part)])
+            widths[part] = texts.map { width(of: $0, font: font) }.max()
         }
         contentWidth = segments.segments.reduce(0) { $0 + width(of: $1) }
         drawnOrder =
