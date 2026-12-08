@@ -79,7 +79,7 @@ import Testing
         #expect(month.jumpRect.contains(CGPoint(x: title.maxX + 6, y: title.midY)))
         #expect(month.navigationControl(at: CGPoint(x: title.midX, y: title.midY)) == nil)
 
-        month.userInterfaceLayoutDirection = .rightToLeft
+        month.model.locale = Locale(identifier: "ar")
         #expect(month.titleRect.maxX > month.bounds.midX)
     }
 
