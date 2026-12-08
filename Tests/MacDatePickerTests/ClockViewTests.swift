@@ -39,11 +39,13 @@ import Testing
         #expect(abs(view.angle(of: view.point(atAngle: 270, distance: 50)) - 270) < 0.001)
     }
 
-    @Test func aPressNearTheRimTakesTheMinuteHandAndNearTheCentreTheHourHand() {
+    @Test func aPressTakesTheHandUnderItAndNothingOnTheEmptyFace() {
+        // At 15:30 the minute hand points at six and the hour hand between three and four.
         let view = Self.view()
 
-        #expect(view.hand(at: view.point(atAngle: 0, distance: 70)) == .minute)
-        #expect(view.hand(at: view.point(atAngle: 0, distance: 30)) == .hour)
+        #expect(view.hand(at: view.point(atAngle: 180, distance: 55)) == .minute)
+        #expect(view.hand(at: view.point(atAngle: 105, distance: 30)) == .hour)
+        #expect(view.hand(at: view.point(atAngle: 300, distance: 50)) == nil)
     }
 
     @Test func draggingTheMinuteHandKeepsTheHour() {

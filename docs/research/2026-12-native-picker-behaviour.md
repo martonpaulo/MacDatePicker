@@ -67,8 +67,20 @@ Observed with the clock alone (`hourMinuteSecond`) and with the calendar beside 
 The native clock has no key that changes the time. MacDatePicker differs on purpose, so the time
 can be set without a pointer: Up and Down step the active hand, and Left and Right choose the hand.
 
+## The clock's pointer
+
+The start is 15:30:20.
+
+| Action | Result | MacDatePicker |
+| :--- | :--- | :--- |
+| Click a numeral or the empty face | Nothing changes. | followed |
+| Drag the minute hand's tip to nine | 15:44: the minutes follow the pointer and the hour stays. | followed |
+| Drag the hour hand's tip to twelve | 12:30 in the afternoon: the minutes and the half of the day stay. | followed |
+| Click the second hand | Nothing changes. | followed |
+| Click PM | Nothing changes. | different: a click changes between AM and PM |
+
 ## Not observed yet
 
 - The focus ring, and Tab between the calendar and the clock.
 - Arrow keys while a month without the selection is shown.
-- Dragging the clock's hands and a click on AM or PM.
+- Whether the hour hand, dragged past twelve, changes between AM and PM.

@@ -28,6 +28,6 @@ enum ClockMetrics {
     static let minuteHand = Hand(length: 62, tail: 9, width: 2.6)
     static let secondHand = Hand(length: 66, tail: 14, width: 1.2)
     static let hubRadius: CGFloat = 3.5
-    /// Inside this distance from the centre a press takes the hour hand, outside it the minute hand.
-    static let hourHandReach: CGFloat = 46
+    /// A press this near to a hand takes it.
+    static let handGrabDistance: CGFloat = 8
 }

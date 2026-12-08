@@ -15,18 +15,36 @@ extension ClockView {
             toggleDayPeriod()
             return
         }
-        activeHand = hand(at: point)
-        moveActiveHand(to: point)
+        isDraggingHand = false
+        guard let hand = hand(at: point) else { return }
+        activeHand = hand
+        isDraggingHand = true
     }
 
     override func mouseDragged(with event: NSEvent) {
-        guard isEnabled else { return }
+        guard isEnabled, isDraggingHand else { return }
         moveActiveHand(to: convert(event.locationInWindow, from: nil))
     }
 
-    /// The hand a press takes: the hour hand near the centre, the minute hand near the rim.
-    func hand(at point: CGPoint) -> Hand {
-        hypot(point.x - center.x, point.y - center.y) <= ClockMetrics.hourHandReach ? .hour : .minute
+    override func mouseUp(with event: NSEvent) {
+        isDraggingHand = false
+    }
+
+    /// The hand under a point, or `nil` on the empty face. As on the native clock, only a hand
+    /// that is taken and dragged changes the time; a click on the face changes nothing.
+    func hand(at point: CGPoint) -> Hand? {
+        let hour = distance(from: point, toHand: ClockMetrics.hourHand, angle: face.hourAngle)
+        let minute = distance(from: point, toHand: ClockMetrics.minuteHand, angle: face.minuteAngle)
+        guard min(hour, minute) <= ClockMetrics.handGrabDistance else { return nil }
+        return hour < minute ? .hour : .minute
+    }
+
+    private func distance(from point: CGPoint, toHand hand: ClockMetrics.Hand, angle: Double) -> CGFloat {
+        let tip = self.point(atAngle: angle, distance: hand.length)
+        let along = CGPoint(x: tip.x - center.x, y: tip.y - center.y)
+        let toPoint = CGPoint(x: point.x - center.x, y: point.y - center.y)
+        let part = max(0, min(1, (toPoint.x * along.x + toPoint.y * along.y) / (hand.length * hand.length)))
+        return hypot(toPoint.x - along.x * part, toPoint.y - along.y * part)
     }
 
     /// Turns the active hand to point at a place on the face. The other parts of the time stay.

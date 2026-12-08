@@ -40,6 +40,9 @@ final class ClockView: NSView {
         didSet { noteFocusRingMaskChanged() }
     }
 
+    /// Whether the pointer holds a hand.
+    var isDraggingHand = false
+
     init(model: Model) {
         self.model = model
         face = Self.face(for: model)
