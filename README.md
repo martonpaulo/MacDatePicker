@@ -116,7 +116,8 @@ getting-started article and the member-by-member mapping from the native control
 ## Size
 
 The native control is part of AppKit, so it adds nothing to an app. MacDatePicker adds its own
-compiled code to every app that links it; `make measure-size` measures how much.
+compiled code to every app that links it: the growth of a sample app is in
+[Measured against the native control](#-measured-against-the-native-control), which `make measure` writes.
 
 ---
 
