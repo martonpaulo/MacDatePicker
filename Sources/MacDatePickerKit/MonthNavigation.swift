@@ -30,6 +30,36 @@ package struct MonthNavigation: Equatable, Sendable {
         return calendar.dateInterval(of: .month, for: shown)?.start ?? shown
     }
 
+    /// The month that holds a date as `UICalendarView.visibleDateComponents` reads it: the era,
+    /// the year and the month, with the calendar.
+    package static func visibleDateComponents(of month: Date, calendar: Calendar) -> DateComponents {
+        var components = calendar.dateComponents([.era, .year, .month], from: month)
+        components.calendar = calendar
+        return components
+    }
+
+    /// The first instant of the month that `components` name, or the nearest allowed month, as a
+    /// visible month is set; `nil` when they name no year and month.
+    ///
+    /// Components with no calendar, or with one of the same kind, name a month by their era,
+    /// year and month, and a day in them is ignored. Components of another calendar are
+    /// converted through the date they name: 7 Tevet 5787 gives December 2026.
+    package static func month(
+        named components: DateComponents, allowed: ClosedRange<Date>? = nil, calendar: Calendar
+    ) -> Date? {
+        guard components.year != nil, components.month != nil else { return nil }
+        let source = components.calendar ?? calendar
+        var named = components
+        named.calendar = nil
+        if source.identifier == calendar.identifier {
+            named = DateComponents(era: components.era, year: components.year, month: components.month, day: 1)
+        }
+        var reading = source
+        reading.timeZone = components.timeZone ?? calendar.timeZone
+        guard let date = reading.date(from: named) else { return nil }
+        return month(showing: date, allowed: allowed, calendar: calendar)
+    }
+
     private static func month(
         byAdding offset: Int,
         to start: Date,

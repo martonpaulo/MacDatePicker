@@ -24,6 +24,8 @@ struct MacDatePickerExtensions {
     var allowsDeselectingDate = false
     /// The selected segment of the field, read and written by the view.
     var selectedElement: Binding<MacDatePickerElement?>?
+    /// The month the graphical style shows, read and written by the view.
+    var visibleDateComponents: Binding<DateComponents>?
 
     /// The elements of a picker with the seconds asked for here. A picker of a date alone gets
     /// no time.
@@ -56,12 +58,25 @@ struct MacDatePickerExtensions {
             if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
             if dayMark != nil || control.dayMark != nil { control.dayMark = dayMark }
         }
+        applyBindings(to: control)
+    }
+
+    /// The values the view reads and writes: each is set, and the person's changes write it back.
+    private func applyBindings(to control: MacDatePickerControl) {
         if let selectedElement {
             let wanted = selectedElement.wrappedValue
             if control.selectedElement != wanted { control.selectedElement = wanted }
             control.selectedElementDidChange = { selectedElement.wrappedValue = $0 }
         } else if control.selectedElementDidChange != nil {
             control.selectedElementDidChange = nil
+        }
+        if let visibleDateComponents {
+            // The control ignores components that name no month and shows a month it already
+            // shows without drawing again.
+            control.visibleDateComponents = visibleDateComponents.wrappedValue
+            control.visibleDateComponentsDidChange = { visibleDateComponents.wrappedValue = $0 }
+        } else if control.visibleDateComponentsDidChange != nil {
+            control.visibleDateComponentsDidChange = nil
         }
     }
 
@@ -177,6 +192,15 @@ extension View {
     /// show, and `nil`, select nothing. With `focused(_:)` a form opens ready to type a segment.
     public func macDatePickerSelectedElement(_ element: Binding<MacDatePickerElement?>) -> some View {
         macDatePickerExtension { $0.selectedElement = element }
+    }
+
+    /// Binds the month that the graphical style of the `MacDatePicker` views inside this view
+    /// shows, as `MacDatePickerControl.visibleDateComponents` and `UICalendarView`'s: a month set
+    /// here is shown, the nearest allowed one when it lies outside the range, and the binding is
+    /// written with the era, year and month when the person shows another month. Components with
+    /// no year and month leave the month to the selection.
+    public func macDatePickerVisibleDateComponents(_ components: Binding<DateComponents>) -> some View {
+        macDatePickerExtension { $0.visibleDateComponents = components }
     }
 
     /// Lets a click on the month title of the pickers inside this view open the menu of months

@@ -547,6 +547,47 @@ open class MacDatePickerControl: NSControl {
         }
     }
 
+    // MARK: Visible month, an extension
+
+    /// The month the graphical style shows, as `UICalendarView.visibleDateComponents`: its era,
+    /// year and month in the control's calendar, with that calendar.
+    ///
+    /// Setting it shows that month and keeps the selection, as the arrows do. A day in the
+    /// components is ignored, components of another calendar are converted, and components with
+    /// no year and month change nothing. A month outside `minDate` and `maxDate` shows the
+    /// nearest allowed month, where `UICalendarView` raises an exception. A date set in code shows
+    /// its own month, as natively.
+    open var visibleDateComponents: DateComponents {
+        get {
+            MonthNavigation.visibleDateComponents(
+                of: graphical.monthView.model.displayedMonth, calendar: resolvedCalendar)
+        }
+        set {
+            guard let month = MonthNavigation.month(named: newValue, allowed: allowed, calendar: resolvedCalendar)
+            else { return }
+            isShowingMonthByCode = true
+            graphical.monthView.model.displayedMonth = month
+            isShowingMonthByCode = false
+        }
+    }
+
+    /// Called with ``visibleDateComponents`` after the person shows another month in the
+    /// graphical style: with the arrows, the today button, the jump, the keys or a day of another
+    /// month. A month shown by code calls nothing, as
+    /// `UICalendarViewDelegate.calendarView(_:didChangeVisibleDateComponentsFrom:)` and as
+    /// ``selectedElementDidChange``.
+    open var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
+
+    /// Whether the month the graphical style shows changes because of code, not the person.
+    private var isShowingMonthByCode = false
+    /// Whether the control is storing a change the person made.
+    private var isStoringPersonsChange = false
+
+    private func displayedMonthChanged() {
+        guard !isShowingMonthByCode else { return }
+        visibleDateComponentsDidChange?(visibleDateComponents)
+    }
+
     /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
     /// second tap does on `UICalendarView` when its single-date delegate lets `nil` be selected.
     /// Off by default, as there: a click on the selected day then changes nothing. The click
@@ -617,6 +658,7 @@ open class MacDatePickerControl: NSControl {
         addSubview(graphical)
         addSubview(field)
         addSubview(stepper)
+        graphical.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
         graphical.onChange = { [weak self] date, timeInterval in
             guard let self else { return }
             let before = undoState
@@ -790,8 +832,10 @@ open class MacDatePickerControl: NSControl {
     ///   - before: What the person could change, before the change.
     private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool, from before: UndoState) {
         let previous = selection
+        isStoringPersonsChange = true
         setSelection(validated(dateValue: date, timeInterval: timeInterval))
         applyModel()
+        isStoringPersonsChange = false
         registerUndo(from: before)
         if always || selection != previous { sendAction(action, to: target) }
     }
@@ -832,6 +876,10 @@ open class MacDatePickerControl: NSControl {
     /// Brings the part the style shows up to date. The other part is brought up to date when the
     /// style shows it, so a change pays for one part.
     private func applyModel() {
+        // A month that a change of the value shows is the person's when the person changed it.
+        let wasByCode = isShowingMonthByCode
+        isShowingMonthByCode = !isStoringPersonsChange
+        defer { isShowingMonthByCode = wasByCode }
         let before = intrinsicContentSize
         if isGraphical { applyGraphicalModel() } else { applyFieldModel() }
         updateOverlay()

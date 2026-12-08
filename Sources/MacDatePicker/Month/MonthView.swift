@@ -22,7 +22,20 @@ final class MonthView: PickerPartView {
     }
 
     var model: Model {
-        didSet { if model != oldValue { reload(previous: oldValue) } }
+        didSet {
+            guard model != oldValue else { return }
+            reload(previous: oldValue)
+            if model.displayedMonth != oldValue.displayedMonth, Self.month(of: model) != Self.month(of: oldValue) {
+                onDisplayedMonthChange?()
+            }
+        }
+    }
+
+    /// Called after the view shows another month, whoever changed it.
+    var onDisplayedMonthChange: (() -> Void)?
+
+    private static func month(of model: Model) -> Date {
+        MonthNavigation(displaying: model.displayedMonth, calendar: model.calendar).displayed
     }
 
     /// Whether the first click in a window that is not the key window already picks a day. The
