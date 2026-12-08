@@ -26,7 +26,7 @@ nonisolated public struct MacMultiDatePicker<Label: View>: View {
     }
 }
 
-extension MacMultiDatePicker where Label == Text {
+nonisolated extension MacMultiDatePicker where Label == Text {
     public init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>) {
         self.init(selection: selection) { Text(titleKey) }
     }

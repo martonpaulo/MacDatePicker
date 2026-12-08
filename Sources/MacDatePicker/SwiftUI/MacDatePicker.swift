@@ -69,7 +69,7 @@ nonisolated public struct MacDatePicker<Label: View>: View {
 
 // MARK: A label built by the caller
 
-extension MacDatePicker {
+nonisolated extension MacDatePicker {
     public init(
         selection: Binding<Date>,
         displayedComponents: Components = [.hourAndMinute, .date],
@@ -90,7 +90,7 @@ extension MacDatePicker {
 
 // MARK: The selections of the iOS controls, each an extension
 
-extension MacDatePicker {
+nonisolated extension MacDatePicker {
     /// A picker of a date that can be absent, as `UICalendarSelectionSingleDate`, in every style.
     /// `nil` selects no day in the month and shows dashes in the field, and Delete clears the
     /// date, as `MacDatePickerControl.selectedDate` describes.
@@ -129,7 +129,7 @@ extension MacDatePicker {
 
 // MARK: A length of time, which neither native control has on the Mac
 
-extension MacDatePicker {
+nonisolated extension MacDatePicker {
     /// A picker of a length of time in seconds, shown as hours, minutes and seconds in a field
     /// with a stepper, as `MacDatePickerControl.duration` describes. Every style shows the field,
     /// and the plain field style hides the stepper.
@@ -155,7 +155,7 @@ extension MacDatePicker {
 
 // MARK: A text label
 
-extension MacDatePicker where Label == Text {
+nonisolated extension MacDatePicker where Label == Text {
     public init(
         _ titleKey: LocalizedStringKey, selection: Binding<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
