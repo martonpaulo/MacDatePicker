@@ -196,4 +196,41 @@ import Testing
 
         #expect(stepped == DateComponents(era: 0, year: 2026, month: 12, day: 8))
     }
+
+    // MARK: - Widths
+
+    @Test func everyTextOfASegmentIsListedForItsWidth() {
+        let field = Self.field(afternoon, [.yearMonthDay, .hourMinuteSecond])
+
+        #expect(field.possibleTexts(of: .day) == Set((1...31).map(String.init)))
+        #expect(field.possibleTexts(of: .month) == Set((1...12).map(String.init)))
+        #expect(field.possibleTexts(of: .hour) == Set((1...12).map(String.init)))
+        #expect(field.possibleTexts(of: .minute).count == 60)
+        #expect(field.possibleTexts(of: .dayPeriod) == ["AM", "PM"])
+        #expect(field.possibleTexts(of: .year).contains("8888"))
+        #expect(field.possibleTexts(of: .era).isEmpty)
+    }
+
+    @Test func theTextsOfASegmentDoNotDependOnTheDate() {
+        let other = Fixtures.date(2027, 2, 1)
+        for part in DateFieldSegments.Field.allCases {
+            #expect(
+                Self.field(afternoon, [.yearMonthDay, .hourMinuteSecond]).possibleTexts(of: part)
+                    == Self.field(other, [.yearMonthDay, .hourMinuteSecond]).possibleTexts(of: part))
+        }
+    }
+
+    @Test func aHebrewMonthSegmentListsItsLeapMonth() {
+        let field = Self.field(afternoon, .yearMonthDay, calendar: .hebrew)
+
+        #expect(field.possibleTexts(of: .month).contains("Adar I"))
+        #expect(field.possibleTexts(of: .month).contains("Adar II"))
+    }
+
+    @Test func aJapaneseFieldListsItsErasAndATwoDigitYear() {
+        let field = Self.field(afternoon, .yearMonthDay, calendar: .japanese, locale: "ja_JP")
+
+        #expect(field.possibleTexts(of: .era).isSuperset(of: ["R", "H", "S"]))
+        #expect(field.possibleTexts(of: .year).contains("88"))
+    }
 }

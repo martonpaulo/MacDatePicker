@@ -37,6 +37,8 @@ package struct DateFieldSegments: Equatable, Sendable {
     package struct Segment: Equatable, Sendable {
         package let field: Field?
         package let text: String
+        /// The date format symbol of an editable segment, such as `mm`.
+        let symbol: String?
     }
 
     /// The direction of a step, as the stepper's arrows and the arrow keys give it.
@@ -76,10 +78,11 @@ package struct DateFieldSegments: Equatable, Sendable {
         segments = DatePatternToken.tokens(of: pattern).map { token in
             switch token {
             case .literal(let text):
-                return Segment(field: nil, text: text)
+                return Segment(field: nil, text: text, symbol: nil)
             case .symbol(let symbol):
                 formatter.dateFormat = symbol
-                return Segment(field: symbol.first.flatMap { Self.fields[$0] }, text: formatter.string(from: date))
+                let field = symbol.first.flatMap { Self.fields[$0] }
+                return Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)
             }
         }
     }
@@ -107,6 +110,38 @@ package struct DateFieldSegments: Equatable, Sendable {
             }
         }
         return date
+    }
+
+    // MARK: - Widths
+
+    /// How many times the largest count of a unit is walked to meet each of its texts: two months
+    /// of days hold a whole longest month, and three years of months hold a leap month.
+    private static let walkedCycles: [Field: Int] = [.day: 2, .month: 3]
+    /// The fewest digits a year is measured with: four, or two beside an era, which counts from 1.
+    private static let yearDigits = (plain: 4, besideAnEra: 2)
+
+    /// Every text an editable segment can show, so a view gives the segment the width of its
+    /// widest text and the field keeps one size for every date. It formats each value once, so a
+    /// view asks only when the calendar, the locale or the elements change. A year written in
+    /// letters, as in Hebrew, gives only its text for this date.
+    package func possibleTexts(of field: Field) -> Set<String> {
+        guard let segment = segments.first(where: { $0.field == field }), let symbol = segment.symbol else { return [] }
+        let formatter = DateFormatter.picker(calendar: calendar, locale: calendar.locale ?? .current)
+        formatter.dateFormat = symbol
+        var dates: [Date] = []
+        switch field {
+        case .year:
+            let fewest = fields.contains(.era) ? Self.yearDigits.besideAnEra : Self.yearDigits.plain
+            return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewest)
+        case .era:
+            let eras = calendar.maximumRange(of: .era) ?? 0..<0
+            dates = eras.compactMap { calendar.date(from: DateComponents(era: $0, year: 1, month: 1, day: 1)) }
+        case .day, .month, .hour, .minute, .second, .dayPeriod:
+            let unit = Self.unit(of: field)
+            let count = (calendar.maximumRange(of: unit)?.count ?? 0) * (Self.walkedCycles[field] ?? 1)
+            dates = (0..<count).compactMap { calendar.date(byAdding: unit, value: $0, to: date) }
+        }
+        return Set(dates.map(formatter.string(from:))).union([segment.text])
     }
 
     // MARK: - Pattern
@@ -211,5 +246,48 @@ package struct DateFieldSegments: Equatable, Sendable {
         case .minute: .minute
         case .second: .second
         }
+    }
+}
+
+/// The digits of a segment's text, in whatever script the locale writes them.
+enum DateFieldDigits {
+    static let base = 10
+
+    /// The value of each character of a text, or `nil` when one of them is not a digit.
+    static func values(of text: String) -> [Int]? {
+        let values = text.compactMap { character in character.wholeNumberValue.flatMap { $0 < base ? $0 : nil } }
+        return values.count == text.count ? values : nil
+    }
+
+    /// The text of a value with `count` digits, in the script of the digits of `sample`. The
+    /// digits of a script follow each other in Unicode, so the script's zero gives the other nine.
+    static func text(of value: Int, count: Int, like sample: String) -> String {
+        let zero = zero(of: sample)
+        var digits: [Character] = []
+        var rest = value
+        for _ in 0..<count {
+            digits.append(Unicode.Scalar(zero + UInt32(rest % base)).map(Character.init) ?? "0")
+            rest /= base
+        }
+        return String(digits.reversed())
+    }
+
+    /// One text per digit, each as long as `sample` and at least `fewest` digits, or the sample
+    /// alone when it is not written in digits.
+    static func everyDigit(filling sample: String, fewest: Int) -> Set<String> {
+        guard values(of: sample) != nil else { return [sample] }
+        let count = max(sample.count, fewest)
+        return Set((0..<base).map { digit in String(repeating: text(of: digit, count: 1, like: sample), count: count) })
+    }
+
+    private static func zero(of sample: String) -> UInt32 {
+        let latin = ("0" as Unicode.Scalar).value
+        for character in sample {
+            guard let value = character.wholeNumberValue, value < base, character.unicodeScalars.count == 1,
+                let scalar = character.unicodeScalars.first
+            else { continue }
+            return scalar.value - UInt32(value)
+        }
+        return latin
     }
 }

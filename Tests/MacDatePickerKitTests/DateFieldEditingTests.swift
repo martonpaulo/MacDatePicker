@@ -77,15 +77,89 @@ import Testing
         #expect(typed?.entry == nil)
     }
 
-    @Test func aTypedValueIsClampedToItsSegment() {
+    @Test func aSecondDigitThatMakesNoValueIsDroppedAndTheFirstKeepsWaiting() {
         let february = Fixtures.date(2027, 2, 10)
+        let month = Self.type("13", into: .month, from: afternoon, .yearMonthDay)
+        let day = Self.type("29", into: .day, from: february, .yearMonthDay)
+        let hour = Self.type("25", into: .hour, from: afternoon, .hourMinute, locale: "de_DE")
 
-        #expect(
-            Self.type("13", into: .month, from: afternoon, .yearMonthDay)?.date == Fixtures.date(2026, 12, 8, 14, 30))
-        #expect(Self.type("29", into: .day, from: february, .yearMonthDay)?.date == Fixtures.date(2027, 2, 28))
-        #expect(
-            Self.type("25", into: .hour, from: afternoon, .hourMinute, locale: "de_DE")?.date
-                == Fixtures.date(2026, 12, 8, 23, 30))
+        #expect(month?.entry == DateFieldEditing.Entry(field: .month, value: 1, count: 1))
+        #expect(month?.date == Fixtures.date(2026, 1, 8, 14, 30))
+        #expect(day?.entry == DateFieldEditing.Entry(field: .day, value: 2, count: 1))
+        #expect(day?.date == Fixtures.date(2027, 2, 2))
+        #expect(hour?.entry == DateFieldEditing.Entry(field: .hour, value: 2, count: 1))
+        #expect(hour?.date == Fixtures.date(2026, 12, 8, 2, 30))
+    }
+
+    @Test func aDayThatTheMonthCannotStartIsCompleteAtOnce() {
+        // No day from 30 to 39 exists in February.
+        let typed = Self.type("3", into: .day, from: Fixtures.date(2027, 2, 10), .yearMonthDay)
+
+        #expect(typed?.entry == nil)
+        #expect(typed?.date == Fixtures.date(2027, 2, 3))
+    }
+
+    @Test func waitingDigitsBecomeFinalAsTyped() throws {
+        let editing = Self.editing(afternoon, [.yearMonthDay, .hourMinute])
+        let year = try #require(Self.type("99", into: .year, from: afternoon, .yearMonthDay)?.entry)
+        let zeroHour = try #require(editing.typing("0", into: .hour)?.entry)
+        let zeroYear = try #require(editing.typing("0", into: .year)?.entry)
+        let limit = Fixtures.date(2026, 12, 10)...Fixtures.date(2026, 12, 20)
+        let lateDay = try #require(editing.typing("2", into: .day)?.entry)
+
+        // No century is added, as in the native field.
+        #expect(Fixtures.calendar().component(.year, from: editing.date(committing: year)) == 99)
+        #expect(editing.date(committing: zeroHour) == afternoon)
+        #expect(editing.date(committing: zeroYear) == afternoon)
+        #expect(editing.date(committing: lateDay, allowed: limit) == limit.lowerBound)
+    }
+
+    @Test func deleteRemovesTheLastDigitAndKeepsTheDateUntilItIsFinal() throws {
+        let editing = Self.editing(Fixtures.date(2026, 12, 17, 14, 5), [.yearMonthDay, .hourMinute])
+        let one = try #require(editing.deleting(in: .day))
+        let none = try #require(editing.deleting(in: .day, after: one))
+        let minute = try #require(editing.deleting(in: .minute))
+
+        #expect(one == DateFieldEditing.Entry(field: .day, value: 1, count: 1))
+        #expect(editing.text(of: one) == "1")
+        #expect(none == DateFieldEditing.Entry(field: .day, value: 0, count: 0))
+        #expect(editing.text(of: none).isEmpty)
+        #expect(editing.date(committing: none) == Fixtures.date(2026, 12, 17, 14, 5))
+        #expect(editing.text(of: minute) == "0")
+        #expect(editing.typing("5", into: .day, after: one)?.date == Fixtures.date(2026, 12, 15, 14, 5))
+        #expect(editing.deleting(in: .dayPeriod) == nil)
+    }
+
+    @Test func waitingDigitsAreShownInTheDigitsOfTheLocale() throws {
+        let editing = Self.editing(afternoon, .yearMonthDay, locale: "ar_EG@numbers=arab")
+        let entry = try #require(editing.typing("2", into: .year)?.entry)
+        let second = try #require(editing.typing("0", into: .year, after: entry)?.entry)
+
+        #expect(editing.text(of: second) == "٢٠")
+    }
+
+    @Test func theSixSeparatorCharactersMoveToTheNextSegment() {
+        #expect("/-.,: ".allSatisfy(DateFieldEditing.movesToNextSegment))
+        #expect(!DateFieldEditing.movesToNextSegment("5") && !DateFieldEditing.movesToNextSegment("a"))
+    }
+
+    @Test func theFirstLetterOfAMOrPMSetsTheHalfOfTheDay() {
+        let editing = Self.editing(afternoon, [.yearMonthDay, .hourMinute])
+        let morning = Fixtures.date(2026, 12, 8, 2, 30)
+
+        #expect(editing.dayPeriod(typing: "a") == morning)
+        #expect(editing.dayPeriod(typing: "A") == morning)
+        #expect(editing.dayPeriod(typing: "p") == afternoon)
+        #expect(editing.dayPeriod(typing: "x") == nil)
+        #expect(editing.dayPeriod(typing: "a", allowed: afternoon...afternoon) == nil)
+    }
+
+    @Test func theLettersDoNothingWithoutAnAMPMSegmentOrWithOtherSymbols() {
+        #expect(Self.editing(afternoon, .yearMonthDay).dayPeriod(typing: "a") == nil)
+        // A 24-hour field: the native field moves the hour by 12 here, which the package does not.
+        #expect(Self.editing(afternoon, .hourMinute, locale: "de_DE").dayPeriod(typing: "a") == nil)
+        // The Japanese symbols do not start with a or p.
+        #expect(Self.editing(afternoon, .hourMinute, locale: "ja_JP@hours=h12").dayPeriod(typing: "a") == nil)
     }
 
     @Test func aLeadingZeroWaitsForTheNextDigit() {
@@ -154,6 +228,17 @@ import Testing
         #expect(editing.field(from: nil, .left) == .day)
         #expect(editing.field(from: .day, .left) == .month)
         #expect(editing.field(from: .month, .right) == .day)
+    }
+
+    @Test func arrowsFollowThePictureWhenTheViewGivesIt() {
+        let editing = Self.editing(afternoon, [.yearMonthDay, .hourMinute], locale: "he_IL")
+        // A Hebrew field keeps each number left to right: the time on the left, the date on the right.
+        let drawn: [DateFieldSegments.Field] = [.hour, .minute, .day, .month, .year]
+
+        #expect(editing.field(from: .hour, .right, drawn: drawn) == .minute)
+        #expect(editing.field(from: .year, .right, drawn: drawn) == .hour)
+        #expect(editing.field(from: .hour, .left, drawn: drawn) == .year)
+        #expect(editing.field(from: nil, .right, drawn: drawn) == .hour)
     }
 
     @Test func tabLeavesTheFieldAfterItsLastSegment() {
