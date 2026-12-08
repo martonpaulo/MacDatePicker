@@ -2,13 +2,14 @@
 """The measurements of `make measure`: merge, render into the README, and check it is current (#15).
 
   measurements.py merge --out FILE --macos V --xcode V --swift V --commit SHA PART.json...
-  measurements.py render [--data FILE]
+  measurements.py render [--data FILE] [--plain]
   measurements.py write [--data FILE] [--readme FILE]
   measurements.py check [--data FILE] [--readme FILE]
 
 scripts/measure.sh writes one JSON part per measure on a Mac; `merge` checks them and writes
 docs/measurements.json, the one machine-read file. `write` puts the section generated from it into
-the README between two markers, and `check` fails when that section differs from the file. With
+the README between two markers, and `check` fails when that section differs from the file.
+`render --plain` prints the section with uncoloured marks, for a reader that is not GitHub. With
 neither the file nor the markers, nothing has been measured yet and `check` passes. Standard
 library only, so it runs on Linux too.
 """
@@ -27,9 +28,20 @@ START = "<!-- measurements:start -->"
 END = "<!-- measurements:end -->"
 # The README heading the section goes before when the README has no markers yet.
 ANCHOR = "## Limitations"
-NANOSECONDS_PER_MICROSECOND = 1000
-# The marks of a Result cell. The words after a mark say the same, so the mark is never alone.
-BETTER, SAME, WORSE = "🟢", "⚪", "🔴"
+# The units a reader sees (CONTRIBUTING.md, "Comparisons with the native control"); the file keeps
+# nanoseconds and bytes.
+NANOSECONDS_PER_MILLISECOND = 1_000_000
+# Decimal units, as Finder shows a size.
+BYTES_PER_KILOBYTE = 1000
+BYTES_PER_MEGABYTE = 1_000_000
+# The marks of a Result cell: a triangle up when MacDatePicker is better, down when the native
+# control is, two of them from a factor of STRONG up, and a dash for about the same. The words after
+# a mark say the same, so the mark is never alone.
+UP, SAME, DOWN = "▲", "–", "▼"
+STRONG = 2.0
+# GitHub draws mathematics in Markdown, the one way to colour a word there. Any other reader shows
+# the expression as written, so only the README takes the coloured marks.
+GREEN, RED = "green", "red"
 
 
 class MeasurementError(ValueError):
@@ -117,9 +129,31 @@ def merge(parts: list[dict], environment: dict) -> dict:
 
 
 def _time(nanoseconds: float) -> str:
-    if nanoseconds < NANOSECONDS_PER_MICROSECOND:
-        return f"{nanoseconds:.0f} ns"
-    return f"{nanoseconds / NANOSECONDS_PER_MICROSECOND:.1f} µs"
+    """A time in milliseconds with three decimals: one unit for every row, so a column compares at
+    a glance."""
+    # shortcut: a time under 500 ns reads `0.000 ms`, add a decimal when a measured case gets that fast
+    return f"{nanoseconds / NANOSECONDS_PER_MILLISECOND:.3f} ms"
+
+
+def _bytes(count: int) -> str:
+    """A size as Finder shows it, in decimal units: whole kilobytes, then megabytes with one decimal
+    from 1,000,000 bytes up. A size under one kilobyte stays in bytes, so it never reads `0 KB`."""
+    if count < BYTES_PER_KILOBYTE:
+        return f"{count:,} bytes"
+    kilobytes = (count + BYTES_PER_KILOBYTE // 2) // BYTES_PER_KILOBYTE
+    # A size that rounds up to 1,000 KB reads in megabytes, never `1000 KB`.
+    if kilobytes >= BYTES_PER_KILOBYTE:
+        return f"{count / BYTES_PER_MEGABYTE:.1f} MB"
+    return f"{kilobytes} KB"
+
+
+def _mark(better: bool, factor: float, coloured: bool) -> str:
+    """The mark for a result that is not «about the same»: its direction, and its strength from the
+    measured factor. Coloured, it is an expression GitHub draws in green or red."""
+    triangles = (UP if better else DOWN) * (2 if factor >= STRONG else 1)
+    if not coloured:
+        return triangles
+    return f"$\\color{{{GREEN if better else RED}}}{{\\textsf{{{triangles}}}}}$"
 
 
 def _factor(factor: float) -> str:
@@ -129,30 +163,33 @@ def _factor(factor: float) -> str:
     return f"{factor:.1f}" if factor < 10 else f"{factor:.0f}"
 
 
-def _speed_result(row: dict) -> str:
+def _speed_result(row: dict, coloured: bool = False) -> str:
     """Who is faster and by what factor: the slower time over the faster one. Two times closer than
     the row's own spread are about the same."""
     ours, native = row["ours_ns"], row["native_ns"]
     factor = max(ours, native) / min(ours, native)
     if factor - 1 <= row["spread"]:
         return f"{SAME} about the same"
-    return f"{BETTER} {_factor(factor)}× faster" if ours < native else f"{WORSE} {_factor(factor)}× slower"
+    return f"{_mark(ours < native, factor, coloured)} {_factor(factor)}× {'faster' if ours < native else 'slower'}"
 
 
-def _size_result(size: dict) -> str:
-    growth = size["ours_app_bytes"] - size["native_app_bytes"]
-    if growth == 0:
+def _size_result(size: dict, coloured: bool = False) -> str:
+    """Who is smaller and by how much. The difference comes from the bytes, never from the rounded
+    cells, and the strength of the mark from the ratio of the two sizes."""
+    ours, native = size["ours_app_bytes"], size["native_app_bytes"]
+    if ours == native:
         return f"{SAME} the same size"
-    if growth > 0:
-        return f"{WORSE} native is smaller by {growth:,} bytes"
-    return f"{BETTER} MacDatePicker is smaller by {-growth:,} bytes"
+    smaller, larger = min(ours, native), max(ours, native)
+    # A size of 0 has no ratio: the other one is larger by any factor.
+    mark = _mark(ours < native, larger / smaller if smaller else STRONG, coloured)
+    return f"{mark} {'MacDatePicker' if ours < native else 'native'} is smaller by {_bytes(larger - smaller)}"
 
 
-def _speed_table(first: str, rows: list[dict], name: str) -> list[str]:
+def _speed_table(first: str, rows: list[dict], name: str, coloured: bool) -> list[str]:
     lines = [f"| {first} | Style | Native | MacDatePicker | Result |", "| :--- | :--- | ---: | ---: | :--- |"]
     return lines + [
         f"| {name.format(row['name'])} | {row['style']} | {_time(row['native_ns'])} | {_time(row['ours_ns'])} "
-        f"| {_speed_result(row)} |" for row in rows]
+        f"| {_speed_result(row, coloured)} |" for row in rows]
 
 
 def _size(targets: dict) -> str:
@@ -170,8 +207,10 @@ def _smaller(ours: dict, native: dict) -> bool:
     return native["min_width"] > ours["min_width"] and native["min_height"] > ours["min_height"]
 
 
-def render(data: dict) -> str:
+def render(data: dict, coloured: bool = True) -> str:
     """The README section for the data, markers included. The same data always gives the same text.
+    The marks are coloured for GitHub, which the README is read on; `coloured=False` gives the plain
+    triangles for any other reader, such as a DocC article.
 
     Every table reads the native control first, then MacDatePicker, then the result in words
     (CONTRIBUTING.md, "Comparisons with the native control")."""
@@ -187,11 +226,12 @@ def render(data: dict) -> str:
         "",
         "### Speed",
         "",
-        *_speed_table("Case", data["speed"], "{}"),
+        *_speed_table("Case", data["speed"], "{}", coloured),
         "",
-        f"{BETTER} MacDatePicker is better, {SAME} about the same, {WORSE} the native control is better; the "
-        "words after a mark say the same. A factor is the slower time divided by the faster one. Each time is "
-        "measured in five blocks of rounds, and two times are «about the same» when they differ by less than "
+        f"{_mark(True, 1, coloured)} MacDatePicker is better, {SAME} about the same, {_mark(False, 1, coloured)} the "
+        f"native control is better; two triangles mean a factor of {STRONG:g} or more, and the words after a mark "
+        "say the same. Times are in milliseconds (ms). A factor is the slower time divided "
+        "by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than "
         f"the blocks of that row differ among themselves: at most {spread:.0%} in this run.",
     ]
     size = data["size"]
@@ -201,16 +241,18 @@ def render(data: dict) -> str:
         "",
         "| Measure | Native | MacDatePicker | Result |",
         "| :--- | ---: | ---: | :--- |",
-        f"| Sample app, in bytes | {size['native_app_bytes']:,} | {size['ours_app_bytes']:,} | {_size_result(size)} |",
+        f"| Sample app | {_bytes(size['native_app_bytes'])} | {_bytes(size['ours_app_bytes'])} "
+        f"| {_size_result(size, coloured)} |",
         "",
-        "The native control is part of AppKit and adds no bytes to an app.",
+        "Sizes are as Finder shows them: 1 KB is 1,000 bytes and 1 MB is 1,000 KB. The native control is part "
+        "of AppKit and adds no bytes to an app.",
         "",
         "### Extensions",
         "",
         "One line per extension turned on alone, against the native control without it. The code of every "
         "extension is in the package whether it is on or not, so an extension costs time, not bytes.",
         "",
-        *_speed_table("Extension", data["extensions"], "`{}`"),
+        *_speed_table("Extension", data["extensions"], "`{}`", coloured),
         "",
         "### Hit targets",
         "",
@@ -302,7 +344,9 @@ def main(argv: list[str]) -> int:
     for name in ("render", "write", "check"):
         command = commands.add_parser(name)
         command.add_argument("--data", type=Path, default=DATA)
-        if name != "render":
+        if name == "render":
+            command.add_argument("--plain", action="store_true")
+        else:
             command.add_argument("--readme", type=Path, default=README)
     args = parser.parse_args(argv)
 
@@ -312,7 +356,7 @@ def main(argv: list[str]) -> int:
             data = merge([_load(part) for part in args.parts], environment)
             args.out.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
         elif args.command == "render":
-            sys.stdout.write(render(validate(_load(args.data))))
+            sys.stdout.write(render(validate(_load(args.data)), coloured=not args.plain))
         elif args.command == "write":
             readme = args.readme.read_text(encoding="utf-8")
             args.readme.write_text(replaced(readme, render(validate(_load(args.data)))), encoding="utf-8")

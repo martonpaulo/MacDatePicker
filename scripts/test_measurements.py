@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import json
 import sys
 import tempfile
@@ -83,9 +85,11 @@ class RenderTests(unittest.TestCase):
         text = measurements.render(sample())
         self.assertTrue(text.startswith(measurements.START))
         self.assertTrue(text.endswith(measurements.END + "\n"))
-        self.assertIn("| a new date, redrawn | graphical | 10.0 µs | 12.0 µs | 🔴 1.20× slower |", text)
-        self.assertIn("| `minuteInterval` | graphical | 1.0 µs | 800 ns | 🟢 1.25× faster |", text)
-        self.assertIn("| Sample app, in bytes | 60,000 | 460,000 | 🔴 native is smaller by 400,000 bytes |", text)
+        self.assertIn("| a new date, redrawn | graphical | 0.010 ms | 0.012 ms | $\\color{red}{\\textsf{▼}}$ 1.20× slower |",
+                      text)
+        self.assertIn("| `minuteInterval` | graphical | 0.001 ms | 0.001 ms | $\\color{green}{\\textsf{▲}}$ 1.25× faster |",
+                      text)
+        self.assertIn("| Sample app | 60 KB | 460 KB | $\\color{red}{\\textsf{▼▼}}$ native is smaller by 400 KB |", text)
         self.assertIn("| graphical | 3 | 13 × 13 pt | 44 | 24 × 24 pt |", text)
         self.assertIn("| graphical | 7 | 51 |", text)
         self.assertIn("commit `abc1234`", text)
@@ -100,33 +104,119 @@ class RenderTests(unittest.TestCase):
         def result(ours: float, native: float, spread: float = 0.05) -> str:
             return measurements._speed_result({"ours_ns": ours, "native_ns": native, "spread": spread})
 
-        self.assertEqual(result(1_000, 2_800), "🟢 2.8× faster")
-        self.assertEqual(result(1_130, 1_000), "🔴 1.13× slower")
-        self.assertEqual(result(1_000, 12_400), "🟢 12× faster")
-        self.assertEqual(result(1_020, 1_000), "⚪ about the same")
-        self.assertEqual(result(1_000, 1_020), "⚪ about the same")
+        self.assertEqual(result(1_000, 2_800), "▲▲ 2.8× faster")
+        self.assertEqual(result(1_130, 1_000), "▼ 1.13× slower")
+        self.assertEqual(result(1_000, 12_400), "▲▲ 12× faster")
+        self.assertEqual(result(1_020, 1_000), "– about the same")
+        self.assertEqual(result(1_000, 1_020), "– about the same")
 
     def test_the_noise_band_ends_at_the_spread_of_the_row(self) -> None:
         def result(ours: float, spread: float) -> str:
             return measurements._speed_result({"ours_ns": ours, "native_ns": 1_000, "spread": spread})
 
-        self.assertEqual(result(1_250, 0.25), "⚪ about the same")
-        self.assertEqual(result(1_251, 0.25), "🔴 1.25× slower")
-        self.assertEqual(result(800, 0.25), "⚪ about the same")
-        self.assertEqual(result(799, 0.25), "🟢 1.25× faster")
-        self.assertEqual(result(1_001, 0), "🔴 1.00× slower")
+        self.assertEqual(result(1_250, 0.25), "– about the same")
+        self.assertEqual(result(1_251, 0.25), "▼ 1.25× slower")
+        self.assertEqual(result(800, 0.25), "– about the same")
+        self.assertEqual(result(799, 0.25), "▲ 1.25× faster")
+        self.assertEqual(result(1_001, 0), "▼ 1.00× slower")
         self.assertIn("at most 10% in this run", measurements.render(sample()))
 
     def test_the_size_result_says_who_is_smaller(self) -> None:
-        self.assertEqual(measurements._size_result({"native_app_bytes": 5, "ours_app_bytes": 5}), "⚪ the same size")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 5, "ours_app_bytes": 5}), "– the same size")
         self.assertEqual(measurements._size_result({"native_app_bytes": 9_000, "ours_app_bytes": 5_000}),
-                         "🟢 MacDatePicker is smaller by 4,000 bytes")
+                         "▲ MacDatePicker is smaller by 4 KB")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 51_208, "ours_app_bytes": 782_568}),
+                         "▼▼ native is smaller by 731 KB")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 51_208, "ours_app_bytes": 2_551_208}),
+                         "▼▼ native is smaller by 2.5 MB")
+
+    def test_a_time_is_in_milliseconds_with_three_decimals(self) -> None:
+        for nanoseconds, text in ((1_108_000.0, "1.108 ms"), (503_200.0, "0.503 ms"), (1_504_700.0, "1.505 ms"),
+                                  (351_900.0, "0.352 ms"), (800.0, "0.001 ms"), (12_345_678.0, "12.346 ms")):
+            self.assertEqual(measurements._time(nanoseconds), text)
+
+    def test_every_time_of_a_section_has_the_one_unit(self) -> None:
+        data = sample()
+        data["speed"][0].update(native_ns=400.0, ours_ns=2_500_000_000.0)
+        text = measurements.render(data)
+        self.assertIn("| a new date, redrawn | graphical | 0.000 ms | 2500.000 ms |", text)
+        for unit in (" ns |", " µs |", " s |"):
+            self.assertNotIn(unit, text)
+        self.assertEqual(text.count("Times are in milliseconds (ms)."), 1)
+
+    def test_a_size_is_in_decimal_kilobytes_then_megabytes(self) -> None:
+        for count, text in ((0, "0 bytes"), (999, "999 bytes"), (1_000, "1 KB"), (1_499, "1 KB"), (1_500, "2 KB"),
+                            (51_208, "51 KB"), (782_568, "783 KB"), (999_499, "999 KB"), (999_500, "1.0 MB"),
+                            (1_000_000, "1.0 MB"), (1_260_000, "1.3 MB"), (2_551_208, "2.6 MB")):
+            self.assertEqual(measurements._bytes(count), text)
+
+    def test_the_size_row_has_no_raw_bytes_and_says_its_unit_once(self) -> None:
+        data = sample()
+        data["size"] = {"native_app_bytes": 51_208, "ours_app_bytes": 782_568}
+        text = measurements.render(data, coloured=False)
+        self.assertIn("| Sample app | 51 KB | 783 KB | ▼▼ native is smaller by 731 KB |", text)
+        self.assertEqual(text.count("1 KB is 1,000 bytes"), 1)
+        for raw in ("51,208", "782,568", "731,360", "in bytes"):
+            self.assertNotIn(raw, text)
+
+    def test_a_factor_comes_from_the_measured_times_not_the_rounded_ones(self) -> None:
+        # Both times read 0.001 ms, and the factor still says which is faster and by how much.
+        row = {"ours_ns": 600.0, "native_ns": 1_400.0, "spread": 0.05}
+        self.assertEqual(measurements._time(row["ours_ns"]), measurements._time(row["native_ns"]))
+        self.assertEqual(measurements._speed_result(row), "▲▲ 2.3× faster")
+
+    def test_two_triangles_start_at_a_factor_of_two_of_the_measured_values(self) -> None:
+        def speed(ours: float, native: float) -> str:
+            return measurements._speed_result({"ours_ns": ours, "native_ns": native, "spread": 0.05})
+
+        def size(ours: int, native: int) -> str:
+            return measurements._size_result({"ours_app_bytes": ours, "native_app_bytes": native})
+
+        self.assertEqual(speed(1_000, 1_999), "▲ 2.00× faster")
+        self.assertEqual(speed(1_000, 2_000), "▲▲ 2.0× faster")
+        self.assertEqual(speed(1_999, 1_000), "▼ 2.00× slower")
+        self.assertEqual(speed(2_000, 1_000), "▼▼ 2.0× slower")
+        self.assertEqual(size(99_999, 50_000), "▼ native is smaller by 50 KB")
+        self.assertEqual(size(100_000, 50_000), "▼▼ native is smaller by 50 KB")
+        self.assertEqual(size(50_000, 99_999), "▲ MacDatePicker is smaller by 50 KB")
+        self.assertEqual(size(50_000, 100_000), "▲▲ MacDatePicker is smaller by 50 KB")
+        self.assertEqual(size(0, 4_000), "▲▲ MacDatePicker is smaller by 4 KB")
+
+    def test_a_coloured_mark_is_green_or_red_and_its_words_stay_plain(self) -> None:
+        def speed(ours: float, native: float) -> str:
+            return measurements._speed_result({"ours_ns": ours, "native_ns": native, "spread": 0.05}, coloured=True)
+
+        self.assertEqual(speed(1_000, 3_000), "$\\color{green}{\\textsf{▲▲}}$ 3.0× faster")
+        self.assertEqual(speed(1_100, 1_000), "$\\color{red}{\\textsf{▼}}$ 1.10× slower")
+        self.assertEqual(speed(1_020, 1_000), "– about the same")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 51_208, "ours_app_bytes": 782_568}, coloured=True),
+                         "$\\color{red}{\\textsf{▼▼}}$ native is smaller by 731 KB")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 5, "ours_app_bytes": 5}, coloured=True),
+                         "– the same size")
+
+    def test_the_plain_section_is_the_coloured_one_without_its_colour(self) -> None:
+        coloured, plain = measurements.render(sample()), measurements.render(sample(), coloured=False)
+        for part in ("$", "\\color", "\\textsf"):
+            self.assertIn(part, coloured)
+            self.assertNotIn(part, plain)
+        self.assertIn("| a new date, redrawn | graphical | 0.010 ms | 0.012 ms | ▼ 1.20× slower |", plain)
+        self.assertIn("| Sample app | 60 KB | 460 KB | ▼▼ native is smaller by 400 KB |", plain)
+        self.assertIn("▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles "
+                      "mean a factor of 2 or more", plain)
+        self.assertIn("$\\color{green}{\\textsf{▲}}$ MacDatePicker is better, – about the same, "
+                      "$\\color{red}{\\textsf{▼}}$ the native control is better", coloured)
+        stripped = coloured
+        for colour in (measurements.GREEN, measurements.RED):
+            stripped = stripped.replace(f"$\\color{{{colour}}}{{\\textsf{{", "")
+        self.assertEqual(stripped.replace("}}$", ""), plain)
+        for old in ("🟢", "⚪", "🔴"):
+            self.assertNotIn(old, coloured)
 
     def test_the_counts_have_a_sentence_and_no_mark(self) -> None:
         text = measurements.render(sample())
         counts = text[text.index("### Hit targets"):]
         self.assertEqual(counts.count("no score"), 2)
-        for mark in (measurements.BETTER, measurements.SAME, measurements.WORSE):
+        for mark in (measurements.UP, measurements.SAME, measurements.DOWN, "$"):
             self.assertNotIn(mark, counts)
         smaller = sample()
         smaller["hit_targets"][0]["ours"].update(min_width=10.0, min_height=10.0)
@@ -197,6 +287,17 @@ class CommandLineTests(unittest.TestCase):
             data = Path(folder) / "measurements.json"
             data.write_text("{", encoding="utf-8")
             self.assertEqual(measurements.main(["render", "--data", str(data)]), 1)
+
+    def test_render_prints_the_coloured_section_and_plain_prints_none_of_the_colour(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder) / "measurements.json"
+            data.write_text(json.dumps(sample()), encoding="utf-8")
+            for arguments, text in (([], measurements.render(sample())),
+                                    (["--plain"], measurements.render(sample(), coloured=False))):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    self.assertEqual(measurements.main(["render", "--data", str(data), *arguments]), 0)
+                self.assertEqual(output.getvalue(), text)
 
 
 if __name__ == "__main__":

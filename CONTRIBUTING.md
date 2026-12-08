@@ -30,18 +30,33 @@ sentence, a row of the demo app, a picture with both (owner, 2026-12-08).
 
 - A table of a like-for-like measure, such as a time or a size, reads `Native`, then
   `MacDatePicker`, then one `Result` column. The result is in words a reader takes in at a glance,
-  never a bare ratio: `2.8× faster`, `1.13× slower`, `about the same`, `native is smaller by N
-  bytes`. A factor is the slower value divided by the faster one. «About the same» is for two
+  never a bare ratio: `2.8× faster`, `1.13× slower`, `about the same`, `native is smaller by 731
+  KB`. A factor is the slower value divided by the faster one, taken from the measured values and
+  never from the rounded ones. «About the same» is for two
   values closer than the measured spread, and the text under the table says what that spread is.
-- A `Result` cell starts with a mark and keeps its words: 🟢 MacDatePicker is better, ⚪ about the
-  same, 🔴 the native control is better. The mark never carries the meaning alone, and a legend of
-  one line stands under the first table. These three marks, in generated comparison tables, are
-  the one use of an emoji as a status in this repository's documents.
+- A `Result` cell starts with a mark and keeps its words (owner, 2026-12-08): `▲` MacDatePicker
+  is better, `–` about the same, `▼` the native control is better. Two triangles, `▲▲` and `▼▼`,
+  mean a factor of 2.0 or more, taken from the measured values; for a size the factor is the
+  larger size divided by the smaller one. The mark never carries the meaning alone, and a legend
+  of one line stands under the first table.
+- Colour is in `README.md` only: there a triangle is an expression that GitHub draws in green
+  (`▲`, `▲▲`) or red (`▼`, `▼▼`), such as `$\color{green}{\textsf{▲▲}}$`, and the words stay
+  outside it as plain text. `–` has no colour. A reader that is not GitHub shows the expression as
+  written, so a DocC article and any other surface take the plain triangles
+  (`measurements.py render --plain`).
+- A table shows units an ordinary reader takes in at a glance, even at the cost of more decimals
+  (owner, 2026-12-08). A time is in milliseconds with three decimals, `1.108 ms` and `0.503 ms`,
+  one unit for every row so that a column compares at a glance. A size is in decimal units, as
+  Finder shows it: whole kilobytes, `51 KB`, and megabytes with one decimal from 1,000,000 bytes
+  up, `1.3 MB`. The text under the table says once that 1 KB is 1,000 bytes.
+  `docs/measurements.json` keeps the measured nanoseconds and bytes.
+- The size budget of the package, 786,432 bytes in [`docs/product.md`](docs/product.md) and
+  `scripts/size_check.sh`, stays in bytes: it is a gate value for maintainers, not reader copy.
 - A count that is no score, such as the hit targets and the accessibility elements, has no
   `Result` and no mark. A sentence under its table says what the count means.
 - The numbers come from `make measure` and are written by `make measure-readme`, never by hand.
-  `scripts/test_measurements.py` checks the order of the columns, the marks and the edge of
-  «about the same».
+  `scripts/test_measurements.py` checks the order of the columns, the marks with and without
+  colour, the units and the edge of «about the same».
 
 ## Before you open a pull request
 

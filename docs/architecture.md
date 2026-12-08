@@ -87,8 +87,10 @@ How each number is read:
   `make speed`. The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
 - A size is the bytes of the sample app's executable in a release build with every symbol stripped.
-- The README section reads the native control first, then MacDatePicker, then a result in words, as
-  [`CONTRIBUTING.md`](../CONTRIBUTING.md#comparisons-with-the-native-control) defines.
+- The README section reads the native control first, then MacDatePicker, then a result in words,
+  with each time in milliseconds and each size in decimal kilobytes or megabytes, as
+  [`CONTRIBUTING.md`](../CONTRIBUTING.md#comparisons-with-the-native-control) defines. The file
+  keeps the measured nanoseconds and bytes.
 - A hit target and an accessibility element are what the control reports through
   `NSAccessibilityProtocol` from inside a window. A control that reports an empty frame counts and
   has no size.
