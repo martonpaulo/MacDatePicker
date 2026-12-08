@@ -4,13 +4,16 @@ Type: reference
 
 Every public member of the native date controls, read from Apple's documentation, with the
 package's status for each. They are the lists of
-[#2](https://github.com/martonpaulo/MacDatePicker/issues/2) and of the limit «Extensions beyond
-native macOS» in [`product.md`](../product.md#limits-the-owner-set).
+[#2](https://github.com/martonpaulo/MacDatePicker/issues/2).
+
+Parity is one rule, about macOS only: MacDatePicker offers every member of the native macOS date
+picker, with the same name and the same behaviour. It is a superset check. A member the package
+adds never fails it, and nothing about iOS is part of it.
 
 | File | Holds | In MacDatePicker |
 | :--- | :--- | :--- |
-| `macos.json` | `NSDatePicker` with its `Style`, `Mode` and `ElementFlags`, `NSDatePickerCell`, `NSDatePickerCellDelegate`, and SwiftUI's `DatePicker` with every initializer, `DatePickerComponents`, `DatePickerStyle` and each style that macOS has, and the `datePickerStyle(_:)` modifier. | The default. A plain replacement of the native control uses only these members and behaves as the native control. |
-| `ios.json` | `UIDatePicker` with its `Mode` and `UIDatePickerStyle`, `UICalendarView` with its delegate, decorations and decoration sizes, the selection classes (`UICalendarSelectionSingleDate`, `UICalendarSelectionMultiDate`, `UICalendarSelectionWeekOfYear`) with their delegates, and SwiftUI's `MultiDatePicker`, `WheelDatePickerStyle` and `wheel`. | Opt-in extensions. Each is an added parameter with a default that changes nothing, in a Mac form, as `product.md` defines. |
+| `macos.json` | `NSDatePicker` with its `Style`, `Mode` and `ElementFlags`, `NSDatePickerCell`, `NSDatePickerCellDelegate`, and SwiftUI's `DatePicker` with every initializer, `DatePickerComponents`, `DatePickerStyle` and each style that macOS has, and the `datePickerStyle(_:)` modifier. | The requirement. `ParitySupersetTests` fails for a member the package lacks, unless the list records it as an exception or as missing, with its reason. |
+| `ios.json` | `UIDatePicker` with its `Mode` and `UIDatePickerStyle`, `UICalendarView` with its delegate, decorations and decoration sizes, the selection classes (`UICalendarSelectionSingleDate`, `UICalendarSelectionMultiDate`, `UICalendarSelectionWeekOfYear`) with their delegates, and SwiftUI's `MultiDatePicker`, `WheelDatePickerStyle` and `wheel`. | Documentation only: where each extension comes from. No test fails for an iOS member that is absent. |
 
 ## How the lists are made
 
@@ -23,7 +26,8 @@ so a second run reads nothing from the network:
 python3 -I scripts/parity_lists.py "$(mktemp -d)"
 ```
 
-The lists were read on 2026-12-08. Nothing in them is typed by hand.
+The lists were read on 2026-12-08. Only the `status` and the `reason` are written by a person; the
+script keeps both when it runs again.
 
 - A member is any symbol whose page lies under the type's own path, so inherited members (from
   `NSControl` or `View`) are left out.
@@ -42,10 +46,35 @@ The lists were read on 2026-12-08. Nothing in them is typed by hand.
 | `url` | The member's documentation page. It is unique in a list. |
 | `availability` | Each platform Apple names, with the version that introduced the member (`null` when Apple gives none). |
 | `macOS` | Whether macOS has the member itself. |
-| `status` | `pending`: not checked as implemented yet. `not adopted`: left out on purpose. |
-| `reason` | Why a member is `not adopted`. Only such a member has it. |
+| `status` | See [Statuses](#statuses). |
+| `reason` | Why a member is not offered. Every status but `offered` and `pending` has it. |
 
-A rerun keeps the status and the reason of each member already in a list. `ParityListTests` in
-`MacDatePickerKitTests` reads both files and fails on a malformed entry, an unknown status, or a
-member listed twice. Comparing the lists with the package's public API is the rest of
-[#2](https://github.com/martonpaulo/MacDatePicker/issues/2) and needs a Mac.
+## Statuses
+
+| Status | List | Meaning |
+| :--- | :--- | :--- |
+| `offered` | macOS | The package has the member. `ParitySupersetTests` holds a reference to it that the compiler checks. |
+| `exception` | macOS | Deliberately not offered, for the reason given. The reason names the member that takes its place, when one does. |
+| `missing` | macOS | Not built yet. It is a gap to close or to decide, not a decision. |
+| `pending` | both | Nobody decided. A new macOS member starts here and fails the test until it gets one of the three statuses above. |
+| `not adopted` | iOS | An iOS member the owner chose to leave out, with the reason. |
+
+A type takes the `Mac` name of its replacement, and its members keep their names: `NSDatePicker` is
+`MacDatePickerControl`, `NSDatePickerCellDelegate` is `MacDatePickerDelegate`, `DatePicker` is
+`MacDatePicker` and `DatePickerStyle` is `MacDatePickerStyle`. The package takes the native
+`NSDatePicker.Style`, `Mode` and `ElementFlags` and SwiftUI's `DatePickerComponents` as they are.
+A property of `NSDatePickerCell` counts as offered by the property of the same name on the control.
+
+This command prints each macOS member that is not offered, with its status and reason:
+
+```sh
+python3 -I scripts/parity_lists.py --report
+```
+
+## Tests
+
+- `ParitySupersetTests` in `MacDatePickerTests` compares `macos.json` with the package. It fails
+  for an offered member that no longer exists, for a member with no decision, for an exception
+  without a reason, and when a new control's values differ from a new `NSDatePicker`'s.
+- `ParityListTests` in `MacDatePickerKitTests` reads both files and fails on a malformed entry, an
+  unknown status, or a member listed twice. It asks for no member.

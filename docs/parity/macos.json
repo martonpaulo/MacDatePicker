@@ -26,7 +26,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.backgroundColor",
@@ -39,7 +39,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.calendar",
@@ -52,7 +52,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.datePickerElements",
@@ -65,7 +65,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.datePickerMode",
@@ -78,7 +78,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.datePickerStyle",
@@ -91,7 +91,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.dateValue",
@@ -104,7 +104,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.delegate",
@@ -117,7 +117,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.drawsBackground",
@@ -130,7 +130,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags",
@@ -143,7 +143,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.era",
@@ -156,7 +156,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.hourMinute",
@@ -169,7 +169,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.hourMinuteSecond",
@@ -182,7 +182,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.init(rawValue:)",
@@ -195,7 +195,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.timeZone",
@@ -208,7 +208,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.yearMonth",
@@ -221,7 +221,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.ElementFlags.yearMonthDay",
@@ -234,7 +234,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.isBezeled",
@@ -247,7 +247,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.isBordered",
@@ -260,7 +260,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.locale",
@@ -273,7 +273,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.maxDate",
@@ -286,7 +286,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.minDate",
@@ -299,7 +299,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Mode",
@@ -312,7 +312,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Mode.init(rawValue:)",
@@ -325,7 +325,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Mode.range",
@@ -338,7 +338,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Mode.single",
@@ -351,7 +351,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.presentsCalendarOverlay",
@@ -364,7 +364,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Style",
@@ -377,7 +377,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Style.clockAndCalendar",
@@ -390,7 +390,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Style.init(rawValue:)",
@@ -403,7 +403,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Style.textField",
@@ -416,7 +416,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.Style.textFieldAndStepper",
@@ -429,7 +429,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.textColor",
@@ -442,7 +442,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.timeInterval",
@@ -455,7 +455,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePicker.timeZone",
@@ -468,7 +468,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell",
@@ -481,7 +481,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "exception",
+      "reason": "MacDatePickerControl is drawn by views and has no cell; every property of the cell is on the control, with the same name"
     },
     {
       "symbol": "NSDatePickerCell.backgroundColor",
@@ -494,7 +495,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.calendar",
@@ -507,7 +508,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.datePickerElements",
@@ -520,7 +521,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.datePickerMode",
@@ -533,7 +534,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.datePickerStyle",
@@ -546,7 +547,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.dateValue",
@@ -559,7 +560,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.delegate",
@@ -572,7 +573,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.drawsBackground",
@@ -585,7 +586,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.init(coder:)",
@@ -598,7 +599,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "exception",
+      "reason": "MacDatePickerControl is drawn by views and has no cell; every property of the cell is on the control, with the same name"
     },
     {
       "symbol": "NSDatePickerCell.init(textCell:)",
@@ -611,7 +613,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "exception",
+      "reason": "MacDatePickerControl is drawn by views and has no cell; every property of the cell is on the control, with the same name"
     },
     {
       "symbol": "NSDatePickerCell.locale",
@@ -624,7 +627,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.maxDate",
@@ -637,7 +640,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.minDate",
@@ -650,7 +653,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.textColor",
@@ -663,7 +666,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.timeInterval",
@@ -676,7 +679,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCell.timeZone",
@@ -689,7 +692,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCellDelegate",
@@ -702,7 +705,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)",
@@ -715,7 +718,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "exception",
+      "reason": "there is no cell to pass: the method is MacDatePickerDelegate.datePicker(_:validateProposedDateValue:timeInterval:), which takes the control and inout values"
     },
     {
       "symbol": "CompactDatePickerStyle",
@@ -740,7 +744,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "CompactDatePickerStyle.init()",
@@ -765,7 +770,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "DatePicker",
@@ -793,7 +799,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.Components",
@@ -821,7 +827,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:displayedComponents:)",
@@ -849,7 +855,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:displayedComponents:)",
@@ -877,7 +883,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:displayedComponents:)",
@@ -905,7 +911,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -933,7 +939,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -961,7 +967,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -989,7 +995,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1017,7 +1023,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1045,7 +1051,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1073,7 +1079,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1101,7 +1107,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1129,7 +1135,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(_:selection:in:displayedComponents:)",
@@ -1157,7 +1163,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(selection:displayedComponents:label:)",
@@ -1185,7 +1191,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
@@ -1213,7 +1219,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
@@ -1241,7 +1247,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePicker.init(selection:in:displayedComponents:label:)",
@@ -1269,7 +1275,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerComponents",
@@ -1297,7 +1303,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerComponents.date",
@@ -1325,7 +1331,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerComponents.hourAndMinute",
@@ -1353,7 +1359,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle",
@@ -1381,7 +1387,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle.automatic",
@@ -1409,7 +1415,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle.Body",
@@ -1437,7 +1443,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: MacDatePickerStyle is a closed set of the five system styles, so an app cannot write a style of its own"
     },
     {
       "symbol": "DatePickerStyle.compact",
@@ -1462,7 +1469,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle.Configuration",
@@ -1490,7 +1497,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: MacDatePickerStyle is a closed set of the five system styles, so an app cannot write a style of its own"
     },
     {
       "symbol": "DatePickerStyle.field",
@@ -1503,7 +1511,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle.graphical",
@@ -1528,7 +1536,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DatePickerStyle.makeBody(configuration:)",
@@ -1556,7 +1564,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: MacDatePickerStyle is a closed set of the five system styles, so an app cannot write a style of its own"
     },
     {
       "symbol": "DatePickerStyle.stepperField",
@@ -1569,7 +1578,7 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "DefaultDatePickerStyle",
@@ -1597,7 +1606,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "DefaultDatePickerStyle.init()",
@@ -1625,7 +1635,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "FieldDatePickerStyle",
@@ -1638,7 +1649,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "FieldDatePickerStyle.init()",
@@ -1651,7 +1663,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "GraphicalDatePickerStyle",
@@ -1676,7 +1689,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "GraphicalDatePickerStyle.init()",
@@ -1701,7 +1715,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "StepperFieldDatePickerStyle",
@@ -1714,7 +1729,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "StepperFieldDatePickerStyle.init()",
@@ -1727,7 +1743,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "missing",
+      "reason": "not built: a style is chosen by the static member of the same name, such as MacDatePickerStyle.compact, and has no type of its own"
     },
     {
       "symbol": "View.datePickerStyle(_:)",
@@ -1755,7 +1772,8 @@
         }
       },
       "macOS": true,
-      "status": "pending"
+      "status": "exception",
+      "reason": "a second datePickerStyle(_:) would make .datePickerStyle(.graphical) ambiguous for a native DatePicker in the same app: the modifier is macDatePickerStyle(_:)"
     }
   ]
 }

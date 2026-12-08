@@ -1,0 +1,174 @@
+import AppKit
+import SwiftUI
+import Testing
+
+@testable import MacDatePicker
+
+/// MacDatePicker offers every member of the native macOS date picker that `docs/parity/macos.json`
+/// lists, with the same name. It is a superset check: a member the package adds never fails it,
+/// and nothing about iOS is part of it.
+///
+/// Each member the list calls `offered` has its evidence here, a reference the compiler checks, so
+/// a member that is removed or renamed does not build. A member that is not offered is an
+/// `exception` or `missing` in the list, with its reason; any other member fails the test.
+@Suite struct ParitySupersetTests {
+    private struct List: Decodable {
+        let members: [Member]
+    }
+
+    private struct Member: Decodable {
+        let symbol: String
+        let declaration: String
+        let status: String
+        let reason: String?
+
+        /// The member's name, with what tells its overloads apart.
+        var key: String {
+            ([symbol] + ParitySupersetTests.overloadMarks.filter(declaration.contains)).joined(separator: " ")
+        }
+    }
+
+    /// The types that tell one overload of an initializer from another.
+    private static let overloadMarks = [resource, "LocalizedStringKey", text, closed, from, through]
+    private static let resource = "LocalizedStringResource"
+    private static let text = "StringProtocol"
+    private static let closed = "ClosedRange"
+    private static let from = "PartialRangeFrom"
+    private static let through = "PartialRangeThrough"
+
+    private static func members() throws -> [Member] {
+        let file = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "docs/parity/macos.json")
+        return try JSONDecoder().decode(List.self, from: Data(contentsOf: file)).members
+    }
+
+    // MARK: Evidence
+
+    private typealias Control = MacDatePickerControl
+
+    /// The properties of `NSDatePicker`, and of its cell, by their native names.
+    private static let properties: [String: PartialKeyPath<Control>] = [
+        "backgroundColor": \.backgroundColor, "calendar": \.calendar, "datePickerElements": \.datePickerElements,
+        "datePickerMode": \.datePickerMode, "datePickerStyle": \.datePickerStyle, "dateValue": \.dateValue,
+        "delegate": \.delegate, "drawsBackground": \.drawsBackground, "isBezeled": \.isBezeled,
+        "isBordered": \.isBordered, "locale": \.locale, "maxDate": \.maxDate, "minDate": \.minDate,
+        "presentsCalendarOverlay": \.presentsCalendarOverlay, "textColor": \.textColor,
+        "timeInterval": \.timeInterval, "timeZone": \.timeZone,
+    ]
+
+    /// The native types the package takes as they are, so each of their members exists: the
+    /// property or the function here has that very type.
+    private static let reusedTypes: [String: Any] = [
+        "NSDatePicker.ElementFlags": \Control.datePickerElements as KeyPath<Control, NSDatePicker.ElementFlags>,
+        "NSDatePicker.Mode": \Control.datePickerMode as KeyPath<Control, NSDatePicker.Mode>,
+        "NSDatePicker.Style": \Control.datePickerStyle as KeyPath<Control, NSDatePicker.Style>,
+        "DatePickerComponents": MacDatePickerHost.elements(for:)
+            as @MainActor (DatePickerComponents) -> NSDatePicker.ElementFlags,
+    ]
+
+    /// The other members: a type under its `Mac` name, a style, or an initializer that is called.
+    private static func others() -> [String: Any] {
+        let date = Binding.constant(Date.now)
+        let title = LocalizedStringResource("Start")
+        let word = String("Start")
+        let now = Date.now
+        let plain = "DatePicker.init(_:selection:displayedComponents:)"
+        let ranged = "DatePicker.init(_:selection:in:displayedComponents:)"
+        let labelled = "DatePicker.init(selection:in:displayedComponents:label:)"
+        let label = { Text(verbatim: word) }
+        return [
+            "NSDatePicker": Control.self,
+            "NSDatePickerCellDelegate": (any MacDatePickerDelegate).self,
+            "DatePicker": MacDatePicker<Text>.self,
+            "DatePicker.Components": MacDatePicker<Text>.Components.self,
+            "DatePickerStyle": MacDatePickerStyle.self,
+            "DatePickerStyle.automatic": MacDatePickerStyle.automatic,
+            "DatePickerStyle.compact": MacDatePickerStyle.compact,
+            "DatePickerStyle.field": MacDatePickerStyle.field,
+            "DatePickerStyle.graphical": MacDatePickerStyle.graphical,
+            "DatePickerStyle.stepperField": MacDatePickerStyle.stepperField,
+            "\(plain) \(resource)": MacDatePicker(title, selection: date, displayedComponents: .date),
+            "\(plain) LocalizedStringKey": MacDatePicker("Start", selection: date, displayedComponents: .date),
+            "\(plain) \(text)": MacDatePicker(word, selection: date, displayedComponents: .date),
+            "\(ranged) \(resource) \(closed)": MacDatePicker(title, selection: date, in: now...now),
+            "\(ranged) \(resource) \(from)": MacDatePicker(title, selection: date, in: now...),
+            "\(ranged) \(resource) \(through)": MacDatePicker(title, selection: date, in: ...now),
+            "\(ranged) LocalizedStringKey \(closed)": MacDatePicker("Start", selection: date, in: now...now),
+            "\(ranged) LocalizedStringKey \(from)": MacDatePicker("Start", selection: date, in: now...),
+            "\(ranged) LocalizedStringKey \(through)": MacDatePicker("Start", selection: date, in: ...now),
+            "\(ranged) \(text) \(closed)": MacDatePicker(word, selection: date, in: now...now),
+            "\(ranged) \(text) \(from)": MacDatePicker(word, selection: date, in: now...),
+            "\(ranged) \(text) \(through)": MacDatePicker(word, selection: date, in: ...now),
+            "DatePicker.init(selection:displayedComponents:label:)": MacDatePicker(
+                selection: date, displayedComponents: .date, label: label),
+            "\(labelled) \(closed)": MacDatePicker(selection: date, in: now...now, label: label),
+            "\(labelled) \(from)": MacDatePicker(selection: date, in: now..., label: label),
+            "\(labelled) \(through)": MacDatePicker(selection: date, in: ...now, label: label),
+        ]
+    }
+
+    /// The evidence for a member, or `nil` when the package has none.
+    private static func evidence(for member: Member, in others: [String: Any]) -> Any? {
+        if let other = others[member.key] { return other }
+        if let reused = reusedTypes.first(where: { member.symbol == $0.key || member.symbol.hasPrefix($0.key + ".") }) {
+            return reused.value
+        }
+        for owner in ["NSDatePicker.", "NSDatePickerCell."] where member.symbol.hasPrefix(owner) {
+            return properties[String(member.symbol.dropFirst(owner.count))]
+        }
+        return nil
+    }
+
+    // MARK: Tests
+
+    @Test func everyNativeMemberIsOfferedOrHasItsReason() throws {
+        let others = Self.others()
+        let members = try Self.members()
+
+        #expect(Set(members.map(\.key)).count == members.count)
+        for member in members {
+            let evidence = Self.evidence(for: member, in: others)
+            switch member.status {
+            case "offered":
+                #expect(evidence != nil, "\(member.key) is listed as offered and the package has no such member")
+            case "exception", "missing":
+                #expect(evidence == nil, "\(member.key) exists: list it as offered")
+                #expect(!(member.reason ?? "").isEmpty, "\(member.key) is not offered and gives no reason")
+            default:
+                Issue.record(
+                    "\(member.key) is a native member with the status \(member.status): offer it, or list it as an exception or as missing, with the reason"
+                )
+            }
+        }
+    }
+
+    @Test func everyPieceOfEvidenceNamesAListedMember() throws {
+        let members = try Self.members()
+        let keys = Set(members.map(\.key))
+        let symbols = Set(members.map(\.symbol))
+
+        #expect(Self.others().keys.filter { !keys.contains($0) }.isEmpty)
+        #expect(Self.reusedTypes.keys.allSatisfy(symbols.contains))
+        #expect(Self.properties.keys.allSatisfy { symbols.contains("NSDatePicker.\($0)") })
+    }
+
+    /// The behaviour side of a name: a new control has the values a new `NSDatePicker` has.
+    @Test func aNewControlHasTheNativeDefaults() {
+        let native = NSDatePicker()
+        let control = Control(frame: .zero)
+
+        #expect(control.datePickerStyle == native.datePickerStyle)
+        #expect(control.datePickerMode == native.datePickerMode)
+        #expect(control.datePickerElements == native.datePickerElements)
+        #expect(control.isBezeled == native.isBezeled)
+        #expect(control.isBordered == native.isBordered)
+        #expect(control.drawsBackground == native.drawsBackground)
+        #expect(control.presentsCalendarOverlay == native.presentsCalendarOverlay)
+        #expect(control.timeInterval == native.timeInterval)
+        #expect(control.minDate == native.minDate && control.maxDate == native.maxDate)
+        #expect(control.calendar == native.calendar && control.locale == native.locale)
+        #expect(control.timeZone == native.timeZone)
+        #expect(control.textColor == native.textColor)
+    }
+}

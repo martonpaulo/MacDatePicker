@@ -2,12 +2,18 @@
 """Reads Apple's documentation JSON for the date controls and writes the parity lists.
 
     python3 -I scripts/parity_lists.py CACHE_DIR [OUT_DIR]
+    python3 -I scripts/parity_lists.py --report
+
+`--report` reads nothing from the network: it prints each member of docs/parity/macos.json that
+MacDatePicker does not offer, with its status and its reason.
 
 Writes docs/parity/macos.json and docs/parity/ios.json (or OUT_DIR/*.json). Each page is read from
 https://developer.apple.com/tutorials/data/documentation/<path>.json and kept in CACHE_DIR, a
 folder outside the repository, so a second run reads nothing from the network. A new member has
 the status «pending», and a member already in the file keeps its status and its reason: the script
-does not know what the package implements. Python's standard library only.
+does not know what the package implements. A pending member of macos.json fails
+`ParitySupersetTests` until a person records it as offered, as an exception or as missing.
+ios.json is documentation only: no test asks for an iOS member. Python's standard library only.
 """
 import argparse
 import concurrent.futures
@@ -27,10 +33,14 @@ WORKERS = 6
 ATTEMPTS = 4
 TIMEOUT_SECONDS = 30
 _ARGUMENTS = argparse.ArgumentParser(usage=__doc__)
-_ARGUMENTS.add_argument("cache")
+_ARGUMENTS.add_argument("cache", nargs="?")
+_ARGUMENTS.add_argument("--report", action="store_true")
 _ARGUMENTS.add_argument("out", nargs="?", default=os.path.join(os.path.dirname(__file__), "..", "docs", "parity"))
 _PARSED = _ARGUMENTS.parse_args()
 CACHE, OUT = _PARSED.cache, _PARSED.out
+if not CACHE and not _PARSED.report:
+    _ARGUMENTS.error("CACHE_DIR is needed unless --report is given")
+OFFERED = "offered"
 
 MACOS_ROOTS = [
     "appkit/nsdatepicker",
@@ -193,7 +203,19 @@ def collect(roots, owner_filter=None):
     return sorted(entries, key=lambda made: made["url"])
 
 
+def report():
+    """Prints the members of the macOS list that the package does not offer."""
+    with open(os.path.join(OUT, "macos.json")) as handle:
+        listed = json.load(handle)["members"]
+    for member in listed:
+        if member["status"] != OFFERED:
+            print(f"{member['status']}: {member['symbol']}: {member.get('reason', 'no reason recorded')}")
+    print(f"{sum(member['status'] == OFFERED for member in listed)} of {len(listed)} members offered")
+
+
 def main():
+    if _PARSED.report:
+        return report()
     os.makedirs(CACHE, exist_ok=True)
     macos = collect(MACOS_ROOTS, lambda made: made["macOS"])
     ios = collect(IOS_ROOTS)

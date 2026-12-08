@@ -2,7 +2,9 @@ import Foundation
 import Testing
 
 /// The parity lists of `docs/parity` hold well-formed entries, each member once. The lists are
-/// read from Apple's documentation by `scripts/parity_lists.py`; this test needs no network.
+/// read from Apple's documentation by `scripts/parity_lists.py`; this test needs no network. It
+/// asks for no member: the macOS list is compared with the package by `ParitySupersetTests`, and
+/// the iOS list is documentation only.
 @Suite struct ParityListTests {
     struct List: Decodable {
         let source: String
@@ -41,9 +43,11 @@ import Testing
         }
     }
 
-    /// The statuses an entry can have: not checked yet, or left out on purpose, with a reason.
-    static let notAdopted = "not adopted"
-    static let statuses: Set<String> = ["pending", notAdopted]
+    /// The statuses that need no reason: a member the package offers, in the macOS list, and a
+    /// member nobody decided about, in the iOS list, which is documentation only. Every other
+    /// status names its reason. `ParitySupersetTests` compares the macOS list with the package.
+    static let plainStatuses: Set<String> = ["offered", "pending"]
+    static let statuses = plainStatuses.union(["exception", "missing", "not adopted"])
     static let documentation = "https://developer.apple.com/documentation/"
 
     static func list(_ platform: Platform) throws -> List {
@@ -67,7 +71,8 @@ import Testing
             #expect(!member.availability.isEmpty, "\(member.symbol)")
             #expect(member.macOS == (member.availability["macOS"] != nil), "\(member.symbol)")
             #expect(Self.statuses.contains(member.status), "\(member.symbol): \(member.status)")
-            #expect((member.status == Self.notAdopted) == (member.reason?.isEmpty == false), "\(member.symbol)")
+            #expect(
+                Self.plainStatuses.contains(member.status) == (member.reason ?? "").isEmpty, "\(member.symbol)")
         }
     }
 
