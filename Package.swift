@@ -21,7 +21,13 @@ var products: [Product] = []
 var targets: [Target] = [
     .target(
         name: "MacDatePickerKit",
-        swiftSettings: librarySettings
+        swiftSettings: librarySettings,
+        // Only the control uses the rules, inside the same app, so the app's exports list leaves
+        // their symbols out (#122). The flag is Apple's linker's.
+        linkerSettings: [
+            .unsafeFlags(
+                ["-Xlinker", "-unexported_symbol", "-Xlinker", "_$s16MacDatePickerKit*"], .when(platforms: [.macOS]))
+        ]
     ),
     .testTarget(
         name: "MacDatePickerKitTests",

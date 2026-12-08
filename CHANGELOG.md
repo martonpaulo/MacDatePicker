@@ -52,6 +52,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Changed
 
+- The app's exports list leaves out the symbols of the rules module, which only the control uses: an app gains 16,672 bytes less ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - The two library targets optimize a release build for size, not speed: an app that links the package gains 62,560 bytes less, and no measured operation gets slower beyond the run-to-run spread ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - An app that links the package gains 755,536 bytes, 16,464 fewer, with every capability and public API kept: the SwiftUI picker's value is one reference, and its designated initializer is no longer copied into each public initializer. `make size-report` prints the segments and sections of the sample app beside its growth ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - The clock of the graphical style takes the first letter of the locale's AM or PM symbol, capital or not, and sets that half of the day, as the field does and as the iOS time control takes `a` and `p`. The letter of the half already set changes nothing and sends no action ([#92](https://github.com/martonpaulo/MacDatePicker/issues/92)).
