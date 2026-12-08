@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 SCHEMA = 2
@@ -189,10 +190,17 @@ def _size_result(size: dict, coloured: bool = False) -> str:
     return f"{mark}{JOINED}{'MacDatePicker' if ours < native else 'native'} is smaller by {_bytes(larger - smaller)}"
 
 
-def _speed_table(first: str, rows: list[dict], name: str, coloured: bool) -> list[str]:
+def _extension(name: str) -> str:
+    """An extension's name as code. A name of two parts, `selectionKind: duration`, takes a line for
+    each: on one line it makes the table wider than GitHub's README column, and the page then breaks
+    a mark from its words."""
+    return "<br />".join(f"`{part}`" for part in name.replace(": ", ":\n").split("\n"))
+
+
+def _speed_table(first: str, rows: list[dict], name: Callable[[str], str], coloured: bool) -> list[str]:
     lines = [f"| {first} | Style | Native | MacDatePicker | Result |", "| :--- | :--- | ---: | ---: | :--- |"]
     return lines + [
-        f"| {name.format(row['name'])} | {row['style']} | {_time(row['native_ns'])} | {_time(row['ours_ns'])} "
+        f"| {name(row['name'])} | {row['style']} | {_time(row['native_ns'])} | {_time(row['ours_ns'])} "
         f"| {_speed_result(row, coloured)} |" for row in rows]
 
 
@@ -230,7 +238,7 @@ def render(data: dict, coloured: bool = True) -> str:
         "",
         "### Speed",
         "",
-        *_speed_table("Case", data["speed"], "{}", coloured),
+        *_speed_table("Case", data["speed"], str, coloured),
         "",
         f"{_mark(True, 1, coloured)} MacDatePicker is better, {SAME} about the same, {_mark(False, 1, coloured)} the "
         f"native control is better; two triangles mean a factor of {STRONG:g} or more, and the words after a mark "
@@ -256,7 +264,7 @@ def render(data: dict, coloured: bool = True) -> str:
         "One line per extension turned on alone, against the native control without it. The code of every "
         "extension is in the package whether it is on or not, so an extension costs time, not bytes.",
         "",
-        *_speed_table("Extension", data["extensions"], "`{}`", coloured),
+        *_speed_table("Extension", data["extensions"], _extension, coloured),
         "",
         "### Hit targets",
         "",
