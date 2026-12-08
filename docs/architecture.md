@@ -43,6 +43,12 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
   left), and a surface is drawn by `drawAsSurface()` alone. Guard: the duplicates check of
   `scripts/dry_check.py`.
+- **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
+  measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
+  shows gives a source: `DateFieldSource` for a date
+  ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
+  written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
+  `DateFieldEditing` itself.
 - **Every warning is an error.** Each target sets `.treatAllWarnings(as: .error)`, and
   `scripts/fail-on-warnings.sh` fails on a warning the compiler still prints. Guard: `make build`
   and `make test`.

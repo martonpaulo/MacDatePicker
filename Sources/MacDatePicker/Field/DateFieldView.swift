@@ -89,9 +89,12 @@ final class DateFieldView: PickerPartView {
         didSet { needsDisplay = true }
     }
 
+    /// The date rule of the model, which the date's source reads.
     private(set) var segments: DateFieldSegments
+    /// The rule the field shows. The view reads its segments and its keys through it alone.
+    private(set) var source: any FieldSource
     /// The digits typed into the selected segment that are not final yet.
-    var entry: DateFieldEditing.Entry? {
+    var entry: FieldEntry? {
         didSet {
             needsDisplay = true
             accessibilityIsStale = true
@@ -115,6 +118,7 @@ final class DateFieldView: PickerPartView {
     init(model: Model) {
         self.model = model
         segments = Self.segments(for: model)
+        source = DateFieldSource(model: model, rule: segments)
         super.init(frame: .zero)
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
@@ -128,13 +132,12 @@ final class DateFieldView: PickerPartView {
             timeZone: model.calendar.timeZone, format: model.format)
     }
 
-    var editing: DateFieldEditing { DateFieldEditing(segments) }
-
     /// The selected segment: the one selected before, whatever the focus, and the first in
     /// reading order until another is selected.
     var selectedPart: DateFieldPart? {
-        if let storedSelection, segments.fields.contains(storedSelection) { return storedSelection }
-        return segments.fields.first
+        let parts = source.parts
+        if let storedSelection, parts.contains(storedSelection) { return storedSelection }
+        return parts.first
     }
 
     /// Whether the view is its window's first responder.
@@ -145,7 +148,7 @@ final class DateFieldView: PickerPartView {
     }
 
     private var currentShape: [ShapePart] {
-        segments.segments.map { segment in segment.field.map { .part($0) } ?? .text(segment.text) }
+        source.segments.map { segment in segment.field.map { .part($0) } ?? .text(segment.text) }
     }
 
     // MARK: Model
@@ -154,6 +157,7 @@ final class DateFieldView: PickerPartView {
         // A date set from outside ends the typing: the digits belonged to the date before.
         if entry != nil { endTyping() }
         segments = Self.segments(for: model)
+        source = DateFieldSource(model: model, rule: segments)
         if currentShape != shape { measure() }
         needsDisplay = true
         accessibilityIsStale = true
@@ -163,14 +167,14 @@ final class DateFieldView: PickerPartView {
     private func measure() {
         shape = currentShape
         widths = [:]
-        for part in segments.fields {
-            let texts = segments.possibleTexts(of: part).union([segments.placeholder(of: part)])
+        for part in source.parts {
+            let texts = source.possibleTexts(of: part).union([source.placeholder(of: part)])
             widths[part] = texts.map { width(of: $0, font: font) }.max()
         }
-        contentWidth = segments.segments.reduce(0) { $0 + width(of: $1) }
-        drawnOrder =
-            segments.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.segments.indices)
-        endsAtRightEdge = Self.sides(of: drawnOrder, isRightToLeft: segments.isRightToLeft)
+        let segments = source.segments
+        contentWidth = segments.reduce(0) { $0 + width(of: $1) }
+        drawnOrder = source.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.indices)
+        endsAtRightEdge = Self.sides(of: drawnOrder, isRightToLeft: source.isRightToLeft)
         // The lines of every possible text are not needed again.
         forgetDrawnText()
         invalidateIntrinsicContentSize()
@@ -204,14 +208,14 @@ final class DateFieldView: PickerPartView {
     /// The order a right-to-left line draws the segments in, from left to right. The line keeps
     /// each number left to right, so the order is not the reading order reversed; Core Text lays
     /// the whole text out once and each segment is placed where its first glyph falls.
-    private static func drawnOrder(of segments: DateFieldSegments, font: NSFont) -> [Int] {
+    private static func drawnOrder(of segments: [DateFieldSegments.Segment], font: NSFont) -> [Int] {
         let paragraph = NSMutableParagraphStyle()
         paragraph.baseWritingDirection = .rightToLeft
-        let text = segments.segments.map(\.text).joined()
+        let text = segments.map(\.text).joined()
         let line = CTLineCreateWithAttributedString(
             NSAttributedString(string: text, attributes: [.font: font, .paragraphStyle: paragraph]))
         var ends: [Int] = []
-        for segment in segments.segments { ends.append((ends.last ?? 0) + segment.text.utf16.count) }
+        for segment in segments { ends.append((ends.last ?? 0) + segment.text.utf16.count) }
         var leftEdges = [CGFloat](repeating: .greatestFiniteMagnitude, count: ends.count)
         for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
             let count = CTRunGetGlyphCount(run)
@@ -238,11 +242,11 @@ final class DateFieldView: PickerPartView {
     /// leading edge of the locale and centred vertically.
     func segmentRects() -> [CGRect] {
         let height = FieldMetrics.lineHeight(of: font)
-        var x =
-            segments.isRightToLeft ? bounds.maxX - FieldMetrics.textInset - contentWidth : FieldMetrics.textInset
-        var rects = [CGRect](repeating: .zero, count: segments.segments.count)
+        let segments = source.segments
+        var x = source.isRightToLeft ? bounds.maxX - FieldMetrics.textInset - contentWidth : FieldMetrics.textInset
+        var rects = [CGRect](repeating: .zero, count: segments.count)
         for index in drawnOrder {
-            let width = width(of: segments.segments[index])
+            let width = width(of: segments[index])
             rects[index] = CGRect(x: x, y: (bounds.height - height) / 2, width: width, height: height)
             x += width
         }
@@ -251,22 +255,24 @@ final class DateFieldView: PickerPartView {
 
     /// The editable segments from left to right as drawn, which the arrow keys follow.
     var drawnParts: [DateFieldPart] {
-        drawnOrder.compactMap { segments.segments[$0].field }
+        let segments = source.segments
+        return drawnOrder.compactMap { segments[$0].field }
     }
 
     func rect(of part: DateFieldPart) -> CGRect? {
-        segments.segments.firstIndex { $0.field == part }.map { segmentRects()[$0] }
+        source.segments.firstIndex { $0.field == part }.map { segmentRects()[$0] }
     }
 
     /// The editable segment under a point, or the nearest one beside it: a press on the fixed
     /// text or past the last segment still selects a segment.
     func part(at point: CGPoint) -> DateFieldPart? {
         let rects = segmentRects()
-        let editable = segments.segments.indices.filter { segments.segments[$0].field != nil }
+        let segments = source.segments
+        let editable = segments.indices.filter { segments[$0].field != nil }
         let nearest = editable.min { first, second in
             Self.distance(from: point.x, to: rects[first]) < Self.distance(from: point.x, to: rects[second])
         }
-        return nearest.flatMap { segments.segments[$0].field }
+        return nearest.flatMap { segments[$0].field }
     }
 
     private static func distance(from x: CGFloat, to rect: CGRect) -> CGFloat {

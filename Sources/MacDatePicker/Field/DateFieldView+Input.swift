@@ -68,13 +68,13 @@ extension DateFieldView {
         switch key {
         case .left:
             commitEntry()
-            select(editing.field(from: selected, .left, drawn: drawnParts))
+            select(source.part(from: selected, .left, drawn: drawnParts))
         case .right:
             commitEntry()
-            select(editing.field(from: selected, .right, drawn: drawnParts))
+            select(source.part(from: selected, .right, drawn: drawnParts))
         case .tab, .backTab:
             commitEntry()
-            let next = key == .tab ? editing.field(after: selected) : editing.field(before: selected)
+            let next = key == .tab ? source.part(after: selected) : source.part(before: selected)
             guard let next else { return false }
             select(next)
         case .up: step(.up)
@@ -96,11 +96,7 @@ extension DateFieldView {
         commitEntry()
         guard isEnabled, let selected = selectedPart else { return }
         // The first step of a field with no date gives the date it starts from.
-        if model.isEmpty {
-            onChange?(model.date)
-            return
-        }
-        onChange?(editing.stepped(selected, step, interval: model.minuteInterval, allowed: model.allowed))
+        tell(source.isEmpty ? source.start : source.stepped(selected, step))
     }
 
     private func type(_ character: Character) -> Bool {
@@ -109,24 +105,24 @@ extension DateFieldView {
         if character == DateFieldKey.escape { return onCancel?() ?? false }
         if DateFieldEditing.movesToNextSegment(character) {
             commitEntry()
-            select(editing.field(after: selected))
+            select(source.part(after: selected))
             return true
         }
-        if editing.dayPeriod(typing: character, allowed: model.allowed) != nil {
+        if source.value(typingLetter: character) != nil {
             commitEntry()
-            if let date = editing.dayPeriod(typing: character, allowed: model.allowed) { onChange?(date) }
+            if let value = source.value(typingLetter: character) { tell(value) }
             return true
         }
         guard character.isWholeNumber else { return false }
         // A segment that takes no digit, or none yet, still consumes the key.
         guard !isTypingLocked,
-            let typed = editing.typing(character, into: selected, after: entry, allowed: model.allowed)
+            let typed = source.typing(character, into: selected, after: entry)
         else { return true }
         if let waiting = typed.entry {
             entry = waiting
         } else {
             entry = nil
-            onChange?(typed.date)
+            tell(typed.value)
             isTypingLocked = true
         }
         restartDelay()
@@ -139,16 +135,16 @@ extension DateFieldView {
     private func deleteLastDigit() {
         guard !isTypingLocked, let selected = selectedPart else { return }
         // A field with no date has only the digits being typed.
-        if model.isEmpty, entry == nil { return }
-        if model.canBeEmpty, entry?.count == 0 { return clear() }
-        guard let shorter = editing.deleting(in: selected, after: entry) else { return clear() }
+        if source.isEmpty, entry == nil { return }
+        if source.canBeEmpty, entry?.count == 0 { return clear() }
+        guard let shorter = source.deleting(in: selected, after: entry) else { return clear() }
         entry = shorter
         restartDelay()
     }
 
     /// Leaves the field with no date, when the date can be absent. The owner sets the model.
     func clear() {
-        guard isEnabled, model.canBeEmpty, !model.isEmpty else { return }
+        guard isEnabled, source.canBeEmpty, !source.isEmpty else { return }
         endTyping()
         onClear?()
     }
@@ -161,8 +157,15 @@ extension DateFieldView {
         guard let waiting = entry else { return }
         endTyping()
         // Digits that are no value leave a field with no date as it is.
-        if model.isEmpty, !editing.isValue(waiting) { return }
-        onChange?(editing.date(committing: waiting, allowed: model.allowed))
+        if source.isEmpty, !source.isValue(waiting) { return }
+        tell(source.committing(waiting))
+    }
+
+    /// Tells the owner the value a key, a typed value, a step or a pasted text gives.
+    func tell(_ value: FieldValue) {
+        switch value {
+        case .date(let date): onChange?(date)
+        }
     }
 
     /// Forgets the typing state without a change.
