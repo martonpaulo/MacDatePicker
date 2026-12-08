@@ -23,8 +23,16 @@ class PickerPartView: NSView {
     /// The colour of the selection.
     var accent: NSColor { PickerStyle.Color.accent(tint) }
 
+    /// A drawn symbol: its name, its configuration and its colour, so another colour or size of the
+    /// same symbol is never drawn from the first image (#49).
+    private struct SymbolKey: Hashable {
+        let name: String
+        let configuration: NSImage.SymbolConfiguration
+        let color: NSColor
+    }
+
     private var lines: [LineKey: Line] = [:]
-    private var symbols: [String: NSImage] = [:]
+    private var symbols: [SymbolKey: NSImage] = [:]
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -98,22 +106,29 @@ class PickerPartView: NSView {
         CTLineDraw(line.line, context)
     }
 
-    /// Draws a system symbol with its centre at a point. The configured image is kept, so a view
-    /// that changes the configuration of a symbol forgets its drawn text first.
+    /// Draws a system symbol with its centre at a point, in the colour given. The symbol is a mask
+    /// filled with the colour, as a text is, so it shows the colour's own value: a palette colour
+    /// drew a translucent colour such as `secondaryLabelColor` about twice as pale (#49).
     func draw(
         symbol name: String, configuration: NSImage.SymbolConfiguration = PickerStyle.Font.glyph, color: NSColor,
         centeredAt center: CGPoint
     ) {
+        let key = SymbolKey(name: name, configuration: configuration, color: color)
         let image: NSImage
-        if let kept = symbols[name] {
+        if let kept = symbols[key] {
             image = kept
         } else {
-            let configuration = configuration.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard
-                let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                let mask = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
                     .withSymbolConfiguration(configuration)
             else { return }
-            symbols[name] = made
+            let made = NSImage(size: mask.size, flipped: false) { rect in
+                mask.draw(in: rect)
+                color.setFill()
+                rect.fill(using: .sourceIn)
+                return true
+            }
+            symbols[key] = made
             image = made
         }
         let size = image.size
