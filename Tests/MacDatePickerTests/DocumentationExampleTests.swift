@@ -27,6 +27,25 @@ private func makeStartPicker() -> MacDatePickerControl {
     return picker
 }
 
+// MARK: - DurationField.md
+
+private func makeTimerField() -> MacDatePickerControl {
+    let picker = MacDatePickerControl(frame: .zero)
+    picker.selectionKind = .duration
+    picker.maxDuration = 99 * 3_600 + 59 * 60 + 59
+    picker.duration = 25 * 60
+    picker.sizeToFit()
+    return picker
+}
+
+private struct TimerForm: View {
+    @State private var length = Duration.seconds(25 * 60)
+
+    var body: some View {
+        MacDatePicker("Length", duration: $length, maxDuration: .seconds(8 * 3_600))
+    }
+}
+
 // MARK: - ReplacingTheNativeDatePicker.md
 
 private struct ReplacedForm: View {
@@ -334,5 +353,13 @@ private func makeHijriPicker() -> MacDatePickerControl {
 
         #expect(picker.calendar?.identifier == .islamicUmmAlQura)
         #expect(picker.locale?.identifier == "ar_SA")
+    }
+
+    @Test func theTimerFieldHoldsItsDuration() {
+        let picker = makeTimerField()
+
+        #expect(picker.selectionKind == .duration && picker.duration == 25 * 60)
+        #expect(picker.maxDuration == 99 * 3_600 + 59 * 60 + 59)
+        _ = TimerForm()
     }
 }

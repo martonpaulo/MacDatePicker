@@ -42,6 +42,7 @@ calendar. The package has no dependency and bundles no image, font or other reso
 - <doc:CopyAndPaste>
 - <doc:SelectedElement>
 - <doc:Seconds>
+- <doc:DurationField>
 - ``MacDatePickerFieldFormat``
 - ``MacDatePickerElement``
 

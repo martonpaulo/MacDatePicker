@@ -99,6 +99,7 @@ change nothing until the person uses them.
 | Unavailable days | `canSelectDate` | `macDatePickerSelectableDates(_:)` | off |
 | Marks on days | `dayMark`, `reloadDayMarks(for:)` | `macDatePickerDayMarks(_:)` | off |
 | Minute interval | `minuteInterval`, `roundsToMinuteInterval` | `macDatePickerMinuteInterval(_:rounds:)` | off (1 minute) |
+| A length of time | `selectionKind = .duration`, `duration`, `maxDuration` | `MacDatePicker(duration:)` | off |
 | Field format | `fieldFormat` | `macDatePickerFieldFormat(_:)` | off (the native layout) |
 | Selected segment of the field | `selectedElement`, `selectedElementDidChange` | `macDatePickerSelectedElement(_:)` | none set |
 | Copy, Paste and Cut | `allowsCopyAndPaste` | `macDatePickerCopyAndPaste(_:)` | **on** |
