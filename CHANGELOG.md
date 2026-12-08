@@ -17,3 +17,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The minute interval rule of the iOS extensions: a valid interval, rounding to it, and the next allowed minute for a stepper or a clock hand. Off by default.
 - The day selections of the iOS extensions: several separate days, an optional day that can be cleared, and a whole week by its week of the year. Off by default.
 - Unavailable days of the iOS extensions: a rule that refuses single days inside the allowed range, and arrow keys that skip refused days and stop at the range's end. Off by default.
+- The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.

@@ -14,8 +14,7 @@ package enum DaySelection {
         var day = calendar.dateComponents(dayUnits, from: date)
         // Only a leap month carries the flag, so a day of an ordinary month equals the components
         // an app writes without it. Foundation on Linux fills the flag with the month.
-        let isLeapMonth = calendar.dateComponents([.isLeapMonth], from: date).isLeapMonth == true
-        day.isLeapMonth = isLeapMonth ? true : nil
+        day.isLeapMonth = calendar.isInLeapMonth(date) ? true : nil
         return day
     }
 
@@ -99,5 +98,12 @@ package enum DaySelection {
             guard let first = days.first, let last = days.last else { return nil }
             return first...last
         }
+    }
+}
+
+extension Calendar {
+    /// Whether `date` lies in a leap month, such as a Chinese leap month.
+    func isInLeapMonth(_ date: Date) -> Bool {
+        dateComponents([.isLeapMonth], from: date).isLeapMonth == true
     }
 }
