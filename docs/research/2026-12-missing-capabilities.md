@@ -25,6 +25,7 @@ and the [iOS controls](2026-12-ios-controls-behaviour.md). This note does not re
 - [Complaints, counted](#complaints-counted)
 - [Ranked capabilities](#ranked-capabilities)
 - [Not verified](#not-verified)
+- [Second pass: counts by source](#second-pass-counts-by-source)
 
 ## How each claim was checked
 
@@ -249,3 +250,154 @@ Recommendations of this note, for the owner to accept or refuse:
   with Command-click. These come from memory.
 - The questions that were sorted by title and not opened: all but 37.
 - The package rows marked C. They come from a text search of sources that another change was editing.
+
+## Second pass: counts by source
+
+Added on 2026-12-08. The first pass counted from 37 opened questions and could not read the
+Apple forums or the cocoa-dev list. This pass reads every source it could reach and counts again.
+Where the two passes differ, this section is the one to trust.
+
+One unit is one distinct thread, question, report or issue. A thread with 30 messages counts once.
+An item that asks for two capabilities counts in both rows, so the rows add up to more than the
+items. The Feedback report behind forum thread 720466 counts once.
+
+### Counts
+
+The letters are the ones of the request for this pass. Rows without a letter are topics that
+appear three times or more and had no letter. «Views» adds Stack Overflow and Apple forum view
+counts; the other sources give none.
+
+| # | Capability | Stack Overflow | Apple forums | cocoa-dev | Radar and Feedback | GitHub | Other | Total | Views | Years | Kind of ask |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- | :--- |
+| 1 | B. Display format of the field: leading zeros, a weekday, the year alone, 12 or 24 hours, the era | 7 | 2 | 5 | 3 | 1 | 1 | 19 | 7.5k | 2009 to 2025 | Missing feature. At least five items say that a formatter does nothing. |
+| 2 | C. Bezel, border, background, colors and font | 12 | 3 | 1 | 0 | 2 | 0 | 18 | 5.5k, and 14k in one forum thread that is mostly about iOS | 2009 to 2026 | Missing feature in SwiftUI. In AppKit, the highlight color and a clipped digit. |
+| 3 | The action or a change notification: sent twice, not sent on Return, no delegate found | 13 | 0 | 0 | 1 | 2 | 0 | 16 | 17.2k | 2009 to 2021 | How-to questions and one defect: the graphical style sends the action on mouse down and on mouse up. |
+| 4 | D. The selected segment, first responder and focus | 11 | 1 | 1 | 0 | 1 | 1 | 15 | 4.7k | 2011 to 2026 | Missing feature or how-to (10) and defects (5): focus returns to the day, Tab does not leave the field. |
+| 5 | R. A field that opens a calendar in a popover | 10 | 2 | 2 | 0 | 1 | 0 | 15 | 9.9k | 2008 to 2026 | Missing feature until macOS 10.15.4 added `presentsCalendarOverlay`. Since then, one defect: Esc leaves the window deaf. |
+| 6 | The time zone confuses | 9 | 0 | 2 | 0 | 1 | 0 | 12 | 4.6k | 2009 to 2026 | Confusion. No one asks for a time zone picker. |
+| 7 | The picker inside a table, a menu or a collection view | 6 | 2 | 2 | 0 | 1 | 0 | 11 | 7.7k | 2006 to 2023 | Defect: the picker does not take clicks or keys there. |
+| 8 | A. Empty, nil or optional date | 4 | 1 | 1 | 0 | 3 | 0 | 9 | 2.9k | 2009 to 2026 | Missing feature, every time. |
+| 9 | K. Range selection | 6 | 2 | 0 | 0 | 0 | 0 | 8 | 4.6k | 2008 to 2022 | How to read the range, bind it and turn it on. Two ask how to build a start and end picker. |
+| 10 | «Today»: a default of now, a key or a button for today | 7 | 1 | 0 | 0 | 0 | 0 | 8 | 18.3k | 2012 to 2020 | How-to (4) and missing feature (4). One how-to has 8k views. |
+| 11 | Cocoa bindings and key-value observing | 7 | 0 | 1 | 0 | 0 | 0 | 8 | 4.5k | 2008 to 2019 | How-to and defects. Old AppKit only. |
+| 12 | Another look, or a wish for another calendar control | 6 | 1 | 0 | 0 | 0 | 1 | 8 | 4.9k | 2009 to 2021 | Complaint about the look. |
+| 13 | A duration or time interval field | 5 | 2 | 0 | 0 | 0 | 0 | 7 | 5.0k | 2011 to 2020 | Missing feature: hours, minutes and seconds with no AM or PM. |
+| 14 | A crash or a hang of the SwiftUI picker on macOS | 3 | 2 | 0 | 0 | 1 | 0 | 6 | 2.4k | 2021 to 2026 | Defect. |
+| 15 | S. Localization, calendars, first weekday | 1 | 1 | 1 | 0 | 2 | 1 | 6 | 2.3k | 2005 to 2026 | Mixed: another calendar, the era, the system's region formats. |
+| 16 | Q. Accessibility and VoiceOver | 1 | 2 | 0 | 0 | 2 | 0 | 5 | 1.6k | 2013 to 2026 | Defect: the graphical style gives UI tests no child element; low contrast; arrow keys only beep. |
+| 17 | I. Typing and the timer of a pending digit | 3 | 1 | 1 | 0 | 0 | 0 | 5 | 2.1k | 2007 to 2021 | Defect: the digit becomes final after about 1 second; «22» typed in the hour fails. |
+| 18 | F. Size of the graphical calendar | 1 | 2 | 0 | 0 | 0 | 1 | 4 | 1.3k | 2015 to 2021 | Missing feature. None of the four got a working answer. |
+| 19 | J. Larger steps | 1 | 1 | 0 | 1 | 0 | 0 | 3 | 2.4k | 2013 to 2024 | Missing feature: a custom step, a minute interval in SwiftUI, Shift for 10 minutes. |
+| 20 | N. Marks or colors on days | 2 | 0 | 1 | 0 | 0 | 0 | 3 | 0.5k | 2010 to 2016 | Missing feature. |
+| 21 | P. Clock face and time entry | 1 | 1 | 0 | 0 | 1 | 0 | 3 | 2.6k | 2011 to 2026 | Missing feature: no AM or PM field, typed times in place of a list. No one names the clock face. |
+| 22 | The stepper wraps a part and does not carry to the next one | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 1.1k | 2013 to 2014 | Complaint about native behavior. |
+| 23 | `UIDatePicker` on Mac Catalyst | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 3.6k | 2019 to 2023 | Defect: not shown, or the value is saved only on Return. |
+| 24 | E. Seconds in SwiftUI's picker on macOS | 0 | 0 | 0 | 0 | 0 | 2 | 2 | none given | 2024 to 2026 | Complaint, by one writer in two articles. |
+| 25 | L. Unavailable or disabled dates | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 0.3k | 2011 to 2025 | Missing feature (1) and a defect at the limits (1). |
+| 26 | M. Several dates | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0.6k | 2014 | Missing feature. |
+| 27 | O. Month and year jump | 1 | 1 | 0 | 0 | 0 | 0 | 2 | 1.3k | 2015 to 2020 | Missing feature. |
+| 28 | G. Week numbers | 0 | 0 | 0 | 1 | 0 | 0 | 1 | none given | 2018 | Missing feature: a week and year element in the field, not a column in the calendar. |
+| 29 | H. Copy, paste, cut and a context menu | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0.1k | 2015 | Defect: a context menu set on the control never opens. No one asks for copy or paste. |
+
+Not in the totals:
+
+- **SwiftUI questions about any platform.** 148 more Stack Overflow questions are tagged `swiftui`
+  and `datepicker` and do not name the Mac. Most are about iOS. Sorted by title alone: C 19
+  (the largest has 24k views), B 16, the popover and how to close it 13, L 10, F 8, S 3, E 2, I 2,
+  J 2, M 2, A 1 (5.3k views), K 1, N 1. The same order as on the Mac: format and styling lead.
+- **Week numbers in a Mac calendar app.** [Calendr](https://github.com/pakerwreah/Calendr), a
+  menu bar calendar with 2,477 stars, has two issues about its week numbers (208, 566). They show
+  that Mac users use week numbers in a calendar. They do not ask for them in a picker.
+- **A range picker for the Mac exists.** [MrMage/DateRangePicker](https://github.com/MrMage/DateRangePicker)
+  has 130 stars, the most of any Mac date picker library found.
+- **Hacker News.** No story and no comment names `NSDatePicker`. Of about 180 comments that match «Mac
+  date picker» or «macOS date picker», three concern a native Mac picker. Two are counted (D, S).
+
+### The strongest links
+
+| Capability | Links |
+| :--- | :--- |
+| B | [7785331](https://stackoverflow.com/questions/7785331) (leading zeros, 1.0k views), cocoa-dev [2010](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg51267.html) and [2020](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg109390.html) (24 hours; a formatter does nothing), [FB9838040](https://github.com/feedback-assistant/reports/issues/271) (leading zeros in SwiftUI) |
+| C | [70998895](https://stackoverflow.com/questions/70998895) (1.5k views, score 5), [774116](https://developer.apple.com/forums/thread/774116) (Apple: «You can't customize the built-in style»), [61032892](https://stackoverflow.com/questions/61032892) (selection color in SwiftUI) |
+| Action | [5305423](https://stackoverflow.com/questions/5305423) (6.1k views), [6120895](https://stackoverflow.com/questions/6120895) (sent twice, 2.0k views), [10590447](https://stackoverflow.com/questions/10590447) (not sent on Return) |
+| D | [60541294](https://stackoverflow.com/questions/60541294) (SwiftUI on macOS returns to the day, 1.0k views), [39330864](https://stackoverflow.com/questions/39330864) (read and set the segment), [79068849](https://stackoverflow.com/questions/79068849) (start on the time, 2024) |
+| R | [21253895](https://stackoverflow.com/questions/21253895) (2.3k views), [720466](https://developer.apple.com/forums/thread/720466) (Esc, FB11812450, 1k views), [13156716](https://stackoverflow.com/questions/13156716) |
+| A | [5487479](https://stackoverflow.com/questions/5487479) (1.9k views), cocoa-dev [2014](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg94101.html), [dotnet/maui 32266](https://github.com/dotnet/maui/issues/32266) |
+| K | [14089670](https://stackoverflow.com/questions/14089670) (1.1k views), [45792576](https://stackoverflow.com/questions/45792576), [355486](https://stackoverflow.com/questions/355486) |
+| Table or menu | [39944383](https://stackoverflow.com/questions/39944383) (score 9), [728711](https://developer.apple.com/forums/thread/728711), [16751633](https://stackoverflow.com/questions/16751633) |
+| Duration | [10229543](https://stackoverflow.com/questions/10229543), [84267](https://developer.apple.com/forums/thread/84267), [57886257](https://stackoverflow.com/questions/57886257) |
+| Q | [744714](https://developer.apple.com/forums/thread/744714) (1.1k views, two Apple replies), [776924](https://developer.apple.com/forums/thread/776924), [18550457](https://stackoverflow.com/questions/18550457) |
+| I | [23681808](https://stackoverflow.com/questions/23681808), [27888892](https://stackoverflow.com/questions/27888892), cocoa-dev [2007](https://web.archive.org/web/2015/https://lists.apple.com/archives/Cocoa-dev/2007/Mar/msg00898.html) |
+| F | [27372](https://developer.apple.com/forums/thread/27372) (689 views), [673088](https://developer.apple.com/forums/thread/673088) (also [66093002](https://stackoverflow.com/questions/66093002)), a Reddit thread of 2021 in r/SwiftUI, «How do I resize a graphical datepicker SwiftUI view? (MacOS, Big Sur)» |
+| J | [15948943](https://stackoverflow.com/questions/15948943), [651225](https://developer.apple.com/forums/thread/651225) (1.8k views), [FB13092620](https://github.com/feedback-assistant/reports/issues/489) |
+| E | The Eclectic Light Company, [2024](https://eclecticlight.co/2024/07/21/last-week-on-my-mac-picking-dates-and-times/) and [2026](https://eclecticlight.co/2026/02/01/last-week-on-my-mac-seconds-out/) |
+| G | [Radar 41719568](https://github.com/lionheart/openradar-mirror/issues/20070) |
+| N | [39994023](https://stackoverflow.com/questions/39994023) (score 4), [34153902](https://stackoverflow.com/questions/34153902), cocoa-dev [2010](https://www.mail-archive.com/cocoa-dev%40lists.apple.com/msg54988.html) (a dot on the days with events) |
+| O | [29606713](https://stackoverflow.com/questions/29606713), [134049](https://developer.apple.com/forums/thread/134049) (a key for today, and dates years away) |
+| S | [44148030](https://stackoverflow.com/questions/44148030), [703813](https://developer.apple.com/forums/thread/703813) (listing only), a comment on [Hacker News](https://news.ycombinator.com/item?id=42614359) |
+| «Today» | [11081279](https://stackoverflow.com/questions/11081279), [13754288](https://stackoverflow.com/questions/13754288), [134049](https://developer.apple.com/forums/thread/134049) |
+
+### Method
+
+| Source | How | What was read |
+| :--- | :--- | :--- |
+| Stack Overflow | The public API, no key. Tags `nsdatepicker`; `datepicker` with `macos`; `datepicker` with `cocoa`; `swiftui` with `datepicker`; `swiftui`, `datepicker` and `macos`. Searches `NSDatePicker`, `NSDatePickerCell`, `DatePicker` and «date picker» in the tags `macos`, `cocoa`, `appkit`, `swiftui` with `macos`, and `mac-catalyst`. All pages. | 385 distinct questions, with bodies. About 215 name the Mac; each was read, title and start of body, and 113 went into a row of the table. The 148 SwiftUI questions about any platform were sorted by title. No request failed. |
+| Apple Developer Forums | The site's own search, one page at a time: `NSDatePicker` (22 results, both pages), `DatePicker macOS` (2 pages), `datePickerStyle`, `date picker AppKit`, `UIDatePicker Catalyst`, `DatePicker SwiftUI Mac` (first page each). Two web searches limited to the site. | 8 result pages, about 95 distinct titles with view counts. 23 threads opened and read. 17 are about the Mac or name no platform and are counted; 6 are about iOS or off the subject. 10 more are counted from the listing alone. 7 of 38 requests returned HTTP 429; each was read on a later try. `curl` gets a page for bots, so only the fetch tool worked. The search matches loosely: «DatePicker macOS» reports 46,888 results and most are not about a date picker. |
+| cocoa-dev | The search of mail-archive.com for `NSDatePicker`, all 12 pages: 114 messages in 37 threads, from 2008 to 2025. Older messages through the Wayback Machine. | 37 subjects read; 10 first messages opened; 5 messages of 2005 to 2007 opened. 18 threads concern the picker. `lists.apple.com` returned 502 for every message. cocoabuilder returned 404. macosx-dev has no archive there. |
+| Radar and Feedback | GitHub's issue search in `lionheart/openradar-mirror` and `feedback-assistant/reports`. | 4 radars and 2 Feedback reports about the Mac picker. Open Radar's own search no longer works. |
+| GitHub | The issue search: `NSDatePicker` (228 results, first 100 read), «macOS DatePicker» in titles, and one query for each of seconds, week numbers, optional dates, size and VoiceOver. The issues of 8 Mac date picker libraries. | Titles only. 18 items counted. Most results of 2026 are pull requests of unrelated apps and are not counted. |
+| Hacker News | The Algolia API: 4 queries, stories and comments. | About 180 comments matched; 3 concern a native Mac picker. |
+| Reddit | The site refuses automated search: 302 to a login, then 403. An archive API (pullpush.io) answered for `NSDatePicker` and three other queries in r/swift, r/SwiftUI, r/macosprogramming and r/iOSProgramming. | 11 items; 2 threads concern the Mac picker (B in 2015, F in 2021). 2 of 22 archive requests timed out. The coverage is partial. |
+| Swift Forums | The site's search API, 2 queries. | No result. |
+| Mastodon | The tag timeline of one server. Text search needs a login. | 1 post, a link to the 2026 article about seconds. |
+| Blogs | Two web searches. | The Eclectic Light Company only. |
+
+The full list of links that could not be read is in `.scratch/research-gaps/unreachable-links.md`,
+which Git ignores.
+
+Limits of the count:
+
+- Stack Overflow weighs most, because it is the one source read in full. The numbers measure
+  how often developers got stuck, which is not the same as how much users want a capability.
+- One reader sorted every item, once. A different reader would move some items between rows.
+- GitHub items were counted from titles. Ten forum threads were counted from the search listing.
+- Views are a weak measure: a how-to question of 2012 gathers more views than a feature request.
+
+### Corrections to the first pass
+
+1. **The display format stays first**, with 19 items in place of 8. The evidence is stronger than
+   the first pass said, and it covers 2009 to 2025.
+2. **Styling is second, not third and fourth.** The first pass split it into the SwiftUI bezel (5)
+   and the selection color (4). Together they have 18 items.
+3. **The empty value is eighth by count, with 9 items.** The first pass called it the most
+   repeated request for a capability and ranked it first. It is still the cleanest request: every
+   one of the 9 asks for a missing feature, from 2009 to 2026. But four topics have more items.
+4. **The cocoa-dev threads of 2006 and 2007 are not about an empty picker.** The first pass
+   counted three such threads from a search. The two that could be read are about a leak and
+   about typing. One thread about nil exists, from 2014.
+5. **The selected segment and focus rise from 4 items to 15.** Five of them are defects of the
+   native control that a replacement must not copy: SwiftUI on macOS returns to the day after
+   each edit, and Tab does not leave the field.
+6. **A field that opens a calendar has 15 items, and the first pass did not count it.** Most
+   date from before `presentsCalendarOverlay`. The package must keep that overlay, and Esc must
+   leave the window usable.
+7. **Five topics are new**: the action sent twice or not on Return (16), the picker in a table
+   or a menu (11, where the first pass had 4), «today» (8, where it had 2), range selection (8)
+   and a duration field (7, where it had 1). The first two are test cases, not capabilities.
+8. **The month and year jump has 2 items.** The first pass said it had the strongest evidence
+   of the six extensions. Marks on days have 3, a larger step 3, several days 2, unavailable days 2.
+9. **Seconds in SwiftUI still have no question.** The evidence is two articles by one writer.
+10. **Week numbers have 1 item, and copy and paste have none**, as in the first pass.
+11. **The five forum threads that the first pass could not read** are about iOS (3) or name no
+    platform (2). One is counted, under accessibility.
+
+For the six open items of the ranked table, the counts suggest:
+
+| Row of the ranked table | Count | Suggestion |
+| :--- | ---: | :--- |
+| 5. The selected segment, read and set by code | 15 | Before the first release. |
+| 7. Seconds in the SwiftUI form | 2 | Before the first release: the count is weak, but it is parity with AppKit and small. |
+| 10. The graphical style follows the control size | 4 | After the first release. |
+| 8. A slower typing timer, or none | 5 | After the first release. |
+| 11. A column of week numbers | 1 | Only on request. |
+| 9. Shift for a larger step in the field | 1 for Shift, 3 for any larger step | Only on request. |
