@@ -11,7 +11,7 @@ extension ClockView {
         guard isEnabled else { return }
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
-        if face.dayPeriodSymbol != nil, dayPeriodRect.contains(point) {
+        if dayPeriodRect.contains(point) {
             toggleDayPeriod()
             return
         }

@@ -31,19 +31,32 @@ import Testing
         #expect(Self.clock(locale, forced: .twelveHour).face.dayPeriodSymbol == word)
     }
 
-    @Test(arguments: ["ja_JP", "pt_BR"])
-    func withNothingForcedTheLocaleKeepsItsTwentyFourHourClock(locale: String) {
+    @Test(arguments: [("ja_JP", "午後"), ("pt_BR", "PM")])
+    func withNothingForcedTheFieldKeepsItsTwentyFourHourClock(locale: String, word: String) {
         let harness = Harness(.hourMinute, locale: locale)
 
         #expect(harness.text == "15:30")
-        #expect(Self.clock(locale, forced: nil).face.dayPeriodSymbol == nil)
+        #expect(Self.clock(locale, forced: nil).face.dayPeriodSymbol == word)
+    }
+
+    /// As on the native clock, the word is there with a 24-hour clock, and a click on it changes
+    /// the half of the day ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
+    @Test(arguments: [nil, DateFieldFormat.HourCycle.twentyFourHour])
+    func aClickOnTheWordOfATwentyFourHourClockChangesTheHalfOfTheDay(forced: DateFieldFormat.HourCycle?) throws {
+        let clock = Self.clock("pt_BR", forced: forced)
+        let word = CGPoint(x: clock.dayPeriodRect.midX, y: clock.dayPeriodRect.midY)
+
+        clock.mouseDown(with: try Keys.mouse(.leftMouseDown, at: word, in: clock))
+
+        #expect(clock.face.dayPeriodSymbol == "AM")
+        #expect(clock.model.date == Harness.date(2026, 12, 17).addingTimeInterval(-12 * 3600))
     }
 
     @Test func theForcedTwentyFourHourClockReachesATwelveHourLocale() {
         let harness = Harness(.hourMinute, forcedClock: .twentyFourHour)
 
         #expect(harness.text == "15:30")
-        #expect(Self.clock("en_US", forced: .twentyFourHour).face.dayPeriodSymbol == nil)
+        #expect(Self.clock("en_US", forced: .twentyFourHour).face.dayPeriodSymbol == "PM")
     }
 
     @Test func aChangeOfTheForcedClockRedrawsTheFieldAtItsNewSize() {

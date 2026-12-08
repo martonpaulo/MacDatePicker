@@ -15,11 +15,13 @@ package struct ClockFace: Equatable, Sendable {
     package let secondAngle: Double?
     /// The hour numerals clockwise from the top: twelve, then one to eleven, in the locale's digits.
     package let hourNumerals: [String]
-    /// The AM or PM symbol for the instant, or `nil` when the locale uses a 24-hour clock.
-    package let dayPeriodSymbol: String?
+    /// The AM or PM symbol for the instant, in the locale's words. The clock has twelve hours on
+    /// its face, so it shows the symbol with a 24-hour locale or setting too, as the native clock
+    /// ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
+    package let dayPeriodSymbol: String
 
-    /// The AM and PM symbols of the locale, or `nil` when it uses a 24-hour clock.
-    private let dayPeriodSymbols: [String]?
+    /// The AM and PM symbols of the locale, in that order.
+    private let dayPeriodSymbols: [String]
     private let showsSeconds: Bool
 
     package init(date: Date, showsSeconds: Bool, calendar: Calendar, locale: Locale, timeZone: TimeZone) {
@@ -28,12 +30,10 @@ package struct ClockFace: Equatable, Sendable {
         calendar.timeZone = timeZone
         let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
 
-        formatter.setLocalizedDateFormatFromTemplate("j")
-        let twelveHour = DateFormatter.usesTwelveHourClock(formatter.dateFormat)
         // The symbols are optional on Apple platforms and not on Linux: an explicit type reads both.
         let morning: String? = formatter.amSymbol
         let afternoon: String? = formatter.pmSymbol
-        let symbols = twelveHour ? [morning ?? "", afternoon ?? ""] : nil
+        let symbols = [morning ?? "", afternoon ?? ""]
 
         // The numerals are hours of one fixed day in UTC, which has no daylight-saving gap.
         formatter.timeZone = .gmt
@@ -58,7 +58,7 @@ package struct ClockFace: Equatable, Sendable {
         date: Date,
         showsSeconds: Bool,
         hourNumerals: [String],
-        dayPeriodSymbols: [String]?,
+        dayPeriodSymbols: [String],
         calendar: Calendar
     ) {
         let time = calendar.dateComponents([.hour, .minute, .second], from: date)
@@ -73,7 +73,7 @@ package struct ClockFace: Equatable, Sendable {
         self.dayPeriodSymbols = dayPeriodSymbols
         self.showsSeconds = showsSeconds
         let isAfternoon = (time.hour ?? 0) >= Self.hourCount
-        dayPeriodSymbol = dayPeriodSymbols.map { $0[isAfternoon ? 1 : 0] }
+        dayPeriodSymbol = dayPeriodSymbols[isAfternoon ? 1 : 0]
     }
 
     private static let degreesPerTurn = 360.0

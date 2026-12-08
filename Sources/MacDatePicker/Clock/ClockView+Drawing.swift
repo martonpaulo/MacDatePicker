@@ -48,9 +48,8 @@ extension ClockView {
     }
 
     private func drawDayPeriod() {
-        guard let symbol = face.dayPeriodSymbol else { return }
         draw(
-            symbol, font: PickerStyle.Font.dayPeriod, color: PickerStyle.Color.secondaryText,
+            face.dayPeriodSymbol, font: PickerStyle.Font.dayPeriod, color: PickerStyle.Color.secondaryText,
             centeredAt: CGPoint(x: dayPeriodRect.midX, y: dayPeriodRect.midY))
     }
 

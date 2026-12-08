@@ -36,24 +36,26 @@ import Testing
         #expect(Self.face(locale, forced: .twelveHour).dayPeriodSymbol == word)
     }
 
-    @Test(arguments: ["ja_JP", "pt_BR", "de_DE@hours=h23"])
-    func withNothingForcedALocaleKeepsItsOwnClock(locale: String) {
+    /// The field keeps the clock of the locale; the clock face shows its word always
+    /// ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
+    @Test(arguments: [("ja_JP", "午後"), ("pt_BR", "PM"), ("de_DE@hours=h23", "PM")])
+    func withNothingForcedALocaleKeepsItsOwnClock(locale: String, word: String) {
         let field = Self.field(locale, forced: nil)
 
         #expect(Locale(identifier: locale).following(forcedClock: nil) == Locale(identifier: locale))
         #expect(!field.usesTwelveHourClock && !field.fields.contains(.dayPeriod))
         #expect(Self.text(field) == "14:30")
-        #expect(Self.face(locale, forced: nil).dayPeriodSymbol == nil)
+        #expect(Self.face(locale, forced: nil).dayPeriodSymbol == word)
     }
 
-    @Test(arguments: ["en_US", "ja_JP@hours=h12", "ko_KR"])
-    func theForcedTwentyFourHourClockReachesEveryLocale(locale: String) {
+    @Test(arguments: [("en_US", "PM"), ("ja_JP@hours=h12", "午後"), ("ko_KR", "오후")])
+    func theForcedTwentyFourHourClockReachesTheFieldOfEveryLocale(locale: String, word: String) {
         let field = Self.field(locale, forced: .twentyFourHour)
 
         #expect(!Self.field(locale, forced: nil).fields.isEmpty && Self.field(locale, forced: nil).usesTwelveHourClock)
         #expect(!field.usesTwelveHourClock && !field.fields.contains(.dayPeriod))
         #expect(Self.text(field) == "14:30")
-        #expect(Self.face(locale, forced: .twentyFourHour).dayPeriodSymbol == nil)
+        #expect(Self.face(locale, forced: .twentyFourHour).dayPeriodSymbol == word)
     }
 
     @Test func theHourCycleOfTheFormatWinsOverTheForcedClock() {

@@ -52,12 +52,15 @@ import Testing
         #expect(Self.isClose(face.minuteAngle, 30.25 * 6))
     }
 
-    @Test func aTwentyFourHourLocaleHasNoDayPeriodSymbol() {
+    /// The face has twelve hours, so the native clock shows the word with a 24-hour clock too
+    /// ([#36](https://github.com/martonpaulo/MacDatePicker/issues/36)).
+    @Test func aTwentyFourHourLocaleKeepsItsDayPeriodSymbol() {
         let date = Fixtures.date(2026, 12, 8, 14, 30)
 
-        #expect(Self.face(date, locale: "de_DE").dayPeriodSymbol == nil)
-        #expect(Self.face(date, locale: "ja_JP").dayPeriodSymbol == nil)
+        #expect(Self.face(date, locale: "de_DE").dayPeriodSymbol == "PM")
+        #expect(Self.face(date, locale: "ja_JP").dayPeriodSymbol == "午後")
         #expect(Self.face(date, locale: "ko_KR").dayPeriodSymbol == "오후")
+        #expect(Self.face(Fixtures.date(2026, 12, 8, 2, 30), locale: "ja_JP").dayPeriodSymbol == "午前")
     }
 
     @Test func aTimeZoneThatMovesTheDayMovesTheHands() {
@@ -89,8 +92,8 @@ import Testing
         let face = Self.face(Fixtures.date(2026, 12, 8), locale: "fa_IR")
 
         #expect(face.hourNumerals.prefix(3) == ["۱۲", "۱", "۲"])
-        // Persian in Iran uses a 24-hour clock.
-        #expect(face.dayPeriodSymbol == nil)
+        // Persian in Iran uses a 24-hour clock, and the face still has its word.
+        #expect(!face.dayPeriodSymbol.isEmpty)
     }
 
     @Test func devanagariDigitsNumberTheHours() {
