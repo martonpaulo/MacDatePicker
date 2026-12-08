@@ -18,10 +18,7 @@ extension ClockView {
     private func drawFace() {
         guard isBezeled else { return }
         let path = NSBezierPath(ovalIn: bounds.insetBy(dx: 0.5, dy: 0.5))
-        NSColor.controlBackgroundColor.setFill()
-        path.fill()
-        NSColor.separatorColor.setStroke()
-        path.stroke()
+        path.drawAsSurface()
     }
 
     /// One mark for each minute between the hour numerals.

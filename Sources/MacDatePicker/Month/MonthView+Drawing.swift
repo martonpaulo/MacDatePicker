@@ -16,10 +16,7 @@ extension MonthView {
         let outline = bounds.insetBy(dx: 0.5, dy: 0.5)
         let path = NSBezierPath(
             roundedRect: outline, xRadius: MonthMetrics.cornerRadius, yRadius: MonthMetrics.cornerRadius)
-        NSColor.controlBackgroundColor.setFill()
-        path.fill()
-        NSColor.separatorColor.setStroke()
-        path.stroke()
+        path.drawAsSurface()
     }
 
     private func drawTitle() {

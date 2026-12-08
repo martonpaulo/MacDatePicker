@@ -2,7 +2,7 @@ import AppKit
 import MacDatePickerKit
 
 /// One month of days with its title and navigation: the calendar half of the graphical style.
-final class MonthView: NSView {
+final class MonthView: PickerPartView {
     /// What the view shows. Setting it redraws the month.
     struct Model: Equatable {
         var displayedMonth: Date
@@ -19,7 +19,16 @@ final class MonthView: NSView {
     }
 
     var isEnabled = true {
-        didSet { alphaValue = isEnabled ? 1 : MonthMetrics.disabledAlpha }
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
+    var dimsWhenDisabled = true {
+        didSet { updateDimming() }
+    }
+
+    private func updateDimming() {
+        alphaValue = isEnabled || !dimsWhenDisabled ? 1 : MonthMetrics.disabledAlpha
     }
 
     /// Whether the view draws its own surface and outline.
@@ -41,12 +50,6 @@ final class MonthView: NSView {
         rebuildAccessibility()
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("MonthView is created in code")
-    }
-
-    override var isFlipped: Bool { true }
     override var intrinsicContentSize: NSSize { MonthMetrics.size }
     override var acceptsFirstResponder: Bool { isEnabled }
 

@@ -1,0 +1,184 @@
+import AppKit
+import MacDatePickerKit
+
+/// The graphical style: the month, the clock, or both on one surface with a hairline between them.
+final class GraphicalPickerView: PickerPartView {
+    /// What the view shows. Setting it updates the month and the clock.
+    struct Model: Equatable {
+        /// The selected instant, or the start of the selected range.
+        var date: Date
+        /// The seconds from `date` to the end of the range. Zero for a single date.
+        var timeInterval: TimeInterval = 0
+        var showsDate = true
+        var showsTime = false
+        var showsSeconds = false
+        var selectsRange = false
+        var allowed: ClosedRange<Date>?
+        var today: Date
+        var calendar: Calendar
+        var locale: Locale
+    }
+
+    enum Metrics {
+        /// The space on each side of the clock when it shares the surface with the month.
+        static let clockMargin: CGFloat = 22
+        /// The space above and below the hairline.
+        static let dividerInset: CGFloat = 14
+        static let dividerWidth: CGFloat = 1
+    }
+
+    var model: Model {
+        didSet { if model != oldValue { apply(previous: oldValue) } }
+    }
+
+    var isEnabled = true {
+        didSet {
+            monthView.isEnabled = isEnabled
+            clockView.isEnabled = isEnabled
+            alphaValue = isEnabled ? 1 : MonthMetrics.disabledAlpha
+        }
+    }
+
+    /// Whether the control draws its surface and outline.
+    var isBezeled = true {
+        didSet { updateBezels() }
+    }
+
+    /// Called when the person changes the date, the time or the range.
+    var onChange: ((_ date: Date, _ timeInterval: TimeInterval) -> Void)?
+
+    let monthView: MonthView
+    let clockView: ClockView
+
+    init(model: Model) {
+        self.model = model
+        monthView = MonthView(
+            model: MonthView.Model(
+                displayedMonth: model.date,
+                selection: Self.selection(of: model),
+                today: model.today,
+                allowed: model.allowed,
+                calendar: model.calendar,
+                locale: model.locale,
+                selectsRange: model.selectsRange
+            ))
+        clockView = ClockView(
+            model: ClockView.Model(
+                date: model.date, showsSeconds: model.showsSeconds, allowed: model.allowed,
+                calendar: model.calendar, locale: model.locale))
+        super.init(frame: .zero)
+        monthView.dimsWhenDisabled = false
+        clockView.dimsWhenDisabled = false
+        monthView.onSelect = { [weak self] days in
+            self?.commit(date: days.lowerBound, timeInterval: days.upperBound.timeIntervalSince(days.lowerBound))
+        }
+        clockView.onChange = { [weak self] date in
+            guard let self else { return }
+            commit(date: date, timeInterval: self.model.timeInterval)
+        }
+        addSubview(monthView)
+        addSubview(clockView)
+        updateParts()
+        setFrameSize(intrinsicContentSize)
+    }
+
+    private var showsBoth: Bool { model.showsDate && model.showsTime }
+
+    override var intrinsicContentSize: NSSize {
+        if showsBoth {
+            let clock = ClockMetrics.diameter + Metrics.clockMargin * 2
+            return CGSize(
+                width: MonthMetrics.size.width + Metrics.dividerWidth + clock, height: MonthMetrics.size.height)
+        }
+        return model.showsTime ? ClockMetrics.size : MonthMetrics.size
+    }
+
+    private static func selection(of model: Model) -> ClosedRange<Date> {
+        model.date...model.date.addingTimeInterval(max(0, model.timeInterval))
+    }
+
+    // MARK: Model to parts
+
+    private func apply(previous: Model) {
+        var month = monthView.model
+        month.selection = Self.selection(of: model)
+        month.today = model.today
+        month.allowed = model.allowed
+        month.calendar = model.calendar
+        month.locale = model.locale
+        month.selectsRange = model.selectsRange
+        // A date set from outside shows its month, as the native control does.
+        if model.date != previous.date, model.date != monthView.model.selection?.lowerBound {
+            month.displayedMonth = model.date
+        }
+        monthView.model = month
+        clockView.model = ClockView.Model(
+            date: model.date, showsSeconds: model.showsSeconds, allowed: model.allowed,
+            calendar: model.calendar, locale: model.locale)
+        if model.showsDate != previous.showsDate || model.showsTime != previous.showsTime { updateParts() }
+    }
+
+    private func updateParts() {
+        monthView.isHidden = !model.showsDate
+        clockView.isHidden = !model.showsTime
+        updateBezels()
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    private func updateBezels() {
+        // On the shared surface this view draws the one outline.
+        monthView.isBezeled = isBezeled && !showsBoth
+        clockView.isBezeled = isBezeled && !showsBoth
+        needsDisplay = true
+    }
+
+    private func commit(date: Date, timeInterval: TimeInterval) {
+        model.date = date
+        model.timeInterval = timeInterval
+        onChange?(date, timeInterval)
+    }
+
+    // MARK: Layout and drawing
+
+    private var isRightToLeft: Bool { userInterfaceLayoutDirection == .rightToLeft }
+
+    /// The hairline between the month and the clock.
+    var dividerRect: CGRect {
+        let x = isRightToLeft ? bounds.maxX - MonthMetrics.size.width - Metrics.dividerWidth : MonthMetrics.size.width
+        return CGRect(
+            x: x, y: Metrics.dividerInset, width: Metrics.dividerWidth,
+            height: bounds.height - Metrics.dividerInset * 2)
+    }
+
+    override func layout() {
+        super.layout()
+        guard showsBoth else {
+            monthView.frame = CGRect(origin: .zero, size: MonthMetrics.size)
+            clockView.frame = CGRect(origin: .zero, size: ClockMetrics.size)
+            return
+        }
+        let clockArea = ClockMetrics.diameter + Metrics.clockMargin * 2
+        let monthX = isRightToLeft ? bounds.maxX - MonthMetrics.size.width : 0
+        let clockAreaX = isRightToLeft ? 0 : MonthMetrics.size.width + Metrics.dividerWidth
+        monthView.frame = CGRect(origin: CGPoint(x: monthX, y: 0), size: MonthMetrics.size)
+        clockView.frame = CGRect(
+            x: clockAreaX + (clockArea - ClockMetrics.diameter) / 2,
+            y: (bounds.height - ClockMetrics.diameter) / 2,
+            width: ClockMetrics.diameter,
+            height: ClockMetrics.diameter
+        )
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard showsBoth else { return }
+        if isBezeled {
+            let path = NSBezierPath(
+                roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: MonthMetrics.cornerRadius,
+                yRadius: MonthMetrics.cornerRadius)
+            path.drawAsSurface()
+        }
+        NSColor.separatorColor.setFill()
+        dividerRect.fill()
+    }
+}

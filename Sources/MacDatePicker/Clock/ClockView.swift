@@ -2,7 +2,7 @@ import AppKit
 import MacDatePickerKit
 
 /// The analogue clock of the graphical style: the time half of the control.
-final class ClockView: NSView {
+final class ClockView: PickerPartView {
     /// What the view shows. Setting it redraws the clock.
     struct Model: Equatable {
         var date: Date
@@ -23,7 +23,16 @@ final class ClockView: NSView {
     }
 
     var isEnabled = true {
-        didSet { alphaValue = isEnabled ? 1 : MonthMetrics.disabledAlpha }
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
+    var dimsWhenDisabled = true {
+        didSet { updateDimming() }
+    }
+
+    private func updateDimming() {
+        alphaValue = isEnabled || !dimsWhenDisabled ? 1 : MonthMetrics.disabledAlpha
     }
 
     /// Whether the view draws its own face and outline.
@@ -50,12 +59,6 @@ final class ClockView: NSView {
         rebuildAccessibility()
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("ClockView is created in code")
-    }
-
-    override var isFlipped: Bool { true }
     override var intrinsicContentSize: NSSize { ClockMetrics.size }
     override var acceptsFirstResponder: Bool { isEnabled }
 
