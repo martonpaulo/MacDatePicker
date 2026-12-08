@@ -9,9 +9,6 @@ package enum SelectionRules {
     package struct RangeSelection: Equatable, Sendable {
         package let dateValue: Date
         package let timeInterval: TimeInterval
-
-        /// The selected instants, from `dateValue` to `dateValue + timeInterval`.
-        package var range: ClosedRange<Date> { dateValue...dateValue.addingTimeInterval(timeInterval) }
     }
 
     /// The allowed dates for the native pair `minDate` and `maxDate`, or `nil` when neither is set.
@@ -60,5 +57,26 @@ package enum SelectionRules {
         let first = calendar.startOfDay(for: anchor)
         let last = calendar.startOfDay(for: day)
         return range(dateValue: first, timeInterval: last.timeIntervalSince(first), allowed: allowed)
+    }
+
+    /// A day at the wall-clock time of another date, as the month keeps the time of day of its
+    /// selection when a day is picked. The time is set, not added, so a day of a daylight-saving
+    /// change keeps the hour: 14:30 stays 14:30 on the day the clocks move. A time the day lacks
+    /// moves forward, as Foundation does.
+    package static func date(on day: Date, atTimeOf time: Date, calendar: Calendar) -> Date {
+        var parts = calendar.dateComponents([.era, .year, .month, .day], from: day)
+        let clock = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: time)
+        parts.hour = clock.hour
+        parts.minute = clock.minute
+        parts.second = clock.second
+        parts.nanosecond = clock.nanosecond
+        return calendar.date(from: parts) ?? day
+    }
+
+    /// Days at the wall-clock time of another date. The end never comes before the start.
+    package static func days(_ days: ClosedRange<Date>, atTimeOf time: Date, calendar: Calendar) -> ClosedRange<Date> {
+        let lower = date(on: days.lowerBound, atTimeOf: time, calendar: calendar)
+        let upper = date(on: days.upperBound, atTimeOf: time, calendar: calendar)
+        return lower...max(lower, upper)
     }
 }

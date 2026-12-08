@@ -29,7 +29,10 @@ struct MacDatePickerExtensions {
         showsSeconds && elements.contains(.hourMinute) ? elements.union(.hourMinuteSecond) : elements
     }
 
-    func apply(to control: MacDatePickerControl) {
+    /// - Parameter givesDayRules: Whether the rules about single days are given again. An update
+    ///   that the person's own change caused gives none: the rules cannot have changed, and each
+    ///   time they are given the month asks again about every day it shows (#61).
+    func apply(to control: MacDatePickerControl, givesDayRules: Bool = true) {
         // The control has one frame at a time, and a border asked for here replaces the bezel.
         if isBordered {
             if !control.isBordered { control.isBordered = true }
@@ -48,10 +51,13 @@ struct MacDatePickerExtensions {
             control.roundsToMinuteInterval = roundsToMinuteInterval
         }
         if control.allowsMonthYearJump != allowsMonthYearJump { control.allowsMonthYearJump = allowsMonthYearJump }
-        // Two closures cannot be compared, so a rule is given again on each update of the view and
-        // the month asks again for the days it shows. Without a rule nothing is set.
-        if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
-        if dayMark != nil || control.dayMark != nil { control.dayMark = dayMark }
+        // Two closures cannot be compared, so a rule is given again on each update of the view that
+        // the person did not cause, and the month asks again for the days it shows. Without a
+        // rule nothing is set.
+        if givesDayRules {
+            if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
+            if dayMark != nil || control.dayMark != nil { control.dayMark = dayMark }
+        }
         if let selectedElement {
             let wanted = selectedElement.wrappedValue
             if control.selectedElement != wanted { control.selectedElement = wanted }

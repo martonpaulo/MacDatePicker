@@ -115,6 +115,30 @@ import Testing
         #expect(field.fields == [.day, .month, .year])
     }
 
+    /// The separator between the date and the time of a right-to-left field: the comma and the
+    /// space are separate runs, so the line draws the comma beside the date, as natively.
+    @Test(arguments: ["ar", "ar_EG", "he", "fa"])
+    func aRightToLeftSeparatorKeepsItsCommaApartFromItsSpace(locale: String) throws {
+        let field = Self.field(afternoon, [.yearMonthDay, .hourMinute], locale: locale)
+        let texts = Self.texts(field)
+        let comma = try #require(texts.firstIndex { $0.contains("،") || $0.contains(",") })
+
+        #expect(!texts[comma].contains { $0.isWhitespace })
+        #expect(texts.indices.contains(comma + 1) && texts[comma + 1].first?.isWhitespace == true)
+        #expect(texts.joined() == field.text)
+    }
+
+    @Test func aLeftToRightSeparatorStaysOneRun() {
+        let field = Self.field(afternoon, [.yearMonthDay, .hourMinute])
+
+        #expect(Self.texts(field).contains(", "))
+    }
+
+    @Test func aMarkOfDirectionStaysWithTheTextBeforeIt() {
+        #expect(DateFieldSegments.spaceRuns(of: "\u{060C} \u{200E}") == ["\u{060C}", " \u{200E}"])
+        #expect(DateFieldSegments.spaceRuns(of: "\u{200F}/") == ["\u{200F}/"])
+    }
+
     @Test func aJapaneseDateStartsWithItsEra() {
         let field = Self.field(afternoon, .yearMonthDay, calendar: .japanese, locale: "ja_JP")
 

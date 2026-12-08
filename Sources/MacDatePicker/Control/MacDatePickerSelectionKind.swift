@@ -2,7 +2,7 @@ import MacDatePickerKit
 
 /// What the control selects: the native selection, or one that the iOS calendar has and
 /// `NSDatePicker.Mode` lacks. Every case but `native` is an extension.
-public enum MacDatePickerSelectionKind: Hashable, Sendable {
+nonisolated public enum MacDatePickerSelectionKind: Hashable, Sendable {
     /// One date or a range of dates, as `datePickerMode` says. The default.
     case native
     /// One date that can be absent, as `UICalendarSelectionSingleDate`. The value is

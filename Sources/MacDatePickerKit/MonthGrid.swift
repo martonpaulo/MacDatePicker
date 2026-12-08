@@ -15,15 +15,15 @@ package struct MonthGrid: Equatable, Sendable {
             case end
         }
 
-        /// A mark the view draws on a day, as the decorations of `UICalendarView`: a kind with no
-        /// colour, size or image of its own, which the view takes from the app and the tokens.
+        /// A mark the view draws on a day, as the decorations of `UICalendarView` that the product
+        /// builds: a kind with no colour, size or image of its own, which the view takes from the
+        /// app and the tokens. A custom view, as `UICalendarView.Decoration.customView`, is not
+        /// built.
         package enum Mark: Equatable, Hashable, Sendable {
             /// A small dot below the day number, as `UICalendarView.Decoration.default`.
             case dot
             /// An image the app gives, as `UICalendarView.Decoration.image`.
             case image
-            /// A view the app gives, as `UICalendarView.Decoration.customView`.
-            case custom
         }
 
         /// The first instant of the day in the grid's calendar.
@@ -79,7 +79,11 @@ package struct MonthGrid: Equatable, Sendable {
 
         formatter.dateFormat = "d"
         days = (0..<Self.dayCount).map { offset in
-            let date = calendar.date(byAdding: .day, value: offset, to: gridStart) ?? gridStart
+            // Each cell is the first instant of its own day: where a day starts at 01:00, as when
+            // a zone's change is at midnight, a cell added to it would start the other days at
+            // 01:00 too.
+            let date = calendar.startOfDay(
+                for: calendar.date(byAdding: .day, value: offset, to: gridStart) ?? gridStart)
             return Day(
                 date: date,
                 label: formatter.string(from: date),

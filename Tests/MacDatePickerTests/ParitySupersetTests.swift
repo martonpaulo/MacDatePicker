@@ -29,12 +29,12 @@ import Testing
     }
 
     /// The types that tell one overload of an initializer from another.
-    private static let overloadMarks = [resource, "LocalizedStringKey", text, closed, from, through]
-    private static let resource = "LocalizedStringResource"
-    private static let text = "StringProtocol"
-    private static let closed = "ClosedRange"
-    private static let from = "PartialRangeFrom"
-    private static let through = "PartialRangeThrough"
+    private nonisolated static let overloadMarks = [resource, "LocalizedStringKey", text, closed, from, through]
+    private nonisolated static let resource = "LocalizedStringResource"
+    private nonisolated static let text = "StringProtocol"
+    private nonisolated static let closed = "ClosedRange"
+    private nonisolated static let from = "PartialRangeFrom"
+    private nonisolated static let through = "PartialRangeThrough"
 
     private static func members() throws -> [Member] {
         let file = URL(filePath: #filePath)
@@ -69,6 +69,35 @@ import Testing
 
     /// The other members: a type under its `Mac` name, a style, or an initializer that is called.
     private static func others() -> [String: Any] {
+        nonisolatedOthers().merging(
+            [
+                "NSDatePicker": Control.self,
+                "NSDatePickerCellDelegate": (any MacDatePickerDelegate).self,
+                "DatePicker.Components": MacDatePicker<Text>.Components.self,
+                "DatePickerStyle": (any MacDatePickerStyle).self,
+                "DatePickerStyle.Body": MacDefaultDatePickerStyle.Body.self,
+                "DatePickerStyle.Configuration": MacDefaultDatePickerStyle.Configuration.self,
+                // A closure, not the unapplied method: the method is main-actor isolated in a
+                // nonisolated style, and its reference would send the style across.
+                "DatePickerStyle.makeBody(configuration:)": {
+                    @MainActor (style: MacDefaultDatePickerStyle, configuration: MacDatePickerStyleConfiguration) in
+                    style.makeBody(configuration: configuration)
+                },
+                "DatePickerStyle.automatic": MacDefaultDatePickerStyle.automatic,
+                "DatePickerStyle.compact": MacCompactDatePickerStyle.compact,
+                "DatePickerStyle.field": MacFieldDatePickerStyle.field,
+                "DatePickerStyle.graphical": MacGraphicalDatePickerStyle.graphical,
+                "DatePickerStyle.stepperField": MacStepperFieldDatePickerStyle.stepperField,
+                "DefaultDatePickerStyle": MacDefaultDatePickerStyle.self,
+                "DefaultDatePickerStyle.init()": MacDefaultDatePickerStyle(),
+            ]
+        ) { first, _ in first }
+    }
+
+    /// The members the list records as `nonisolated`, as SwiftUI declares them. This function is
+    /// nonisolated too, so a member that is main-actor isolated in the package does not build here
+    /// ([#53](https://github.com/martonpaulo/MacDatePicker/issues/53)).
+    private nonisolated static func nonisolatedOthers() -> [String: Any] {
         let date = Binding.constant(Date.now)
         let title = LocalizedStringResource("Start")
         let word = String("Start")
@@ -78,21 +107,7 @@ import Testing
         let labelled = "DatePicker.init(selection:in:displayedComponents:label:)"
         let label = { Text(verbatim: word) }
         return [
-            "NSDatePicker": Control.self,
-            "NSDatePickerCellDelegate": (any MacDatePickerDelegate).self,
             "DatePicker": MacDatePicker<Text>.self,
-            "DatePicker.Components": MacDatePicker<Text>.Components.self,
-            "DatePickerStyle": (any MacDatePickerStyle).self,
-            "DatePickerStyle.Body": MacDefaultDatePickerStyle.Body.self,
-            "DatePickerStyle.Configuration": MacDefaultDatePickerStyle.Configuration.self,
-            "DatePickerStyle.makeBody(configuration:)": MacDefaultDatePickerStyle.makeBody(configuration:),
-            "DatePickerStyle.automatic": MacDefaultDatePickerStyle.automatic,
-            "DatePickerStyle.compact": MacCompactDatePickerStyle.compact,
-            "DatePickerStyle.field": MacFieldDatePickerStyle.field,
-            "DatePickerStyle.graphical": MacGraphicalDatePickerStyle.graphical,
-            "DatePickerStyle.stepperField": MacStepperFieldDatePickerStyle.stepperField,
-            "DefaultDatePickerStyle": MacDefaultDatePickerStyle.self,
-            "DefaultDatePickerStyle.init()": MacDefaultDatePickerStyle(),
             "CompactDatePickerStyle": MacCompactDatePickerStyle.self,
             "CompactDatePickerStyle.init()": MacCompactDatePickerStyle(),
             "FieldDatePickerStyle": MacFieldDatePickerStyle.self,
@@ -153,6 +168,22 @@ import Testing
                     "\(member.key) is a native member with the status \(member.status): offer it, or list it as an exception or as missing, with the reason"
                 )
             }
+        }
+    }
+
+    /// A member that SwiftUI declares `nonisolated` has its evidence in `nonisolatedOthers()`,
+    /// where the compiler checks that the package's member is nonisolated too.
+    @Test func everyNonisolatedNativeMemberIsNonisolatedHere() throws {
+        let evidence = Self.nonisolatedOthers()
+        let nonisolatedMembers = try Self.members().filter {
+            $0.status == "offered" && $0.declaration.contains("nonisolated ")
+        }
+
+        #expect(!nonisolatedMembers.isEmpty)
+        for member in nonisolatedMembers {
+            #expect(
+                evidence[member.key] != nil,
+                "\(member.key) is nonisolated natively: give its evidence in nonisolatedOthers()")
         }
     }
 

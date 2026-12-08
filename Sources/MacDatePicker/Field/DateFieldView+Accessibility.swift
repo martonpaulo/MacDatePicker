@@ -21,7 +21,10 @@ extension DateFieldView {
     /// The whole date as the field shows it, or nothing while it holds no date.
     override func accessibilityValue() -> Any? { source.accessibilityValue }
 
-    override func accessibilityValueDescription() -> String? { source.segments.map(text(of:)).joined() }
+    /// The text of the field, or nothing while it holds no date: the dashes are no value (#59).
+    override func accessibilityValueDescription() -> String? {
+        source.isEmpty ? nil : source.segments.map(text(of:)).joined()
+    }
 
     /// The Delete action clears a date that can be absent, as the Delete keys do.
     override func accessibilityPerformDelete() -> Bool {
