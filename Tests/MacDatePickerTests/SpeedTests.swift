@@ -88,10 +88,11 @@ struct SpeedTests {
         return elapsed / rounds
     }
 
-    /// The native graphical control with a calendar and a clock, changed and redrawn the same way.
-    private static func nativeTime() throws -> Duration {
+    /// The native control with a date and a time, changed and redrawn the same way: the graphical
+    /// style for the month and the clock, a text style for the field.
+    private static func nativeTime(_ style: NSDatePicker.Style) throws -> Duration {
         let native = NSDatePicker(frame: .zero)
-        native.datePickerStyle = .clockAndCalendar
+        native.datePickerStyle = style
         native.datePickerElements = [.yearMonthDay, .hourMinuteSecond]
         native.sizeToFit()
         let start = native.dateValue
@@ -100,8 +101,10 @@ struct SpeedTests {
         }
     }
 
-    private static func expectAsFastAsNative(_ name: String, _ ours: Duration) throws {
-        let native = try nativeTime()
+    private static func expectAsFastAsNative(
+        _ name: String, _ ours: Duration, style: NSDatePicker.Style = .clockAndCalendar
+    ) throws {
+        let native = try nativeTime(style)
         FileHandle.standardError.write(Data("speed: \(name): \(ours), native: \(native)\n".utf8))
         #expect(ours < native * allowedFactor)
     }
@@ -125,6 +128,15 @@ struct SpeedTests {
         try Self.expectAsFastAsNative(
             "one month change",
             Self.meanTime(of: view) { round in view.monthView.navigate(round.isMultiple(of: 2) ? .next : .previous) })
+    }
+
+    @Test func steppingTheFieldByKey() throws {
+        let harness = FieldHarness()
+        harness.field.select(.day)
+        try Self.expectAsFastAsNative(
+            "one key step in the field",
+            Self.meanTime(of: harness.control) { _ in _ = harness.field.handle(.up) },
+            style: .textFieldAndStepper)
     }
 
     @Test func draggingAClockHand() throws {
