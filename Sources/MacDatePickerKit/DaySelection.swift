@@ -118,7 +118,7 @@ package enum DaySelection {
     /// The week is named by `weekOfYear` and `yearForWeekOfYear`, and its days start at the
     /// calendar's `firstWeekday` and follow its `minimumDaysInFirstWeek`, so the same day lies in
     /// different weeks for an American and an ISO 8601 calendar.
-    package struct Week: Equatable, Sendable {
+    package struct Week: Equatable, Hashable, Sendable {
         package let weekOfYear: Int
         package let yearForWeekOfYear: Int
 
