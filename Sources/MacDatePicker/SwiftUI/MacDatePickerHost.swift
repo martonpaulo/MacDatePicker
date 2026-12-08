@@ -107,6 +107,7 @@ struct MacDatePickerHost: NSViewRepresentable {
         if control.presentsCalendarOverlay != style.presentsCalendarOverlay {
             control.presentsCalendarOverlay = style.presentsCalendarOverlay
         }
+        let elements = environment.macDatePickerExtensions.elements(elements)
         if control.datePickerElements != elements { control.datePickerElements = elements }
         if control.calendar != environment.calendar { control.calendar = environment.calendar }
         if control.locale != environment.locale { control.locale = environment.locale }
@@ -127,7 +128,8 @@ struct MacDatePickerHost: NSViewRepresentable {
         if control.isEnabled != environment.isEnabled { control.isEnabled = environment.isEnabled }
     }
 
-    /// The AppKit elements for SwiftUI's components. SwiftUI has no seconds, so none are shown.
+    /// The AppKit elements for SwiftUI's components. SwiftUI has no seconds on macOS: the
+    /// `macDatePickerSeconds(_:)` modifier adds them.
     static func elements(for components: DatePickerComponents) -> NSDatePicker.ElementFlags {
         var elements: NSDatePicker.ElementFlags = []
         if components.contains(.date) { elements.insert(.yearMonthDay) }
