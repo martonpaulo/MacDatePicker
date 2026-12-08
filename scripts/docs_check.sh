@@ -9,7 +9,9 @@ cd "$(dirname "$0")/.."
 scratch=${SWIFT_SCRATCH:-.build.noindex}/docs
 graphs="$scratch/symbol-graphs"
 module_graphs="$scratch/module-graphs"
-rm -rf "$graphs" "$module_graphs" "$scratch/MacDatePicker.doccarchive"
+# The compiler's graphs stay: a build with nothing to compile writes none, so a second run on an
+# unchanged tree would find no graph.
+rm -rf "$module_graphs" "$scratch/MacDatePicker.doccarchive"
 mkdir -p "$graphs" "$module_graphs"
 
 # A scratch folder of its own: the symbol graph flags would otherwise rebuild the main build.
@@ -22,9 +24,9 @@ find "$graphs" \( -name 'MacDatePicker.symbols.json' -o -name 'MacDatePicker@*.s
   -exec cp {} "$module_graphs" \;
 [[ -f $module_graphs/MacDatePicker.symbols.json ]] || { echo "error: no symbol graph for MacDatePicker" >&2; exit 1; }
 
-# Known warnings in the documentation comments of the Swift sources, which may only go down:
-# parameters without a description (#34). A warning in the catalog's own articles always fails.
-readonly SOURCE_WARNING_BUDGET=4
+# Known warnings in the documentation comments of the Swift sources, which may only go down: none
+# since every parameter has a description (#34). A warning in the catalog's own articles always fails.
+readonly SOURCE_WARNING_BUDGET=0
 
 log="$scratch/docc.log"
 xcrun docc convert Sources/MacDatePicker/MacDatePicker.docc \

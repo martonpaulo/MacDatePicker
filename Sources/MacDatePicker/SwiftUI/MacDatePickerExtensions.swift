@@ -122,8 +122,10 @@ extension View {
 
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as
     /// `UIDatePicker.minuteInterval`: a divisor of 60 from 1 to 30. Any other value is ignored.
-    /// - Parameter rounds: Whether the selection reads rounded down to the interval, as
-    ///   `UIDatePicker.roundsToMinuteInterval`.
+    /// - Parameters:
+    ///   - minutes: The step in minutes. 1, the default of the control, shows every minute.
+    ///   - rounds: Whether the selection reads rounded down to the interval, as
+    ///     `UIDatePicker.roundsToMinuteInterval`.
     public func macDatePickerMinuteInterval(_ minutes: Int, rounds: Bool = true) -> some View {
         macDatePickerExtension {
             $0.minuteInterval = minutes
