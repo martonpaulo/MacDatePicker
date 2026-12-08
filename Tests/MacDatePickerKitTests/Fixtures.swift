@@ -4,6 +4,9 @@ import Foundation
 enum Fixtures {
     static let newYork = TimeZone(identifier: "America/New_York") ?? .gmt
     static let tokyo = TimeZone(identifier: "Asia/Tokyo") ?? .gmt
+    /// Two zones whose spring change is at midnight, so the day of the change has no 00:00.
+    static let beirut = TimeZone(identifier: "Asia/Beirut") ?? .gmt
+    static let azores = TimeZone(identifier: "Atlantic/Azores") ?? .gmt
 
     static func calendar(_ identifier: Calendar.Identifier = .gregorian, timeZone: TimeZone = .gmt) -> Calendar {
         var calendar = Calendar(identifier: identifier)
