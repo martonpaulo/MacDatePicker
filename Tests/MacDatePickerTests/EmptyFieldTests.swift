@@ -248,7 +248,8 @@ import Testing
 
         #expect(harness.control.selectedDate == nil)
         #expect(harness.field.accessibilityValue() == nil)
-        #expect(harness.field.accessibilityValueDescription() == "--/--/----")
+        // The dashes are no value: an empty date has no value description (#59).
+        #expect(harness.field.accessibilityValueDescription() == nil)
         let segments = harness.field.accessibilityChildren() as? [NSAccessibilityElement] ?? []
         #expect(segments.map { $0.accessibilityValue() as? String } == ["--", "--", "----"])
         #expect(!harness.field.isAccessibilitySelectorAllowed(delete))

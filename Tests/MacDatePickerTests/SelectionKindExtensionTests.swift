@@ -165,6 +165,8 @@ import Testing
     @Test func assistiveTechnologyReadsEachSelectedDayAndTogglesIt() throws {
         let harness = Self.harness(.multipleDates)
         harness.control.selectedDates = [Self.day(8)]
+        // Today is another day, so the label has no word for today, whatever day the test runs.
+        harness.control.graphical.model.today = Harness.date(2026, 12, 17)
         let month = harness.control.graphical.monthView
         let days = (month.accessibilityChildren() as? [NSAccessibilityElement] ?? []).dropFirst(3)
         let eighth = try #require(days.first { $0.isAccessibilitySelected() })

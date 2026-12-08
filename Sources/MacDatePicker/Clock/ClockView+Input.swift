@@ -36,7 +36,9 @@ extension ClockView {
         let hour = distance(from: point, toHand: ClockMetrics.hourHand, angle: face.hourAngle)
         let minute = distance(from: point, toHand: ClockMetrics.minuteHand, angle: face.minuteAngle)
         guard min(hour, minute) <= ClockMetrics.handGrabDistance else { return nil }
-        return hour < minute ? .hour : .minute
+        // When the hands overlap, as at 12:00, a point on the hour hand takes the hour hand: the
+        // minute hand is still taken past the hour hand's tip (#59).
+        return hour <= minute ? .hour : .minute
     }
 
     private func distance(from point: CGPoint, toHand hand: ClockMetrics.Hand, angle: Double) -> CGFloat {
