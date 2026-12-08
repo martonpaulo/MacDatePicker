@@ -62,14 +62,14 @@ import Testing
 
     /// A person's click goes through `NSApplication.sendEvent`, which hands it to the overlay's
     /// event monitor before the window: a click outside closes the overlay, one on the field
-    /// keeps it. The window is on screen so the click names it. Whether the popover itself is
-    /// shown is not read: on the CI runner `NSPopover` does not show (#84).
+    /// keeps it. The window is ordered in, so the click names it, yet transparent and off every
+    /// screen, so no person sees it. Whether the popover itself is shown is not read: on the CI
+    /// runner `NSPopover` does not show (#84).
     @Test(.enabled(if: NSScreen.main != nil)) func aPersonsClickReachesTheOverlaysMonitor() throws {
         let (harness, window, spy) = Self.compact()
-        window.setFrameOrigin(NSScreen.main?.visibleFrame.origin ?? .zero)
-        window.orderFrontRegardless()
+        Offscreen.orderInvisibly(window)
         defer { window.orderOut(nil) }
-        try #require(window.isVisible)
+        try #require(window.isVisible && Offscreen.isInvisible(window))
         let month = try #require(harness.control.overlay.monthView)
 
         let day = try #require(harness.field.rect(of: .day))
