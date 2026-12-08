@@ -3,8 +3,12 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
+import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -88,6 +92,70 @@ class NotesTests(unittest.TestCase):
     def test_the_changelog_of_the_repository_gives_notes_for_a_dry_run(self) -> None:
         changelog = (Path(__file__).resolve().parent.parent / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertTrue(release.notes(changelog, "0.1.0", dry_run=True).strip())
+
+
+class TagRehearsalTests(unittest.TestCase):
+    """The tag path of the Release workflow, rehearsed in throwaway local repositories (#50).
+
+    No tag reaches GitHub: each test makes a remote and a clone in a temporary folder. The tags are
+    annotated but not signed, because GitHub, not this step, verifies the signature.
+    """
+
+    ENV = {
+        **os.environ,
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_AUTHOR_NAME": "Release Test",
+        "GIT_AUTHOR_EMAIL": "release-test@example.com",
+        "GIT_COMMITTER_NAME": "Release Test",
+        "GIT_COMMITTER_EMAIL": "release-test@example.com",
+    }
+
+    def git(self, cwd: Path, *arguments: str) -> None:
+        subprocess.run(["git", *arguments], cwd=cwd, env=self.ENV, check=True, capture_output=True)
+
+    def clone_of_a_remote_tagged(self, folder: Path, *, annotated: bool) -> Path:
+        remote, clone = folder / "remote", folder / "clone"
+        remote.mkdir()
+        self.git(remote, "init", "-q", "-b", "main")
+        self.git(remote, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "first")
+        if annotated:
+            self.git(remote, "tag", "-a", "--no-sign", "-m", "0.1.0", "0.1.0")
+        else:
+            self.git(remote, "tag", "--no-sign", "0.1.0")
+        self.git(folder, "clone", "-q", str(remote), str(clone))
+        return clone
+
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        patcher = unittest.mock.patch.dict(os.environ, self.ENV)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_an_annotated_tag_passes_and_gives_its_object(self) -> None:
+        clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)
+        object_id = release.annotated_tag("0.1.0", cwd=clone)
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=clone, capture_output=True, text=True).stdout
+        self.assertRegex(object_id, r"^[0-9a-f]{40}$")
+        self.assertNotEqual(object_id, commit.strip())
+
+    def test_a_lightweight_tag_left_by_the_checkout_is_fetched_again(self) -> None:
+        clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)
+        # What an older checkout left: a lightweight tag of the same name on the same commit.
+        self.git(clone, "tag", "-f", "--no-sign", "0.1.0", "HEAD")
+        self.assertEqual(len(release.annotated_tag("0.1.0", cwd=clone)), 40)
+
+    def test_a_lightweight_tag_on_the_remote_is_refused(self) -> None:
+        clone = self.clone_of_a_remote_tagged(self.folder, annotated=False)
+        with self.assertRaisesRegex(release.ReleaseError, "not an annotated"):
+            release.annotated_tag("0.1.0", cwd=clone)
+
+    def test_a_tag_the_remote_lacks_is_refused(self) -> None:
+        clone = self.clone_of_a_remote_tagged(self.folder, annotated=True)
+        with self.assertRaisesRegex(release.ReleaseError, "could not be fetched"):
+            release.annotated_tag("9.9.9", cwd=clone)
 
 
 if __name__ == "__main__":
