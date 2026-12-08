@@ -94,7 +94,7 @@ package struct MonthGrid: Equatable, Sendable {
             )
         }
 
-        formatter.setLocalizedDateFormatFromTemplate(calendar.identifier == .japanese ? "GyMMM" : "yMMM")
+        formatter.setLocalizedDateFormatFromTemplate(Self.titleTemplate(calendar))
         title = formatter.string(from: monthStart)
 
         weekdaySymbols = days.prefix(Self.daysPerWeek).map { day in
@@ -157,6 +157,50 @@ package struct MonthGrid: Equatable, Sendable {
         for index in marked.days.indices { marked.days[index].mark = mark(marked.days[index].date) }
         return marked
     }
+
+    /// The template of the title: the month and the year, with the era where years restart with
+    /// each era.
+    static func titleTemplate(_ calendar: Calendar) -> String {
+        calendar.identifier == .japanese ? "GyMMM" : "yMMM"
+    }
+
+    /// Where the month and the year stand in the title of the month that holds `month`, as
+    /// ranges of UTF-16 offsets, so each part can open its own list (#86). Each field of the
+    /// title's pattern is formatted alone; `nil` when the parts do not make the title again.
+    package static func titleParts(
+        of month: Date, calendar: Calendar, locale: Locale
+    ) -> (title: String, month: NSRange, year: NSRange)? {
+        var calendar = calendar
+        calendar.locale = locale
+        let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
+        let monthStart = calendar.dateInterval(of: .month, for: month)?.start ?? month
+        formatter.setLocalizedDateFormatFromTemplate(titleTemplate(calendar))
+        let title = formatter.string(from: monthStart)
+        var text = ""
+        var monthRange: NSRange?
+        var yearRange: NSRange?
+        for token in DatePatternToken.tokens(of: formatter.dateFormat) {
+            let start = text.utf16.count
+            switch token {
+            case .literal(let literal): text += literal
+            case .symbol(let symbol):
+                formatter.dateFormat = symbol
+                text += formatter.string(from: monthStart)
+                let range = NSRange(location: start, length: text.utf16.count - start)
+                if let letter = symbol.first, monthLetters.contains(letter) {
+                    monthRange = monthRange.map { NSUnionRange($0, range) } ?? range
+                } else if let letter = symbol.first, yearLetters.contains(letter) {
+                    yearRange = yearRange.map { NSUnionRange($0, range) } ?? range
+                }
+            }
+        }
+        guard text == title, let monthRange, let yearRange else { return nil }
+        return (title, monthRange, yearRange)
+    }
+
+    private static let monthLetters = "ML"
+    /// The year and the era, which a year needs where years restart with each era.
+    private static let yearLetters = "yYuUrG"
 
     private init(title: String, weekdaySymbols: [String], days: [Day]) {
         self.title = title

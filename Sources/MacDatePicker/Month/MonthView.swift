@@ -86,6 +86,13 @@ final class MonthView: PickerPartView {
     var accessibilityIsStale = true
     /// The first day of a range while the pointer drags.
     var dragAnchor: Date?
+    /// Shows a menu at a point of the view, with an item at that point, or the menu's top left
+    /// with none, as `NSMenu.popUp(positioning:at:in:)`. A test records the menu instead, since a
+    /// shown menu waits for the person.
+    var popUpMenu: (_ menu: NSMenu, _ item: NSMenuItem?, _ point: CGPoint, _ view: NSView) -> Void = {
+        menu, item, point, view in
+        _ = menu.popUp(positioning: item, at: point, in: view)
+    }
     /// The presses on a day so far, so that the changes of one drag are told apart from the next.
     var pressCount = 0
 

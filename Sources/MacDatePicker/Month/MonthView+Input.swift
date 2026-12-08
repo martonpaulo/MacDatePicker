@@ -9,7 +9,7 @@ extension MonthView {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
         if model.jumps, jumpRect.contains(point) {
-            openJumpMenu()
+            openJumpMenu(jumpPart(at: point))
         } else if let control = navigationControl(at: point) {
             navigate(control)
         } else if let index = dayIndex(at: point) {
