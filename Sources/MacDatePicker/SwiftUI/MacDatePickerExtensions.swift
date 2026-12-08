@@ -11,6 +11,8 @@ struct MacDatePickerExtensions {
     var backgroundColor: NSColor?
     /// The colour of the text of the text styles, or `nil` for the control's own.
     var textColor: NSColor?
+    /// Whether a picker that shows the time shows its seconds too.
+    var showsSeconds = false
     var fieldFormat: MacDatePickerFieldFormat?
     var allowsCopyAndPaste = true
     var minuteInterval = 1
@@ -18,6 +20,12 @@ struct MacDatePickerExtensions {
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
     var allowsMonthYearJump = false
+
+    /// The elements of a picker with the seconds asked for here. A picker of a date alone gets
+    /// no time.
+    func elements(_ elements: NSDatePicker.ElementFlags) -> NSDatePicker.ElementFlags {
+        showsSeconds && elements.contains(.hourMinute) ? elements.union(.hourMinuteSecond) : elements
+    }
 
     func apply(to control: MacDatePickerControl) {
         // Turning the bezel or the border off turns the other off too, so the one that stays on
@@ -81,6 +89,14 @@ extension View {
     /// view, as `NSDatePicker.textColor`. `nil` gives the control's own colour.
     public func macDatePickerTextColor(_ color: Color?) -> some View {
         macDatePickerExtension { $0.textColor = color.map(PickerStyle.Tint.color) }
+    }
+
+    /// Sets whether the `MacDatePicker` views inside this view show and edit the seconds beside
+    /// the hour and the minute, as `NSDatePicker.ElementFlags.hourMinuteSecond`. SwiftUI's
+    /// `DatePickerComponents.hourMinuteAndSecond` does not exist on macOS, so this takes its
+    /// place. A picker that shows no time shows no seconds.
+    public func macDatePickerSeconds(_ isShown: Bool = true) -> some View {
+        macDatePickerExtension { $0.showsSeconds = isShown }
     }
 
     /// Sets how the text styles of the `MacDatePicker` views inside this view write the date, as

@@ -65,6 +65,8 @@ problem, or a custom calendar that loses the native control's behaviour.
      the parameter and environment parity above. In SwiftUI the AppKit frame and colours are
      modifiers (`macDatePickerBezeled`, `macDatePickerBordered`, `macDatePickerBackground`,
      `macDatePickerTextColor`), and the selection follows `tint`, as `tintColor` on the control.
+     The seconds, which SwiftUI's components lack on macOS, are a modifier too
+     (`macDatePickerSeconds`, [#9](https://github.com/martonpaulo/MacDatePicker/issues/9)).
   2. **What the native iOS controls offer and macOS lacks.** Off by default. The list is read
      from the iOS SDK (`UIDatePicker`, `UICalendarView` and its selection and decoration types,
      SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
