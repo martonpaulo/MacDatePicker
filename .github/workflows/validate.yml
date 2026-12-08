@@ -11,6 +11,13 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request replaces the run in progress (#50). Called by
+# the Release workflow, github.workflow is the caller's name, so the group differs from any group
+# of that workflow and a release's gate is never cancelled by a push.
+concurrency:
+  group: ${{ github.workflow }}-validate-${{ github.ref }}
+  cancel-in-progress: true
+
 # One Swift for the Mac job and the Linux job: Xcode 27.2 carries Swift 6.4.2, and the container
 # is the swift.org image of the same version. Change XCODE_VERSION and the container tag together.
 env:
@@ -58,7 +65,7 @@ jobs:
           # What the two build jobs read: the sources, the tests, the parity lists the tests read
           # (#63), the manifest, the style files, the Makefile and scripts they call, and this
           # workflow.
-          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|docs/parity/|scripts/|Makefile|Package[.]swift|Package[.]resolved|[.]swift-format|[.]swiftlint[.]yml|[.]github/workflows/validate[.]yml)'; then
+          if echo "$CHANGED" | grep -qE '^(Sources/|Tests/|Tools/|docs/parity/|scripts/|Makefile|Package[.]swift|Package[.]resolved|[.]swift-format|[.]swiftlint[.]yml|[.]github/workflows/validate[.]yml)'; then
             echo "swift=true" >> "$GITHUB_OUTPUT"
           else
             echo "swift=false" >> "$GITHUB_OUTPUT"
@@ -79,6 +86,15 @@ jobs:
         run: |
           swift --version
           make build test
+      # The Swift Package Index reads the manifest on Linux with SPI_PROCESSING set, and its page
+      # lists the products it sees there (#29). A plain Linux read must still see no product.
+      - name: The Swift Package Index sees the library product
+        run: |
+          swift package dump-package | tr -d ' \n' | grep -q '"products":\[\]' \
+            || { echo "error: a plain Linux read of Package.swift declares a product"; exit 1; }
+          SPI_PROCESSING=1 swift package dump-package | tr -d ' \n' \
+            | grep -q '"products":\[{"name":"MacDatePicker"' \
+            || { echo "error: with SPI_PROCESSING set, Package.swift does not declare the MacDatePicker product"; exit 1; }
 
   # The whole package on a Mac: build, lint, tests and the invariants.
   check:

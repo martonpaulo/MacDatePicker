@@ -80,7 +80,10 @@ final class ClockView: PickerPartView {
         var sameClock = previous
         sameClock.date = model.date
         if sameClock == model {
-            face = face.showing(model.date, calendar: model.calendar)
+            let moved = face.showing(model.date, calendar: model.calendar)
+            // Another day at the same time draws the same face, so nothing is drawn again (#61).
+            guard moved != face else { return }
+            face = moved
         } else {
             face = Self.face(for: model)
             forgetDrawnText()

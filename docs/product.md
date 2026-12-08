@@ -139,6 +139,8 @@ baseline or target number exists yet.
 - The date rules (the month grid's arithmetic, ranges, steps and validation) live in a target with
   no interface code, which builds and tests on Linux. The control target needs macOS
   ([martonpaulo/workbench#2659](https://github.com/martonpaulo/workbench/issues/2659)).
+- Look and interaction follow Apple's own current components, in the order the `Look and interaction`
+  policy of `AGENTS.md` records ([#60](https://github.com/martonpaulo/MacDatePicker/issues/60)).
 - English is the only language of the package's own text. It holds no interface word of its own.
 - No landing page: a library needs none. After the first release it is announced on martonpaulo.com
   and listed on the Swift Package Index ([#4](https://github.com/martonpaulo/MacDatePicker/issues/4)).
@@ -156,9 +158,10 @@ baseline or target number exists yet.
 | Text styles | Field and stepper, as on the Mac (option B of the comparison sheet) | the text views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Speed | As fast and fluid as the native control. A change costs no formatting and no accessibility rebuild, and a change with its redraw takes at most 1.5 times what the native control takes for the same. | `SpeedTests` and `ResponsivenessTests`, run by `make speed` and `make test` | owner, 2026-12-08; the factor is the agent's proposal | current |
 | Size on disk | As small as it can be: no bundled image, font or other resource, no dependency, and at most 512 KiB of compiled code and data (166 KiB on 2026-12-08). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08; the budget is the agent's proposal | replaced |
-| Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
+| Size on disk | One package with one limit: at most 768 KiB (786,432 bytes) of compiled code and data, with no bundled image, font or other resource and no dependency ([#3](https://github.com/martonpaulo/MacDatePicker/issues/3)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | replaced |
+| Size on disk | One package with one limit: an app gains at most 768 KiB (786,432 bytes) by showing MacDatePicker in place of the native control, both built in release and stripped, the number the README publishes; with no bundled image, font or other resource and no dependency ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
-| Audit before the first release | A whole-project audit at the high level, in every area, before the `0.1.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
+| Audit before the first release | A whole-project audit at the high level, in every area, before the `1.0.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
 | Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
@@ -193,5 +196,5 @@ search.
   height of 6 weeks, and Calendr's grid visuals.
 - **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
   `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
-- **What does not exist:** a screenshot and a release. The demo app is `Sources/MacDatePickerDemo`
+- **What does not exist:** a screenshot and a release. The demo app is `Tools/Sources/MacDatePickerDemo`
   ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).

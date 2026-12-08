@@ -21,6 +21,19 @@ extension MacDatePickerControl {
         return selectionKind == .optionalDate ? selectedDate : dateValue
     }
 
+    /// In the `duration` kind, the length of time in words of the locale, such as «1 hour, 2
+    /// minutes, 3 seconds», from Foundation's `DateComponentsFormatter` (#59).
+    public override func accessibilityValueDescription() -> String? {
+        guard selectionKind == .duration else { return super.accessibilityValueDescription() }
+        let formatter = DateComponentsFormatter()
+        var calendar = calendar ?? .current
+        calendar.locale = locale ?? calendar.locale ?? .current
+        formatter.calendar = calendar
+        formatter.unitsStyle = .full
+        formatter.allowedUnits = [.hour, .minute, .second]
+        return formatter.string(from: duration)
+    }
+
     public override func isAccessibilityEnabled() -> Bool { isEnabled }
 
     /// The parts the style shows, in the order they are drawn: the month and the clock, or the

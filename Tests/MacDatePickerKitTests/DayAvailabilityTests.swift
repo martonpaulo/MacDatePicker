@@ -74,4 +74,17 @@ import Testing
 
         #expect(availability.moving(Fixtures.date(2026, 12, 8), .dayForward, calendar: calendar) == nil)
     }
+
+    /// `minDate` on 8 December at 14:00 and a selection on the 9th at 09:00: the arrow reaches the
+    /// 8th at `minDate`'s time, with or without a rule for single days.
+    @Test func anArrowReachesTheDayOfMinDateAtItsTime() {
+        let minDate = Fixtures.date(2026, 12, 8, 14)
+        let allowed = minDate...Date.distantFuture
+        let nine = Fixtures.date(2026, 12, 9, 9)
+
+        #expect(DayAvailability(allowed: allowed).moving(nine, .dayBackward, calendar: calendar) == minDate)
+        #expect(
+            DayAvailability(allowed: allowed, canSelect: { _ in true }).moving(nine, .dayBackward, calendar: calendar)
+                == minDate)
+    }
 }

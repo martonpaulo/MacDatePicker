@@ -7,10 +7,14 @@
 	measure measure-speed measure-size measure-extensions measure-targets measure-accessibility \
 	measure-readme measure-check captures release-check
 
-# Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
-# scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
+# Any compiler warning fails `build` and `test`: SWIFT_STRICT turns warnings into errors here, in
+# the project's own gate and never in the released manifest (#48), and scripts/fail-on-warnings.sh
+# fails on any `warning:` line that still points into a project file.
 CONFIGURATION ?= debug
-SWIFT_SOURCES ?= Sources Tests
+SWIFT_SOURCES ?= Sources Tests Tools/Sources
+SWIFT_STRICT ?= -Xswiftc -warnings-as-errors
+# The demo app and the measurement tools: the nested package Tools, built in its own folder.
+TOOLS ?= --package-path Tools --scratch-path $(SWIFT_SCRATCH)/tools
 # Spotlight skips *.noindex, so the build folder is never indexed.
 SWIFT_SCRATCH ?= .build.noindex
 export SWIFT_SCRATCH
@@ -19,17 +23,20 @@ help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  make %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 build: ## Build (CONFIGURATION=debug|release); fails on any warning in a project file
-	@scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION) --scratch-path $(SWIFT_SCRATCH)
+	@scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION) --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT)
+ifeq ($(shell uname -s),Darwin)
+	@scripts/fail-on-warnings.sh -- swift build -c $(CONFIGURATION) $(TOOLS)
+endif
 
 test: ## Run the Swift Testing suites; fails on any warning
-	@scripts/fail-on-warnings.sh -- swift test --scratch-path $(SWIFT_SCRATCH)
+	@scripts/fail-on-warnings.sh -- swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT)
 
 lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 	@swiftlint lint --strict --quiet
-	@swift format lint --strict --recursive $(SWIFT_SOURCES) Package.swift
+	@swift format lint --strict --recursive $(SWIFT_SOURCES) Package.swift Tools/Package.swift
 
 format: ## Rewrite the sources with swift-format (the only target that edits sources)
-	@swift format format --in-place --recursive $(SWIFT_SOURCES) Package.swift
+	@swift format format --in-place --recursive $(SWIFT_SOURCES) Package.swift Tools/Package.swift
 
 validate: ## Repository invariants and the text, link, DRY, sleep and shortcut checks; no compiler, seconds
 	@scripts/validate.sh
@@ -43,19 +50,19 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 -B scripts/measurements.py check
 
 speed: ## Compare the time of a change and its redraw with the native control's
-	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) --filter SpeedTests
+	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT) --filter SpeedTests
 
-size: ## Build in release and fail when the compiled package is over its size budget
+size: ## Fail when an app gains more than the size budget by showing MacDatePicker in place of the native control
 	@scripts/size_check.sh
 
 docs: ## Build the DocC catalog of the control target; fails on a catalog warning or a new source warning (macOS)
 	@scripts/docs_check.sh
 
 demo: ## Open the demo app: every style and capability beside the native control
-	@swift run --scratch-path $(SWIFT_SCRATCH) MacDatePickerDemo
+	@swift run $(TOOLS) MacDatePickerDemo
 
 demo-check: ## Draw each section of the demo app to .scratch/demo, with no window shown
-	@swift run --scratch-path $(SWIFT_SCRATCH) MacDatePickerDemo --self-check
+	@swift run $(TOOLS) MacDatePickerDemo --self-check
 
 # The measurements against the native control (#15). Each runs on a Mac and writes one JSON part
 # under $(SWIFT_SCRATCH)/measure/parts; `measure` runs them all into docs/measurements.json.

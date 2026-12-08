@@ -95,4 +95,22 @@ import Testing
             try bitmap.representation(using: .png, properties: [:])?.write(to: url)
         }
     }
+
+    /// A step of a hand builds no new month, and so draws none: the month reloads only when its
+    /// days changed. AppKit also marks views for drawing on its own, so the test reads the reload,
+    /// whose accessibility goes stale, and not `needsDisplay` (#61).
+    @Test func aStepOfAHandReloadsNoMonthAndAnotherDayDoes() {
+        let view = Self.view()
+        _ = Offscreen.window(holding: view)
+        _ = view.monthView.accessibilityChildren()
+        let days = view.monthView.grid
+
+        view.model.date = Self.date(17, minute: 10)
+        #expect(!view.monthView.accessibilityIsStale)
+        #expect(view.monthView.grid == days)
+
+        view.model.date = Self.date(18, minute: 10)
+        #expect(view.monthView.accessibilityIsStale)
+        #expect(view.monthView.grid != days)
+    }
 }

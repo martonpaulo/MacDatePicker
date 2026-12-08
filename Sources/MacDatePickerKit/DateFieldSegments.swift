@@ -133,20 +133,44 @@ package struct DateFieldSegments: Equatable, Sendable {
         let localized = formatter.dateFormat ?? ""
         usesTwelveHourClock = DateFormatter.usesTwelveHourClock(localized)
         var applied = ""
-        segments = DatePatternToken.tokens(of: localized).map { token in
+        let isRightToLeft = isRightToLeft
+        segments = DatePatternToken.tokens(of: localized).flatMap { token in
             switch token {
             case .literal(let text):
                 applied += "'" + text.replacing("'", with: "''") + "'"
-                return Segment(field: nil, text: text, symbol: nil)
+                let runs = isRightToLeft ? Self.spaceRuns(of: text) : [text]
+                return runs.map { Segment(field: nil, text: $0, symbol: nil) }
             case .symbol(let written):
                 let symbol = format.applied(to: written)
                 applied += symbol
                 formatter.dateFormat = symbol
                 let field = symbol.first.flatMap { Self.fields[$0] }
-                return Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)
+                return [Segment(field: field, text: formatter.string(from: date), symbol: field == nil ? nil : symbol)]
             }
         }
         pattern = applied
+    }
+
+    /// A separator cut where spaces start and end, as `، ` into `،` and ` `. A right-to-left line
+    /// places each part where the bidirectional algorithm puts it, so the Arabic comma stays
+    /// beside the date it follows, as in the native field; drawn as one text, the space came
+    /// first. A mark of direction, such as U+200F, stays with the text before it.
+    static func spaceRuns(of text: String) -> [String] {
+        var runs: [String] = []
+        var run = ""
+        var isSpace: Bool?
+        for character in text {
+            let isMark = character.unicodeScalars.allSatisfy { $0.properties.generalCategory == .format }
+            let space = character.isWhitespace
+            if !isMark, let isSpace, isSpace != space {
+                runs.append(run)
+                run = ""
+            }
+            if !isMark { isSpace = space }
+            run.append(character)
+        }
+        if !run.isEmpty { runs.append(run) }
+        return runs
     }
 
     /// The date with one field moved a step up or down.
@@ -248,7 +272,7 @@ package struct DateFieldSegments: Equatable, Sendable {
             let days = calendar.date(from: parts).flatMap { calendar.range(of: .day, in: .month, for: $0) }
             parts.day = min(day, (days?.upperBound ?? day + 1) - 1)
         }
-        return calendar.date(from: parts) ?? other
+        return date(keepingOccurrence: parts) ?? other
     }
 
     // MARK: - No date
@@ -327,6 +351,11 @@ package struct DateFieldSegments: Equatable, Sendable {
         }
     }
 
+    /// Whether the hour segment is a twelve-hour clock that counts from 0, the `K` symbol.
+    var countsHoursFromZero: Bool {
+        segments.first { $0.field == .hour }?.symbol?.first == "K"
+    }
+
     var hoursPerCycle: Int {
         usesTwelveHourClock ? ClockFace.hourCount : calendar.maximumRange(of: .hour)?.count ?? ClockFace.hourCount * 2
     }
@@ -368,11 +397,31 @@ package struct DateFieldSegments: Equatable, Sendable {
             else { return nil }
             parts.day = min(day, days.upperBound - 1)
         }
-        guard let result = calendar.date(from: parts) else { return nil }
+        guard let result = date(keepingOccurrence: parts) else { return nil }
         // Foundation moves a value that does not exist to a neighbour; reading the date back
         // tells the two apart.
         let unit = Self.unit(of: field)
         return calendar.component(unit, from: result) == parts.value(for: unit) ? result : nil
+    }
+
+    private static let wallClockUnits: Set<Calendar.Component> = [
+        .era, .year, .month, .day, .hour, .minute, .second, .nanosecond,
+    ]
+
+    /// The date of the components in the same occurrence of a repeated wall-clock time as the
+    /// field's date. Foundation gives the first occurrence, so in the hour that an autumn change
+    /// repeats, an edit of the second 01:30 would move the date back by an hour.
+    private func date(keepingOccurrence parts: DateComponents) -> Date? {
+        guard let first = calendar.date(from: parts) else { return nil }
+        guard let own = calendar.date(from: calendar.dateComponents(Self.wallClockUnits, from: date)) else {
+            return first
+        }
+        let shift = date.timeIntervalSince(own).rounded()
+        guard shift > 0 else { return first }
+        let later = first.addingTimeInterval(shift)
+        let shown = Self.wallClockUnits.subtracting([.nanosecond])
+        return calendar.dateComponents(shown, from: later) == calendar.dateComponents(shown, from: first)
+            ? later : first
     }
 
     private static func unit(of field: Field) -> Calendar.Component {

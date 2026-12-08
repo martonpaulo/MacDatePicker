@@ -2,9 +2,6 @@ import AppKit
 import MacDatePickerKit
 
 extension ClockView {
-    private static let minutesPerHour = PickerPrimitive.Turn.minutes
-    private static let hoursPerHalfDay = ClockFace.hourCount
-
     // MARK: Pointer
 
     override func mouseDown(with event: NSEvent) {
@@ -36,7 +33,9 @@ extension ClockView {
         let hour = distance(from: point, toHand: ClockMetrics.hourHand, angle: face.hourAngle)
         let minute = distance(from: point, toHand: ClockMetrics.minuteHand, angle: face.minuteAngle)
         guard min(hour, minute) <= ClockMetrics.handGrabDistance else { return nil }
-        return hour < minute ? .hour : .minute
+        // When the hands overlap, as at 12:00, a point on the hour hand takes the hour hand: the
+        // minute hand is still taken past the hour hand's tip (#59).
+        return hour <= minute ? .hour : .minute
     }
 
     private func distance(from point: CGPoint, toHand hand: ClockMetrics.Hand, angle: Double) -> CGFloat {
@@ -50,16 +49,9 @@ extension ClockView {
     /// Turns the active hand to point at a place on the face. The other parts of the time stay.
     func moveActiveHand(to point: CGPoint) {
         let turn = angle(of: point) / PickerPrimitive.Turn.full
-        var time = model.calendar.dateComponents([.hour, .minute], from: model.date)
-        switch activeHand {
-        case .minute:
-            time.minute = model.minuteInterval.nearest(toMinute: turn * Double(Self.minutesPerHour))
-        case .hour:
-            let onFace = Int((turn * Double(Self.hoursPerHalfDay)).rounded()) % Self.hoursPerHalfDay
-            let isAfternoon = (time.hour ?? 0) >= Self.hoursPerHalfDay
-            time.hour = onFace + (isAfternoon ? Self.hoursPerHalfDay : 0)
-        }
-        setTime(hour: time.hour, minute: time.minute)
+        let moved = ClockFace.date(
+            model.date, turning: activeHand.rule, to: turn, interval: model.minuteInterval, calendar: model.calendar)
+        if let moved { commit(moved) }
     }
 
     // MARK: Keyboard
@@ -79,40 +71,33 @@ extension ClockView {
     /// minute interval they move to the next minute it allows.
     func step(by amount: Int) {
         guard isEnabled else { return }
-        let unit: Calendar.Component = activeHand == .hour ? .hour : .minute
-        var value = amount
-        if activeHand == .minute, model.minuteInterval != .standard {
-            let minute = model.calendar.component(.minute, from: model.date)
-            let target = model.minuteInterval.stepping(minute, amount > 0 ? .up : .down)
-            let wraps = amount > 0 ? target <= minute : target >= minute
-            value = target - minute + (wraps ? amount.signum() * Self.minutesPerHour : 0)
-        }
-        guard let moved = model.calendar.date(byAdding: unit, value: value, to: model.date) else { return }
-        commit(moved)
+        let moved = ClockFace.date(
+            model.date, stepping: activeHand.rule, by: amount, interval: model.minuteInterval,
+            calendar: model.calendar)
+        if let moved { commit(moved) }
     }
 
     func toggleDayPeriod() {
         guard isEnabled else { return }
-        let hour = model.calendar.component(.hour, from: model.date)
-        let offset = hour >= Self.hoursPerHalfDay ? -Self.hoursPerHalfDay : Self.hoursPerHalfDay
-        guard let moved = model.calendar.date(byAdding: .hour, value: offset, to: model.date) else { return }
-        commit(moved)
+        if let moved = ClockFace.dateTogglingDayPeriod(model.date, calendar: model.calendar) { commit(moved) }
     }
 
     // MARK: Changes
-
-    private func setTime(hour: Int?, minute: Int?) {
-        var parts = model.calendar.dateComponents([.year, .month, .day, .second, .nanosecond], from: model.date)
-        parts.hour = hour
-        parts.minute = minute
-        guard let moved = model.calendar.date(from: parts) else { return }
-        commit(moved)
-    }
 
     /// Takes a new time when it is allowed and tells the owner of the view.
     private func commit(_ date: Date) {
         guard model.allowed?.contains(date) ?? true, date != model.date else { return }
         model.date = date
         onChange?(date)
+    }
+}
+
+extension ClockView.Hand {
+    /// The same hand in the rules target, which builds every date of the clock.
+    fileprivate var rule: ClockFace.Hand {
+        switch self {
+        case .hour: .hour
+        case .minute: .minute
+        }
     }
 }

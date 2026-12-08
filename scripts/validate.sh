@@ -16,8 +16,9 @@ if grep -qF '.package(' Package.swift; then fail "Package.swift declares a packa
 if grep -qF 'resources:' Package.swift; then fail "Package.swift bundles resources; the product ships no asset of its own"; fi
 
 # .spi.yml: the Swift Package Index builds the documentation of targets that Package.swift
-# declares, and the control's targets exist only on a Mac, so the build runs on macOS with SwiftPM
-# (#26).
+# declares, and the control's targets build only on a Mac, so the build runs on macOS with SwiftPM
+# (#26). The index reads the manifest on Linux with SPI_PROCESSING set (#29), so Package.swift must
+# read that variable; the rules job of validate.yml checks what a read then lists.
 doc_targets=$(sed -n 's/^ *- *documentation_targets: *\[\(.*\)\] *$/\1/p' .spi.yml | tr -d ' ' | tr ',' '\n')
 [[ -n $doc_targets ]] || fail ".spi.yml names no documentation_targets"
 while IFS= read -r target; do
@@ -25,11 +26,25 @@ while IFS= read -r target; do
   grep -qF "name: \"$target\"" Package.swift || fail ".spi.yml documents $target, which Package.swift does not declare"
 done <<< "$doc_targets"
 grep -qE '^ +platform: macos-spm$' .spi.yml || fail ".spi.yml must build the documentation with platform: macos-spm"
+grep -qF 'Context.environment["SPI_PROCESSING"]' Package.swift \
+  || fail "Package.swift must declare the control's product when SPI_PROCESSING is set (#29)"
 
 # docs/architecture.md: the field view reads its rule through FieldSource, never a rule itself.
 if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift; then
   fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
 fi
+
+# docs/architecture.md: the control target decides nothing about dates. A view that adds to a date
+# or takes one apart writes a rule the Linux tests never reach (#64). The two files allowed read
+# the week of the public `selectedWeekOfYear`, which is the value's own form, not a rule.
+while IFS= read -r file; do
+  case $file in
+    Sources/MacDatePicker/Control/MacDatePickerControl.swift | Sources/MacDatePicker/SwiftUI/MacDatePickerHost.swift) continue ;;
+  esac
+  if grep -qE 'date\(byAdding:|dateComponents\(' "$file"; then
+    fail "$file builds or takes apart a date; call a rule of Sources/MacDatePickerKit instead (#64)"
+  fi
+done < <(find Sources/MacDatePicker -name '*.swift' | sort)
 
 unreleased=$(grep -c '^## \[Unreleased\]$' CHANGELOG.md || true)
 [[ $unreleased == 1 ]] || fail "CHANGELOG.md needs exactly one ## [Unreleased] heading, found $unreleased"

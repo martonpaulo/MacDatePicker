@@ -35,18 +35,22 @@ final class CalendarOverlay {
     /// - Parameters:
     ///   - date: The selected date, or the date a field with no date starts from.
     ///   - isEmpty: Whether the field holds no date: the month then marks no day.
+    ///   - today: The day the month marks as today, from the control's one source of it.
     func present(
-        date: Date, isEmpty: Bool, allowed: ClosedRange<Date>?, calendar: Calendar, locale: Locale,
+        date: Date, isEmpty: Bool, allowed: ClosedRange<Date>?, today: Date, calendar: Calendar, locale: Locale,
         under anchor: NSView
     ) {
         let selection = isEmpty ? nil : date...date
         startOfEmptyField = isEmpty ? date : nil
-        let month = monthView ?? makeMonthView(date: date, selection: selection, calendar: calendar, locale: locale)
+        let month =
+            monthView
+            ?? makeMonthView(date: date, selection: selection, today: today, calendar: calendar, locale: locale)
         var model = month.model
         // A field that stays empty keeps the month the person moved to.
         if model.selection != selection { model.displayedMonth = date }
         model.selection = selection
         model.allowed = allowed
+        model.today = today
         model.calendar = calendar
         model.locale = locale
         month.model = model
@@ -62,14 +66,15 @@ final class CalendarOverlay {
     }
 
     private func makeMonthView(
-        date: Date, selection: ClosedRange<Date>?, calendar: Calendar, locale: Locale
+        date: Date, selection: ClosedRange<Date>?, today: Date, calendar: Calendar, locale: Locale
     ) -> MonthView {
         let month = MonthView(
             model: MonthView.Model(
-                displayedMonth: date, selection: selection, today: .now, allowed: nil, calendar: calendar,
+                displayedMonth: date, selection: selection, today: today, allowed: nil, calendar: calendar,
                 locale: locale))
         // The popover is the surface.
         month.isBezeled = false
+        month.picksOnFirstClick = true
         month.dayRules = dayRules
         month.tint = tint
         month.onSelect = { [weak self, unowned month] days in
@@ -91,8 +96,7 @@ final class CalendarOverlay {
             onSelect?(day)
             return
         }
-        let time = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: start)
-        onSelect?(calendar.date(byAdding: time, to: day) ?? day)
+        onSelect?(SelectionRules.date(on: day, atTimeOf: start, calendar: calendar))
     }
 
     private func makePopover(holding month: MonthView) -> NSPopover {

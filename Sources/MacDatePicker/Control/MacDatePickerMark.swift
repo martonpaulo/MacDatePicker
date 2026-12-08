@@ -5,9 +5,9 @@ import MacDatePickerKit
 ///
 /// The sizes are those of the control, in the proportions of the iOS decorations. On a selected
 /// day a dot and a template image take the colour of the day number, so they stay readable.
-public struct MacDatePickerMark {
+nonisolated public struct MacDatePickerMark {
     /// The size of a mark, as `UICalendarView.DecorationSize`.
-    public enum Size: Int, Sendable {
+    nonisolated public enum Size: Int, Sendable {
         case small
         case medium
         case large

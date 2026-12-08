@@ -18,8 +18,13 @@ struct ReplacedForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, in: Date.now..., displayedComponents: .date)
-            .macDatePickerStyle(.compact)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            in: Date.now...,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.compact)
     }
 }
 ```
@@ -58,6 +63,17 @@ default, and the style, mode and element types are AppKit's own:
 
 The Cocoa bindings of `NSDatePicker` work too: <doc:CocoaBindings>.
 
+### Nibs, subclasses and the delegate
+
+- **A nib or a storyboard.** Set the class of a custom view to ``MacDatePickerControl``, module
+  `MacDatePicker`. It loads with the default values. The archive keeps only what `NSControl`
+  stores, such as the frame, so set the date picker's own properties in code, in
+  `awakeFromNib()`. This differs from `NSDatePicker`: Interface Builder shows no attribute of
+  the date picker, and a nib's `NSDatePicker` whose class is changed keeps none of its settings.
+- **A subclass.** The class is `open`, as `NSDatePicker` can be subclassed, and each of its
+  properties and methods can be overridden.
+- **The delegate.** Its one method is optional, as in `NSDatePickerCellDelegate`.
+
 ### The five exceptions
 
 These members are not offered, each for the reason given:
@@ -67,5 +83,5 @@ These members are not offered, each for the reason given:
 | `NSDatePickerCell` | The control is drawn by views and has no cell. | Every property of the cell is on ``MacDatePickerControl``, with the same name. |
 | `NSDatePickerCell.init(coder:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
 | `NSDatePickerCell.init(textCell:)` | No cell, as above. | ``MacDatePickerControl`` itself. |
-| `NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)` | There is no cell to pass. | ``MacDatePickerDelegate``, whose method takes the control and the proposed values as `inout`. |
+| `NSDatePickerCellDelegate.datePickerCell(_:validateProposedDateValue:timeInterval:)` | There is no cell to pass. | ``MacDatePickerDelegate``, whose method takes the control and the proposed values as `inout`. It is optional, as natively: a delegate that does not implement it keeps every value. |
 | `View.datePickerStyle(_:)` | A second `datePickerStyle(_:)` would make `.datePickerStyle(.graphical)` ambiguous for a native `DatePicker` in the same app. | `macDatePickerStyle(_:)`. |

@@ -210,24 +210,43 @@ import Testing
         #expect(typed?.date == allowed.lowerBound)
     }
 
+    /// Japanese on a twelve-hour clock writes `aK:mm`: its hour counts 0 to 11.
+    private static func zeroBasedHour(_ date: Date) -> DateFieldEditing {
+        DateFieldEditing(
+            DateFieldSegments(
+                date: date, elements: .hourMinute, calendar: Fixtures.calendar(), locale: Locale(identifier: "ja_JP"),
+                timeZone: .gmt, format: DateFieldFormat(hourCycle: .twelveHour)))
+    }
+
+    @Test func aHourThatCountsFromZeroTakesZeroToEleven() throws {
+        let editing = Self.zeroBasedHour(afternoon)
+        try #require(editing.segments.segments.first { $0.field == .hour }?.symbol == "K")
+
+        #expect(editing.typing("0", into: .hour)?.date == Fixtures.date(2026, 12, 8, 12, 30))
+        let one = editing.typing("1", into: .hour)
+        #expect(editing.typing("1", into: .hour, after: one?.entry)?.date == Fixtures.date(2026, 12, 8, 23, 30))
+        #expect(editing.isValue(DateFieldEditing.Entry(field: .hour, value: 0, count: 1)))
+    }
+
+    @Test func aHourThatCountsFromZeroRefusesTwelve() {
+        let editing = Self.zeroBasedHour(afternoon)
+        let one = editing.typing("1", into: .hour)
+        let twelve = editing.typing("2", into: .hour, after: one?.entry)
+
+        #expect(twelve?.date == Fixtures.date(2026, 12, 8, 13, 30))
+        #expect(!editing.isValue(DateFieldEditing.Entry(field: .hour, value: 12, count: 2)))
+    }
+
     // MARK: - Moving
 
     @Test func arrowsMoveBetweenSegmentsAndWrapAtTheEnds() {
         let editing = Self.editing(afternoon, .yearMonthDay)
+        let drawn: [DateFieldSegments.Field] = [.month, .day, .year]
 
-        #expect(editing.field(from: nil, .right) == .month)
-        #expect(editing.field(from: .month, .right) == .day)
-        #expect(editing.field(from: .year, .right) == .month)
-        #expect(editing.field(from: .month, .left) == .year)
-    }
-
-    @Test func arrowsAreMirroredInARightToLeftField() {
-        // Arabic reads day, month, year from the right.
-        let editing = Self.editing(afternoon, .yearMonthDay, locale: "ar_EG")
-
-        #expect(editing.field(from: nil, .left) == .day)
-        #expect(editing.field(from: .day, .left) == .month)
-        #expect(editing.field(from: .month, .right) == .day)
+        #expect(editing.field(from: nil, .right, drawn: drawn) == .month)
+        #expect(editing.field(from: .month, .right, drawn: drawn) == .day)
+        #expect(editing.field(from: .year, .right, drawn: drawn) == .month)
+        #expect(editing.field(from: .month, .left, drawn: drawn) == .year)
     }
 
     @Test func arrowsFollowThePictureWhenTheViewGivesIt() {

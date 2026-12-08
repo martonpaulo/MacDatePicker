@@ -14,6 +14,9 @@ on:
     branches: [main]
     paths:
       - "Sources/**"
+      - "Tools/**"
+      # The DocC articles change no number (#50).
+      - "!Sources/**/*.docc/**"
       - "scripts/measure.sh"
       - "scripts/measurements.py"
       - "Makefile"
@@ -23,6 +26,8 @@ on:
     # The same paths as the push.
     paths:
       - "Sources/**"
+      - "Tools/**"
+      - "!Sources/**/*.docc/**"
       - "scripts/measure.sh"
       - "scripts/measurements.py"
       - "Makefile"
@@ -32,6 +37,11 @@ on:
 
 permissions:
   contents: read
+
+# A newer push to the same branch or pull request replaces the run in progress (#50).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # The same Xcode as validate.yml: change the two together.
 env:

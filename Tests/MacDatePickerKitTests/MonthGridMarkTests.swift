@@ -47,7 +47,7 @@ import Testing
 
     @Test func eachDayTakesTheMarkGivenForItsFirstInstant() {
         let marks: [Date: MonthGrid.Day.Mark] = [
-            Fixtures.date(2026, 12, 8): .dot, Fixtures.date(2026, 12, 25): .custom,
+            Fixtures.date(2026, 12, 8): .dot, Fixtures.date(2026, 12, 25): .image,
         ]
         let marked = grid().marking { marks[$0] }
 
@@ -55,7 +55,7 @@ import Testing
             marked.days.filter { $0.mark != nil }.map(\.date) == [
                 Fixtures.date(2026, 12, 8), Fixtures.date(2026, 12, 25),
             ])
-        #expect(marked.days.first { $0.date == Fixtures.date(2026, 12, 25) }?.mark == .custom)
+        #expect(marked.days.first { $0.date == Fixtures.date(2026, 12, 25) }?.mark == .image)
     }
 
     @Test func markingChangesNothingElse() {

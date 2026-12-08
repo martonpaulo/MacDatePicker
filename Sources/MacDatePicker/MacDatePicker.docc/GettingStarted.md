@@ -18,14 +18,17 @@ In a `Package.swift`, add the package and the `MacDatePicker` product:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/martonpaulo/MacDatePicker", from: "0.1.0"),
+    .package(
+        url: "https://github.com/martonpaulo/MacDatePicker",
+        from: "1.0.0"
+    ),
 ],
 targets: [
     .target(name: "MyApp", dependencies: ["MacDatePicker"]),
 ]
 ```
 
-The first release, `0.1.0`, is not published yet. Until it is, depend on the `main` branch.
+The first release, `1.0.0`, is not published yet. Until it is, depend on the `main` branch.
 
 ### Show a picker in SwiftUI
 
@@ -40,8 +43,12 @@ struct EventForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: [.date, .hourAndMinute])
-            .macDatePickerStyle(.graphical)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: [.date, .hourAndMinute]
+        )
+        .macDatePickerStyle(.graphical)
     }
 }
 ```

@@ -27,12 +27,16 @@ struct PlainForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .date)
-            .macDatePickerBordered()
-            .macDatePickerBackground(Color(nsColor: .textBackgroundColor))
-            .macDatePickerTextColor(.secondary)
-            .tint(.orange)
-            .controlSize(.small)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .date
+        )
+        .macDatePickerBordered()
+        .macDatePickerBackground(Color(nsColor: .textBackgroundColor))
+        .macDatePickerTextColor(.secondary)
+        .tint(.orange)
+        .controlSize(.small)
     }
 }
 ```

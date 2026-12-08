@@ -20,8 +20,8 @@ the product is and never does is in [`product.md`](product.md).
 | :--- | :--- | :--- | :--- | :--- |
 | `MacDatePickerKit` | `Sources/MacDatePickerKit` | The date rules: the month grid's arithmetic, ranges, steps and validation. | Foundation only | macOS and Linux |
 | `MacDatePicker` | `Sources/MacDatePicker` | The control: an AppKit control and its SwiftUI wrapper. | AppKit, SwiftUI, `MacDatePickerKit` | macOS |
-| `MacDatePickerDemo` | `Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. An executable that is no product. | AppKit, SwiftUI, `MacDatePicker` | macOS |
-| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Sources/` under each name | The tools of [Measurements](#measurements). Executables that are no product. | AppKit; the first and the third, `MacDatePicker` | macOS |
+| `MacDatePickerDemo` | `Tools/Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. A target of the nested package `Tools`, not of the released manifest. | AppKit, SwiftUI, `MacDatePicker` | macOS |
+| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Tools/Sources/` under each name | The tools of [Measurements](#measurements). Targets of the nested package `Tools`. | AppKit; the first and the third, `MacDatePicker` | macOS |
 
 Each of the first two targets has one Swift Testing target beside it in `Tests/`. The library product is
 `MacDatePicker`, and `MacDatePickerKit` is not a product.
@@ -32,9 +32,13 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   decides nothing about dates. Guard: `scripts/import_check.py` fails when a file of the rules
   target, in any subfolder, imports anything but Foundation, in any form of an import
   ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
-- **The control's targets exist only on a Mac.** `Package.swift` declares them inside
-  `#if os(macOS)`, so a Linux build sees the rules alone. Guard: the `rules` job of
-  `.github/workflows/validate.yml`.
+- **The control's product and targets exist only on a Mac, or when the Swift Package Index reads
+  the manifest.** `Package.swift` declares them under one condition: `os(macOS)`, or the
+  environment variable `SPI_PROCESSING` set. The index reads the manifest on Linux with that
+  variable, so its page lists the `MacDatePicker` product; any other Linux build sees the rules
+  alone ([#29](https://github.com/martonpaulo/MacDatePicker/issues/29)). Guard: the `rules` job of
+  `.github/workflows/validate.yml`, which builds the rules alone and reads the manifest both
+  ways.
 - **The rules target keeps the nonisolated default, and the control target defaults to the main
   actor** (`.defaultIsolation(MainActor.self)`). Guard: the compiler.
 - **No literal value outside the token layer.** `Sources/MacDatePicker/Tokens` has three levels:
@@ -51,9 +55,18 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
   written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
   `DateFieldEditing` itself.
-- **Every warning is an error.** Each target sets `.treatAllWarnings(as: .error)`, and
-  `scripts/fail-on-warnings.sh` fails on a warning the compiler still prints. Guard: `make build`
-  and `make test`.
+- **Every warning is an error, in the project's own gate only.** `make build` and `make test`
+  pass `-warnings-as-errors` to the compiler, the nested package `Tools` sets
+  `.treatAllWarnings(as: .error)`, and `scripts/fail-on-warnings.sh` fails on a warning the
+  compiler still prints. The released manifest does not set it, so an app that vendors the
+  package keeps building when a newer SDK adds a warning
+  ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)). Guard: `make build` and
+  `make test`.
+- **The released manifest declares the library alone.** `Package.swift` holds the two library
+  targets and their tests. The demo app and the measurement tools are the package `Tools`, which
+  depends on the root by path; `make demo`, `make demo-check`, `make measure` and `make size`
+  build it in `$(SWIFT_SCRATCH)/tools`
+  ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)).
 - **No dependency and no bundled asset.** Guard: `scripts/validate.sh` fails on a `.package(` or a
   `resources:` in `Package.swift`.
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
@@ -78,7 +91,7 @@ line names one.
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Measurement tools | `Sources/MacDatePickerMeasure`, `Sources/MeasureSampleNative`, `Sources/MeasureSampleMacDatePicker` | Three executables of the package's manifest that are no product, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
+| Measurement tools | `Tools/Sources/MacDatePickerMeasure`, `Tools/Sources/MeasureSampleNative`, `Tools/Sources/MeasureSampleMacDatePicker` | Three executables of the nested package `Tools`, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
 | Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 
@@ -97,7 +110,9 @@ How each number is read:
   has no size.
 
 The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on the macOS runner for a
-push or a pull request that changes what it reads, and by hand. It attaches
+push or a pull request that changes what it reads, the DocC articles excepted, and by hand. In it
+and in the Validate workflow, a newer push to the same branch or pull request cancels the run in
+progress ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). It attaches
 `docs/measurements.json` and the README with its section to the run, and commits nothing.
 
 The same run draws the captures (`make captures`, the demo app's self-check): each section of the
@@ -120,9 +135,9 @@ Release; `AGENTS.md` records the policy and who makes one
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Tested by `scripts/test_release.py`. |
+| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Its `tag` command fetches the pushed tag again and fails unless it is annotated, so a tag that the checkout left lightweight is never read. Tested by `scripts/test_release.py`, which rehearses the tag path with throwaway local tags ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). |
 | Rehearsal | `make release-check VERSION=X.Y.Z` | The same checks on a Mac or on Linux, before a tag exists: the notes come from `## [Unreleased]`. |
-| Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes. |
+| Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes, from a checkout that keeps no credentials. |
 
 The workflow never makes a tag or a commit: no signing key is stored on GitHub, so the signed tag
 comes from the owner's Mac.
