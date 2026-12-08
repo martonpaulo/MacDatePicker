@@ -54,6 +54,8 @@ enum PickerPrimitive {
         static let band: CGFloat = 0.27
         static let dimmed: CGFloat = 0.45
         static let pressed: CGFloat = 0.12
+        /// Two steps of an 8-bit colour component.
+        static let sameColor: CGFloat = 0.008
     }
 
     /// Angles in degrees, and the marks of a clock face.

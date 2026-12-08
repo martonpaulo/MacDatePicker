@@ -54,6 +54,10 @@ import Testing
         #expect(extensions.minuteInterval == 1 && extensions.roundsToMinuteInterval)
         #expect(extensions.canSelectDate == nil && extensions.dayMark == nil)
         #expect(!extensions.allowsMonthYearJump)
+        #expect(extensions.isBezeled && !extensions.isBordered)
+        #expect(extensions.backgroundColor == nil && extensions.textColor == nil)
+        #expect(control.isBezeled && !control.isBordered && !control.drawsBackground)
+        #expect(control.textColor == NSDatePicker().textColor && control.tintColor == nil)
         #expect(control.selectionKind == .native && control.datePickerStyle == .textFieldAndStepper)
         #expect(control.minuteInterval == 1 && control.canSelectDate == nil && control.dayMark == nil)
     }
@@ -77,6 +81,62 @@ import Testing
         #expect(control.minuteInterval == 1 && control.canSelectDate == nil && control.dayMark == nil)
     }
 
+    @Test func theFrameAndTheColoursOfAppKitReachTheControlAndGoBack() {
+        var look = MacDatePickerExtensions()
+        look.isBezeled = false
+        look.isBordered = true
+        look.backgroundColor = .systemYellow
+        look.textColor = .systemRed
+        let control = Self.control(.date(.constant(Self.noon)), style: .field, extensions: look)
+
+        #expect(!control.isBezeled && control.isBordered)
+        #expect(control.drawsBackground && control.backgroundColor == .systemYellow)
+        #expect(control.textColor == .systemRed)
+
+        Self.configure(control, .date(.constant(Self.noon)), style: .field)
+        #expect(control.isBezeled && !control.isBordered && !control.drawsBackground)
+        #expect(control.textColor == NSDatePicker().textColor)
+    }
+
+    /// The control a SwiftUI view makes, after one layout in a window that is never shown.
+    private static func hostedControl(_ view: some View) throws -> MacDatePickerControl {
+        let host = NSHostingView(rootView: view)
+        host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
+        _ = Offscreen.window(holding: host)
+        host.layoutSubtreeIfNeeded()
+        func find(in view: NSView) -> MacDatePickerControl? {
+            (view as? MacDatePickerControl) ?? view.subviews.lazy.compactMap(find).first
+        }
+        return try #require(find(in: host))
+    }
+
+    @Test func theSelectionFollowsTheTintOfSwiftUI() throws {
+        let picker = MacDatePicker("Start", selection: .constant(Self.noon)).macDatePickerStyle(.graphical)
+
+        let plain = try Self.hostedControl(picker).tintColor
+        #expect(plain == nil, "\(String(describing: plain))")
+
+        let tinted = try Self.hostedControl(VStack { picker }.tint(Color(red: 1, green: 0, blue: 0)))
+        let tint = try #require(tinted.tintColor?.usingColorSpace(.sRGB))
+        #expect(tint.redComponent > 0.98 && tint.greenComponent < 0.02 && tint.blueComponent < 0.02, "\(tint)")
+        #expect(tinted.graphical.monthView.tint == tinted.tintColor)
+
+        try Snapshot.write(tinted.graphical, named: "graphical-tinted-swiftui")
+    }
+
+    @Test func aChangeThePersonMadeDoesNotReadTheTintAgain() {
+        let (binding, _) = Self.binding(Self.noon)
+        let coordinator = Host.Coordinator(value: .date(binding))
+        let control = Self.control(.date(binding))
+
+        coordinator.changed(control)
+        #expect(!coordinator.wroteBinding)
+
+        control.dateValue = Self.noon.addingTimeInterval(60)
+        coordinator.changed(control)
+        #expect(coordinator.wroteBinding)
+    }
+
     @Test func theModifiersAreViewModifiers() {
         _ = MacDatePicker("Start", selection: .constant(Self.noon))
             .macDatePickerMinuteInterval(15)
@@ -84,6 +144,11 @@ import Testing
             .macDatePickerSelectableDates { $0 > Self.noon }
             .macDatePickerDayMarks { _ in .dot(color: .systemRed, size: .small) }
             .macDatePickerMonthYearJump()
+            .macDatePickerBezeled(false)
+            .macDatePickerBordered()
+            .macDatePickerBackground(.yellow)
+            .macDatePickerTextColor(.red)
+            .tint(.orange)
     }
 
     @Test func severalDaysBindToASetAndShowTheMonthInEveryStyle() {

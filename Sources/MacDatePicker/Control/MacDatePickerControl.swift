@@ -47,6 +47,16 @@ public final class MacDatePickerControl: NSControl {
         didSet { applyAppearance() }
     }
 
+    /// The colour of the selection: the selected day, a range, the clock's hub and the selected
+    /// segment of the field. `nil`, the default, is the system accent colour, as natively.
+    /// SwiftUI's `tint(_:)` sets it for a `MacDatePicker`.
+    public var tintColor: NSColor? {
+        didSet {
+            for part in [graphical.monthView, graphical.clockView, field] { part.tint = tintColor }
+            overlay.tint = tintColor
+        }
+    }
+
     /// Whether a text style shows the graphical calendar in a pop-up while a day, month or year
     /// segment is selected. Off by default, as natively.
     public var presentsCalendarOverlay = false {

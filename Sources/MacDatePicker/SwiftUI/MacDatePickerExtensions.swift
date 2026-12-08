@@ -1,9 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// The extensions a view sets for the pickers inside it. The defaults are those of the control:
-/// every extension off.
+/// What a view sets for the pickers inside it beyond the arguments of `DatePicker`: the frame and
+/// the colours that AppKit's control has and SwiftUI's lacks, and the extensions. The defaults are
+/// those of the control: the native frame and colours, and every extension off.
 struct MacDatePickerExtensions {
+    var isBezeled = true
+    var isBordered = false
+    /// The background of the text styles, or `nil` to draw none.
+    var backgroundColor: NSColor?
+    /// The colour of the text of the text styles, or `nil` for the control's own.
+    var textColor: NSColor?
     var minuteInterval = 1
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
@@ -11,6 +18,16 @@ struct MacDatePickerExtensions {
     var allowsMonthYearJump = false
 
     func apply(to control: MacDatePickerControl) {
+        // Turning the bezel or the border off turns the other off too, so the one that stays on
+        // is set last.
+        if isBezeled, control.isBordered != isBordered { control.isBordered = isBordered }
+        if control.isBezeled != isBezeled { control.isBezeled = isBezeled }
+        if control.isBordered != isBordered { control.isBordered = isBordered }
+        if control.drawsBackground != (backgroundColor != nil) { control.drawsBackground = backgroundColor != nil }
+        let background = backgroundColor ?? PickerStyle.Color.surface
+        if control.backgroundColor != background { control.backgroundColor = background }
+        let text = textColor ?? PickerStyle.Color.controlText
+        if control.textColor != text { control.textColor = text }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
         if control.roundsToMinuteInterval != roundsToMinuteInterval {
             control.roundsToMinuteInterval = roundsToMinuteInterval
@@ -30,6 +47,36 @@ extension EnvironmentValues {
 extension View {
     private func macDatePickerExtension(_ change: @escaping (inout MacDatePickerExtensions) -> Void) -> some View {
         transformEnvironment(\.macDatePickerExtensions, transform: change)
+    }
+
+    /// Sets whether the `MacDatePicker` views inside this view draw their surface and outline, as
+    /// `NSDatePicker.isBezeled`. SwiftUI's `DatePicker` has no such choice. Turning the bezel off
+    /// turns the border off too, as natively.
+    public func macDatePickerBezeled(_ isBezeled: Bool = true) -> some View {
+        macDatePickerExtension {
+            $0.isBezeled = isBezeled
+            if !isBezeled { $0.isBordered = false }
+        }
+    }
+
+    /// Sets whether the text styles of the `MacDatePicker` views inside this view draw a plain
+    /// border when they have no bezel, as `NSDatePicker.isBordered`. Apply it after
+    /// `macDatePickerBezeled(false)`.
+    public func macDatePickerBordered(_ isBordered: Bool = true) -> some View {
+        macDatePickerExtension { $0.isBordered = isBordered }
+    }
+
+    /// Fills the background of the text styles of the `MacDatePicker` views inside this view when
+    /// they have no bezel, as `NSDatePicker.drawsBackground` with `backgroundColor`. `nil` draws
+    /// no background, the native default.
+    public func macDatePickerBackground(_ color: Color?) -> some View {
+        macDatePickerExtension { $0.backgroundColor = color.map(PickerStyle.Tint.color) }
+    }
+
+    /// Sets the colour of the text of the text styles of the `MacDatePicker` views inside this
+    /// view, as `NSDatePicker.textColor`. `nil` gives the control's own colour.
+    public func macDatePickerTextColor(_ color: Color?) -> some View {
+        macDatePickerExtension { $0.textColor = color.map(PickerStyle.Tint.color) }
     }
 
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as

@@ -63,7 +63,7 @@ extension MonthView {
 
     /// One rounded band per week row, from the first to the last selected day of that row.
     private func drawRangeBands() {
-        PickerStyle.Color.rangeBand.setFill()
+        PickerStyle.Color.rangeBand(tint).setFill()
         for row in 0..<MonthMetrics.weeks {
             let start = row * MonthGrid.daysPerWeek
             let selected = (start..<start + MonthGrid.daysPerWeek).filter {
@@ -84,12 +84,12 @@ extension MonthView {
         var font = fonts.day
         if !day.isSelectable { color = PickerStyle.Color.unavailableText }
         if isEnd {
-            PickerStyle.Color.accent.setFill()
+            accent.setFill()
             NSBezierPath(ovalIn: markRect(at: index)).fill()
             color = PickerStyle.Color.onAccent
             font = fonts.selected
         } else if day.isToday {
-            color = PickerStyle.Color.accent
+            color = accent
             font = fonts.today
         }
         let rect = dayRect(at: index)

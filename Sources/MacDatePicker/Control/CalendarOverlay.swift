@@ -13,6 +13,11 @@ final class CalendarOverlay {
         didSet { monthView?.dayRules = dayRules }
     }
 
+    /// The app's tint for the selection, for the month shown now and the next one.
+    var tint: NSColor? {
+        didSet { monthView?.tint = tint }
+    }
+
     /// Called with the day the person picks, at the time of day the date had.
     var onSelect: ((Date) -> Void)?
     /// Called when Tab or Shift-Tab leaves the month: the overlay has closed, and the focus moves
@@ -49,6 +54,7 @@ final class CalendarOverlay {
         // The popover is the surface.
         month.isBezeled = false
         month.dayRules = dayRules
+        month.tint = tint
         month.onSelect = { [weak self] days in self?.onSelect?(days.lowerBound) }
         month.onLeave = { [weak self] forward in
             self?.close()

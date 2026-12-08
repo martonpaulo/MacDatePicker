@@ -31,6 +31,9 @@ struct MacDatePickerHost: NSViewRepresentable {
 
     final class Coordinator: NSObject {
         var value: MacDatePickerValue
+        /// Whether the next update comes from the person's own change, which cannot have changed
+        /// the tint: reading the tint costs a drawing, and a step or a drag must not pay for it.
+        var wroteBinding = false
 
         init(value: MacDatePickerValue) {
             self.value = value
@@ -38,15 +41,17 @@ struct MacDatePickerHost: NSViewRepresentable {
 
         @objc func changed(_ sender: MacDatePickerControl) {
             switch value {
-            case .date(let date): Self.write(sender.dateValue, to: date)
-            case .optionalDate(let date): Self.write(sender.selectedDate, to: date)
-            case .dates(let dates): Self.write(sender.selectedDates, to: dates)
-            case .weekOfYear(let week): Self.write(sender.selectedWeekOfYear, to: week)
+            case .date(let date): write(sender.dateValue, to: date)
+            case .optionalDate(let date): write(sender.selectedDate, to: date)
+            case .dates(let dates): write(sender.selectedDates, to: dates)
+            case .weekOfYear(let week): write(sender.selectedWeekOfYear, to: week)
             }
         }
 
-        private static func write<Value: Equatable>(_ value: Value, to binding: Binding<Value>) {
-            if binding.wrappedValue != value { binding.wrappedValue = value }
+        private func write<Value: Equatable>(_ value: Value, to binding: Binding<Value>) {
+            guard binding.wrappedValue != value else { return }
+            wroteBinding = true
+            binding.wrappedValue = value
         }
     }
 
@@ -68,6 +73,23 @@ struct MacDatePickerHost: NSViewRepresentable {
         Self.configure(
             control, value: value, minDate: minDate, maxDate: maxDate, elements: elements,
             environment: context.environment)
+        if !context.coordinator.wroteBinding {
+            let tint = Self.tint(in: context.environment)
+            if control.tintColor != tint { control.tintColor = tint }
+        }
+        context.coordinator.wroteBinding = false
+    }
+
+    /// The tint of the environment, as `tint(_:)` set it, or `nil` when it is the accent colour.
+    /// SwiftUI has no value to read the tint from, so one point is filled with it and read back.
+    static func tint(in environment: EnvironmentValues) -> NSColor? {
+        let side: CGFloat = 1
+        let sample = Rectangle().fill(.tint).frame(width: side, height: side).environment(\.self, environment)
+        // A picture in another space than sRGB gives no tint.
+        guard let image = ImageRenderer(content: sample).cgImage, image.colorSpace?.name == CGColorSpace.sRGB,
+            let point = NSBitmapImageRep(cgImage: image).colorAt(x: 0, y: 0)
+        else { return nil }
+        return PickerStyle.Tint.tint(sampled: point, accent: Color.accentColor.resolve(in: environment).cgColor)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: MacDatePickerControl, context: Context) -> CGSize? {

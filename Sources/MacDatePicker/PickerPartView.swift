@@ -15,6 +15,14 @@ class PickerPartView: NSView {
         let baselineOffset: CGFloat
     }
 
+    /// The app's tint for the selection. `nil`, the default, is the system accent colour.
+    var tint: NSColor? {
+        didSet { if tint != oldValue { needsDisplay = true } }
+    }
+
+    /// The colour of the selection.
+    var accent: NSColor { PickerStyle.Color.accent(tint) }
+
     private var lines: [LineKey: Line] = [:]
     private var symbols: [String: NSImage] = [:]
 

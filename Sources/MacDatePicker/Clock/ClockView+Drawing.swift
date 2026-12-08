@@ -12,7 +12,7 @@ extension ClockView {
         if let angle = face.secondAngle {
             drawHand(ClockMetrics.secondHand, angle: angle, color: PickerStyle.Color.secondsHand)
         }
-        PickerStyle.Color.accent.setFill()
+        accent.setFill()
         let hub = ClockMetrics.hubRadius
         NSBezierPath(ovalIn: CGRect(x: center.x - hub, y: center.y - hub, width: hub * 2, height: hub * 2)).fill()
     }

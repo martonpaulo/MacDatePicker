@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// What each value means in the control: the role of a colour, a font, a space or an opacity.
 /// Colours are the system's semantic colours and fonts are the system's text styles, so the
@@ -9,7 +10,8 @@ enum PickerStyle {
         static var secondaryText: NSColor { .secondaryLabelColor }
         /// Days of another month, and the minute marks.
         static var quietText: NSColor { .tertiaryLabelColor }
-        static var accent: NSColor { .controlAccentColor }
+        /// The colour of the selection: the tint the app gave, or the system accent colour.
+        static func accent(_ tint: NSColor?) -> NSColor { tint ?? .controlAccentColor }
         /// Text on the accent colour.
         static var onAccent: NSColor { .alternateSelectedControlTextColor }
         static var surface: NSColor { .controlBackgroundColor }
@@ -19,7 +21,9 @@ enum PickerStyle {
         static var pressed: NSColor { text.withAlphaComponent(PickerPrimitive.Opacity.pressed) }
         static var outline: NSColor { .separatorColor }
         static var secondsHand: NSColor { .systemRed }
-        static var rangeBand: NSColor { accent.withAlphaComponent(PickerPrimitive.Opacity.band) }
+        static func rangeBand(_ tint: NSColor?) -> NSColor {
+            accent(tint).withAlphaComponent(PickerPrimitive.Opacity.band)
+        }
         /// A mark under a day number that has no colour of its own.
         static var mark: NSColor { secondaryText }
         /// A day that cannot be selected. It reads no stronger than a day of another month: the
@@ -100,6 +104,29 @@ enum PickerStyle {
         /// The height of the control when it shows the stepper.
         static func controlHeight(for size: NSControl.ControlSize) -> CGFloat {
             value(of: PickerPrimitive.NativeField.stepperStyleHeights, for: size)
+        }
+    }
+
+    /// The colours SwiftUI gives, as the AppKit colours the control draws with.
+    enum Tint {
+        /// How far two colour components may lie apart and still be the same colour.
+        static let sameColor = PickerPrimitive.Opacity.sameColor
+
+        static func color(_ color: SwiftUI.Color) -> NSColor { NSColor(color) }
+
+        /// The tint a sampled point shows, or `nil` when it is the accent colour.
+        /// - Parameter point: A point of an sRGB picture. AppKit reads it as a colour of another
+        ///   space with the same numbers, so the numbers are taken as they are.
+        static func tint(sampled point: NSColor, accent: CGColor) -> NSColor? {
+            guard let accent = NSColor(cgColor: accent)?.usingColorSpace(.sRGB) else { return nil }
+            let drawn = NSColor(
+                srgbRed: point.redComponent, green: point.greenComponent, blue: point.blueComponent,
+                alpha: point.alphaComponent)
+            let apart = [
+                drawn.redComponent - accent.redComponent, drawn.greenComponent - accent.greenComponent,
+                drawn.blueComponent - accent.blueComponent, drawn.alphaComponent - accent.alphaComponent,
+            ]
+            return apart.contains { abs($0) > sameColor } ? drawn : nil
         }
     }
 
