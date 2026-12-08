@@ -1,35 +1,44 @@
 import AppKit
 import SwiftUI
 
-/// A range of dates that `MacDatePicker` takes after `in:`, as `DatePicker` takes `a...b`, `a...`
-/// and `...b`.
-nonisolated public protocol MacDatePickerRange {
+/// The limits of a range of dates. Internal: the public initializers take each range type that
+/// `DatePicker` or `MultiDatePicker` takes by its own overload, as they do, so the package adds no
+/// public member to Swift's range types
+/// ([#99](https://github.com/martonpaulo/MacDatePicker/issues/99)).
+///
+/// Each of those overloads is emitted into the app that calls it (`@_alwaysEmitIntoClient`), as
+/// SwiftUI does for its own: an app pays only for the overloads it uses, which keeps the package
+/// under its size budget. So the protocol, the one initializer they forward to and the value they
+/// build are `@usableFromInline`, which keeps them out of the public API.
+@usableFromInline
+nonisolated protocol MacDatePickerRange {
     /// The earliest and the latest allowed date. `nil` sets no limit on that side.
     var datePickerLimits: (earliest: Date?, latest: Date?) { get }
 }
 
+/// `DatePicker` takes `a...b`, `a...` and `...b`.
 nonisolated extension ClosedRange<Date>: MacDatePickerRange {
-    public var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, upperBound) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, upperBound) }
 }
 
 nonisolated extension PartialRangeFrom<Date>: MacDatePickerRange {
-    public var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, nil) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, nil) }
 }
 
 nonisolated extension PartialRangeThrough<Date>: MacDatePickerRange {
-    public var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
 }
 
-/// The ranges SwiftUI's `MultiDatePicker` takes end before their upper bound: the latest allowed
-/// date is the last instant before it.
+/// `MultiDatePicker` takes `a..<b`, `a...` and `..<b`, which end before their upper bound: the
+/// latest allowed date is the last instant before it.
 nonisolated extension Range<Date>: MacDatePickerRange {
-    public var datePickerLimits: (earliest: Date?, latest: Date?) {
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) {
         (lowerBound, (..<upperBound).datePickerLimits.latest)
     }
 }
 
 nonisolated extension PartialRangeUpTo<Date>: MacDatePickerRange {
-    public var datePickerLimits: (earliest: Date?, latest: Date?) {
+    @usableFromInline var datePickerLimits: (earliest: Date?, latest: Date?) {
         (nil, Date(timeIntervalSinceReferenceDate: upperBound.timeIntervalSinceReferenceDate.nextDown))
     }
 }
@@ -61,6 +70,7 @@ nonisolated public struct MacDatePicker<Label: View>: View {
     ///
     /// Every public initializer calls it, so it stays one function: inlined, it was copied into
     /// each of them, about 10 KB of an app (#122).
+    @usableFromInline
     @inline(never)
     init(
         _ value: MacDatePickerValue, in range: (any MacDatePickerRange)? = nil, components: Components = .date,
@@ -82,9 +92,30 @@ nonisolated extension MacDatePicker {
         self.init(.date(selection), in: nil, components: displayedComponents, label: label())
     }
 
+    @_alwaysEmitIntoClient
     public init(
         selection: Binding<Date>,
-        in range: some MacDatePickerRange,
+        in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(.date(selection), in: range, components: displayedComponents, label: label())
+    }
+
+    @_alwaysEmitIntoClient
+    public init(
+        selection: Binding<Date>,
+        in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(.date(selection), in: range, components: displayedComponents, label: label())
+    }
+
+    @_alwaysEmitIntoClient
+    public init(
+        selection: Binding<Date>,
+        in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
@@ -107,9 +138,32 @@ nonisolated extension MacDatePicker {
     }
 
     /// A picker of a date that can be absent, inside a range of dates.
+    @_alwaysEmitIntoClient
     public init(
         selection: Binding<Date?>,
-        in range: some MacDatePickerRange,
+        in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(.optionalDate(selection), in: range, components: displayedComponents, label: label())
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates.
+    @_alwaysEmitIntoClient
+    public init(
+        selection: Binding<Date?>,
+        in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date],
+        @ViewBuilder label: () -> Label
+    ) {
+        self.init(.optionalDate(selection), in: range, components: displayedComponents, label: label())
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates.
+    @_alwaysEmitIntoClient
+    public init(
+        selection: Binding<Date?>,
+        in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date],
         @ViewBuilder label: () -> Label
     ) {
@@ -124,8 +178,25 @@ nonisolated extension MacDatePicker {
     }
 
     /// A picker of a whole week inside a range of dates.
+    @_alwaysEmitIntoClient
     public init(
-        weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange, @ViewBuilder label: () -> Label
+        weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>, @ViewBuilder label: () -> Label
+    ) {
+        self.init(.weekOfYear(weekOfYear), in: range, label: label())
+    }
+
+    /// A picker of a whole week inside a range of dates.
+    @_alwaysEmitIntoClient
+    public init(
+        weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>, @ViewBuilder label: () -> Label
+    ) {
+        self.init(.weekOfYear(weekOfYear), in: range, label: label())
+    }
+
+    /// A picker of a whole week inside a range of dates.
+    @_alwaysEmitIntoClient
+    public init(
+        weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>, @ViewBuilder label: () -> Label
     ) {
         self.init(.weekOfYear(weekOfYear), in: range, label: label())
     }
@@ -167,8 +238,25 @@ nonisolated extension MacDatePicker where Label == Text {
         self.init(selection: selection, displayedComponents: displayedComponents) { Text(titleKey) }
     }
 
+    @_alwaysEmitIntoClient
     public init(
-        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: some MacDatePickerRange,
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
@@ -185,8 +273,29 @@ nonisolated extension MacDatePicker where Label == Text {
 
     /// A picker inside a range of dates whose label is a localized string resource.
     @_disfavoredOverload
+    @_alwaysEmitIntoClient
     public init(
-        _ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: some MacDatePickerRange,
+        _ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker inside a range of dates whose label is a localized string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker inside a range of dates whose label is a localized string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
@@ -201,8 +310,27 @@ nonisolated extension MacDatePicker where Label == Text {
     }
 
     @_disfavoredOverload
+    @_alwaysEmitIntoClient
     public init(
-        _ title: some StringProtocol, selection: Binding<Date>, in range: some MacDatePickerRange,
+        _ title: some StringProtocol, selection: Binding<Date>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
@@ -217,8 +345,27 @@ nonisolated extension MacDatePicker where Label == Text {
     }
 
     /// A picker of a date that can be absent, inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
     public init(
-        _ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        _ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleKey) }
@@ -240,8 +387,25 @@ nonisolated extension MacDatePicker where Label == Text {
     }
 
     /// A picker of a whole week inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
     public init(
-        _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange
+        _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
+    }
+
+    /// A picker of a whole week inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
+    }
+
+    /// A picker of a whole week inside a range of dates, with a text label.
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>
     ) {
         self.init(weekOfYear: weekOfYear, in: range) { Text(titleKey) }
     }
@@ -265,8 +429,31 @@ nonisolated extension MacDatePicker where Label == Text {
     /// A picker of a date that can be absent, inside a range of dates, whose label is a localized
     /// string resource.
     @_disfavoredOverload
+    @_alwaysEmitIntoClient
     public init(
-        _ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        _ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a localized
+    /// string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a localized
+    /// string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(titleResource) }
@@ -283,8 +470,29 @@ nonisolated extension MacDatePicker where Label == Text {
 
     /// A picker of a date that can be absent, inside a range of dates, whose label is a string.
     @_disfavoredOverload
+    @_alwaysEmitIntoClient
     public init(
-        _ title: some StringProtocol, selection: Binding<Date?>, in range: some MacDatePickerRange,
+        _ title: some StringProtocol, selection: Binding<Date?>, in range: ClosedRange<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date?>, in range: PartialRangeFrom<Date>,
+        displayedComponents: Components = [.hourAndMinute, .date]
+    ) {
+        self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
+    }
+
+    /// A picker of a date that can be absent, inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ title: some StringProtocol, selection: Binding<Date?>, in range: PartialRangeThrough<Date>,
         displayedComponents: Components = [.hourAndMinute, .date]
     ) {
         self.init(selection: selection, in: range, displayedComponents: displayedComponents) { Text(title) }
@@ -298,9 +506,30 @@ nonisolated extension MacDatePicker where Label == Text {
 
     /// A picker of a whole week inside a range of dates, whose label is a localized string resource.
     @_disfavoredOverload
+    @_alwaysEmitIntoClient
     public init(
         _ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>,
-        in range: some MacDatePickerRange
+        in range: ClosedRange<Date>
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleResource) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a localized string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>,
+        in range: PartialRangeFrom<Date>
+    ) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(titleResource) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a localized string resource.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(
+        _ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>,
+        in range: PartialRangeThrough<Date>
     ) {
         self.init(weekOfYear: weekOfYear, in: range) { Text(titleResource) }
     }
@@ -313,7 +542,23 @@ nonisolated extension MacDatePicker where Label == Text {
 
     /// A picker of a whole week inside a range of dates, whose label is a string.
     @_disfavoredOverload
-    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: some MacDatePickerRange) {
+    @_alwaysEmitIntoClient
+    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(title) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>) {
+        self.init(weekOfYear: weekOfYear, in: range) { Text(title) }
+    }
+
+    /// A picker of a whole week inside a range of dates, whose label is a string.
+    @_disfavoredOverload
+    @_alwaysEmitIntoClient
+    public init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>)
+    {
         self.init(weekOfYear: weekOfYear, in: range) { Text(title) }
     }
 
