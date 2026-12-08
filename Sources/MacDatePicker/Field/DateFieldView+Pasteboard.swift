@@ -63,10 +63,11 @@ extension DateFieldView: NSUserInterfaceValidations {
         "x": #selector(cut(_:)), "c": #selector(copy(_:)), "v": #selector(paste(_:)),
     ]
 
+    /// Caps Lock changes neither the shortcut nor its key, as in the Edit menu (#62).
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         guard allowsPasteboard, isFocused,
-            event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-            let action = event.charactersIgnoringModifiers.flatMap({ Self.pasteboardKeys[$0] })
+            event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting(.capsLock) == .command,
+            let action = event.charactersIgnoringModifiers.flatMap({ Self.pasteboardKeys[$0.lowercased()] })
         else { return super.performKeyEquivalent(with: event) }
         switch action {
         case #selector(copy(_:)): copy(nil)
