@@ -17,6 +17,10 @@ import Testing
         let window = Offscreen.window(holding: anchor)
         window.setFrameOrigin(NSScreen.main?.visibleFrame.origin ?? .zero)
         window.orderFrontRegardless()
+        // As in an app a person uses: the app is active and the window is key, so the popover
+        // opens and closes with its animation.
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
         try #require(window.isVisible)
         return (window, anchor)
     }
@@ -48,15 +52,22 @@ import Testing
     ) -> (opened: Int, left: (app: Int, screen: Int)) {
         let before = others(than: window)
         var opened = 0
+        var trace: [String] = []
         for _ in 0..<openings {
             open()
             wait { others(than: window).app > before.app }
-            if others(than: window).app > before.app { opened += 1 }
+            let shown = others(than: window)
+            if shown.app > before.app { opened += 1 }
             close()
+            let closing = others(than: window)
             wait { others(than: window).app <= before.app }
+            trace.append("shown \(shown), right after close \(closing), later \(others(than: window))")
         }
         wait { others(than: window).screen <= before.screen }
         let after = others(than: window)
+        // A trace for the run's log, read while the cause of #43 is measured.
+        FileHandle.standardError.write(
+            Data("OverlayWindowTests: before \(before), key \(window.isKeyWindow), \(trace), after \(after)\n".utf8))
         return (opened, (after.app - before.app, after.screen - before.screen))
     }
 
