@@ -107,12 +107,12 @@ extension MonthView {
             CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
         }
         guard kind == .image, let image = mark.image, let context = NSGraphicsContext.current?.cgContext else {
-            let side = MonthMetrics.dotMarks[mark.size.rawValue]
+            let side = MonthMetrics.dotMark(mark.size)
             color.setFill()
             return NSBezierPath(ovalIn: box(CGSize(width: side, height: side))).fill()
         }
         let longer = max(image.size.width, image.size.height, 1)
-        let scale = MonthMetrics.imageMarks[mark.size.rawValue] / longer
+        let scale = MonthMetrics.imageMark(mark.size) / longer
         let target = box(CGSize(width: image.size.width * scale, height: image.size.height * scale))
         context.beginTransparencyLayer(auxiliaryInfo: nil)
         image.draw(

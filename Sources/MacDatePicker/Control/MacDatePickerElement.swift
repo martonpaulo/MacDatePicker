@@ -5,6 +5,10 @@ import MacDatePickerKit
 ///
 /// Neither native control names the segments. A field shows only some of them: those its
 /// `datePickerElements`, its calendar, its locale and its `fieldFormat` give.
+///
+/// The raw value is what key-value observing of `selectedElement` reports, so it never changes:
+/// it is each case's place in this list, from 0 for `day` to 8 for `weekday`, and a new case goes
+/// at the end. A test of the package lists each one as a literal.
 @objc nonisolated public enum MacDatePickerElement: Int, Hashable, Sendable, CaseIterable {
     /// The day of the month.
     case day

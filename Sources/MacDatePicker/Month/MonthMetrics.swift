@@ -17,10 +17,24 @@ enum MonthMetrics {
     /// The title starts where the first column's digits start.
     static let titleInset = PickerStyle.Spacing.textInset
 
-    /// The diameter of a dot mark and the longer side of an image mark: small, medium and large,
-    /// in the proportions of the iOS decorations.
-    static let dotMarks = [PickerPrimitive.Points.pt3, PickerPrimitive.Points.pt4, PickerPrimitive.Points.pt5]
-    static let imageMarks = [PickerPrimitive.Points.pt6, PickerPrimitive.Points.pt8, PickerPrimitive.Points.pt10]
+    /// The diameter of a dot mark of each size, in the proportions of the iOS decorations. A
+    /// switch, not an array read by the raw value, so a new size cannot read past its end.
+    static func dotMark(_ size: MacDatePickerMark.Size) -> CGFloat {
+        switch size {
+        case .small: PickerPrimitive.Points.pt3
+        case .medium: PickerPrimitive.Points.pt4
+        case .large: PickerPrimitive.Points.pt5
+        }
+    }
+
+    /// The longer side of an image mark of each size.
+    static func imageMark(_ size: MacDatePickerMark.Size) -> CGFloat {
+        switch size {
+        case .small: PickerPrimitive.Points.pt6
+        case .medium: PickerPrimitive.Points.pt8
+        case .large: PickerPrimitive.Points.pt10
+        }
+    }
     /// From the bottom of a day's square up to the centre of its mark.
     static let markInset = PickerPrimitive.Points.pt6
     /// How far the day numbers move up to make room, only while the app gives marks.
