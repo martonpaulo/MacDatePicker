@@ -50,8 +50,12 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
 
-speed: ## Compare the time of a change and its redraw with the native control's
-	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT) --filter SpeedTests
+speed: ## Compare the time of a change and its redraw with the native control's; fails unless all five ran (#57)
+	@mkdir -p $(SWIFT_SCRATCH)
+	@MDP_PERF_TESTS=1 swift test --scratch-path $(SWIFT_SCRATCH) $(SWIFT_STRICT) --filter SpeedTests \
+		>$(SWIFT_SCRATCH)/speed.log 2>&1; status=$$?; cat $(SWIFT_SCRATCH)/speed.log; [ $$status = 0 ] || exit $$status; \
+		lines=$$(grep -c '^speed: ' $(SWIFT_SCRATCH)/speed.log || true); \
+		[ "$$lines" = 5 ] || { echo "error: make speed printed $$lines speed: lines, not 5" >&2; exit 1; }
 
 size: ## Fail when an app gains more than the size budget by showing MacDatePicker in place of the native control
 	@scripts/size_check.sh
