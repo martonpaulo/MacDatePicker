@@ -4,7 +4,7 @@ import MacDatePicker
 // Measures MacDatePicker against the native NSDatePicker through public API only, as an app sees
 // them, and prints one JSON part for scripts/measurements.py on standard output:
 //
-//   Measure speed | extensions | targets | accessibility
+//   MacDatePickerMeasure speed | extensions | targets | accessibility
 //
 // Every case sets the same calendar, locale, time zone, elements and date on both controls.
 
@@ -37,7 +37,7 @@ enum MeasureError: Error, CustomStringConvertible {
     var description: String {
         switch self {
         case .noBitmap(let name): "no bitmap to draw \(name) into"
-        case .usage: "usage: Measure speed | extensions | targets | accessibility"
+        case .usage: "usage: MacDatePickerMeasure speed | extensions | targets | accessibility"
         }
     }
 }

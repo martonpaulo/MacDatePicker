@@ -6,14 +6,13 @@ name: Measure
 # run, so the run commits nothing: a commit takes the two files, and `make validate` (the Validate
 # workflow) fails when the committed README section differs from the committed file.
 #
-# It also runs for a pull request that changes what it reads, so the measurement package, which
-# `make check` does not build, is compiled and run before a merge.
+# It also runs for a pull request that changes what it reads, so the runner script, which
+# `make check` does not run, is run before a merge.
 on:
   push:
     branches: [main]
     paths:
       - "Sources/**"
-      - "scripts/measure/**"
       - "scripts/measure.sh"
       - "scripts/measurements.py"
       - "Makefile"
@@ -23,7 +22,6 @@ on:
     # The same paths as the push.
     paths:
       - "Sources/**"
-      - "scripts/measure/**"
       - "scripts/measure.sh"
       - "scripts/measurements.py"
       - "Makefile"

@@ -10,8 +10,7 @@
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
 CONFIGURATION ?= debug
-# scripts/measure is the measurement package (#15): linted and formatted as the sources are.
-SWIFT_SOURCES ?= Sources Tests scripts/measure
+SWIFT_SOURCES ?= Sources Tests
 # Spotlight skips *.noindex, so the build folder is never indexed.
 SWIFT_SCRATCH ?= .build.noindex
 export SWIFT_SCRATCH
@@ -55,7 +54,7 @@ demo-check: ## Draw each section of the demo app to .scratch/demo, with no windo
 	@swift run --scratch-path $(SWIFT_SCRATCH) MacDatePickerDemo --self-check
 
 # The measurements against the native control (#15). Each runs on a Mac and writes one JSON part
-# under $(SWIFT_SCRATCH)/measure; `measure` runs them all into docs/measurements.json.
+# under $(SWIFT_SCRATCH)/measure/parts; `measure` runs them all into docs/measurements.json.
 measure-speed: ## Time a change and its redraw against the native control, every extension off
 	@scripts/measure.sh speed
 

@@ -5,6 +5,14 @@ Type: reference
 How the package is laid out, the patterns its code repeats, and how to build and check it. What
 the product is and never does is in [`product.md`](product.md).
 
+## Contents
+
+- [Targets](#targets)
+- [Patterns](#patterns)
+- [Build and validate](#build-and-validate)
+- [Measurements](#measurements)
+- [Versions](#versions)
+
 ## Targets
 
 | Target | Path | Holds | Imports | Builds on |
@@ -12,6 +20,7 @@ the product is and never does is in [`product.md`](product.md).
 | `MacDatePickerKit` | `Sources/MacDatePickerKit` | The date rules: the month grid's arithmetic, ranges, steps and validation. | Foundation only | macOS and Linux |
 | `MacDatePicker` | `Sources/MacDatePicker` | The control: an AppKit control and its SwiftUI wrapper. | AppKit, SwiftUI, `MacDatePickerKit` | macOS |
 | `MacDatePickerDemo` | `Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. An executable that is no product. | AppKit, SwiftUI, `MacDatePicker` | macOS |
+| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Sources/` under each name | The tools of [Measurements](#measurements). Executables that are no product. | AppKit; the first and the third, `MacDatePicker` | macOS |
 
 Each of the first two targets has one Swift Testing target beside it in `Tests/`. The library product is
 `MacDatePicker`, and `MacDatePickerKit` is not a product.
@@ -61,7 +70,7 @@ line names one.
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Measurement package | `scripts/measure` | Its own manifest, which depends on the library by path; the library's manifest never names it, so it is no product, an app that adds MacDatePicker never builds it, and `make size` does not count it. `Measure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. `SampleNative` and `SampleMacDatePicker` are one window that differs only in its date picker. `make lint` covers it; `make check` does not build it, the Measure workflow does. |
+| Measurement tools | `Sources/MacDatePickerMeasure`, `Sources/MeasureSampleNative`, `Sources/MeasureSampleMacDatePicker` | Three executables of the package's manifest that are no product, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
 | Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
 | Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
 

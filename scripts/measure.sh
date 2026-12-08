@@ -11,36 +11,35 @@ usage() { echo "usage: scripts/measure.sh speed | size | extensions | targets | 
 [[ $# == 1 ]] || { usage; exit 2; }
 [[ $(uname -s) == Darwin ]] || { echo "error: the measurements need macOS, AppKit and the native control" >&2; exit 1; }
 
-package=scripts/measure
-scratch=${SWIFT_SCRATCH:-.build.noindex}/measure
-parts=$scratch/parts
+scratch=${SWIFT_SCRATCH:-.build.noindex}
+parts=$scratch/measure/parts
 data=docs/measurements.json
 mkdir -p "$parts"
 
-build() { swift build -c release --package-path "$package" --scratch-path "$scratch" --product "$1" >/dev/null; }
-binary() { echo "$(swift build -c release --package-path "$package" --scratch-path "$scratch" --show-bin-path)/$1"; }
+build() { swift build -c release --scratch-path "$scratch" --product "$1" >/dev/null; }
+binary() { echo "$(swift build -c release --scratch-path "$scratch" --show-bin-path)/$1"; }
 
 # The bytes of an executable with every symbol stripped, as Xcode ships a release app.
 stripped_bytes() {
-  local copy="$scratch/stripped"
+  local copy="$scratch/measure/stripped"
   strip -o "$copy" "$1"
   stat -f %z "$copy"
 }
 
-# One measure of the Measure tool: speed, extensions, targets or accessibility.
+# One measure of the measurement tool: speed, extensions, targets or accessibility.
 measure_tool() {
-  build Measure
-  "$(binary Measure)" "$1" >"$parts/$1.json"
+  build MacDatePickerMeasure
+  "$(binary MacDatePickerMeasure)" "$1" >"$parts/$1.json"
   echo "measure: $parts/$1.json" >&2
 }
 
 # The growth of a sample app: the same window with MacDatePicker in place of the native control.
 measure_size() {
-  build SampleNative
-  build SampleMacDatePicker
+  build MeasureSampleNative
+  build MeasureSampleMacDatePicker
   local native ours
-  native=$(stripped_bytes "$(binary SampleNative)")
-  ours=$(stripped_bytes "$(binary SampleMacDatePicker)")
+  native=$(stripped_bytes "$(binary MeasureSampleNative)")
+  ours=$(stripped_bytes "$(binary MeasureSampleMacDatePicker)")
   printf '{"size": {"native_app_bytes": %d, "ours_app_bytes": %d}}\n' "$native" "$ours" >"$parts/size.json"
   echo "measure: $parts/size.json" >&2
 }

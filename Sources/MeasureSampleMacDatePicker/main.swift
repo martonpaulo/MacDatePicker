@@ -1,10 +1,10 @@
 import AppKit
+import MacDatePicker
 
-// The baseline sample app: one window with the native date picker.
+// The same sample app with MacDatePicker in place of the native date picker.
 let application = NSApplication.shared
-let picker = NSDatePicker(frame: .zero)
+let picker = MacDatePickerControl(frame: .zero)
 picker.datePickerStyle = .clockAndCalendar
-picker.sizeToFit()
+picker.frame.size = picker.fittingSize
 let window = NSWindow(contentRect: picker.frame, styleMask: [.titled], backing: .buffered, defer: true)
 window.contentView = picker
-print(picker.fittingSize)
