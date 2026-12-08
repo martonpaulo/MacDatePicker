@@ -36,8 +36,16 @@ struct ReplacedForm: View {
 | `GraphicalDatePickerStyle` and `.graphical` | ``MacGraphicalDatePickerStyle`` and `.graphical` |
 | `View.datePickerStyle(_:)` | `macDatePickerStyle(_:)`: an exception, see below |
 
-The calendar, the locale, the time zone, the enabled state, the tint, the control size, the font
-and the layout direction come from the environment, as they do for `DatePicker`.
+The environment acts on the control as it acts on `DatePicker`, measured on macOS 27.2:
+
+- **Followed:** the calendar, the locale, the time zone, the enabled state, the colour scheme,
+  `labelsHidden()`, and the control size of the text styles.
+- **Ignored, as natively:** the font and the dynamic type size, which change only the label; the
+  layout direction, as the order of the parts comes from the locale; the control size of the
+  graphical style; and `focusable(false)`.
+- **Added:** the selection follows the tint, which the native control ignores.
+- **Not measured:** `focused(_:)` and `help(_:)` need a shown window, and the native control was
+  measured with none. Both act as they act on any view.
 
 ### AppKit
 
