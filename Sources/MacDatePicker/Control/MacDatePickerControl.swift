@@ -401,7 +401,9 @@ public final class MacDatePickerControl: NSControl {
     }
 
     private var seconds: TimeInterval = 0
-    private var longest = DurationField.defaultLongest
+    private var longest = defaultMaxDuration
+    /// The `maxDuration` of a new control.
+    static let defaultMaxDuration = DurationField.defaultLongest
 
     /// The duration as the field shows it, inside its limits.
     private func durationRule(of seconds: TimeInterval) -> DurationField {

@@ -8,6 +8,8 @@ enum MacDatePickerValue {
     case optionalDate(Binding<Date?>)
     case dates(Binding<Set<DateComponents>>)
     case weekOfYear(Binding<DateComponents>)
+    /// A length of time in seconds, and the longest one, or `nil` for the control's default.
+    case duration(Binding<TimeInterval>, longest: TimeInterval?)
 
     var kind: MacDatePickerSelectionKind {
         switch self {
@@ -15,6 +17,7 @@ enum MacDatePickerValue {
         case .optionalDate: .optionalDate
         case .dates: .multipleDates
         case .weekOfYear: .weekOfYear
+        case .duration: .duration
         }
     }
 
@@ -35,7 +38,8 @@ enum MacDatePickerValue {
                         [.era, .weekOfYear, .yearForWeekOfYear], from: $0)
                 })
         // Several days are no date: `MacMultiDatePicker` has no style, so no style reads this.
-        case .dates: .constant(.now)
+        // A length of time is no date either: a style shows it by `MacDatePickerSystemBody`.
+        case .dates, .duration: .constant(.now)
         }
     }
 }
@@ -63,6 +67,7 @@ struct MacDatePickerHost: NSViewRepresentable {
             case .optionalDate(let date): write(sender.selectedDate, to: date)
             case .dates(let dates): write(sender.selectedDates, to: dates)
             case .weekOfYear(let week): write(sender.selectedWeekOfYear, to: week)
+            case .duration(let seconds, _): write(sender.duration, to: seconds)
             }
         }
 
@@ -142,6 +147,10 @@ struct MacDatePickerHost: NSViewRepresentable {
             if control.selectedDates != dates.wrappedValue { control.selectedDates = dates.wrappedValue }
         // The control keeps its day when it is already in the week.
         case .weekOfYear(let week): control.selectedWeekOfYear = week.wrappedValue
+        case .duration(let seconds, let longest):
+            let longest = longest ?? MacDatePickerControl.defaultMaxDuration
+            if control.maxDuration != longest { control.maxDuration = longest }
+            if control.duration != seconds.wrappedValue { control.duration = seconds.wrappedValue }
         }
         if control.isEnabled != environment.isEnabled { control.isEnabled = environment.isEnabled }
     }

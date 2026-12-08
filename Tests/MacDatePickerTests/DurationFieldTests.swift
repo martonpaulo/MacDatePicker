@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 
 @testable import MacDatePicker
@@ -264,5 +265,47 @@ import Testing
         #expect(Self.text(of: arabic).unicodeScalars.contains { $0.value == 0x661 })
         arabic.type("\u{664}\u{665}", into: .second)
         #expect(arabic.control.duration == 3_600 + 2 * 60 + 45)
+    }
+
+    // MARK: SwiftUI
+
+    private final class Box {
+        var seconds: TimeInterval = 3_723
+        var duration = Duration.seconds(3_723)
+    }
+
+    @Test func theSwiftUIPickerBindsTheSecondsInEveryStyle() throws {
+        let box = Box()
+        let binding = Binding(get: { box.seconds }, set: { box.seconds = $0 })
+        let control = try Offscreen.control(
+            hosting: MacDatePicker("Length", duration: binding, maxDuration: 10 * 3_600)
+                .environment(\.locale, Locale(identifier: "en_US")))
+
+        #expect(control.selectionKind == .duration && control.duration == 3_723)
+        #expect(control.maxDuration == 10 * 3_600 && !control.field.isHidden)
+        #expect(control.field.source.text == "1:02:03")
+        control.field.select(.second)
+        control.field.step(.up)
+        #expect(box.seconds == 3_724)
+
+        let graphical = try Offscreen.control(
+            hosting: MacDatePicker("Length", duration: binding).macDatePickerStyle(.graphical))
+        #expect(!graphical.field.isHidden && graphical.graphical.isHidden && graphical.maxDuration == 86_399)
+        let plain = try Offscreen.control(
+            hosting: MacDatePicker("Length", duration: binding).macDatePickerStyle(.field))
+        #expect(plain.stepper.isHidden && plain.selectionKind == .duration)
+    }
+
+    @Test func theSwiftUIPickerBindsADurationInWholeSeconds() throws {
+        let box = Box()
+        let binding = Binding(get: { box.duration }, set: { box.duration = $0 })
+        let control = try Offscreen.control(
+            hosting: MacDatePicker(duration: binding, maxDuration: .seconds(2 * 3_600)) { Text(verbatim: "") })
+
+        #expect(control.duration == 3_723 && control.maxDuration == 2 * 3_600)
+        control.field.select(.hour)
+        control.field.step(.up)
+        // The step stops at the longest duration.
+        #expect(box.duration == .seconds(2 * 3_600))
     }
 }
