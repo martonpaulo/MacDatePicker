@@ -38,6 +38,23 @@ var targets: [Target] = [
             dependencies: ["MacDatePicker"],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
         ),
+        // The measurement tools of `make measure`, as the demo app no product. The tool reads
+        // both controls by their public API; the two sample apps differ only in the date picker
+        // they show, and their sizes give the growth an app pays for MacDatePicker.
+        .executableTarget(
+            name: "MacDatePickerMeasure",
+            dependencies: ["MacDatePicker"],
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
+        .executableTarget(
+            name: "MeasureSampleNative",
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
+        .executableTarget(
+            name: "MeasureSampleMacDatePicker",
+            dependencies: ["MacDatePicker"],
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
         .testTarget(
             name: "MacDatePickerTests",
             dependencies: ["MacDatePicker"],

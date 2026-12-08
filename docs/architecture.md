@@ -5,6 +5,14 @@ Type: reference
 How the package is laid out, the patterns its code repeats, and how to build and check it. What
 the product is and never does is in [`product.md`](product.md).
 
+## Contents
+
+- [Targets](#targets)
+- [Patterns](#patterns)
+- [Build and validate](#build-and-validate)
+- [Measurements](#measurements)
+- [Versions](#versions)
+
 ## Targets
 
 | Target | Path | Holds | Imports | Builds on |
@@ -12,6 +20,7 @@ the product is and never does is in [`product.md`](product.md).
 | `MacDatePickerKit` | `Sources/MacDatePickerKit` | The date rules: the month grid's arithmetic, ranges, steps and validation. | Foundation only | macOS and Linux |
 | `MacDatePicker` | `Sources/MacDatePicker` | The control: an AppKit control and its SwiftUI wrapper. | AppKit, SwiftUI, `MacDatePickerKit` | macOS |
 | `MacDatePickerDemo` | `Sources/MacDatePickerDemo` | The demo app: each capability beside the native control. An executable that is no product. | AppKit, SwiftUI, `MacDatePicker` | macOS |
+| `MacDatePickerMeasure`, `MeasureSampleNative`, `MeasureSampleMacDatePicker` | `Sources/` under each name | The tools of [Measurements](#measurements). Executables that are no product. | AppKit; the first and the third, `MacDatePicker` | macOS |
 
 Each of the first two targets has one Swift Testing target beside it in `Tests/`. The library product is
 `MacDatePicker`, and `MacDatePickerKit` is not a product.
@@ -53,6 +62,38 @@ A change that would break one of these, or set a new one, stops and asks the own
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
 
+## Measurements
+
+The README's numbers against the native control come from `make measure`, on a Mac
+([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)). Every extension is off unless a
+line names one.
+
+| Part | Path | Does |
+| :--- | :--- | :--- |
+| Measurement tools | `Sources/MacDatePickerMeasure`, `Sources/MeasureSampleNative`, `Sources/MeasureSampleMacDatePicker` | Three executables of the package's manifest that are no product, as the demo app. `MacDatePickerMeasure` reads both controls by their public API: the time of a change and its redraw, one line per extension, the controls a pointer acts on, and the accessibility elements. The two sample apps are one window that differs only in its date picker. `make build` compiles them, so `make check` does. |
+| Runner | `scripts/measure.sh` | Builds and runs one measure (`make measure-speed`, `measure-size`, `measure-extensions`, `measure-targets`, `measure-accessibility`) into a JSON part, or all of them (`make measure`) into `docs/measurements.json`. |
+| Report | `scripts/measurements.py` | Checks the format, writes the README section between its markers (`make measure-readme`) and fails when it is stale (`make measure-check`, part of `make validate`). Tested by `scripts/test_measurements.py`. |
+
+How each number is read:
+
+- A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window, as
+  `make speed`. The rounds alternate between MacDatePicker and the native control, so a busy
+  moment of the Mac reaches both.
+- A size is the bytes of the sample app's executable in a release build with every symbol stripped.
+- A hit target and an accessibility element are what the control reports through
+  `NSAccessibilityProtocol` from inside a window. A control that reports an empty frame counts and
+  has no size.
+
+The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on the macOS runner for a
+push or a pull request that changes what it reads, and by hand. It attaches
+`docs/measurements.json` and the README with its section to the run, and commits nothing.
+
+`docs/measurements.json` has one key per measure: `speed` and `extensions` (each case's `name`,
+`style`, `ours_ns` and `native_ns`), `size` (`native_app_bytes` and `ours_app_bytes`),
+`hit_targets` (per style, the `count` of each control and its `min_width` and `min_height`, absent
+when no target reports a size) and
+`accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.
+
 ## Versions
 
 Chosen on 2026-12-08, the newest stable of each, read from its official source.
@@ -60,7 +101,7 @@ Chosen on 2026-12-08, the newest stable of each, read from its official source.
 | Tool | Version | Where it is pinned |
 | :--- | :--- | :--- |
 | Swift tools (the anchor) | 6.4 | `Package.swift` |
-| Xcode | 27.2, which carries Swift 6.4.2 | `XCODE_VERSION` in `validate.yml` |
+| Xcode | 27.2, which carries Swift 6.4.2 | `XCODE_VERSION` in `validate.yml` and in `measure.yml` |
 | Swift on Linux | 6.4.2, the `swift:6.4.2-noble` image | the `rules` job in `validate.yml` |
 | SwiftLint | 0.65.1 | `SWIFTLINT_VERSION` in `validate.yml` |
 

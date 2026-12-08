@@ -43,6 +43,7 @@ git clone https://github.com/martonpaulo/MacDatePicker.git && cd MacDatePicker &
 | `make format` | Rewrites the sources with swift-format. |
 | `make demo` | Opens the demo app: every style and capability beside the native control. |
 | `make validate` | Checks the repository's invariants, text and links; needs no compiler. |
+| `make measure` | Measures the control against the native one on a Mac into `docs/measurements.json`; `make measure-readme` writes the README section from it. |
 | `make clean` | Removes the build folders. |
 
 On Linux, `make build test` builds and tests the date rules alone.

@@ -1,0 +1,62 @@
+name: Measure
+
+# The numbers against the native control (#15): measured on GitHub's macOS runner, with every
+# extension off, into docs/measurements.json and the README section made from it. Both are
+# attached to the run and the section is shown in the run's summary. Timings change from run to
+# run, so the run commits nothing: a commit takes the two files, and `make validate` (the Validate
+# workflow) fails when the committed README section differs from the committed file.
+#
+# It also runs for a pull request that changes what it reads, so the runner script, which
+# `make check` does not run, is run before a merge.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Sources/**"
+      - "scripts/measure.sh"
+      - "scripts/measurements.py"
+      - "Makefile"
+      - "Package.swift"
+      - ".github/workflows/measure.yml"
+  pull_request:
+    # The same paths as the push.
+    paths:
+      - "Sources/**"
+      - "scripts/measure.sh"
+      - "scripts/measurements.py"
+      - "Makefile"
+      - "Package.swift"
+      - ".github/workflows/measure.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same Xcode as validate.yml: change the two together.
+env:
+  XCODE_VERSION: "27.2"
+
+jobs:
+  measure:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the pinned Xcode
+        run: |
+          echo "DEVELOPER_DIR=/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer" xcodebuild -version
+      - name: Measure against the native control
+        run: make measure
+      - name: Write the README section and show it
+        run: |
+          make measure-readme
+          python3 -B scripts/measurements.py render >> "$GITHUB_STEP_SUMMARY"
+          cat docs/measurements.json
+      - name: Attach the measurements
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measurements
+          path: |
+            docs/measurements.json
+            README.md
+          if-no-files-found: error

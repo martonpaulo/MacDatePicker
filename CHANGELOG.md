@@ -41,6 +41,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - A documentation article about time zones: what `dateValue` is, how `calendar`, `locale` and `timeZone` change what is shown, and the three common mistakes with a correct example each, every example also a test of the rules target.
 - A demo app in the package, `MacDatePickerDemo`, which is no product: every style and capability in AppKit and in SwiftUI beside the native control, with a Debug menu for the appearance, the locale and the layout direction. `make demo` opens it ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).
 - The duration rule in the rules target, for the duration field: a length of time from 0 to a stated longest in hours, minutes and seconds, stepped with carry and stopped at both ends, the minutes on the minute interval, typed digits, and the separators and digits of the locale. The field itself is not built yet.
+- The measurements against the native control, on a Mac: `make measure` times a change and its redraw, one line per extension, the growth of a sample app, the controls a pointer acts on and the accessibility elements into `docs/measurements.json`, and `make measure-readme` writes the README section from it, which `make validate` checks is current.
 
 ### Changed
 
