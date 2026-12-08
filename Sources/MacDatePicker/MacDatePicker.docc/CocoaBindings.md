@@ -14,7 +14,12 @@ final class Event: NSObject {
 }
 
 func bindStart(of picker: MacDatePickerControl, to event: Event) {
-    picker.bind(.value, to: event, withKeyPath: #keyPath(Event.start), options: nil)
+    picker.bind(
+        .value,
+        to: event,
+        withKeyPath: #keyPath(Event.start),
+        options: nil
+    )
 }
 ```
 
