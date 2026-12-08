@@ -109,7 +109,10 @@ baseline or target number exists yet.
   no interface code, which builds and tests on Linux. The control target needs macOS
   ([martonpaulo/workbench#2659](https://github.com/martonpaulo/workbench/issues/2659)).
 - English is the only language of the package's own text. It holds no interface word of its own.
-- No landing page.
+- No landing page: a library needs none. After the first release it is announced on martonpaulo.com
+  and listed on the Swift Package Index ([#4](https://github.com/martonpaulo/MacDatePicker/issues/4)).
+- Every Swift macOS project of the owner adopts it, as Workbench's standard
+  ([martonpaulo/workbench#2662](https://github.com/martonpaulo/workbench/issues/2662)).
 
 ## Limits the owner set
 
