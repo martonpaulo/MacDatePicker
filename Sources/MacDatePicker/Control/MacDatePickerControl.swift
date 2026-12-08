@@ -63,7 +63,9 @@ open class MacDatePickerControl: NSControl {
     /// segment is selected. Off by default, as natively.
     ///
     /// Escape, in the field or in the calendar, closes the pop-up, keeps the value and leaves
-    /// the keys with the field. The pop-up opens again when another segment is selected.
+    /// the keys with the field. A click outside the pop-up and the control, in any window of the
+    /// app, closes it too and keeps the value, as a popover closes on a click outside it. The
+    /// pop-up opens again when the person selects a segment.
     open var presentsCalendarOverlay = false {
         didSet { updateOverlay() }
     }
@@ -640,6 +642,8 @@ open class MacDatePickerControl: NSControl {
         overlay.onSelect = changeDate
         field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
         overlay.onCancel = { [weak self] in _ = self?.dismissOverlay() }
+        overlay.owner = self
+        overlay.onOutsideClick = { [weak self] in self?.closeOverlayForOutsideClick() }
         field.onSelectionChange = { [weak self] in
             guard let self else { return }
             // Another segment, a press or the focus coming back shows the overlay again.
@@ -931,6 +935,13 @@ open class MacDatePickerControl: NSControl {
     /// while the same segment is stepped or typed into (#51).
     @objc private func applicationResignedActive(_ notification: Notification) {
         guard overlay.monthView != nil else { return }
+        isOverlayDismissed = true
+        updateOverlay()
+    }
+
+    /// A click outside the overlay and the control: the overlay closes and the value stays. It
+    /// stays closed until the person selects a segment again, with a click or the keys (#84).
+    private func closeOverlayForOutsideClick() {
         isOverlayDismissed = true
         updateOverlay()
     }
