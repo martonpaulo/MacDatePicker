@@ -43,6 +43,10 @@ struct TimerForm: View {
 - A step carries into the next larger part, so one second after `0:00:59` gives `0:01:00`, and it
   stops at 0 and at the longest duration.
 - The minutes follow ``MacDatePickerControl/minuteInterval``.
+- Typed digits fill a part from the left, as in the native field. A digit that cannot start a
+  larger value is final at once, so `7` in the minutes gives `07`. A second digit that makes no
+  value of the part is dropped: `99` in the hours gives `9`, and `75` in the minutes gives `07`.
+  No typed value is clamped to the largest one.
 - The action is sent once for each change the person makes. `duration` is key-value observing
   compliant, and the `value` binding reads and writes it as a number of seconds.
 - ``MacDatePickerControl/selectedElement`` names the hours, the minutes and the seconds as

@@ -45,8 +45,8 @@ The captures of the real-screen round of [#14](https://github.com/martonpaulo/Ma
 | 22 | `22a-separator.png`, `22b-empty-space.png` | No such setting | Both clicks mark the hours | shown |
 | 23 | `23-pointer.png` | No such setting | Arrow pointer | shown |
 | 24 | `24a-first-digit.png`, `24b-second-digit.png` | No such setting | ` 4`, then `45` | shown |
-| 25 | `25-seventy-five.png` | No such setting | After `7` and `5` the minutes read `45` | shown |
-| 26 | `26-ninety-nine.png` | No such setting | After `99` the hours read `9`, not `23`, and the value is `9:45:03` | differs from the step's expectation |
+| 25 | `25-seventy-five.png` | No such setting | After `7` and `5` the minutes read `45`. The keys came inside the typing delay after the full `45` of step 24, which takes no digit. Typed after it, `7` gives `07` and `5` is dropped, as the native field does ([#39](https://github.com/martonpaulo/MacDatePicker/issues/39)) | inconclusive |
+| 26 | `26-ninety-nine.png` | No such setting | After `99` the hours read `9`, and the value is `9:45:03`: the second `9` makes no hour and is dropped, as the native field does. The step's `23` was a wrong expectation ([#39](https://github.com/martonpaulo/MacDatePicker/issues/39)) | as documented |
 | 27 | `27a-tab.png`, `27b-arrows.png` | No such setting | Tab moves from the hours to the minutes; Shift-Tab and two right arrows end on the seconds | shown |
 | 28 | `28a-at-0-00-59.png`, `28b-up-carries.png`, `28c-down-borrows.png` | No such setting | `0:00:59`, up gives `0:01:00`, down gives `0:00:59` | shown |
 | 29 | `29a-upper-arrow-pressed.png`, `29b-lower-arrow-pressed.png` | No such setting | One second for each click, and the pressed arrow is darker | shown |

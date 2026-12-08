@@ -269,6 +269,17 @@ private struct ReadOnlyClipboardForm: View {
     }
 }
 
+// MARK: - Undo.md
+
+private struct UndoableForm: View {
+    @State private var start = Date.now
+
+    var body: some View {
+        MacDatePicker("Start", selection: $start)
+            .macDatePickerUndo()
+    }
+}
+
 // MARK: - SelectedElement.md
 
 private func focusDay(

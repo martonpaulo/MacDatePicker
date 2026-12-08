@@ -131,4 +131,33 @@ import Testing
 
         #expect(moved == Fixtures.month(.hebrew, year: 5786, month: 7))
     }
+
+    /// The title's month and year parts make the title again, so each part opens its own list
+    /// (#86).
+    @Test func theTitleSplitsIntoItsMonthAndItsYear() throws {
+        let date = Fixtures.date(2026, 12, 8)
+        let english = try #require(
+            MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: Locale(identifier: "en_US")))
+        let text = english.title as NSString
+        #expect(english.title == "Dec 2026")
+        #expect(text.substring(with: english.month) == "Dec" && text.substring(with: english.year) == "2026")
+
+        let japanese = try #require(
+            MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(.japanese), locale: Locale(identifier: "ja_JP")))
+        let words = japanese.title as NSString
+        #expect(words.substring(with: japanese.month).contains("12"))
+        #expect(words.substring(with: japanese.year).contains("8"))
+        #expect(NSIntersectionRange(japanese.month, japanese.year).length == 0)
+    }
+
+    /// The title of the parts is the title of the grid, in every locale tried.
+    @Test(arguments: ["en_US", "pt_BR", "de_DE", "ja_JP", "ar_EG", "he_IL", "ru_RU", "zh_CN"])
+    func thePartsTitleIsTheGridTitle(locale identifier: String) throws {
+        let date = Fixtures.date(2026, 12, 8)
+        let locale = Locale(identifier: identifier)
+        let parts = try #require(MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: locale))
+        let grid = MonthGrid(
+            displaying: date, selection: nil, today: date, calendar: Fixtures.calendar(), locale: locale)
+        #expect(parts.title == grid.title)
+    }
 }
