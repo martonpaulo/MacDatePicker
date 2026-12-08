@@ -9,9 +9,6 @@ package enum SelectionRules {
     package struct RangeSelection: Equatable, Sendable {
         package let dateValue: Date
         package let timeInterval: TimeInterval
-
-        /// The selected instants, from `dateValue` to `dateValue + timeInterval`.
-        package var range: ClosedRange<Date> { dateValue...dateValue.addingTimeInterval(timeInterval) }
     }
 
     /// The allowed dates for the native pair `minDate` and `maxDate`, or `nil` when neither is set.

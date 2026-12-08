@@ -33,8 +33,7 @@ import Testing
 
         #expect(selection.dateValue == low)
         #expect(selection.timeInterval == 3600)
-        #expect(selection.range == low...low.addingTimeInterval(3600))
-        #expect(SelectionRules.range(dateValue: low, timeInterval: 0).range == low...low)
+        #expect(SelectionRules.range(dateValue: low, timeInterval: 0).timeInterval == 0)
     }
 
     @Test func aNegativeIntervalRunsForwardFromItsEarlierEnd() {
@@ -51,7 +50,7 @@ import Testing
             allowed: low...high
         )
 
-        #expect(selection.range == low...high)
+        #expect(selection == SelectionRules.RangeSelection(dateValue: low, timeInterval: high.timeIntervalSince(low)))
     }
 
     @Test func extendingADateSelectsWholeDaysInEitherDirection() {
@@ -89,7 +88,8 @@ import Testing
             calendar: Fixtures.calendar()
         )
 
-        #expect(selection.range == Fixtures.date(2026, 12, 20)...high)
+        #expect(selection.dateValue == Fixtures.date(2026, 12, 20))
+        #expect(selection.dateValue.addingTimeInterval(selection.timeInterval) == high)
     }
 
     // MARK: - Keeping the time of day

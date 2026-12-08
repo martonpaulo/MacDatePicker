@@ -153,9 +153,4 @@ package struct YearMonth: Equatable, Sendable {
             ?? months.first { number($0) == wanted } ?? months.first { number($0) > wanted } ?? months.last
         return Self(containing: match ?? year.start, allowed: allowed, calendar: calendar)
     }
-
-    /// Another month of the same year, from the list of `MonthYearJump.months`.
-    package func setting(month: MonthYearJump.Month, allowed: ClosedRange<Date>? = nil, calendar: Calendar) -> Self {
-        Self(containing: month.start, allowed: allowed, calendar: calendar)
-    }
 }

@@ -20,7 +20,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The month and year jump of the iOS extensions: the years and months inside the allowed range for any calendar, and a year-and-month value. Off by default.
 - The keyboard rules of the typing field: stepping one segment on the minute interval, typing digits into a segment with the value clamped, and moving between segments, mirrored for right-to-left.
 - The text styles of the AppKit control: an editable field with one segment per part of the date and a stepper, with the keys, sizes and limits of the native field, right-to-left locales, other calendars and an optional calendar pop-up. Each segment and the stepper are separate elements for assistive technology.
-- Marks on days in the month grid: a dot, an image or a custom view, given by the app per day and kept across selections. Off by default.
+- Marks on days in the month grid: a dot or an image, given by the app per day and kept across selections. Off by default.
 - The parity lists in `docs/parity`: every public member of the native macOS and iOS date controls, read from Apple's documentation, with a test that rejects a malformed or repeated entry.
 - The parity check: a test fails when the package lacks a member of the native macOS date picker that `docs/parity/macos.json` lists, unless the list records it as an exception or as missing, with its reason. The iOS list is documentation only.
 - `MacDatePicker` initializers that take a `LocalizedStringResource` title, as `DatePicker` has.
