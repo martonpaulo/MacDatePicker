@@ -15,6 +15,8 @@ enum PickerStyle {
         /// Text on the accent colour.
         static var onAccent: NSColor { .alternateSelectedControlTextColor }
         static var surface: NSColor { .controlBackgroundColor }
+        /// The ground of a window whose view draws its own surface, such as the calendar overlay.
+        static var clearGround: NSColor { .clear }
         /// The text of the text styles, the native default of `textColor`.
         static var controlText: NSColor { .controlTextColor }
         /// The dashes of a field that holds no date.
@@ -85,6 +87,8 @@ enum PickerStyle {
         static let fieldInset = PickerPrimitive.NativeField.textInset
         /// Between the field and its stepper, when the field has its bezel.
         static let stepperGap = PickerPrimitive.Points.pt4
+        /// Between the field and the calendar overlay under it.
+        static let overlayGap = PickerPrimitive.Points.pt4
     }
 
     /// The stepper of the text styles, which alone follows the control size, as natively.
