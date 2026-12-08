@@ -93,6 +93,8 @@ final class MonthView: PickerPartView {
         menu, item, point, view in
         _ = menu.popUp(positioning: item, at: point, in: view)
     }
+    /// The presses on a day so far, so that the changes of one drag are told apart from the next.
+    var pressCount = 0
 
     init(model: Model) {
         self.model = model
