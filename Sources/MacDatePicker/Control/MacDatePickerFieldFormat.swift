@@ -6,9 +6,9 @@ import MacDatePickerKit
 /// Neither the native macOS control nor the iOS controls have it. Every choice is off by default,
 /// so `MacDatePickerFieldFormat()` is the native layout. The order of the segments, the separators
 /// and every word stay those of the locale.
-public struct MacDatePickerFieldFormat: Hashable, Sendable {
+nonisolated public struct MacDatePickerFieldFormat: Hashable, Sendable {
     /// The clock the hour is written on.
-    public enum HourCycle: Hashable, Sendable {
+    nonisolated public enum HourCycle: Hashable, Sendable {
         /// Hours from 1 to 12 beside the locale's AM and PM.
         case twelveHour
         /// Hours from 0 to 23.
@@ -16,7 +16,7 @@ public struct MacDatePickerFieldFormat: Hashable, Sendable {
     }
 
     /// How the name of the day is written.
-    public enum Weekday: Hashable, Sendable {
+    nonisolated public enum Weekday: Hashable, Sendable {
         /// A short name, such as «Thu».
         case abbreviated
         /// The whole name, such as «Thursday».

@@ -22,12 +22,12 @@ public protocol MacDatePickerStyle {
 
 /// What a `MacDatePickerStyle` builds the view of a picker from, as SwiftUI's
 /// `DatePickerStyleConfiguration`.
-public struct MacDatePickerStyleConfiguration {
+nonisolated public struct MacDatePickerStyleConfiguration {
     /// The label of the picker, whatever view the app gave.
-    public struct Label: View {
+    nonisolated public struct Label: View {
         let content: AnyView
 
-        public var body: some View { content }
+        @MainActor public var body: some View { content }
     }
 
     /// The label of the picker.
@@ -102,54 +102,54 @@ struct MacDatePickerSystemBody: View {
 
 /// The default style: a field with a stepper that shows the calendar in a pop-up for a date
 /// part, as `DefaultDatePickerStyle` on macOS.
-public struct MacDefaultDatePickerStyle: MacDatePickerStyle {
+nonisolated public struct MacDefaultDatePickerStyle: MacDatePickerStyle {
     /// The default style.
     public init() {}
 
-    public func makeBody(configuration: Configuration) -> some View {
+    @MainActor public func makeBody(configuration: Configuration) -> some View {
         MacDatePickerSystemBody(configuration: configuration, look: .automatic)
     }
 }
 
 /// An editable field that shows the calendar in a pop-up for a date part, as
 /// `FieldDatePickerStyle`.
-public struct MacFieldDatePickerStyle: MacDatePickerStyle {
+nonisolated public struct MacFieldDatePickerStyle: MacDatePickerStyle {
     /// The style of an editable field.
     public init() {}
 
-    public func makeBody(configuration: Configuration) -> some View {
+    @MainActor public func makeBody(configuration: Configuration) -> some View {
         MacDatePickerSystemBody(configuration: configuration, look: .field)
     }
 }
 
 /// An editable field with a stepper that moves the selected part and shows the calendar in a
 /// pop-up for a date part, as `StepperFieldDatePickerStyle`.
-public struct MacStepperFieldDatePickerStyle: MacDatePickerStyle {
+nonisolated public struct MacStepperFieldDatePickerStyle: MacDatePickerStyle {
     /// The style of an editable field with a stepper.
     public init() {}
 
-    public func makeBody(configuration: Configuration) -> some View {
+    @MainActor public func makeBody(configuration: Configuration) -> some View {
         MacDatePickerSystemBody(configuration: configuration, look: .stepperField)
     }
 }
 
 /// An editable field with a stepper that shows the calendar in a pop-up for a date part, as
 /// `CompactDatePickerStyle` on macOS.
-public struct MacCompactDatePickerStyle: MacDatePickerStyle {
+nonisolated public struct MacCompactDatePickerStyle: MacDatePickerStyle {
     /// The style of an editable field with a stepper and a calendar in a pop-up.
     public init() {}
 
-    public func makeBody(configuration: Configuration) -> some View {
+    @MainActor public func makeBody(configuration: Configuration) -> some View {
         MacDatePickerSystemBody(configuration: configuration, look: .compact)
     }
 }
 
 /// The calendar, the clock, or both, as `GraphicalDatePickerStyle`.
-public struct MacGraphicalDatePickerStyle: MacDatePickerStyle {
+nonisolated public struct MacGraphicalDatePickerStyle: MacDatePickerStyle {
     /// The style of the calendar and the clock.
     public init() {}
 
-    public func makeBody(configuration: Configuration) -> some View {
+    @MainActor public func makeBody(configuration: Configuration) -> some View {
         MacDatePickerSystemBody(configuration: configuration, look: .graphical)
     }
 }
@@ -179,8 +179,20 @@ extension MacDatePickerStyle where Self == MacGraphicalDatePickerStyle {
     public static var graphical: Self { Self() }
 }
 
+/// The key of the style in the environment. It is nonisolated, as SwiftUI's own keys, so a
+/// nonisolated `MacDatePicker` reads the style through it.
+nonisolated private struct MacDatePickerStyleKey: EnvironmentKey {
+    static var defaultValue: any MacDatePickerStyle { MacDefaultDatePickerStyle() }
+}
+
+nonisolated extension EnvironmentValues {
+    var macDatePickerStyle: any MacDatePickerStyle {
+        get { self[MacDatePickerStyleKey.self] }
+        set { self[MacDatePickerStyleKey.self] = newValue }
+    }
+}
+
 extension EnvironmentValues {
-    @Entry var macDatePickerStyle: any MacDatePickerStyle = MacDefaultDatePickerStyle()
     /// The look a system style gives its control.
     @Entry var macDatePickerLook = MacDatePickerLook.automatic
 }
@@ -188,7 +200,7 @@ extension EnvironmentValues {
 extension View {
     /// Sets the style of the `MacDatePicker` views inside this view, as `datePickerStyle(_:)`
     /// does for `DatePicker`.
-    public func macDatePickerStyle(_ style: some MacDatePickerStyle) -> some View {
+    nonisolated public func macDatePickerStyle(_ style: some MacDatePickerStyle) -> some View {
         environment(\.macDatePickerStyle, style)
     }
 }

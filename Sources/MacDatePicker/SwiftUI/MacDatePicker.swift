@@ -3,32 +3,32 @@ import SwiftUI
 
 /// A range of dates that `MacDatePicker` takes after `in:`, as `DatePicker` takes `a...b`, `a...`
 /// and `...b`.
-public protocol MacDatePickerRange {
+nonisolated public protocol MacDatePickerRange {
     /// The earliest and the latest allowed date. `nil` sets no limit on that side.
     var datePickerLimits: (earliest: Date?, latest: Date?) { get }
 }
 
-extension ClosedRange<Date>: MacDatePickerRange {
+nonisolated extension ClosedRange<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, upperBound) }
 }
 
-extension PartialRangeFrom<Date>: MacDatePickerRange {
+nonisolated extension PartialRangeFrom<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) { (lowerBound, nil) }
 }
 
-extension PartialRangeThrough<Date>: MacDatePickerRange {
+nonisolated extension PartialRangeThrough<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) { (nil, upperBound) }
 }
 
 /// The ranges SwiftUI's `MultiDatePicker` takes end before their upper bound: the latest allowed
 /// date is the last instant before it.
-extension Range<Date>: MacDatePickerRange {
+nonisolated extension Range<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) {
         (lowerBound, (..<upperBound).datePickerLimits.latest)
     }
 }
 
-extension PartialRangeUpTo<Date>: MacDatePickerRange {
+nonisolated extension PartialRangeUpTo<Date>: MacDatePickerRange {
     public var datePickerLimits: (earliest: Date?, latest: Date?) {
         (nil, Date(timeIntervalSinceReferenceDate: upperBound.timeIntervalSinceReferenceDate.nextDown))
     }
@@ -38,7 +38,9 @@ extension PartialRangeUpTo<Date>: MacDatePickerRange {
 ///
 /// Replace `DatePicker` with `MacDatePicker` and keep the same arguments. The calendar, the locale,
 /// the time zone and the enabled state come from the environment, as they do for `DatePicker`.
-public struct MacDatePicker<Label: View>: View {
+/// The picker is nonisolated, as `DatePicker` is, so code outside the main actor builds one; only
+/// its body runs on the main actor.
+nonisolated public struct MacDatePicker<Label: View>: View {
     /// The parts of a date the picker shows. The same type `DatePicker` takes.
     public typealias Components = DatePickerComponents
 
@@ -46,10 +48,10 @@ public struct MacDatePicker<Label: View>: View {
     let configuration: MacDatePickerStyleConfiguration
     @Environment(\.macDatePickerStyle) private var style
 
-    public var body: some View { Self.body(in: style, configuration) }
+    @MainActor public var body: some View { Self.body(in: style, configuration) }
 
     /// The view a style makes, whatever its type.
-    private static func body(
+    @MainActor private static func body(
         in style: some MacDatePickerStyle, _ configuration: MacDatePickerStyleConfiguration
     ) -> AnyView {
         AnyView(style.makeBody(configuration: configuration))
