@@ -20,6 +20,8 @@ struct MacDatePickerExtensions {
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
     var allowsMonthYearJump = false
+    /// The selected segment of the field, read and written by the view.
+    var selectedElement: Binding<MacDatePickerElement?>?
 
     /// The elements of a picker with the seconds asked for here. A picker of a date alone gets
     /// no time.
@@ -49,6 +51,13 @@ struct MacDatePickerExtensions {
         // the month asks again for the days it shows. Without a rule nothing is set.
         if canSelectDate != nil || control.canSelectDate != nil { control.canSelectDate = canSelectDate }
         if dayMark != nil || control.dayMark != nil { control.dayMark = dayMark }
+        if let selectedElement {
+            let wanted = selectedElement.wrappedValue
+            if control.selectedElement != wanted { control.selectedElement = wanted }
+            control.selectedElementDidChange = { selectedElement.wrappedValue = $0 }
+        } else if control.selectedElementDidChange != nil {
+            control.selectedElementDidChange = nil
+        }
     }
 }
 
@@ -134,6 +143,14 @@ extension View {
     /// that depends on the view's state stays up to date.
     public func macDatePickerDayMarks(_ mark: @escaping @MainActor (Date) -> MacDatePickerMark?) -> some View {
         macDatePickerExtension { $0.dayMark = mark }
+    }
+
+    /// Binds the selected segment of the field of the `MacDatePicker` views inside this view, as
+    /// `MacDatePickerControl.selectedElement`: a value set here selects that segment, and the
+    /// binding is written when the person selects another one. A segment the field does not
+    /// show, and `nil`, select nothing. With `focused(_:)` a form opens ready to type a segment.
+    public func macDatePickerSelectedElement(_ element: Binding<MacDatePickerElement?>) -> some View {
+        macDatePickerExtension { $0.selectedElement = element }
     }
 
     /// Lets a click on the month title of the pickers inside this view open the menu of months

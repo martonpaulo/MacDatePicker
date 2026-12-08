@@ -13,7 +13,7 @@ import Testing
 
     /// A control configured as a picker with the value, in a UTC Gregorian environment.
     private static func control(
-        _ value: MacDatePickerValue, style: MacDatePickerStyle = .automatic,
+        _ value: MacDatePickerValue, style: MacDatePickerLook = .automatic,
         extensions: MacDatePickerExtensions = MacDatePickerExtensions(), minDate: Date? = nil
     ) -> MacDatePickerControl {
         let control = MacDatePickerControl(frame: .zero)
@@ -22,7 +22,7 @@ import Testing
     }
 
     private static func configure(
-        _ control: MacDatePickerControl, _ value: MacDatePickerValue, style: MacDatePickerStyle = .automatic,
+        _ control: MacDatePickerControl, _ value: MacDatePickerValue, style: MacDatePickerLook = .automatic,
         extensions: MacDatePickerExtensions = MacDatePickerExtensions(), minDate: Date? = nil
     ) {
         var environment = EnvironmentValues()
@@ -30,7 +30,7 @@ import Testing
         calendar.timeZone = .gmt
         environment.calendar = calendar
         environment.timeZone = .gmt
-        environment.macDatePickerStyle = style
+        environment.macDatePickerLook = style
         environment.macDatePickerExtensions = extensions
         Host.configure(
             control, value: value, minDate: minDate, maxDate: nil, elements: [.yearMonthDay, .hourMinute],

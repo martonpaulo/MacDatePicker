@@ -69,6 +69,9 @@ final class DateFieldView: PickerPartView {
     var onChange: ((Date) -> Void)?
     /// Called when the person clears the date. The owner sets the model.
     var onClear: (() -> Void)?
+    /// Called for Escape. `false` when the owner has nothing to close: the key then goes to the
+    /// next responder, as natively.
+    var onCancel: (() -> Bool)?
     /// Called when another segment is selected, on a press, and when focus arrives or leaves.
     var onSelectionChange: (() -> Void)?
     /// Whether Copy, Paste and Cut work in the field. On by default: they do nothing until the
@@ -280,6 +283,7 @@ final class DateFieldView: PickerPartView {
         endTyping()
         needsDisplay = true
         accessibilityIsStale = true
+        NSAccessibility.post(element: self, notification: .selectedChildrenChanged)
         onSelectionChange?()
     }
 
@@ -304,6 +308,9 @@ final class DateFieldView: PickerPartView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        // AppKit gives the focus to the window when the focused view leaves it, and does not
+        // ask the view to resign.
+        if isFocused, window?.firstResponder !== self { _ = resignFirstResponder() }
         let center = NotificationCenter.default
         center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
         center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)

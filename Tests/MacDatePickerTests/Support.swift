@@ -77,6 +77,11 @@ enum Offscreen {
 
     /// The control a SwiftUI view makes, after one layout in a window that is never shown.
     static func control(hosting view: some View) throws -> MacDatePickerControl {
+        try #require(controlIfAny(hosting: view))
+    }
+
+    /// The control a SwiftUI view makes, or `nil` when the view holds none.
+    static func controlIfAny(hosting view: some View) -> MacDatePickerControl? {
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
         _ = window(holding: host)
@@ -84,50 +89,46 @@ enum Offscreen {
         func find(in view: NSView) -> MacDatePickerControl? {
             (view as? MacDatePickerControl) ?? view.subviews.lazy.compactMap(find).first
         }
-        return try #require(find(in: host))
+        return find(in: host)
     }
 }
 
 /// A picture of a view on the window's background, written only when `MDP_SNAPSHOT_DIR` names a
 /// folder, for a person to look at.
 enum Snapshot {
-    private final class Backdrop: NSView {
-        override var isFlipped: Bool { true }
-
-        override func draw(_ dirtyRect: NSRect) {
-            NSColor.windowBackgroundColor.setFill()
-            bounds.fill()
-        }
-    }
-
     private static let margin: CGFloat = 12
     private static let scale = 3
 
+    private static func bitmap(of size: CGSize) -> NSBitmapImageRep? {
+        let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+            bytesPerRow: 0, bitsPerPixel: 0)
+        bitmap?.size = size
+        return bitmap
+    }
+
+    /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
     static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
         guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
-        let parent = view.superview
-        let frame = view.frame
-        let backdrop = Backdrop(frame: view.bounds.insetBy(dx: -margin, dy: -margin).offsetBy(dx: margin, dy: margin))
-        backdrop.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        backdrop.addSubview(view)
-        view.setFrameOrigin(CGPoint(x: margin, y: margin))
-        backdrop.layoutSubtreeIfNeeded()
-        defer {
-            view.removeFromSuperview()
-            parent?.addSubview(view)
-            view.frame = frame
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let previous = view.appearance
+        view.appearance = appearance
+        defer { view.appearance = previous }
+        view.layoutSubtreeIfNeeded()
+        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
+        guard let page = bitmap(of: size), let context = NSGraphicsContext(bitmapImageRep: page) else { return }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        appearance?.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            CGRect(origin: .zero, size: size).fill()
         }
-        let size = backdrop.bounds.size
-        guard
-            let bitmap = NSBitmapImageRep(
-                bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
-                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-                bytesPerRow: 0, bitsPerPixel: 0)
-        else { return }
-        bitmap.size = size
-        backdrop.cacheDisplay(in: backdrop.bounds, to: bitmap)
+        context.cgContext.translateBy(x: margin, y: margin)
+        view.displayIgnoringOpacity(view.bounds, in: context)
+        NSGraphicsContext.restoreGraphicsState()
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
-        try bitmap.representation(using: .png, properties: [:])?.write(to: url)
+        try page.representation(using: .png, properties: [:])?.write(to: url)
     }
 }
 
@@ -197,5 +198,45 @@ final class FieldHarness {
     func type(_ text: String, into part: DateFieldPart? = nil) {
         if let part { field.select(part) }
         for character in text { _ = field.handle(.character(character)) }
+    }
+}
+
+/// Stands after a control in the responder chain and counts the keys nobody handled.
+final class KeySpy: NSView {
+    var keys = 0
+
+    override func keyDown(with event: NSEvent) { keys += 1 }
+}
+
+/// The events of a person, made for a view in a window that is never shown.
+enum Keys {
+    typealias Key = (characters: String, code: UInt16)
+
+    static let returnKey: Key = ("\r", 36)
+    static let escapeKey: Key = ("\u{1B}", 53)
+
+    static func down(_ key: Key) throws -> NSEvent {
+        try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                characters: key.characters, charactersIgnoringModifiers: key.characters, isARepeat: false,
+                keyCode: key.code))
+    }
+
+    static func mouse(_ type: NSEvent.EventType, at point: CGPoint, in view: NSView) throws -> NSEvent {
+        try #require(
+            NSEvent.mouseEvent(
+                with: type, location: view.convert(point, to: nil), modifierFlags: [], timestamp: 0,
+                windowNumber: view.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1,
+                pressure: 1))
+    }
+
+    /// Puts a harness's control in a window that is never shown, before a spy, with the focus.
+    static func inWindow(_ harness: FieldHarness) -> (NSWindow, KeySpy) {
+        let spy = KeySpy(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
+        spy.addSubview(harness.control)
+        let window = Offscreen.window(holding: spy)
+        window.makeFirstResponder(harness.control)
+        return (window, spy)
     }
 }
