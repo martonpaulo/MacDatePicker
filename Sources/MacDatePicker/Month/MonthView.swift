@@ -88,6 +88,8 @@ final class MonthView: PickerPartView {
     var accessibilityIsStale = true
     /// The first day of a range while the pointer drags.
     var dragAnchor: Date?
+    /// The presses on a day so far, so that the changes of one drag are told apart from the next.
+    var pressCount = 0
 
     init(model: Model) {
         self.model = model

@@ -47,6 +47,7 @@ extension MonthView {
             return
         }
         dragAnchor = model.selectsRange ? day.date : nil
+        pressCount += 1
         select(day.date...day.date)
     }
 
@@ -65,6 +66,9 @@ extension MonthView {
     override func mouseUp(with event: NSEvent) {
         dragAnchor = nil
     }
+
+    /// Whether a press in range mode is held, so that its drag changes the range again.
+    var isDraggingRange: Bool { dragAnchor != nil }
 
     // MARK: Keyboard
 

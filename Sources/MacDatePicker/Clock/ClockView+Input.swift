@@ -15,6 +15,7 @@ extension ClockView {
         isDraggingHand = false
         guard let hand = hand(at: point) else { return }
         activeHand = hand
+        dragCount += 1
         isDraggingHand = true
     }
 

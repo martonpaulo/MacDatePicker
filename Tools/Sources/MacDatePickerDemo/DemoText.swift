@@ -43,6 +43,7 @@ enum DemoText {
         static let fieldFormat = "Field format"
         static let seconds = "Seconds"
         static let copyAndPaste = "Copy and paste"
+        static let undo = "Undo"
         static let selectedElement = "Selected element by code"
         static let noBezel = "No bezel"
         static let border = "Border without bezel"
@@ -66,6 +67,7 @@ enum DemoText {
         static let duration = "Hours, minutes and seconds with no date. A step carries and stops at 23:59:59."
         static let fieldFormat = "Leading zeros with a weekday, a 12-hour clock, a 24-hour clock, the year alone."
         static let copyAndPaste = "Use the Edit menu, the keys or the context menu. The second text is refused."
+        static let undo = "Change the date, then press Command-Z to undo and Shift-Command-Z to redo."
         static let selectedElement =
             "A button selects the segment and gives the field the focus, when the field shows it."
         static let bindings = "The label reads the model. The button changes the model."

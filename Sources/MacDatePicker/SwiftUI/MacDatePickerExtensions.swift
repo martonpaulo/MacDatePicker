@@ -15,6 +15,7 @@ struct MacDatePickerExtensions {
     var showsSeconds = false
     var fieldFormat: MacDatePickerFieldFormat?
     var allowsCopyAndPaste = true
+    var allowsUndo = false
     var minuteInterval = 1
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
@@ -47,6 +48,7 @@ struct MacDatePickerExtensions {
         if control.textColor != text { control.textColor = text }
         if control.fieldFormat != fieldFormat { control.fieldFormat = fieldFormat }
         if control.allowsCopyAndPaste != allowsCopyAndPaste { control.allowsCopyAndPaste = allowsCopyAndPaste }
+        if control.allowsUndo != allowsUndo { control.allowsUndo = allowsUndo }
         if control.minuteInterval != minuteInterval { control.minuteInterval = minuteInterval }
         if control.roundsToMinuteInterval != roundsToMinuteInterval {
             control.roundsToMinuteInterval = roundsToMinuteInterval
@@ -128,6 +130,12 @@ extension View {
     /// Paste and Cut, as `MacDatePickerControl.allowsCopyAndPaste`. They do by default.
     public func macDatePickerCopyAndPaste(_ isAllowed: Bool = true) -> some View {
         macDatePickerExtension { $0.allowsCopyAndPaste = isAllowed }
+    }
+
+    /// Sets whether each change the person makes in the `MacDatePicker` views inside this view
+    /// can be undone and redone, as `MacDatePickerControl.allowsUndo`. Off by default.
+    public func macDatePickerUndo(_ isAllowed: Bool = true) -> some View {
+        macDatePickerExtension { $0.allowsUndo = isAllowed }
     }
 
     /// Sets the step between the minutes of the `MacDatePicker` views inside this view, as
