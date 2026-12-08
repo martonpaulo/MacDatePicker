@@ -100,19 +100,28 @@ import Testing
     /// same time draws the clock again only when its face changed (#61).
     @Test func aChangeRedrawsOnlyThePartWhosePictureChanged() {
         let view = Self.view()
-        _ = Offscreen.window(holding: view)
+        let window = Offscreen.window(holding: view)
+        window.appearance = NSAppearance(named: .aqua)
         func drawn() {
+            // The appearance of the window reaches the views lazily and asks them to draw again,
+            // so it is settled before the flags are cleared.
+            _ = view.monthView.effectiveAppearance
+            _ = view.clockView.effectiveAppearance
+            view.layoutSubtreeIfNeeded()
+            _ = view.monthView.accessibilityChildren()
             view.monthView.needsDisplay = false
             view.clockView.needsDisplay = false
         }
 
         drawn()
         view.model.date = Self.date(17, minute: 10)
+        #expect(!view.monthView.accessibilityIsStale)
         #expect(!view.monthView.needsDisplay)
         #expect(view.clockView.needsDisplay)
 
         drawn()
         view.model.date = Self.date(18, minute: 10)
+        #expect(view.monthView.accessibilityIsStale)
         #expect(view.monthView.needsDisplay)
         #expect(!view.clockView.needsDisplay)
     }
