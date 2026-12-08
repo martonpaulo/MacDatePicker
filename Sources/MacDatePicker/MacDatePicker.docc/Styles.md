@@ -1,0 +1,50 @@
+# Styles and custom styles
+
+Choose one of the five system styles, or write a style of your own.
+
+## Overview
+
+`macDatePickerStyle(_:)` sets the style of every ``MacDatePicker/MacDatePicker`` inside a view, as
+`datePickerStyle(_:)` does for `DatePicker`. The default is ``MacDefaultDatePickerStyle``.
+
+| Style | Shorthand | What it shows | AppKit |
+| :--- | :--- | :--- | :--- |
+| ``MacDefaultDatePickerStyle`` | `.automatic` | A field with a stepper, as `DatePicker` shows on macOS. | `.textFieldAndStepper` |
+| ``MacFieldDatePickerStyle`` | `.field` | An editable field. | `.textField` |
+| ``MacStepperFieldDatePickerStyle`` | `.stepperField` | A field with a stepper that moves the selected part. | `.textFieldAndStepper` |
+| ``MacCompactDatePickerStyle`` | `.compact` | A field with a stepper that shows the month in a pop-up while a date part is selected. | `.textFieldAndStepper` with ``MacDatePickerControl/presentsCalendarOverlay`` |
+| ``MacGraphicalDatePickerStyle`` | `.graphical` | The month, the clock, or both. | `.clockAndCalendar` |
+
+In AppKit, set ``MacDatePickerControl/datePickerStyle`` to the `NSDatePicker.Style` in the last
+column.
+
+### Write a style of your own
+
+A type that conforms to ``MacDatePickerStyle`` builds its view in `makeBody(configuration:)` from a
+``MacDatePickerStyleConfiguration``: the label, the selection, the limits and the displayed
+components. It can place a system style inside its own layout:
+
+```swift
+struct LabelAboveStyle: MacDatePickerStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading) {
+            configuration.label
+                .font(.headline)
+            MacGraphicalDatePickerStyle().makeBody(configuration: configuration)
+                .labelsHidden()
+        }
+    }
+}
+
+struct StyledForm: View {
+    @State private var start = Date.now
+
+    var body: some View {
+        MacDatePicker("Start", selection: $start, displayedComponents: .date)
+            .macDatePickerStyle(LabelAboveStyle())
+    }
+}
+```
+
+A style that places a ``MacDatePicker/MacDatePicker`` in its own body never ends, because that
+picker takes the same style again. Place a system style's `makeBody(configuration:)` instead.
