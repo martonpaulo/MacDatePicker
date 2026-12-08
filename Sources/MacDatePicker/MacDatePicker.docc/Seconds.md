@@ -15,8 +15,12 @@ struct AlarmForm: View {
     @State private var time = Date.now
 
     var body: some View {
-        MacDatePicker("Alarm", selection: $time, displayedComponents: .hourAndMinute)
-            .macDatePickerSeconds()
+        MacDatePicker(
+            "Alarm",
+            selection: $time,
+            displayedComponents: .hourAndMinute
+        )
+        .macDatePickerSeconds()
     }
 }
 ```

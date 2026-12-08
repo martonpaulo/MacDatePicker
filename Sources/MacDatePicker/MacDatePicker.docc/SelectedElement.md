@@ -13,7 +13,10 @@ and marks it only while the field has the focus. Setting a segment the field doe
 `nil`, changes nothing. So a form can open ready to type the day:
 
 ```swift
-func focusDay(of picker: MacDatePickerControl, in window: NSWindow) -> Bool {
+func focusDay(
+    of picker: MacDatePickerControl,
+    in window: NSWindow
+) -> Bool {
     picker.datePickerElements = .yearMonthDay
     picker.selectedElement = .day
     return window.makeFirstResponder(picker)
@@ -34,8 +37,12 @@ struct DayFirstForm: View {
     @State private var element: MacDatePickerElement? = .day
 
     var body: some View {
-        MacDatePicker("Date", selection: $date, displayedComponents: .date)
-            .macDatePickerSelectedElement($element)
+        MacDatePicker(
+            "Date",
+            selection: $date,
+            displayedComponents: .date
+        )
+        .macDatePickerSelectedElement($element)
     }
 }
 ```
