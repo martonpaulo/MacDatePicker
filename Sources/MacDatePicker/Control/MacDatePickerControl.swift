@@ -5,6 +5,10 @@ import MacDatePickerKit
 ///
 /// Replace `NSDatePicker` with this class and keep the same properties, target and action. The
 /// style, mode and element types are AppKit's own, so existing values pass through unchanged.
+///
+/// Its Objective-C name is `MacDatePickerControl`, with no module, as an AppKit class has a fixed
+/// name: an archive, a nib and `NSClassFromString(_:)` find it under that name.
+@objc(MacDatePickerControl)
 open class MacDatePickerControl: NSControl {
     // MARK: Appearance
 

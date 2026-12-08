@@ -52,6 +52,7 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ### Changed
 
+- `MacDatePickerControl` has the fixed Objective-C name `MacDatePickerControl`, with no module, as an AppKit class: an archive or a nib finds it under that name. The raw values of `MacDatePickerElement` and `MacDatePickerMark.Size` are fixed and tested as literals, and the sizes of the marks no longer read an array by the raw value ([#102](https://github.com/martonpaulo/MacDatePicker/issues/102)).
 - The app's exports list leaves out the symbols of the rules module, which only the control uses: an app gains 16,672 bytes less ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - The two library targets optimize a release build for size, not speed: an app that links the package gains 62,560 bytes less, and no measured operation gets slower beyond the run-to-run spread ([#122](https://github.com/martonpaulo/MacDatePicker/issues/122)).
 - **Breaking:** `MacDatePicker` takes a range of dates by one overload for each range type that `DatePicker` takes (`a...b`, `a...` and `...b`), and `MacMultiDatePicker` by one for each that `MultiDatePicker` takes (`a..<b`, `a...` and `..<b`). The public protocol `MacDatePickerRange` and its `datePickerLimits` are gone, so the package adds no public member to Swift's range types; `MacDatePicker` no longer takes `a..<b` or `..<b`, and `MacMultiDatePicker` no longer takes `a...b` or `...b` ([#99](https://github.com/martonpaulo/MacDatePicker/issues/99)).
