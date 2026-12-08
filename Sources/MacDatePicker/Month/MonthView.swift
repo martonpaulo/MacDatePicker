@@ -127,16 +127,23 @@ final class MonthView: PickerPartView {
 
     private func reload(previous: Model) {
         if model.locale != previous.locale { isRightToLeft = Self.isRightToLeft(model.locale) }
-        if model.calendar != previous.calendar || model.locale != previous.locale { forgetDrawnText() }
-        reloadGrid()
+        let wordsChanged = model.calendar != previous.calendar || model.locale != previous.locale
+        if wordsChanged { forgetDrawnText() }
+        // A model that gives the same days and the same title, such as another time of the same
+        // day, draws nothing again (#61).
+        let sameLook = !wordsChanged && model.jumps == previous.jumps && model.allowed == previous.allowed
+        reloadGrid(onlyWhenChanged: sameLook)
     }
 
     /// Brings the grid up to date with the model and the day rules.
     /// - Parameter days: The only days to draw again, or `nil` for the whole month.
-    func reloadGrid(redrawing days: [CGRect]? = nil) {
+    /// - Parameter onlyWhenChanged: Whether a grid equal to the one drawn draws nothing again.
+    func reloadGrid(redrawing days: [CGRect]? = nil, onlyWhenChanged: Bool = false) {
         // The cache formats a month once, so a new selection or a month seen before costs no words.
         let fresh = Self.grid(for: model, from: gridCache)
-        grid = dayRules.isEmpty ? fresh : applyingDayRules(to: fresh)
+        let reloaded = dayRules.isEmpty ? fresh : applyingDayRules(to: fresh)
+        if onlyWhenChanged, reloaded == grid { return }
+        grid = reloaded
         if let days { days.forEach(setNeedsDisplay) } else { needsDisplay = true }
         noteFocusRingMaskChanged()
         accessibilityIsStale = true
