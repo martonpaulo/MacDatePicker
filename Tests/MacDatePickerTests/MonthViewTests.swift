@@ -107,6 +107,37 @@ import Testing
         #expect(view.model.selection?.lowerBound == Self.date(2026, 12, 10, hour: 15))
     }
 
+    @Test func aPressOnADayOfAnotherMonthOnlyShowsThatMonth() {
+        let view = Self.view()
+
+        view.press(dayAt: 0)
+
+        #expect(view.grid.title == "Nov 2026")
+        #expect(view.model.selection == Self.date(2026, 12, 17)...Self.date(2026, 12, 17))
+    }
+
+    @Test func aDragInRangeModeSelectsFromTheFirstDayToTheLast() {
+        let view = Self.view()
+        view.model.selectsRange = true
+
+        view.press(dayAt: 8)
+        view.drag(toDayAt: 12)
+        // 2 January, in the last rows: the range stays.
+        view.drag(toDayAt: 33)
+
+        #expect(view.model.selection == Self.date(2026, 12, 8)...Self.date(2026, 12, 12))
+    }
+
+    @Test func aShiftPressInRangeModeKeepsTheStart() {
+        let view = Self.view()
+        view.model.selectsRange = true
+
+        view.press(dayAt: 24)
+        view.press(dayAt: 8, extending: true)
+
+        #expect(view.model.selection == Self.date(2026, 12, 8)...Self.date(2026, 12, 24))
+    }
+
     @Test func theNavigationChangesTheMonthAndComesBackToTheSelection() {
         let view = Self.view()
 

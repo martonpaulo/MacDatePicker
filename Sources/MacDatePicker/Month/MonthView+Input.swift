@@ -10,19 +10,39 @@ extension MonthView {
         let point = convert(event.locationInWindow, from: nil)
         if let control = navigationControl(at: point) {
             navigate(control)
-        } else if let index = dayIndex(at: point), grid.days[index].isSelectable {
-            let date = grid.days[index].date
-            dragAnchor = model.selectsRange ? date : nil
-            select(date...date)
+        } else if let index = dayIndex(at: point) {
+            press(dayAt: index, extending: event.modifierFlags.contains(.shift))
         }
     }
 
+    /// A press on a day. A day of the month before or after only shows that month, and Shift in
+    /// range mode keeps the start of the range: both as the native control does.
+    func press(dayAt index: Int, extending: Bool = false) {
+        let day = grid.days[index]
+        guard day.isSelectable else { return }
+        guard day.isInDisplayedMonth else {
+            model.displayedMonth = day.date
+            return
+        }
+        if extending, model.selectsRange, let selected = model.selection?.lowerBound {
+            let start = model.calendar.startOfDay(for: selected)
+            select(min(start, day.date)...max(start, day.date), follow: false)
+            return
+        }
+        dragAnchor = model.selectsRange ? day.date : nil
+        select(day.date...day.date)
+    }
+
     override func mouseDragged(with event: NSEvent) {
-        guard isEnabled, let anchor = dragAnchor else { return }
-        let point = convert(event.locationInWindow, from: nil)
-        guard let index = dayIndex(at: point), grid.days[index].isSelectable else { return }
-        let date = grid.days[index].date
-        select(min(anchor, date)...max(anchor, date), follow: false)
+        guard isEnabled else { return }
+        if let index = dayIndex(at: convert(event.locationInWindow, from: nil)) { drag(toDayAt: index) }
+    }
+
+    /// Dragging in range mode. A day outside the displayed month keeps the range as it is.
+    func drag(toDayAt index: Int) {
+        let day = grid.days[index]
+        guard let anchor = dragAnchor, day.isSelectable, day.isInDisplayedMonth else { return }
+        select(min(anchor, day.date)...max(anchor, day.date), follow: false)
     }
 
     override func mouseUp(with event: NSEvent) {
@@ -79,14 +99,16 @@ extension MonthView {
         model.displayedMonth = month
     }
 
-    /// Selects days, keeping the time of day the selection had, as the native control does.
+    /// Selects days, given at the start of each day, keeping the time of day the selection had, as
+    /// the native control does.
     /// - Parameter follow: Whether the displayed month moves to the selection's first day.
     func select(_ days: ClosedRange<Date>, follow: Bool = true, keepsTimeOfDay: Bool = true) {
         var selection = days
         if keepsTimeOfDay, let current = model.selection?.lowerBound {
             let time = model.calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: current)
             let lower = model.calendar.date(byAdding: time, to: days.lowerBound) ?? days.lowerBound
-            selection = lower...max(lower, days.upperBound)
+            let upper = model.calendar.date(byAdding: time, to: days.upperBound) ?? days.upperBound
+            selection = lower...max(lower, upper)
         }
         model.selection = selection
         if follow { model.displayedMonth = selection.lowerBound }

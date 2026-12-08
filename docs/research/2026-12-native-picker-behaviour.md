@@ -1,12 +1,13 @@
 # How the native graphical date picker behaves
 
-Status: current, observed on macOS 27.2 on 2026-12-08. Pointer behaviour is not observed yet.
+Status: current, observed on macOS 27.2 on 2026-12-08. The clock is not observed yet.
 
 Type: research
 
 What `NSDatePicker` in the `clockAndCalendar` style does where Apple's headers are silent. Each
 row was observed by running the control in a window and sending it the event, then reading
-`dateValue` and `timeInterval`. MacDatePicker's month view follows the rows marked «followed».
+`dateValue` and `timeInterval`. Keys were sent to the control directly. Pointer events were real
+ones, posted to the screen: the control ignores a mouse event made in code. MacDatePicker's month view follows the rows marked «followed».
 
 ## Keyboard, single mode
 
@@ -37,9 +38,25 @@ with no label: the two arrows and the dot. The days are not exposed as elements.
 MacDatePicker differs on purpose: each day is a button with its full date, and the three
 navigation buttons carry the month they lead to. `docs/product.md` asks for it.
 
+## Pointer
+
+The start is 17 December 2026, 15:30, with December shown.
+
+| Action | Result | MacDatePicker |
+| :--- | :--- | :--- |
+| Click a day of the month | Selects it. The time of day stays. | followed |
+| Click a day of the month before or after | Shows that month. The date does not change. | followed |
+| Click an arrow | Shows the month before or after. The date does not change. | followed |
+| Click the dot | The date does not change. | followed: it shows the selection's month |
+| Click the title | Nothing changes. | followed, until the month and year extension |
+| Range mode: drag from the 8th to the 31st | A range from the 8th, 23 days long. | followed |
+| Range mode: drag backward, 19th to 15th | A range from the 15th, 4 days long. | followed |
+| Range mode: click the 24th, then Shift click the 8th | A range from the 8th, 16 days long. | followed |
+| Range mode: a plain click after a range | One day, a range of no length. | followed |
+| Range mode: drag from the 8th onto 2 January | The range falls back to the 8th alone. | different: the range stays at the last day of the month the drag reached |
+
 ## Not observed yet
 
-- A click on a day of the month before or after.
-- Dragging across days in range mode, and a Shift click.
 - The focus ring, and Tab between the calendar and the clock.
+- Arrow keys while a month without the selection is shown.
 - The clock's keys and dragging its hands.
