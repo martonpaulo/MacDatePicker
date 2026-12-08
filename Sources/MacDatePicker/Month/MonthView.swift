@@ -17,6 +17,8 @@ final class MonthView: PickerPartView {
         var extras = SelectionExtension()
         /// Whether a press on the title opens the menu of months and years: an extension.
         var jumps = false
+        /// Whether a press on the selected day of an optional date clears it: an extension.
+        var deselects = false
     }
 
     var model: Model {

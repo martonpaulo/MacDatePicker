@@ -18,6 +18,14 @@ is ``MacDatePickerSelectionKind/native``.
 ``MacDatePickerControl/dateValue`` keeps its native meaning in every kind: the day the person last
 picked or moved to with the keys.
 
+### A date that can be absent
+
+In the ``MacDatePickerSelectionKind/optionalDate`` kind, Delete and forward Delete clear the date.
+A click on the selected day changes nothing, as on `UICalendarView`, unless
+``MacDatePickerControl/allowsDeselectingDate`` is on: the click then clears the date and sends the
+action once, as a second tap does on iOS when the single-date delegate lets `nil` be selected. In
+SwiftUI, `macDatePickerDateDeselection(_:)` turns it on.
+
 ### Several days
 
 The month picks days as a Mac list picks rows: a click selects only that day, Command with a click

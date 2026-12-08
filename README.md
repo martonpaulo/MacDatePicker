@@ -104,6 +104,7 @@ change nothing until the person uses them.
 | :--- | :--- |
 | Month and year jump | `allowsMonthYearJump`<br />`macDatePickerMonthYearJump(_:)` |
 | A date that can be absent | `selectionKind = .optionalDate`, `selectedDate`<br />a `Binding<Date?>` |
+| A click on the selected day clears an absent-able date | `allowsDeselectingDate`<br />`macDatePickerDateDeselection(_:)` |
 | Several days | `selectionKind = .multipleDates`, `selectedDates`<br />`MacMultiDatePicker` |
 | A whole week | `selectionKind = .weekOfYear`, `selectedWeekOfYear`<br />`MacDatePicker(weekOfYear:)` |
 | Unavailable days | `canSelectDate`<br />`macDatePickerSelectableDates(_:)` |

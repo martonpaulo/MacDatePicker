@@ -84,7 +84,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      from the iOS SDK (`UIDatePicker`, `UICalendarView` and its selection and decoration types,
      SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
      - Built: the month and year jump (`allowsMonthYearJump`); the optional date (`optionalDate`
-       kind, `selectedDate`, cleared with Delete); unavailable days (`canSelectDate`); the minute
+       kind, `selectedDate`, cleared with Delete, and with a click on the selected day under
+       `allowsDeselectingDate`, as `UICalendarSelectionSingleDateDelegate` lets `nil` be selected,
+       [#93](https://github.com/martonpaulo/MacDatePicker/issues/93)); unavailable days (`canSelectDate`); the minute
        interval (`minuteInterval`, `roundsToMinuteInterval`); several days and a whole week
        (`multipleDates` and `weekOfYear` kinds; Command-click adds or removes a day, as in a Mac
        list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month.
