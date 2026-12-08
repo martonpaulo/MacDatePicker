@@ -1,0 +1,99 @@
+name: Release
+
+# A release is a signed tag X.Y.Z on main with its section of CHANGELOG.md and a GitHub Release
+# (AGENTS.md, #15). This workflow makes no tag and changes no file: the owner decides a release and
+# pushes its signed tag, and no key is stored here to sign one.
+#
+# - Started by hand with a version, it is a dry run: the same checks and the full gate, and the
+#   notes the release would carry, shown in the run's summary and attached. It has read access
+#   only, so it can publish nothing.
+# - Started by the push of a tag X.Y.Z, it runs the same checks and the gate at that tag, requires
+#   the tag to be signed, and then makes the GitHub Release from the changelog section.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to rehearse, such as 0.1.0. A dry run: no tag and no release are made."
+        required: true
+        type: string
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  # The version, its tags, its commit and its changelog section, by scripts/release.py.
+  prepare:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+      DRY_RUN: ${{ github.event_name == 'push' && 'false' || 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check the version and write the notes
+        run: |
+          if [ "$DRY_RUN" = true ]; then
+            python3 -B scripts/release.py check --version "$VERSION" --dry-run --notes "$RUNNER_TEMP/release-notes.md"
+            echo "## Dry run of release $VERSION: no tag and no release are made" >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 -B scripts/release.py check --version "$VERSION" --notes "$RUNNER_TEMP/release-notes.md"
+            echo "## Release $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/release-notes.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Require a signed tag
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # An annotated tag is an object of its own; GitHub says whether its signature is valid.
+          kind=$(git cat-file -t "refs/tags/$VERSION")
+          if [ "$kind" != tag ]; then
+            echo "error: the tag $VERSION is not an annotated, signed tag" >&2
+            exit 1
+          fi
+          object=$(git rev-parse "refs/tags/$VERSION")
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$object" --jq .verification.verified)
+          if [ "$verified" != true ]; then
+            echo "error: the signature of the tag $VERSION is not verified" >&2
+            exit 1
+          fi
+      - name: Attach the notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+
+  # The full gate at the commit to release: the Validate workflow, on Linux and on a Mac.
+  gate:
+    uses: ./.github/workflows/validate.yml
+
+  # Only for a pushed tag: the GitHub Release, with the changelog section as its notes.
+  publish:
+    needs: [prepare, gate]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Make the GitHub Release
+        run: |
+          python3 -B scripts/release.py check --version "$VERSION" --notes "$RUNNER_TEMP/release-notes.md"
+          # A release that already exists for the tag is kept as it is.
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "The release $VERSION exists already; nothing is changed."
+          else
+            gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi

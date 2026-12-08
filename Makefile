@@ -5,7 +5,7 @@
 
 .PHONY: help build test lint format validate speed size docs demo demo-check check clean \
 	measure measure-speed measure-size measure-extensions measure-targets measure-accessibility \
-	measure-readme measure-check
+	measure-readme measure-check captures release-check
 
 # Any compiler warning fails `build` and `test`: Package.swift turns warnings into errors, and
 # scripts/fail-on-warnings.sh fails on any `warning:` line that still points into a project file.
@@ -81,6 +81,11 @@ measure-readme: ## Write the README's measurement section from docs/measurements
 
 measure-check: ## Fail when the README's measurement section differs from docs/measurements.json
 	@python3 -B scripts/measurements.py check
+
+captures: demo-check ## The side-by-side captures: each demo section, native beside MacDatePicker, in .scratch/demo
+
+release-check: ## Rehearse a release (VERSION=X.Y.Z): the version, the tags and the notes; makes no tag
+	@python3 -B scripts/release.py check --version "$(VERSION)" --dry-run
 
 check: build lint test demo-check docs validate speed size ## Everything a commit needs, stopping at the first failure
 

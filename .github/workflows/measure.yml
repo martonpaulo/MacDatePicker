@@ -2,7 +2,8 @@ name: Measure
 
 # The numbers against the native control (#15): measured on GitHub's macOS runner, with every
 # extension off, into docs/measurements.json and the README section made from it. Both are
-# attached to the run and the section is shown in the run's summary. Timings change from run to
+# attached to the run and the section is shown in the run's summary. The captures, each section
+# of the demo app with the native control beside MacDatePicker, are attached too. Timings change from run to
 # run, so the run commits nothing: a commit takes the two files, and `make validate` (the Validate
 # workflow) fails when the committed README section differs from the committed file.
 #
@@ -59,4 +60,14 @@ jobs:
           path: |
             docs/measurements.json
             README.md
+          if-no-files-found: error
+      # Drawn with no window, by the demo app's self-check: the native control first, then
+      # MacDatePicker, in both appearances, four locales and both layout directions.
+      - name: Draw the side-by-side captures
+        run: make captures
+      - name: Attach the captures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures
+          path: .scratch/demo/*.png
           if-no-files-found: error

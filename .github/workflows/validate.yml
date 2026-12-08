@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The Release workflow calls it as its gate (release.yml). Such a run has no earlier commit to
+  # compare with, so the `scope` job builds everything.
+  workflow_call:
 
 permissions:
   contents: read

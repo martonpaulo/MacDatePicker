@@ -11,6 +11,7 @@ the product is and never does is in [`product.md`](product.md).
 - [Patterns](#patterns)
 - [Build and validate](#build-and-validate)
 - [Measurements](#measurements)
+- [Releases](#releases)
 - [Versions](#versions)
 
 ## Targets
@@ -96,12 +97,32 @@ The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on th
 push or a pull request that changes what it reads, and by hand. It attaches
 `docs/measurements.json` and the README with its section to the run, and commits nothing.
 
+The same run draws the captures (`make captures`, the demo app's self-check): each section of the
+demo app with the native control beside MacDatePicker, in both appearances, four locales and both
+layout directions, with no window. They are attached to the run as `captures`. The README shows no
+picture, so none is committed.
+
 `docs/measurements.json` has one key per measure: `speed` and `extensions` (each case's `name`,
 `style`, `ours_ns`, `native_ns` and `spread`, how far five blocks of the rounds disagree on the ratio of
 the two times), `size` (`native_app_bytes` and `ours_app_bytes`),
 `hit_targets` (per style, the `count` of each control and its `min_width` and `min_height`, absent
 when no target reports a size) and
 `accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.
+
+## Releases
+
+A release is a signed tag `X.Y.Z` on `main` with its section of `CHANGELOG.md` and a GitHub
+Release; `AGENTS.md` records the policy and who makes one
+([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)).
+
+| Part | Path | Does |
+| :--- | :--- | :--- |
+| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Tested by `scripts/test_release.py`. |
+| Rehearsal | `make release-check VERSION=X.Y.Z` | The same checks on a Mac or on Linux, before a tag exists: the notes come from `## [Unreleased]`. |
+| Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes. |
+
+The workflow never makes a tag or a commit: no signing key is stored on GitHub, so the signed tag
+comes from the owner's Mac.
 
 ## Versions
 

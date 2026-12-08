@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""The checks of the Release workflow, and the notes of a release from CHANGELOG.md (#15).
+
+  release.py check --version X.Y.Z [--dry-run] [--changelog FILE] [--notes FILE] [--branch REF]
+
+A release is a signed tag `X.Y.Z` on the default branch with its section of CHANGELOG.md, as
+AGENTS.md records. `check` fails unless:
+
+- the version is a SemVer `MAJOR.MINOR.PATCH` with no prefix and no leading zero;
+- it is greater than every version tag of the repository (the tag `X.Y.Z` itself is not counted,
+  as the workflow runs after it is pushed);
+- the commit that is checked out is on `--branch` (default `origin/main`);
+- CHANGELOG.md has a section `## [X.Y.Z] - YYYY-MM-DD` with text in it.
+
+With `--dry-run` no tag exists yet, so the notes may come from `## [Unreleased]`, which a release
+renames to the version. The notes are printed, or written to `--notes`. The script reads only, and
+makes no tag and no release. Standard library only, so it runs on Linux too.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+CHANGELOG = Path("CHANGELOG.md")
+BRANCH = "origin/main"
+UNRELEASED = "Unreleased"
+VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
+# A second-level heading of Keep a Changelog: `## [Unreleased]` or `## [1.2.3] - 2026-12-31`.
+HEADING = re.compile(r"^## \[(?P<name>[^\]]+)\](?P<rest>.*)$")
+DATED = re.compile(r" - \d{4}-\d{2}-\d{2}")
+# The link definitions that close a changelog, such as `[1.2.3]: https://...`.
+LINK = re.compile(r"^\[[^\]]+\]: \S+$")
+
+Version = tuple[int, int, int]
+
+
+class ReleaseError(ValueError):
+    """A version, a tag or a changelog that a release cannot use."""
+
+
+def parse_version(text: str) -> Version:
+    match = VERSION.fullmatch(text)
+    if match is None:
+        raise ReleaseError(f"{text!r} is not a version MAJOR.MINOR.PATCH, such as 0.1.0")
+    major, minor, patch = (int(part) for part in match.groups())
+    return (major, minor, patch)
+
+
+def check_newer(version: str, tags: list[str]) -> None:
+    """Fails when a version tag other than `version` itself is equal or greater."""
+    wanted = parse_version(version)
+    for tag in tags:
+        if tag == version or VERSION.fullmatch(tag) is None:
+            continue
+        if parse_version(tag) >= wanted:
+            raise ReleaseError(f"{version} is not greater than the existing tag {tag}")
+
+
+def sections(changelog: str) -> dict[str, tuple[str, str]]:
+    """Each `## [name]` section: the rest of its heading line and its text, without link definitions."""
+    found: dict[str, tuple[str, str]] = {}
+    name: str | None = None
+    rest = ""
+    lines: list[str] = []
+    for line in [*changelog.splitlines(), "## [end]"]:
+        heading = HEADING.match(line)
+        if heading is None:
+            if not LINK.match(line):
+                lines.append(line)
+            continue
+        if name is not None:
+            if name in found:
+                raise ReleaseError(f"the changelog has two sections [{name}]")
+            found[name] = (rest, "\n".join(lines).strip())
+        name, rest, lines = heading["name"], heading["rest"], []
+    return found
+
+
+def notes(changelog: str, version: str, dry_run: bool) -> str:
+    """The text of the version's section, or in a dry run of `## [Unreleased]` when it has none yet."""
+    found = sections(changelog)
+    if version in found:
+        rest, text = found[version]
+        if DATED.fullmatch(rest) is None:
+            raise ReleaseError(f"the heading of [{version}] needs its date: ## [{version}] - YYYY-MM-DD")
+        where = version
+    elif dry_run and UNRELEASED in found:
+        text = found[UNRELEASED][1]
+        where = UNRELEASED
+    else:
+        raise ReleaseError(f"the changelog has no section ## [{version}] - YYYY-MM-DD")
+    if not text:
+        raise ReleaseError(f"the changelog section [{where}] is empty")
+    return text + "\n"
+
+
+def _git(*arguments: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", *arguments], capture_output=True, text=True, check=False)
+
+
+def check_repository(version: str, branch: str) -> None:
+    tags = _git("tag", "--list")
+    if tags.returncode != 0:
+        raise ReleaseError(f"git tag failed: {tags.stderr.strip()}")
+    check_newer(version, tags.stdout.split())
+    on_branch = _git("merge-base", "--is-ancestor", "HEAD", branch)
+    if on_branch.returncode != 0:
+        raise ReleaseError(f"the commit to release is not on {branch}: {on_branch.stderr.strip() or 'no ancestor'}")
+
+
+def main(arguments: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check")
+    check.add_argument("--version", required=True)
+    check.add_argument("--dry-run", action="store_true")
+    check.add_argument("--changelog", type=Path, default=CHANGELOG)
+    check.add_argument("--notes", type=Path)
+    check.add_argument("--branch", default=BRANCH)
+    options = parser.parse_args(arguments)
+    try:
+        parse_version(options.version)
+        check_repository(options.version, options.branch)
+        text = notes(options.changelog.read_text(encoding="utf-8"), options.version, options.dry_run)
+    except (ReleaseError, OSError) as error:
+        print(f"release: {error}", file=sys.stderr)
+        return 1
+    if options.notes is None:
+        sys.stdout.write(text)
+    else:
+        options.notes.write_text(text, encoding="utf-8")
+    kind = "dry run, nothing is published" if options.dry_run else "release"
+    print(f"release: {options.version} ok ({kind})", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
