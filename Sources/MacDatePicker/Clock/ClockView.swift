@@ -51,6 +51,10 @@ final class ClockView: PickerPartView {
         didSet { noteFocusRingMaskChanged() }
     }
 
+    /// The hour, the minute and the half of the day for assistive technology, made when first
+    /// asked for and kept, so a step keeps the element VoiceOver is on (#59).
+    var accessibilityParts: [ClockAccessibilityElement] = []
+
     /// Whether the pointer holds a hand.
     var isDraggingHand = false
     /// The hands taken so far, so that the steps of one drag are told apart from the next.
@@ -61,7 +65,7 @@ final class ClockView: PickerPartView {
         face = Self.face(for: model)
         super.init(frame: CGRect(origin: .zero, size: ClockMetrics.size))
         setAccessibilityElement(true)
-        setAccessibilityRole(.incrementor)
+        setAccessibilityRole(.group)
     }
 
     override var intrinsicContentSize: NSSize { ClockMetrics.size }
@@ -89,6 +93,8 @@ final class ClockView: PickerPartView {
         } else {
             face = Self.face(for: model)
             forgetDrawnText()
+            // Another locale or calendar names the parts again.
+            accessibilityParts = []
         }
         needsDisplay = true
         noteFocusRingMaskChanged()

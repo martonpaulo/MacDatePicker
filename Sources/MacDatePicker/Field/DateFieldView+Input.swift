@@ -161,12 +161,15 @@ extension DateFieldView {
         tell(source.committing(waiting))
     }
 
-    /// Tells the owner the value a key, a typed value, a step or a pasted text gives.
+    /// Tells the owner the value a key, a typed value, a step or a pasted text gives, and
+    /// assistive technology when the owner takes it (#59).
     func tell(_ value: FieldValue) {
+        let shown = (model: model, duration: duration)
         switch value {
         case .date(let date): onChange?(date)
         case .duration(let seconds): onDurationChange?(seconds)
         }
+        if model != shown.model || duration != shown.duration { post(.valueChanged) }
     }
 
     /// Forgets the typing state without a change.

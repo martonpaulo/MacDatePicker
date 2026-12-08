@@ -13,10 +13,14 @@ What assistive technology reads, and how the control follows the accessibility s
   the words Foundation has for its unit. The native field is one block, in which a screen reader
   cannot tell the segments apart. The selected element is the segment that
   ``MacDatePickerControl/selectedElement`` reads.
-- **The clock.** It is one adjustable element: its value is the time, and the increment and
-  decrement actions step the active hand.
+- **The clock.** Its value is the time. It holds the hour and the minute, each an adjustable
+  element with its own value, and the half of the day, a button that switches it, as the wheels
+  of the iOS time picker.
+- **The changes.** A stepped segment, a new day and a clock step post a value change, and a new
+  month posts a layout change. The month reports the selected days as its selected children.
 - **The keyboard.** The month is navigated with the arrow keys, by day and by week, and Full
-  Keyboard Access works.
+  Keyboard Access works. The month draws its focus ring whenever it has the focus: on the
+  selected day, or on today or the first day of the month when the month shows no selected day.
 
 The selection follows the system accent colour. Under Increase Contrast a pressed part of the
 stepper and the disabled look are stronger, as the system colours are, and the band of a range
@@ -29,6 +33,7 @@ which needs a shown window for them.
 ### How it is checked
 
 `AccessibilityTreeTests` walks from the window down, as assistive technology does, and reads the
-roles, labels and values of each style. What VoiceOver says on a real screen, and the tree under a
+roles, labels and values of each style. `AccessibilityActionTests` and `ClockViewTests` perform the
+actions and record the notifications. What VoiceOver says on a real screen, and the tree under a
 SwiftUI host, have no automated test: the evidence for those is the view code, reviewed in each
 change that touches it, and no manual screen-reader pass is run.

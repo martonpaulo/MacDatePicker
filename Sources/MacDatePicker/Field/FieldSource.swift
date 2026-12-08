@@ -94,6 +94,14 @@ extension FieldSource {
 
     /// The name of a unit of time in words Foundation has: «1 day» without its number.
     func name(of unit: NSCalendar.Unit, one: DateComponents, calendar: Calendar) -> String? {
+        DateComponentsFormatter.name(of: unit, one: one, calendar: calendar)
+    }
+}
+
+extension DateComponentsFormatter {
+    /// The name of a unit of time in words Foundation has: «1 day» without its number. The field's
+    /// segments and the clock's hands read it.
+    static func name(of unit: NSCalendar.Unit, one: DateComponents, calendar: Calendar) -> String? {
         let formatter = DateComponentsFormatter()
         formatter.calendar = calendar
         formatter.unitsStyle = .full

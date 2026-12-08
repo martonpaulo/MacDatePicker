@@ -32,6 +32,15 @@ final class ActionReceiver: NSObject, MacDatePickerDelegate {
     }
 }
 
+/// Records the notifications a view posts for assistive technology, in place of posting them.
+final class PostedNotifications {
+    var posted: [NSAccessibility.Notification] = []
+
+    init(listeningTo view: PickerPartView) {
+        view.notificationPoster = { [weak self] _, notification in self?.posted.append(notification) }
+    }
+}
+
 /// Stands in for time: it keeps the work a view schedules, and a test runs it when it chooses.
 final class ManualScheduler {
     private struct Scheduled {

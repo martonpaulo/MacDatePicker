@@ -108,6 +108,7 @@ extension ClockView {
         guard model.allowed?.contains(date) ?? true, date != model.date else { return }
         model.date = date
         onChange?(date)
+        post(.valueChanged)
     }
 }
 

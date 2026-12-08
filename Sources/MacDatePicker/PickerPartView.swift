@@ -34,6 +34,18 @@ class PickerPartView: NSView {
         }
     }
 
+    /// Where the view posts what changed for assistive technology. A test records the
+    /// notifications instead.
+    var notificationPoster: (_ element: NSView, _ notification: NSAccessibility.Notification) -> Void = {
+        element, notification in
+        NSAccessibility.post(element: element, notification: notification)
+    }
+
+    /// Tells assistive technology that something of the view changed (#59).
+    func post(_ notification: NSAccessibility.Notification) {
+        notificationPoster(self, notification)
+    }
+
     /// Dims the whole view when it is disabled, more lightly under Increase Contrast.
     func dim(_ dimmed: Bool) {
         alphaValue =
