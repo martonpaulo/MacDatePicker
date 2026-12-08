@@ -31,6 +31,13 @@ var targets: [Target] = [
             dependencies: ["MacDatePickerKit"],
             swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
         ),
+        // The demo app of the screen check. It is no product: a package that depends on this one
+        // never builds it, and `make size` does not count it.
+        .executableTarget(
+            name: "MacDatePickerDemo",
+            dependencies: ["MacDatePicker"],
+            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+        ),
         .testTarget(
             name: "MacDatePickerTests",
             dependencies: ["MacDatePicker"],
