@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Measure MacDatePicker against the native control, with every extension off, on a Mac
 # (docs/architecture.md › Measurements). Each measure writes one JSON part under the build folder;
-# `all` runs them all and merges them into docs/measurements.json.
+# `all` runs them all and merges them into docs/measurements.json. `size-report` measures the size
+# and prints where the bytes of the sample app with MacDatePicker are, by segment and section (#122).
 #
-#   scripts/measure.sh speed | size | extensions | targets | accessibility | all
+#   scripts/measure.sh speed | size | size-report | extensions | targets | accessibility | all
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-usage() { echo "usage: scripts/measure.sh speed | size | extensions | targets | accessibility | all" >&2; }
+usage() { echo "usage: scripts/measure.sh speed | size | size-report | extensions | targets | accessibility | all" >&2; }
 [[ $# == 1 ]] || { usage; exit 2; }
 [[ $(uname -s) == Darwin ]] || { echo "error: the measurements need macOS, AppKit and the native control" >&2; exit 1; }
 
@@ -48,6 +49,11 @@ measure_size() {
 
 case $1 in
   size) measure_size ;;
+  size-report)
+    measure_size
+    size -m "$(binary MeasureSampleMacDatePicker)"
+    cat "$parts/size.json"
+    ;;
   speed | extensions | targets | accessibility) measure_tool "$1" ;;
   all)
     rm -f "$parts"/*.json

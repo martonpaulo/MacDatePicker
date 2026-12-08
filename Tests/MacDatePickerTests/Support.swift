@@ -253,6 +253,7 @@ enum Keys {
 
     static let returnKey: Key = ("\r", 36)
     static let escapeKey: Key = ("\u{1B}", 53)
+    static let spaceKey: Key = (" ", 49)
 
     static func down(_ key: Key) throws -> NSEvent {
         try #require(
