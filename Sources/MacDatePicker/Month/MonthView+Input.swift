@@ -9,7 +9,7 @@ extension MonthView {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
         if model.jumps, jumpRect.contains(point) {
-            openJumpMenu()
+            openJumpMenu(jumpPart(at: point))
         } else if let control = navigationControl(at: point) {
             navigate(control)
         } else if let index = dayIndex(at: point) {
@@ -31,8 +31,15 @@ extension MonthView {
         switch model.extras.kind {
         case .native, .duration: break
         case .multipleDates: return select(day.date...day.date, picking: pick)
-        // A press inside the selected week or on the selected date changes nothing, as on iOS.
-        case .weekOfYear, .optionalDate: if day.rangePosition != nil { return }
+        // A press inside the selected week changes nothing, as on iOS. A press on the selected
+        // date clears it when the app allows it, as `UICalendarView` with a delegate that lets
+        // `nil` be selected (#93); otherwise it changes nothing.
+        case .weekOfYear: if day.rangePosition != nil { return }
+        case .optionalDate:
+            guard day.rangePosition == nil else {
+                if model.deselects { _ = clearOptionalDate() }
+                return
+            }
         }
         if pick == .extend, model.selectsRange, let selected = model.selection?.lowerBound {
             let start = model.calendar.startOfDay(for: selected)
@@ -40,6 +47,7 @@ extension MonthView {
             return
         }
         dragAnchor = model.selectsRange ? day.date : nil
+        pressCount += 1
         select(day.date...day.date)
     }
 
@@ -58,6 +66,9 @@ extension MonthView {
     override func mouseUp(with event: NSEvent) {
         dragAnchor = nil
     }
+
+    /// Whether a press in range mode is held, so that its drag changes the range again.
+    var isDraggingRange: Bool { dragAnchor != nil }
 
     // MARK: Keyboard
 

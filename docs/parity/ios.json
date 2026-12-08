@@ -882,7 +882,7 @@
         }
       },
       "macOS": false,
-      "status": "pending"
+      "status": "offered"
     },
     {
       "symbol": "UICalendarSelectionSingleDateDelegate.dateSelection(_:didSelectDate:)",

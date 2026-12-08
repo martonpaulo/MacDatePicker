@@ -4,9 +4,13 @@ Go to a distant month in one click.
 
 ## Overview
 
-With ``MacDatePickerControl/allowsMonthYearJump`` on, a click on the month title of the graphical
-style opens a menu of the months and years inside ``MacDatePickerControl/minDate`` and
-``MacDatePickerControl/maxDate``. It is off by default, as the native control has no such menu.
+With ``MacDatePickerControl/allowsMonthYearJump`` on, the month and the year of the title of the
+graphical style are two pop-up buttons, the Mac form of the two wheels of the iOS calendar. A click
+on the month opens the months of the year shown, and a click on the year, or on the symbol beside
+it, opens the years. Each is a flat list of the months or years inside
+``MacDatePickerControl/minDate`` and ``MacDatePickerControl/maxDate``, and opens with the checked
+item over its part, as a pop-up button opens. Assistive technology reads two pop-up buttons. It is
+off by default, as the native control has no such menu.
 
 A field of a month and a year alone needs no extension: it is the native `.yearMonth` element set
 of ``MacDatePickerControl/datePickerElements``.

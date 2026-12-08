@@ -29,8 +29,9 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 ## Patterns
 
 - **A rule that needs no view lives in `MacDatePickerKit`.** The control target draws and wires, and
-  decides nothing about dates. Guard: `scripts/validate.sh` fails when the rules target imports
-  anything but Foundation.
+  decides nothing about dates. Guard: `scripts/import_check.py` fails when a file of the rules
+  target, in any subfolder, imports anything but Foundation, in any form of an import
+  ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 - **The control's product and targets exist only on a Mac, or when the Swift Package Index reads
   the manifest.** `Package.swift` declares them under one condition: `os(macOS)`, or the
   environment variable `SPI_PROCESSING` set. The index reads the manifest on Linux with that
@@ -46,8 +47,9 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   composes those. A view holds no number, colour or font of its own, and a glyph is a system
   symbol. Guard: `TokenLayerTests`.
 - **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
-  left), and a surface is drawn by `drawAsSurface()` alone. Guard: the duplicates check of
-  `scripts/dry_check.py`.
+  left), and a surface is drawn by `drawAsSurface()` alone. Guard: `scripts/validate.sh` fails
+  when a class of the control target other than `PickerPartView` inherits `NSView`; the surface
+  rule has review alone.
 - **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
   measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
   shows gives a source: `DateFieldSource` for a date and `DurationFieldSource` for a length of time
@@ -69,6 +71,10 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **No dependency and no bundled asset.** Guard: `scripts/validate.sh` fails on a `.package(` or a
   `resources:` in `Package.swift`.
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
+- **Every `swift` sample of the README and the DocC catalog has a copy in
+  `DocumentationExampleTests`**, so the compiler checks it. Guard: `scripts/doc_examples_check.py`
+  in `make validate`, with a count for the samples of `TimeZones.md`, which have no copy yet and
+  may only go down ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
 
 A change that would break one of these, or set a new one, stops and asks the owner first.
 
@@ -77,7 +83,7 @@ A change that would break one of these, or set a new one, stops and asks the own
 | Command | When |
 | :--- | :--- |
 | `make validate` | On every change: the invariants and the text checks, in seconds, with no compiler. |
-| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), then `make validate`. |
+| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), `make validate`, then `make speed` and `make size`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.

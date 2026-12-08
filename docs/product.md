@@ -37,7 +37,8 @@ problem, or a custom calendar that loses the native control's behaviour.
 
 - **Parameter parity.** The package exposes every parameter of the native picker, with the same
   names and defaults, and beyond them only the capabilities listed under the three kinds below.
-  The full list is read from the SDK headers when the work starts, never from memory.
+  The full list is read from Apple's documentation site by `scripts/parity_lists.py` into
+  `docs/parity/`, never from memory.
   - SwiftUI: every `DatePicker` initializer (the title or label, `selection`, `in:` with closed
     and partial ranges, `displayedComponents`).
   - AppKit: every public `NSDatePicker` property and delegate method (`dateValue`,
@@ -70,7 +71,7 @@ problem, or a custom calendar that loses the native control's behaviour.
   for each control size, so it reads as a system control.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
-  redraws only their spacing, corners and type. The iOS capsule shape was compared and not chosen.
+  draws the field, the stepper and the clock itself. The iOS capsule shape was compared and not chosen.
 - **Has three kinds of capability.** A capability belongs to exactly one kind, and with none set
   the control behaves as the native macOS one, so a plain replacement changes nothing. Each added
   capability is an added parameter with a default, never a changed native one.
@@ -81,10 +82,14 @@ problem, or a custom calendar that loses the native control's behaviour.
      The seconds, which SwiftUI's components lack on macOS, are a modifier too
      (`macDatePickerSeconds`, [#9](https://github.com/martonpaulo/MacDatePicker/issues/9)).
   2. **What the native iOS controls offer and macOS lacks.** Off by default. The list is read
-     from the iOS SDK (`UIDatePicker`, `UICalendarView` and its selection and decoration types,
-     SwiftUI `DatePicker` and `MultiDatePicker`), never from memory.
+     from Apple's documentation site into `docs/parity/ios.json` (`UIDatePicker`, `UICalendarView`
+     and its selection and decoration types, SwiftUI `DatePicker` and `MultiDatePicker`), never
+     from memory. That file records the members and decides nothing: the Built, Not built and Not
+     adopted lists here decide ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
      - Built: the month and year jump (`allowsMonthYearJump`); the optional date (`optionalDate`
-       kind, `selectedDate`, cleared with Delete); unavailable days (`canSelectDate`); the minute
+       kind, `selectedDate`, cleared with Delete, and with a click on the selected day under
+       `allowsDeselectingDate`, as `UICalendarSelectionSingleDateDelegate` lets `nil` be selected,
+       [#93](https://github.com/martonpaulo/MacDatePicker/issues/93)); unavailable days (`canSelectDate`); the minute
        interval (`minuteInterval`, `roundsToMinuteInterval`); several days and a whole week
        (`multipleDates` and `weekOfYear` kinds; Command-click adds or removes a day, as in a Mac
        list); marks on days (`dayMark`, `reloadDayMarks(for:)`); the visible month.
@@ -104,6 +109,9 @@ problem, or a custom calendar that loses the native control's behaviour.
      - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
+     - Undo and Redo of each change the person makes: `allowsUndo`, as `NSTextView.allowsUndo`,
+       and `macDatePickerUndo` in SwiftUI. Off by default
+       ([#85](https://github.com/martonpaulo/MacDatePicker/issues/85)).
      - The selected segment of the field, read and set by code: `selectedElement`, a
        `MacDatePickerElement`, with `selectedElementDidChange` for the person's own change and
        `macDatePickerSelectedElement` in SwiftUI
@@ -116,8 +124,8 @@ problem, or a custom calendar that loses the native control's behaviour.
   how it looks or is operated there. It uses Mac controls and input: pointer, keyboard, popovers,
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the
   wheels, gets a Mac form (a field with a stepper), never a copied wheel.
-- **Draws only the month grid.** The month grid opens in a native popover, in the look of the iOS
-  calendar. Each day is a circle, the tint is the accent colour, and the month title is bold.
+- **Draws the month grid in the look of the iOS calendar.** The graphical style shows it beside
+  the clock, and the calendar overlay of the text styles opens it in a native popover. Each day is a circle, the tint is the accent colour, and the month title is bold.
 - **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
   full date. The grid is navigated by week, and Full Keyboard Access works. It follows the system accent
   colour and Increase Contrast, and it has no animation for Reduce Motion to change.
@@ -171,7 +179,7 @@ baseline or target number exists yet.
 | Size on disk | One package with one limit: an app gains at most 768 KiB (786,432 bytes) by showing MacDatePicker in place of the native control, both built in release and stripped, the number the README publishes; with no bundled image, font or other resource and no dependency ([#48](https://github.com/martonpaulo/MacDatePicker/issues/48)). | `scripts/size_check.sh` and `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Literal values | None outside the token layer: every number, colour and font of a view is a token. | `TokenLayerTests` | owner, 2026-12-08 | current |
 | Audit before the first release | A whole-project audit at the high level, in every area, before the `1.0.0` tag. | [#5](https://github.com/martonpaulo/MacDatePicker/issues/5) | owner, 2026-12-08 | current |
-| Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | the parity lists of [#2](https://github.com/martonpaulo/MacDatePicker/issues/2) | owner, 2026-12-08 | current |
+| Capabilities beyond native macOS | Every member of the native iOS date controls that macOS lacks, and what a research note shows developers asking for. Each off by default, except Copy, Paste and Cut. | `docs/parity/macos.json` for the native macOS members ([#2](https://github.com/martonpaulo/MacDatePicker/issues/2)); for the iOS members, the Built, Not built and Not adopted lists of [What it does](#what-it-does) ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)) | owner, 2026-12-08 | current |
 
 ## Accepted evidence gaps
 
@@ -203,7 +211,8 @@ search.
   the same owner).
 - **Reference only:** MacTimePicker's typing by component, nmdatepicker's day markers and its
   height of 6 weeks, and Calendr's grid visuals.
-- **Idea for a first issue, not yet an issue:** a parity test that reads the SDK. It fails when
-  `NSDatePicker` or `DatePicker` gains a parameter the package lacks.
+- **Parity test:** `ParitySupersetTests` fails when the package lacks a member of the native
+  macOS date picker that `docs/parity/macos.json` lists, unless the list records it as an exception
+  or as missing ([#2](https://github.com/martonpaulo/MacDatePicker/issues/2)).
 - **What does not exist:** a screenshot and a release. The demo app is `Tools/Sources/MacDatePickerDemo`
   ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).
