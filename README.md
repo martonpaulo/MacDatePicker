@@ -110,6 +110,7 @@ change nothing until the person uses them.
 | Field format, the native layout by default | `fieldFormat`<br />`macDatePickerFieldFormat(_:)` |
 | Selected segment of the field, none set by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
+| Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 
