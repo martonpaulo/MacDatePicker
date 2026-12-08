@@ -135,6 +135,36 @@ import Testing
         #expect(harness.control.duration == 3_600 + 45 * 60)
     }
 
+    /// A typed number too large for its part, as the native field keeps it: a digit that cannot
+    /// start a larger value is final at once, and a second digit that makes no value is dropped
+    /// (#39). Measured on `NSDatePicker`, macOS 27.2.
+    @Test func digitsTooLargeForAPartKeepTheFirstAsTheNativeFieldDoes() {
+        let harness = Self.harness(seconds: 3_600 + 45 * 60 + 3)
+
+        harness.type("9", into: .hour)
+        harness.type("9")
+        #expect(Self.text(of: harness) == "9:45:03")
+
+        harness.field.select(.minute)
+        harness.type("7")
+        harness.type("5")
+        #expect(Self.text(of: harness) == "9:07:03")
+        #expect(harness.control.duration == 9 * 3_600 + 7 * 60 + 3)
+    }
+
+    /// Step 25 of the screen round: digits typed inside the typing delay after a full part take
+    /// no digit, so `7` and `5` right after `45` leave `45` (#39).
+    @Test func digitsInsideTheDelayAfterAFullPartAreDropped() {
+        let harness = Self.harness()
+
+        harness.type("4", into: .minute)
+        harness.type("5")
+        harness.type("7")
+        harness.type("5")
+
+        #expect(Self.text(of: harness) == "1:45:03")
+    }
+
     @Test func theArrowsAndTabMoveBetweenThePartsAndASeparatorGoesOn() {
         let harness = Self.harness()
 
