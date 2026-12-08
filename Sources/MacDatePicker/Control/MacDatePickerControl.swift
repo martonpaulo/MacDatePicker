@@ -762,8 +762,8 @@ open class MacDatePickerControl: NSControl {
 
     // MARK: Changes
 
-    /// Stores a value set in code: clamped, checked by the delegate as the native control does,
-    /// with no interval outside range mode, and no action sent.
+    /// A limit changed: an optional date outside the new limits becomes empty, the selected days
+    /// outside them are removed, and the stored value is checked again.
     private func limitsChanged() {
         if extras.kind == .optionalDate, !(allowed?.contains(selection.dateValue) ?? true) { extras.isEmpty = true }
         removeSelectedDatesOutsideLimits()
@@ -775,6 +775,8 @@ open class MacDatePickerControl: NSControl {
         store(dateValue: selection.dateValue, timeInterval: selection.timeInterval)
     }
 
+    /// Stores a value set in code: clamped, checked by the delegate as the native control does,
+    /// with no interval outside range mode, and no action sent.
     private func store(dateValue: Date, timeInterval: TimeInterval) {
         let stored = validated(dateValue: dateValue, timeInterval: timeInterval)
         guard stored != selection else { return applyModel() }
