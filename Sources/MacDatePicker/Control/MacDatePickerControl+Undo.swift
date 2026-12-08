@@ -35,6 +35,7 @@ extension MacDatePickerControl {
     /// The press or drag in progress, if any.
     private var heldGesture: UndoGesture? {
         if stepper.pressed != nil { return .stepper(stepper.pressCount) }
+        guard let graphical = madeGraphical else { return nil }
         if graphical.clockView.isDraggingHand { return .clockHand(graphical.clockView.dragCount) }
         if graphical.monthView.isDraggingRange { return .monthDrag(graphical.monthView.pressCount) }
         return nil
