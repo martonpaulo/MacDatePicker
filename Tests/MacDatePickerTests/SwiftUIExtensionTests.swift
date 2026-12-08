@@ -98,25 +98,13 @@ import Testing
         #expect(control.textColor == NSDatePicker().textColor)
     }
 
-    /// The control a SwiftUI view makes, after one layout in a window that is never shown.
-    private static func hostedControl(_ view: some View) throws -> MacDatePickerControl {
-        let host = NSHostingView(rootView: view)
-        host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
-        _ = Offscreen.window(holding: host)
-        host.layoutSubtreeIfNeeded()
-        func find(in view: NSView) -> MacDatePickerControl? {
-            (view as? MacDatePickerControl) ?? view.subviews.lazy.compactMap(find).first
-        }
-        return try #require(find(in: host))
-    }
-
     @Test func theSelectionFollowsTheTintOfSwiftUI() throws {
         let picker = MacDatePicker("Start", selection: .constant(Self.noon)).macDatePickerStyle(.graphical)
 
-        let plain = try Self.hostedControl(picker).tintColor
+        let plain = try Offscreen.control(hosting: picker).tintColor
         #expect(plain == nil, "\(String(describing: plain))")
 
-        let tinted = try Self.hostedControl(VStack { picker }.tint(Color(red: 1, green: 0, blue: 0)))
+        let tinted = try Offscreen.control(hosting: VStack { picker }.tint(Color(red: 1, green: 0, blue: 0)))
         let tint = try #require(tinted.tintColor?.usingColorSpace(.sRGB))
         #expect(tint.redComponent > 0.98 && tint.greenComponent < 0.02 && tint.blueComponent < 0.02, "\(tint)")
         #expect(tinted.graphical.monthView.tint == tinted.tintColor)
