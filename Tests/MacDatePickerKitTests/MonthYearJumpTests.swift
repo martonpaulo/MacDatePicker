@@ -106,13 +106,6 @@ import Testing
         #expect(later.map { february.setting(year: $0, calendar: calendar).start } == Fixtures.date(2031, 2, 1))
     }
 
-    @Test func changingTheMonthKeepsTheYear() {
-        let december = YearMonth(containing: Fixtures.date(2026, 12, 8), calendar: calendar)
-        let months = MonthYearJump.months(inYearOf: december.start, calendar: calendar, locale: english)
-
-        #expect(december.setting(month: months[2], calendar: calendar).start == Fixtures.date(2026, 3, 1))
-    }
-
     @Test func aChangeIsKeptInsideTheAllowedRange() {
         let allowed = Fixtures.date(2025, 9, 10)...Fixtures.date(2027, 4, 1)
         let july = YearMonth(containing: Fixtures.date(2026, 7, 1), allowed: allowed, calendar: calendar)

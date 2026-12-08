@@ -47,7 +47,8 @@ package struct DayAvailability: Sendable {
 
     /// The date an arrow key moves to: the nearest selectable day in the move's direction, at the
     /// same time of day, or `nil` when none lies before the end of the allowed range, so the
-    /// selection stays, as the native control does on `maxDate`.
+    /// selection stays, as the native control does on `maxDate`. On the day of `minDate` or
+    /// `maxDate` a time outside the allowed range moves to the limit, so an arrow reaches that day.
     ///
     /// Without an allowed range the search stops after `searchLimit` moves, so a rule that refuses
     /// every day cannot loop forever.
@@ -58,7 +59,7 @@ package struct DayAvailability: Sendable {
             guard let next = calendar.date(byAdding: .day, value: move.days, to: candidate) else { return nil }
             let day = calendar.startOfDay(for: next)
             if let days, !days.contains(day) { return nil }
-            if canSelect?(day) ?? true { return next }
+            if canSelect?(day) ?? true { return SelectionRules.clamp(next, to: allowed) }
             candidate = next
         }
         return nil

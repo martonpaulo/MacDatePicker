@@ -15,15 +15,15 @@ package struct MonthGrid: Equatable, Sendable {
             case end
         }
 
-        /// A mark the view draws on a day, as the decorations of `UICalendarView`: a kind with no
-        /// colour, size or image of its own, which the view takes from the app and the tokens.
+        /// A mark the view draws on a day, as the decorations of `UICalendarView` that the product
+        /// builds: a kind with no colour, size or image of its own, which the view takes from the
+        /// app and the tokens. A custom view, as `UICalendarView.Decoration.customView`, is not
+        /// built.
         package enum Mark: Equatable, Hashable, Sendable {
             /// A small dot below the day number, as `UICalendarView.Decoration.default`.
             case dot
             /// An image the app gives, as `UICalendarView.Decoration.image`.
             case image
-            /// A view the app gives, as `UICalendarView.Decoration.customView`.
-            case custom
         }
 
         /// The first instant of the day in the grid's calendar.
