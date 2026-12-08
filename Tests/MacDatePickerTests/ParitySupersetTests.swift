@@ -77,7 +77,12 @@ import Testing
                 "DatePickerStyle": (any MacDatePickerStyle).self,
                 "DatePickerStyle.Body": MacDefaultDatePickerStyle.Body.self,
                 "DatePickerStyle.Configuration": MacDefaultDatePickerStyle.Configuration.self,
-                "DatePickerStyle.makeBody(configuration:)": MacDefaultDatePickerStyle.makeBody(configuration:),
+                // A closure, not the unapplied method: the method is main-actor isolated in a
+                // nonisolated style, and its reference would send the style across.
+                "DatePickerStyle.makeBody(configuration:)": {
+                    @MainActor (style: MacDefaultDatePickerStyle, configuration: MacDatePickerStyleConfiguration) in
+                    style.makeBody(configuration: configuration)
+                },
                 "DatePickerStyle.automatic": MacDefaultDatePickerStyle.automatic,
                 "DatePickerStyle.compact": MacCompactDatePickerStyle.compact,
                 "DatePickerStyle.field": MacFieldDatePickerStyle.field,
