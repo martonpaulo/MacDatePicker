@@ -91,6 +91,39 @@ import Testing
         }
     }
 
+    /// An arrow with no month to go to is not drawn in the tint, which invites a click (#87, #59).
+    @Test func anArrowWithNoMonthToGoToTakesTheColourOfAnUnavailableDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        func day(_ number: Int) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 12, day: number, hour: 12)) ?? .distantPast
+        }
+        func arrows(allowed: ClosedRange<Date>?) throws -> (previous: CGFloat, next: CGFloat, surface: CGFloat) {
+            let view = MonthView(
+                model: MonthView.Model(
+                    displayedMonth: day(17), selection: day(17)...day(17), today: day(17), allowed: allowed,
+                    calendar: calendar, locale: Locale(identifier: "en_US")))
+            view.frame = CGRect(origin: .zero, size: view.intrinsicContentSize)
+            view.appearance = NSAppearance(named: .aqua)
+            let picture = try Self.picture(of: view)
+            let previous = view.navigationRect(.previous)
+            let surface = Self.luminance(
+                try #require(
+                    picture.colorAt(x: (Int(previous.minX) + 1) * Self.scale, y: (Int(previous.minY) + 1) * Self.scale))
+            )
+            return (
+                Self.strongest(in: previous, of: picture, surface: surface),
+                Self.strongest(in: view.navigationRect(.next), of: picture, surface: surface), surface
+            )
+        }
+        let open = try arrows(allowed: nil)
+        // December 2026 only: neither arrow has a month to go to.
+        let closed = try arrows(allowed: day(1)...day(31))
+
+        #expect(Self.contrast(closed.previous, closed.surface) < Self.contrast(open.previous, open.surface) - 1)
+        #expect(Self.contrast(closed.next, closed.surface) < Self.contrast(open.next, open.surface) - 1)
+    }
+
     /// Each target of the title row has the size the Human Interface Guidelines recommend on macOS,
     /// and none overlaps another or the title with its menu symbol, in long titles too (#87).
     @Test(arguments: ["en_US", "pt_BR", "de_DE", "ru_RU", "fi_FI", "ar", "ja_JP", "fr_FR"])

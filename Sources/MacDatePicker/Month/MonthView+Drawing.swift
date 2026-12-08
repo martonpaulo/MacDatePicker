@@ -42,14 +42,23 @@ extension MonthView {
     }
 
     /// The arrows and the dot are system symbols in the tint, buttons as in the iPad's date
-    /// controls (#87); their weight and size follow the system.
+    /// controls (#87); their weight and size follow the system. An arrow with no month to go to
+    /// takes the colour of an unavailable day, as it is reported disabled (#59).
     private func drawNavigation() {
+        let months = MonthNavigation(displaying: model.displayedMonth, allowed: model.allowed, calendar: model.calendar)
         for control in MonthNavigationControl.allCases {
             let rect = navigationRect(control)
+            let available =
+                switch control {
+                case .previous: months.previous != nil
+                case .next: months.next != nil
+                case .today: true
+                }
             draw(
                 symbol: control.symbolName(rightToLeft: isRightToLeft),
                 configuration: control == .today ? PickerStyle.Font.glyph : PickerStyle.Font.navigationGlyph,
-                color: accent, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+                color: available ? accent : PickerStyle.Color.unavailableText,
+                centeredAt: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
 
