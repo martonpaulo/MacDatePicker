@@ -140,6 +140,10 @@ extension DemoSection {
             },
             swiftUI: { $0.both(native: { $0.datePickerStyle(.field) }, mac: { $0.macDatePickerStyle(.field) }) }),
         DemoRow(
+            title: DemoText.Row.undo, note: DemoText.Note.undo,
+            appKit: { $0.macOnly(AppKitCells.field) { $0.allowsUndo = true } },
+            swiftUI: { $0.macOnly { $0.macDatePickerUndo() } }),
+        DemoRow(
             title: DemoText.Row.selectedElement, note: DemoText.Note.selectedElement,
             appKit: { DemoPair(native: nil, mac: SelectedElementCell.view($0)) },
             swiftUI: { DemoPair(native: nil, mac: $0.cell(SelectedElementDemo())) }),

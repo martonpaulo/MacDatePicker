@@ -48,7 +48,10 @@ a week:
 ```swift
 struct TripForm: View {
     @State private var days: Set<DateComponents> = []
-    @State private var week = Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: .now)
+    @State private var week = Calendar.current.dateComponents(
+        [.yearForWeekOfYear, .weekOfYear],
+        from: .now
+    )
 
     var body: some View {
         MacMultiDatePicker("Days", selection: $days)

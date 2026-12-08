@@ -46,7 +46,11 @@ private struct TimerForm: View {
     @State private var length = Duration.seconds(25 * 60)
 
     var body: some View {
-        MacDatePicker("Length", duration: $length, maxDuration: .seconds(8 * 3_600))
+        MacDatePicker(
+            "Length",
+            duration: $length,
+            maxDuration: .seconds(8 * 3_600)
+        )
     }
 }
 
@@ -56,8 +60,13 @@ private struct ReplacedForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, in: Date.now..., displayedComponents: .date)
-            .macDatePickerStyle(.compact)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            in: Date.now...,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.compact)
     }
 }
 
@@ -68,7 +77,8 @@ private struct LabelAboveStyle: MacDatePickerStyle {
         VStack(alignment: .leading) {
             configuration.label
                 .font(.headline)
-            MacGraphicalDatePickerStyle().makeBody(configuration: configuration)
+            MacGraphicalDatePickerStyle()
+                .makeBody(configuration: configuration)
                 .labelsHidden()
         }
     }
@@ -78,8 +88,12 @@ private struct StyledForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .date)
-            .macDatePickerStyle(LabelAboveStyle())
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(LabelAboveStyle())
     }
 }
 
@@ -89,7 +103,10 @@ private func makeDueDateField() -> MacDatePickerControl {
     let picker = MacDatePickerControl(frame: .zero)
     picker.datePickerElements = [.yearMonthDay, .hourMinute]
     picker.fieldFormat = MacDatePickerFieldFormat(
-        leadingZeros: true, weekday: .abbreviated, hourCycle: .twentyFourHour)
+        leadingZeros: true,
+        weekday: .abbreviated,
+        hourCycle: .twentyFourHour
+    )
     picker.selectionKind = .optionalDate
     picker.selectedDate = nil
     return picker
@@ -97,10 +114,15 @@ private func makeDueDateField() -> MacDatePickerControl {
 
 private struct DueDateForm: View {
     @State private var due: Date?
+    private let format = MacDatePickerFieldFormat(leadingZeros: true)
 
     var body: some View {
-        MacDatePicker("Due", selection: $due, displayedComponents: .date)
-            .macDatePickerFieldFormat(MacDatePickerFieldFormat(leadingZeros: true))
+        MacDatePicker(
+            "Due",
+            selection: $due,
+            displayedComponents: .date
+        )
+        .macDatePickerFieldFormat(format)
     }
 }
 
@@ -108,7 +130,10 @@ private struct DueDateForm: View {
 
 private struct TripForm: View {
     @State private var days: Set<DateComponents> = []
-    @State private var week = Calendar.current.dateComponents([.yearForWeekOfYear, .weekOfYear], from: .now)
+    @State private var week = Calendar.current.dateComponents(
+        [.yearForWeekOfYear, .weekOfYear],
+        from: .now
+    )
 
     var body: some View {
         MacMultiDatePicker("Days", selection: $days)
@@ -138,7 +163,8 @@ private func makeWorkdayPicker() -> MacDatePickerControl {
         !Calendar.current.isDateInWeekend(date)
     }
     picker.dayMark = { date in
-        Calendar.current.isDateInToday(date) ? MacDatePickerMark.dot(color: .systemRed) : nil
+        let today = Calendar.current.isDateInToday(date)
+        return today ? MacDatePickerMark.dot(color: .systemRed) : nil
     }
     return picker
 }
@@ -147,12 +173,19 @@ private struct WorkdayForm: View {
     @State private var day = Date.now
 
     var body: some View {
-        MacDatePicker("Day", selection: $day, displayedComponents: .date)
-            .macDatePickerStyle(.graphical)
-            .macDatePickerSelectableDates { !Calendar.current.isDateInWeekend($0) }
-            .macDatePickerDayMarks { date in
-                Calendar.current.isDateInToday(date) ? MacDatePickerMark.dot() : nil
-            }
+        MacDatePicker(
+            "Day",
+            selection: $day,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.graphical)
+        .macDatePickerSelectableDates { date in
+            !Calendar.current.isDateInWeekend(date)
+        }
+        .macDatePickerDayMarks { date in
+            let today = Calendar.current.isDateInToday(date)
+            return today ? MacDatePickerMark.dot() : nil
+        }
     }
 }
 
@@ -162,8 +195,12 @@ private struct MeetingForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .hourAndMinute)
-            .macDatePickerMinuteInterval(15)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .hourAndMinute
+        )
+        .macDatePickerMinuteInterval(15)
     }
 }
 
@@ -173,9 +210,14 @@ private struct BirthdayForm: View {
     @State private var birthday = Date.now
 
     var body: some View {
-        MacDatePicker("Birthday", selection: $birthday, displayedComponents: .date)
-            .macDatePickerStyle(.graphical)
-            .macDatePickerMonthYearJump()
+        MacDatePicker(
+            "Birthday",
+            selection: $birthday,
+            in: ...Date.now,
+            displayedComponents: .date
+        )
+        .macDatePickerStyle(.graphical)
+        .macDatePickerMonthYearJump()
     }
 }
 
@@ -185,12 +227,16 @@ private struct PlainForm: View {
     @State private var start = Date.now
 
     var body: some View {
-        MacDatePicker("Start", selection: $start, displayedComponents: .date)
-            .macDatePickerBordered()
-            .macDatePickerBackground(Color(nsColor: .textBackgroundColor))
-            .macDatePickerTextColor(.secondary)
-            .tint(.orange)
-            .controlSize(.small)
+        MacDatePicker(
+            "Start",
+            selection: $start,
+            displayedComponents: .date
+        )
+        .macDatePickerBordered()
+        .macDatePickerBackground(Color(nsColor: .textBackgroundColor))
+        .macDatePickerTextColor(.secondary)
+        .tint(.orange)
+        .controlSize(.small)
     }
 }
 
@@ -205,9 +251,23 @@ private struct ReadOnlyClipboardForm: View {
     }
 }
 
+// MARK: - Undo.md
+
+private struct UndoableForm: View {
+    @State private var start = Date.now
+
+    var body: some View {
+        MacDatePicker("Start", selection: $start)
+            .macDatePickerUndo()
+    }
+}
+
 // MARK: - SelectedElement.md
 
-private func focusDay(of picker: MacDatePickerControl, in window: NSWindow) -> Bool {
+private func focusDay(
+    of picker: MacDatePickerControl,
+    in window: NSWindow
+) -> Bool {
     picker.datePickerElements = .yearMonthDay
     picker.selectedElement = .day
     return window.makeFirstResponder(picker)
@@ -218,8 +278,12 @@ private struct DayFirstForm: View {
     @State private var element: MacDatePickerElement? = .day
 
     var body: some View {
-        MacDatePicker("Date", selection: $date, displayedComponents: .date)
-            .macDatePickerSelectedElement($element)
+        MacDatePicker(
+            "Date",
+            selection: $date,
+            displayedComponents: .date
+        )
+        .macDatePickerSelectedElement($element)
     }
 }
 
@@ -230,7 +294,12 @@ private final class Event: NSObject {
 }
 
 private func bindStart(of picker: MacDatePickerControl, to event: Event) {
-    picker.bind(.value, to: event, withKeyPath: #keyPath(Event.start), options: nil)
+    picker.bind(
+        .value,
+        to: event,
+        withKeyPath: #keyPath(Event.start),
+        options: nil
+    )
 }
 
 // MARK: - Seconds.md
@@ -239,8 +308,12 @@ private struct AlarmForm: View {
     @State private var time = Date.now
 
     var body: some View {
-        MacDatePicker("Alarm", selection: $time, displayedComponents: .hourAndMinute)
-            .macDatePickerSeconds()
+        MacDatePicker(
+            "Alarm",
+            selection: $time,
+            displayedComponents: .hourAndMinute
+        )
+        .macDatePickerSeconds()
     }
 }
 
@@ -250,10 +323,14 @@ private struct HebrewCalendarForm: View {
     @State private var date = Date.now
 
     var body: some View {
-        MacDatePicker("Date", selection: $date, displayedComponents: .date)
-            .environment(\.calendar, Calendar(identifier: .hebrew))
-            .environment(\.locale, Locale(identifier: "he_IL"))
-            .environment(\.layoutDirection, .rightToLeft)
+        MacDatePicker(
+            "Date",
+            selection: $date,
+            displayedComponents: .date
+        )
+        .environment(\.calendar, Calendar(identifier: .hebrew))
+        .environment(\.locale, Locale(identifier: "he_IL"))
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
