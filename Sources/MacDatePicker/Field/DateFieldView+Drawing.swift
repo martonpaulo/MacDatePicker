@@ -1,6 +1,15 @@
 import AppKit
 import MacDatePickerKit
 
+/// One run of a segment's text where it is drawn: its left edge and its width.
+struct TextRun: Equatable {
+    let text: String
+    let x: CGFloat
+    let width: CGFloat
+
+    var maxX: CGFloat { x + width }
+}
+
 extension DateFieldView {
     override func draw(_ dirtyRect: NSRect) {
         drawFrame()
@@ -15,17 +24,29 @@ extension DateFieldView {
                 drawMark(in: rect)
                 color = PickerStyle.Color.onAccent
             }
-            draw(text(of: segment), color: color, in: rect)
+            for run in textRuns(of: segment, at: index, in: rect) {
+                draw(run.text, font: font, color: color, startingAt: run.x, centerY: rect.midY)
+            }
         }
     }
 
-    /// A number ends at the right edge of its segment, so a short one stays beside the text that
-    /// follows it. A word, such as a month's name, is centred.
-    private func draw(_ text: String, color: NSColor, in rect: CGRect) {
-        guard text.allSatisfy(\.isNumber) else {
-            return draw(text, font: font, color: color, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+    /// Where the text of a segment is drawn inside the segment's rectangle.
+    ///
+    /// A text stays beside the segment it is read with, so no room opens before the separator
+    /// that follows a short number or a short word. The placeholder of a number has one mark in
+    /// the place of each digit, so a field with no date has its marks where the digits would be.
+    func textRuns(of segment: DateFieldSegments.Segment, at index: Int, in rect: CGRect) -> [TextRun] {
+        let text = text(of: segment)
+        if showsPlaceholder(in: segment), segment.text.allSatisfy(\.isNumber), !text.isEmpty {
+            let cell = rect.width / CGFloat(text.count)
+            return text.enumerated().map { place, mark in
+                let mark = String(mark)
+                let width = width(of: mark, font: font)
+                return TextRun(text: mark, x: rect.minX + cell * CGFloat(place) + (cell - width) / 2, width: width)
+            }
         }
-        draw(text, font: font, color: color, startingAt: rect.maxX - width(of: text, font: font), centerY: rect.midY)
+        let width = width(of: text, font: font)
+        return [TextRun(text: text, x: textEndsAtRightEdge(at: index) ? rect.maxX - width : rect.minX, width: width)]
     }
 
     /// The text a segment shows: the digits being typed into it, its part of the date, or its

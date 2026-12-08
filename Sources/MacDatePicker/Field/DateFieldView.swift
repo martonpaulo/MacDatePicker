@@ -105,6 +105,8 @@ final class DateFieldView: PickerPartView {
     private var widths: [DateFieldPart: CGFloat] = [:]
     /// The segments' indexes from left to right as drawn.
     private var drawnOrder: [Int] = []
+    /// For each segment, whether its text ends at the right edge of its rectangle.
+    private var endsAtRightEdge: [Bool] = []
     private var contentWidth: CGFloat = 0
 
     init(model: Model) {
@@ -165,6 +167,7 @@ final class DateFieldView: PickerPartView {
         contentWidth = segments.segments.reduce(0) { $0 + width(of: $1) }
         drawnOrder =
             segments.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.segments.indices)
+        endsAtRightEdge = Self.sides(of: drawnOrder, isRightToLeft: segments.isRightToLeft)
         // The lines of every possible text are not needed again.
         forgetDrawnText()
         invalidateIntrinsicContentSize()
@@ -175,6 +178,24 @@ final class DateFieldView: PickerPartView {
 
     private func width(of segment: DateFieldSegments.Segment) -> CGFloat {
         segment.field.flatMap { widths[$0] } ?? width(of: segment.text, font: font)
+    }
+
+    /// Whether the text of a segment ends at the right edge of its rectangle or starts at the left.
+    func textEndsAtRightEdge(at index: Int) -> Bool { endsAtRightEdge[index] }
+
+    /// The side each segment's text is drawn at. A segment is as wide as its widest text, so a
+    /// shorter text leaves room: the text stays beside the segment that follows it in reading
+    /// order, wherever the line draws that one, and the last segment stays beside the one before
+    /// it. So the text and the separator after it read as the formatter writes them.
+    private static func sides(of drawnOrder: [Int], isRightToLeft: Bool) -> [Bool] {
+        var places = [Int](repeating: 0, count: drawnOrder.count)
+        for (place, index) in drawnOrder.enumerated() { places[index] = place }
+        return places.indices.map { index in
+            let neighbour = index + 1 < places.count ? index + 1 : index - 1
+            // A segment alone starts at the leading edge.
+            guard places.indices.contains(neighbour) else { return isRightToLeft }
+            return places[neighbour] > places[index]
+        }
     }
 
     /// The order a right-to-left line draws the segments in, from left to right. The line keeps
