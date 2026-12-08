@@ -1,0 +1,117 @@
+import Foundation
+
+/// One month as the picker draws it: a title, seven weekday symbols and six weeks of days.
+///
+/// The grid always holds 42 days, as the native control does, so its height never changes between
+/// months. Every word and digit comes from Foundation for the given calendar and locale.
+package struct MonthGrid: Equatable, Sendable {
+    /// One day cell of the grid.
+    package struct Day: Equatable, Sendable {
+        /// Where a selected day sits in the selection.
+        package enum RangePosition: Equatable, Sendable {
+            case single
+            case start
+            case middle
+            case end
+        }
+
+        /// The first instant of the day in the grid's calendar.
+        package let date: Date
+        /// The day number, in the digits of the locale.
+        package let label: String
+        /// Whether the day belongs to the displayed month, not to the month before or after it.
+        package let isInDisplayedMonth: Bool
+        package let isToday: Bool
+        /// Whether the day lies inside the allowed dates.
+        package let isSelectable: Bool
+        /// The day's place in the selection, or `nil` when it is not selected.
+        package let rangePosition: RangePosition?
+    }
+
+    package static let dayCount = 42
+    package static let daysPerWeek = 7
+
+    package let title: String
+    /// Seven symbols, starting at the calendar's first weekday.
+    package let weekdaySymbols: [String]
+    package let days: [Day]
+
+    /// - Parameters:
+    ///   - month: Any instant inside the month to display.
+    ///   - selection: The selected instants. A single date is a range whose bounds are equal.
+    ///   - allowed: The allowed instants. `nil` allows every date.
+    package init(
+        displaying month: Date,
+        selection: ClosedRange<Date>?,
+        today: Date,
+        allowed: ClosedRange<Date>? = nil,
+        calendar: Calendar,
+        locale: Locale
+    ) {
+        var calendar = calendar
+        calendar.locale = locale
+        let formatter = Self.formatter(calendar: calendar, locale: locale)
+
+        let monthStart = calendar.dateInterval(of: .month, for: month)?.start ?? month
+        let leading =
+            (calendar.component(.weekday, from: monthStart) - calendar.firstWeekday + Self.daysPerWeek)
+            % Self.daysPerWeek
+        let gridStart = calendar.date(byAdding: .day, value: -leading, to: monthStart) ?? monthStart
+
+        let todayStart = calendar.startOfDay(for: today)
+        let selected = selection.map {
+            calendar.startOfDay(for: $0.lowerBound)...calendar.startOfDay(for: $0.upperBound)
+        }
+        let allowedDays = allowed.map { calendar.startOfDay(for: $0.lowerBound)...$0.upperBound }
+
+        formatter.dateFormat = "d"
+        days = (0..<Self.dayCount).map { offset in
+            let date = calendar.date(byAdding: .day, value: offset, to: gridStart) ?? gridStart
+            return Day(
+                date: date,
+                label: formatter.string(from: date),
+                isInDisplayedMonth: calendar.isDate(date, equalTo: monthStart, toGranularity: .month),
+                isToday: date == todayStart,
+                isSelectable: allowedDays?.contains(date) ?? true,
+                rangePosition: selected.flatMap { Self.position(of: date, in: $0) }
+            )
+        }
+
+        formatter.setLocalizedDateFormatFromTemplate(calendar.identifier == .japanese ? "GyMMM" : "yMMM")
+        title = formatter.string(from: monthStart)
+
+        weekdaySymbols = days.prefix(Self.daysPerWeek).map { day in
+            formatter.dateFormat = "cccccc"
+            let short = formatter.string(from: day.date)
+            guard short.count > Self.longestShortSymbol else { return short }
+            formatter.dateFormat = "ccccc"
+            return formatter.string(from: day.date)
+        }
+    }
+
+    /// The native control shows at most two letters for a weekday and falls back to one.
+    private static let longestShortSymbol = 2
+
+    private static func position(of day: Date, in selected: ClosedRange<Date>) -> Day.RangePosition? {
+        guard selected.contains(day) else { return nil }
+        if selected.lowerBound == selected.upperBound { return .single }
+        if day == selected.lowerBound { return .start }
+        if day == selected.upperBound { return .end }
+        return .middle
+    }
+
+    /// A formatter whose locale names the calendar, so its patterns are that calendar's own, and
+    /// whose digits are the Hebrew numerals for the Hebrew calendar in Hebrew, as the native control.
+    private static func formatter(calendar: Calendar, locale: Locale) -> DateFormatter {
+        var components = Locale.Components(locale: locale)
+        components.calendar = calendar.identifier
+        if calendar.identifier == .hebrew, locale.language.languageCode == .hebrew {
+            components.numberingSystem = Locale.NumberingSystem("hebr")
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale(components: components)
+        formatter.timeZone = calendar.timeZone
+        return formatter
+    }
+}
