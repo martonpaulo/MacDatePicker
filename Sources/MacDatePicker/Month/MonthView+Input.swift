@@ -55,10 +55,10 @@ extension MonthView {
         interpretKeyEvents([event])
     }
 
-    override func moveLeft(_ sender: Any?) { moveSelection(byDays: isRightToLeft ? 1 : -1) }
-    override func moveRight(_ sender: Any?) { moveSelection(byDays: isRightToLeft ? -1 : 1) }
-    override func moveUp(_ sender: Any?) { moveSelection(byDays: -MonthGrid.daysPerWeek) }
-    override func moveDown(_ sender: Any?) { moveSelection(byDays: MonthGrid.daysPerWeek) }
+    override func moveLeft(_ sender: Any?) { moveSelection(isRightToLeft ? .dayForward : .dayBackward) }
+    override func moveRight(_ sender: Any?) { moveSelection(isRightToLeft ? .dayBackward : .dayForward) }
+    override func moveUp(_ sender: Any?) { moveSelection(.weekBackward) }
+    override func moveDown(_ sender: Any?) { moveSelection(.weekForward) }
 
     override func moveLeftAndModifySelection(_ sender: Any?) { extendSelection(byDays: isRightToLeft ? 1 : -1) }
     override func moveRightAndModifySelection(_ sender: Any?) { extendSelection(byDays: isRightToLeft ? -1 : 1) }
@@ -76,7 +76,11 @@ extension MonthView {
     /// Shift with an arrow: in range mode the start stays and the end moves, as the native control;
     /// in single mode it is the arrow alone.
     func extendSelection(byDays days: Int) {
-        guard model.selectsRange, let current = model.selection else { return moveSelection(byDays: days) }
+        guard model.selectsRange, let current = model.selection else {
+            let forward = days > 0
+            if abs(days) == 1 { return moveSelection(forward ? .dayForward : .dayBackward) }
+            return moveSelection(forward ? .weekForward : .weekBackward)
+        }
         guard isEnabled, let end = model.calendar.date(byAdding: .day, value: days, to: current.upperBound) else {
             return
         }
@@ -84,10 +88,15 @@ extension MonthView {
         select(current.lowerBound...end, follow: false, keepsTimeOfDay: false)
     }
 
-    func moveSelection(byDays days: Int) {
+    /// An arrow key. With unavailable days it goes to the nearest day that can be selected.
+    func moveSelection(_ move: DayAvailability.Move) {
         guard isEnabled else { return }
         let from = model.selection?.lowerBound ?? model.today
-        guard let target = model.calendar.date(byAdding: .day, value: days, to: from) else { return }
+        if dayRules.canSelect != nil {
+            guard let target = availability.moving(from, move, calendar: model.calendar) else { return }
+            return select(target...target, keepsTimeOfDay: false)
+        }
+        guard let target = model.calendar.date(byAdding: .day, value: move.days, to: from) else { return }
         guard model.allowed?.contains(target) ?? true else { return }
         select(target...target, keepsTimeOfDay: false)
     }

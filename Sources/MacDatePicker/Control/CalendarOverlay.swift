@@ -8,6 +8,11 @@ final class CalendarOverlay {
     private(set) var monthView: MonthView?
     private var popover: NSPopover?
 
+    /// The app's rules about single days, for the month shown now and the next one.
+    var dayRules = MonthView.DayRules() {
+        didSet { monthView?.dayRules = dayRules }
+    }
+
     /// Called with the day the person picks, at the time of day the date had.
     var onSelect: ((Date) -> Void)?
     /// Called when Tab or Shift-Tab leaves the month: the overlay has closed, and the focus moves
@@ -43,6 +48,7 @@ final class CalendarOverlay {
                 locale: locale))
         // The popover is the surface.
         month.isBezeled = false
+        month.dayRules = dayRules
         month.onSelect = { [weak self] days in self?.onSelect?(days.lowerBound) }
         month.onLeave = { [weak self] forward in
             self?.close()

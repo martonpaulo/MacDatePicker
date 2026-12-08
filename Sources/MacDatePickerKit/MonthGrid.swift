@@ -33,8 +33,8 @@ package struct MonthGrid: Equatable, Sendable {
         /// Whether the day belongs to the displayed month, not to the month before or after it.
         package let isInDisplayedMonth: Bool
         package let isToday: Bool
-        /// Whether the day lies inside the allowed dates.
-        package let isSelectable: Bool
+        /// Whether the day lies inside the allowed dates and no rule refuses it.
+        package fileprivate(set) var isSelectable: Bool
         /// The day's place in the selection, or `nil` when it is not selected.
         package let rangePosition: RangePosition?
         /// The day's mark, an extension, or `nil` for none, the native default.
@@ -120,6 +120,17 @@ package struct MonthGrid: Equatable, Sendable {
             )
         }
         return MonthGrid(title: title, weekdaySymbols: weekdaySymbols, days: days)
+    }
+
+    /// The same month without the days `canSelect` refuses, an extension, as `UICalendarView` asks
+    /// its delegate `canSelectDate`. It is called once per day inside the allowed dates, with the
+    /// day's first instant. A refused day that is selected stays selected, as on iOS.
+    package func refusing(_ canSelect: (Date) -> Bool) -> MonthGrid {
+        var refused = self
+        for index in refused.days.indices where refused.days[index].isSelectable {
+            refused.days[index].isSelectable = canSelect(refused.days[index].date)
+        }
+        return refused
     }
 
     /// The same month with each day's mark from `mark`, which is called once per day with the

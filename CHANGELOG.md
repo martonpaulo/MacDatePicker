@@ -24,3 +24,4 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - Marks on days in the month grid: a dot, an image or a custom view, given by the app per day and kept across selections. Off by default.
 - The parity lists in `docs/parity`: every public member of the native macOS and iOS date controls, read from Apple's documentation, all pending, with a test that rejects a malformed or repeated entry.
 - The minute interval on the control: `minuteInterval` and `roundsToMinuteInterval`, as on `UIDatePicker`. The minute segment, the stepper and the clock's minute hand follow the interval, and `dateValue` reads rounded down to it. Off by default.
+- Unavailable days on the control: `canSelectDate`, as the `canSelectDate` methods of `UICalendarView`. The month draws a refused day dimmed, a press does nothing, the arrow keys go past it and assistive technology reads it as unavailable. Off by default.

@@ -36,6 +36,20 @@ final class MonthView: PickerPartView {
         didSet { needsDisplay = true }
     }
 
+    /// What the app says about single days: extensions from `UICalendarView`, all `nil` by default.
+    struct DayRules {
+        /// Called with the first instant of a day; `false` makes the day unavailable.
+        var canSelect: (@MainActor (Date) -> Bool)?
+    }
+
+    var dayRules = DayRules() {
+        didSet { reloadDayRules() }
+    }
+
+    /// The answers of `dayRules.canSelect` by day, asked once and kept until the month or the
+    /// rules change.
+    var availableDays: [Date: Bool] = [:]
+
     /// Called when the person picks a day or a range of days.
     var onSelect: ((ClosedRange<Date>) -> Void)?
     /// Called when Tab or Shift-Tab leaves the view, in place of the window's key view loop. The
@@ -75,9 +89,15 @@ final class MonthView: PickerPartView {
     }
 
     private func reload(previous: Model) {
-        // The cache formats a month once, so a new selection or a month seen before costs no words.
-        grid = Self.grid(for: model, from: gridCache)
         if model.calendar != previous.calendar || model.locale != previous.locale { forgetDrawnText() }
+        reloadGrid()
+    }
+
+    /// Brings the grid up to date with the model and the day rules.
+    func reloadGrid() {
+        // The cache formats a month once, so a new selection or a month seen before costs no words.
+        let fresh = Self.grid(for: model, from: gridCache)
+        grid = dayRules.canSelect == nil ? fresh : applyingDayRules(to: fresh)
         needsDisplay = true
         noteFocusRingMaskChanged()
         accessibilityIsStale = true

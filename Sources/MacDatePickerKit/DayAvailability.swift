@@ -11,7 +11,8 @@ package struct DayAvailability: Sendable {
         case weekBackward
         case weekForward
 
-        fileprivate var days: Int {
+        /// The days the move goes forward, negative for a move backward.
+        package var days: Int {
             switch self {
             case .dayBackward: -1
             case .dayForward: 1

@@ -66,7 +66,7 @@ problem, or a custom calendar that loses the native control's behaviour.
   changes nothing. Each extension is an added parameter with a default, never a changed native one.
   - Jump to a month and year from the month title, and a true year-and-month mode.
   - An optional date: no date selected, and a way to clear it.
-  - Unavailable days: single days that cannot be selected, shown dimmed.
+  - Unavailable days: single days that cannot be selected, shown dimmed. Built: `canSelectDate`.
   - A minute interval for the time, with rounding to it. Built: `minuteInterval` and
     `roundsToMinuteInterval`.
   - Several separate days, and a whole week, as selections.

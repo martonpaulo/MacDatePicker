@@ -163,6 +163,25 @@ public final class MacDatePickerControl: NSControl {
 
     private var interval = MinuteInterval.standard
 
+    /// Decides which days the person can select, as the `canSelectDate` methods of
+    /// `UICalendarView`'s selection delegates. `nil`, the default, refuses no day.
+    ///
+    /// It is called with the first instant of a day inside `minDate` and `maxDate`, once for each
+    /// day the month shows, and the answers are kept until another month is shown or the rule is
+    /// set again. The month draws a refused day dimmed, a press on it does nothing, the arrow
+    /// keys go past it, and assistive technology reads it as unavailable. Code may still set any
+    /// date, and a refused day that is selected stays selected, both as on iOS. The text field
+    /// does not ask the rule.
+    public var canSelectDate: (@MainActor (Date) -> Bool)? {
+        didSet { applyDayRules() }
+    }
+
+    private func applyDayRules() {
+        let rules = MonthView.DayRules(canSelect: canSelectDate)
+        graphical.monthView.dayRules = rules
+        overlay.dayRules = rules
+    }
+
     // MARK: Focus
 
     public override var acceptsFirstResponder: Bool { isEnabled }
