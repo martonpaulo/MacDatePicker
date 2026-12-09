@@ -99,7 +99,7 @@ import Testing
 
         view.moveRight(nil)
 
-        #expect(view.grid.title == "Jan 2027")
+        #expect(view.grid.title == "January 2027")
     }
 
     @Test func pickingADayKeepsTheTimeOfDay() {
@@ -115,7 +115,7 @@ import Testing
 
         view.press(dayAt: 0)
 
-        #expect(view.grid.title == "Nov 2026")
+        #expect(view.grid.title == "November 2026")
         #expect(view.model.selection == Self.date(2026, 12, 17)...Self.date(2026, 12, 17))
     }
 
@@ -145,9 +145,9 @@ import Testing
         let view = Self.view()
 
         view.navigate(.previous)
-        #expect(view.grid.title == "Nov 2026")
+        #expect(view.grid.title == "November 2026")
         view.navigate(.today)
-        #expect(view.grid.title == "Dec 2026")
+        #expect(view.grid.title == "December 2026")
     }
 
     @Test func anArrowStopsAtTheLastMonthWithAnAllowedDate() {
@@ -156,7 +156,7 @@ import Testing
         view.navigate(.next)
         view.navigate(.previous)
 
-        #expect(view.grid.title == "Dec 2026")
+        #expect(view.grid.title == "December 2026")
     }
 
     @Test func everyDayIsAButtonWithItsFullDate() {

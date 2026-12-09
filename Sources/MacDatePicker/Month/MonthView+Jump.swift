@@ -22,18 +22,15 @@ extension MonthView {
         let monthText: String
         let yearText: String
     }
-    /// The title as it is drawn: the full one where it fits between the leading edge and the
-    /// navigation controls, else with the locale's short month name, else cut with an ellipsis.
-    /// The font is the same in each form (#160).
+    /// The title as it is drawn: the first form that fits between the leading edge and the
+    /// navigation controls, from the month in full, to the locale's short month name, to that
+    /// without the era; a title with no form that fits is the narrowest one cut with an ellipsis.
+    /// The font is the same in each (#160, #161).
     struct ShownTitle: Equatable {
-        enum Form {
-            case full
-            case shortMonth
-            case cut
-        }
-
         let text: String
-        let form: Form
+        let form: MonthGrid.TitleForm
+        /// Whether the text is the form cut with an ellipsis.
+        var isCut = false
     }
 
     /// The room of the title's text: from where it starts to the navigation controls, less the
@@ -53,14 +50,21 @@ extension MonthView {
         return shown
     }
 
+    private func titleParts(_ form: MonthGrid.TitleForm) -> (title: String, month: NSRange, year: NSRange)? {
+        MonthGrid.titleParts(of: model.displayedMonth, calendar: model.calendar, locale: model.locale, form: form)
+    }
+
     private func fit(_ full: String, into room: CGFloat) -> ShownTitle {
         let font = PickerStyle.Font.title
         if width(of: full, font: font) <= room { return ShownTitle(text: full, form: .full) }
-        let short = MonthGrid.titleParts(
-            of: model.displayedMonth, calendar: model.calendar, locale: model.locale, abbreviatingMonth: true)?.title
-        if let short, width(of: short, font: font) <= room { return ShownTitle(text: short, form: .shortMonth) }
-        // The longest start of the shorter title that fits with the ellipsis after it.
-        let characters = Array(short ?? full)
+        var narrowest = ShownTitle(text: full, form: .full)
+        for form in [MonthGrid.TitleForm.shortMonth, .shortMonthWithoutEra] {
+            guard let text = titleParts(form)?.title else { continue }
+            narrowest = ShownTitle(text: text, form: form)
+            if width(of: text, font: font) <= room { return narrowest }
+        }
+        // The longest start of the narrowest form that fits with the ellipsis after it.
+        let characters = Array(narrowest.text)
         func cut(_ count: Int) -> String {
             String(characters.prefix(count)).trimmingCharacters(in: .whitespaces) + Self.ellipsis
         }
@@ -70,7 +74,7 @@ extension MonthView {
             let middle = (fitting + tooLong) / 2
             if width(of: cut(middle), font: font) <= room { fitting = middle } else { tooLong = middle }
         }
-        return ShownTitle(text: cut(fitting), form: .cut)
+        return ShownTitle(text: cut(fitting), form: narrowest.form, isCut: true)
     }
 
     private static let ellipsis = "\u{2026}"
@@ -117,17 +121,12 @@ extension MonthView {
     /// The month and the year of the title as they are drawn, or `nil` when Foundation's fields
     /// do not make the title again or the title is cut. Read when a press, a key or assistive
     /// technology needs them, never on a change, so it may format. The words are those of the
-    /// full title, also where the short month name is drawn (#160).
+    /// full title, with its era, whichever form is drawn (#160, #161).
     var jumpParts: JumpParts? {
         let shown = shownTitle
-        func titleParts(abbreviatingMonth: Bool) -> (title: String, month: NSRange, year: NSRange)? {
-            MonthGrid.titleParts(
-                of: model.displayedMonth, calendar: model.calendar, locale: model.locale,
-                abbreviatingMonth: abbreviatingMonth)
-        }
         guard
-            shown.form != .cut, let full = titleParts(abbreviatingMonth: false), full.title == grid.title,
-            let parts = shown.form == .full ? full : titleParts(abbreviatingMonth: true), parts.title == shown.text
+            !shown.isCut, let full = titleParts(.full), full.title == grid.title,
+            let parts = shown.form == .full ? full : titleParts(shown.form), parts.title == shown.text
         else { return nil }
         let title = titleRect
         let text = full.title as NSString

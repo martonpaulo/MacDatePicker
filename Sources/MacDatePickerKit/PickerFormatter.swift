@@ -22,10 +22,7 @@ extension DateFormatter {
     /// Whether a date format pattern writes the hour on a twelve-hour clock (`h` or `K`), which
     /// needs an AM/PM symbol, rather than on a 24-hour clock (`H` or `k`).
     static func usesTwelveHourClock(_ pattern: String) -> Bool {
-        DatePatternToken.tokens(of: pattern).contains { token in
-            guard case .symbol(let symbol) = token, let letter = symbol.first else { return false }
-            return twelveHourSymbols.contains(letter)
-        }
+        DatePatternToken.tokens(of: pattern).contains { $0.isSymbol(in: twelveHourSymbols) }
     }
 
     private static let twelveHourSymbols = "hK"
@@ -68,6 +65,12 @@ extension Locale {
 enum DatePatternToken: Equatable {
     case symbol(String)
     case literal(String)
+
+    /// Whether the token is a field whose pattern letter is one of `letters`.
+    func isSymbol(in letters: String) -> Bool {
+        guard case .symbol(let symbol) = self, let letter = symbol.first else { return false }
+        return letters.contains(letter)
+    }
 
     /// Splits a date format pattern into runs of one symbol letter and literal text. Text between
     /// apostrophes is literal, such as `'Uhr'` in German, and two apostrophes stand for one.

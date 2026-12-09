@@ -187,7 +187,7 @@ import Testing
         holder.addSubview(month)
 
         let found = Self.walk(from: holder)
-        #expect(found.first?.role == .group && found.first?.label == "Dec 2026")
+        #expect(found.first?.role == .group && found.first?.label == "December 2026")
         #expect(found.filter { $0.role == .button }.count == 42 + 3)
     }
 }
