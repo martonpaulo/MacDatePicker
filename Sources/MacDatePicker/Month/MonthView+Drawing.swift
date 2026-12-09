@@ -107,7 +107,11 @@ extension MonthView {
             color = PickerStyle.Color.onAccent
             font = fonts.selected
         } else if day.isToday {
-            color = accent
+            // As `UICalendarView` draws it: a light circle of the tint behind a number in the text
+            // colour, which keeps 4.5:1 with any tint (#105). A refused today stays dimmed.
+            PickerStyle.Color.todayCircle(tint).setFill()
+            NSBezierPath(ovalIn: markRect(at: index)).fill()
+            if day.isSelectable { color = PickerStyle.Color.text }
             font = fonts.today
         }
         let rect = dayRect(at: index)
