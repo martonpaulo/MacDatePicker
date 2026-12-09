@@ -42,8 +42,8 @@ package struct MonthNavigation: Equatable, Sendable {
     /// visible month is set; `nil` when they name no year and month.
     ///
     /// Components with no calendar, or with one of the same kind, name a month by their era,
-    /// year and month, and a day in them is ignored. Components of another calendar are
-    /// converted through the date they name: 7 Tevet 5787 gives December 2026.
+    /// year, month and `isLeapMonth`, and a day in them is ignored. Components of another calendar
+    /// are converted through the date they name: 7 Tevet 5787 gives December 2026.
     package static func month(
         named components: DateComponents, allowed: ClosedRange<Date>? = nil, calendar: Calendar
     ) -> Date? {
@@ -53,6 +53,8 @@ package struct MonthNavigation: Equatable, Sendable {
         named.calendar = nil
         if source.identifier == calendar.identifier {
             named = DateComponents(era: components.era, year: components.year, month: components.month, day: 1)
+            // A Chinese leap month has the number of the month before it: only the flag tells them apart.
+            named.isLeapMonth = components.isLeapMonth
         }
         var reading = source
         reading.timeZone = components.timeZone ?? calendar.timeZone

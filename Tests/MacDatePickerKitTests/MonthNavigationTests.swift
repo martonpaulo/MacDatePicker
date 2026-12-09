@@ -88,6 +88,22 @@ import Testing
         #expect(MonthNavigation.month(named: tevet, calendar: gregorian) == Fixtures.date(2026, 12, 1))
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/164
+    @Test func aNamedChineseLeapMonthIsThatLeapMonth() {
+        // 2025 has a leap sixth month: the sixth month starts on 25 June, the leap one on 25 July.
+        let chinese = Fixtures.calendar(.chinese)
+        let read = MonthNavigation.visibleDateComponents(of: Fixtures.date(2025, 7, 25), calendar: chinese)
+        var leap = DateComponents(era: read.era, year: read.year, month: 6)
+        leap.isLeapMonth = true
+        var ordinary = leap
+        ordinary.isLeapMonth = false
+
+        #expect(MonthNavigation.month(named: leap, calendar: chinese) == Fixtures.date(2025, 7, 25))
+        #expect(MonthNavigation.month(named: ordinary, calendar: chinese) == Fixtures.date(2025, 6, 25))
+        // The month that was read names itself when it is set back.
+        #expect(MonthNavigation.month(named: read, calendar: chinese) == Fixtures.date(2025, 7, 25))
+    }
+
     @Test func aHebrewLeapYearStepsThroughBothAdars() {
         let hebrew = Fixtures.calendar(.hebrew)
         let shevat = Fixtures.month(.hebrew, year: 5787, month: 5)
