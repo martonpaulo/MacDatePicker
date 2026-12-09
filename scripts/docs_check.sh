@@ -18,11 +18,11 @@ mkdir -p "$graphs" "$module_graphs"
 swift build --scratch-path "$scratch/build" --target MacDatePicker \
   -Xswiftc -emit-symbol-graph -Xswiftc -emit-symbol-graph-dir -Xswiftc "$PWD/$graphs" >/dev/null
 
-# The graphs of the control module and of its extensions to other modules; the rules target has
-# no catalog and is not documented here.
-find "$graphs" \( -name 'MacDatePicker.symbols.json' -o -name 'MacDatePicker@*.symbols.json' \) \
-  -exec cp {} "$module_graphs" \;
-[[ -f $module_graphs/MacDatePicker.symbols.json ]] || { echo "error: no symbol graph for MacDatePicker" >&2; exit 1; }
+# The graphs of the control module and of its extensions to other modules, as its last compile
+# wrote them: an extension the sources no longer make leaves its old graph behind (#175). The rules
+# target has no catalog and is not documented here.
+python3 -B scripts/public_symbols.py collect "$graphs" "$module_graphs" \
+  || { echo "error: no symbol graph for MacDatePicker" >&2; exit 1; }
 
 # The public surface is the committed list: a removed, renamed, changed or added public symbol
 # fails until docs/public-symbols.txt is written again on purpose (#54).

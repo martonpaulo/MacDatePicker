@@ -5,6 +5,7 @@ each public symbol has a documentation comment (#163)."""
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -190,6 +191,36 @@ class PublicSymbolsTests(unittest.TestCase):
         self.graph("MacDatePicker.symbols.json", [CONTROL, raw])
 
         self.assertEqual(public_symbols.undocumented(self.folder), [])
+
+    def test_collect_leaves_out_an_extension_graph_of_an_earlier_compile(self) -> None:
+        # #175: the compiler deletes no old graph, so one of an extension the sources no longer make stays.
+        self.graph("MacDatePicker.symbols.json", [CONTROL])
+        self.graph("MacDatePicker@SwiftUI.symbols.json", [CONTROL])
+        self.graph("MacDatePicker@Swift.symbols.json", [CONTROL])
+        written = (self.folder / "MacDatePicker.symbols.json").stat().st_mtime
+        os.utime(self.folder / "MacDatePicker@Swift.symbols.json", (written - 86400, written - 86400))
+        target = self.folder / "module-graphs"
+
+        self.assertEqual(public_symbols.main(["collect", str(self.folder), str(target)]), 0)
+
+        self.assertEqual(
+            sorted(path.name for path in target.iterdir()),
+            ["MacDatePicker.symbols.json", "MacDatePicker@SwiftUI.symbols.json"],
+        )
+
+    def test_collect_keeps_the_graphs_of_a_build_that_compiled_nothing(self) -> None:
+        # A second run on an unchanged tree writes no graph: the last compile's graphs, all old, still count.
+        for name in ("MacDatePicker.symbols.json", "MacDatePicker@SwiftUI.symbols.json"):
+            self.graph(name, [CONTROL])
+            os.utime(self.folder / name, (1_000_000, 1_000_000))
+        target = self.folder / "module-graphs"
+
+        self.assertEqual(len(public_symbols.collect(self.folder, target)), 2)
+
+    def test_collect_fails_with_no_module_graph(self) -> None:
+        (self.folder / "MacDatePicker.symbols.json").unlink()
+
+        self.assertEqual(public_symbols.main(["collect", str(self.folder), str(self.folder / "out")]), 2)
 
 
 if __name__ == "__main__":
