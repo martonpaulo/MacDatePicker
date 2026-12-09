@@ -22,12 +22,9 @@ tools=(--package-path Tools --scratch-path "$scratch/tools")
 build() { swift build -c release "${tools[@]}" --product "$1" >/dev/null; }
 binary() { echo "$(swift build -c release "${tools[@]}" --show-bin-path)/$1"; }
 
-# The bytes of an executable with every symbol stripped, as Xcode ships a release app.
-stripped_bytes() {
-  local copy="$scratch/measure/stripped"
-  strip -o "$copy" "$1"
-  stat -f %z "$copy"
-}
+# stripped_bytes, shared with scripts/compare_size.sh.
+# shellcheck source=scripts/lib/size.sh
+. scripts/lib/size.sh
 
 # One measure of the measurement tool: speed, extensions, targets or accessibility.
 measure_tool() {
