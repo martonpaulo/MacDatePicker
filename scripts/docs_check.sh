@@ -24,6 +24,10 @@ find "$graphs" \( -name 'MacDatePicker.symbols.json' -o -name 'MacDatePicker@*.s
   -exec cp {} "$module_graphs" \;
 [[ -f $module_graphs/MacDatePicker.symbols.json ]] || { echo "error: no symbol graph for MacDatePicker" >&2; exit 1; }
 
+# The public surface is the committed list: a removed, renamed, changed or added public symbol
+# fails until docs/public-symbols.txt is written again on purpose (#54).
+python3 -B scripts/public_symbols.py check "$module_graphs"
+
 # Known warnings in the documentation comments of the Swift sources, which may only go down: none
 # since every parameter has a description (#34). A warning in the catalog's own articles always fails.
 readonly SOURCE_WARNING_BUDGET=0

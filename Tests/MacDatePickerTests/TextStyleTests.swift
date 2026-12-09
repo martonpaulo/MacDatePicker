@@ -23,6 +23,13 @@ import Testing
         return native
     }
 
+    /// A harness with the clock this process's system setting forces, as the native control in the
+    /// same process has, so a comparison with it holds on a Mac whose setting forces a clock
+    /// ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
+    private static func harnessBesideTheNative(_ elements: NSDatePicker.ElementFlags) -> Harness {
+        Harness(elements, forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
+    }
+
     // MARK: Sizes
 
     @Test func theFieldFitsTheSizeOfTheNativeField() {
@@ -31,7 +38,7 @@ import Testing
             [.yearMonthDay, .hourMinuteSecond],
         ]
         for elements in sets {
-            let harness = Harness(elements)
+            let harness = Self.harnessBesideTheNative(elements)
             harness.control.datePickerStyle = .textField
 
             #expect(harness.control.intrinsicContentSize == Self.native(elements, .textField).frame.size)
@@ -64,9 +71,9 @@ import Testing
             harness.control.datePickerStyle = .textField
             #expect(harness.control.intrinsicContentSize == fieldSize)
         }
-        harness.control.controlSize = .regular
-        harness.control.datePickerStyle = .textFieldAndStepper
-        #expect(harness.control.fittingSize == Self.native(Self.dateAndTime, .textFieldAndStepper).frame.size)
+        let beside = Self.harnessBesideTheNative(Self.dateAndTime)
+        beside.control.datePickerStyle = .textFieldAndStepper
+        #expect(beside.control.fittingSize == Self.native(Self.dateAndTime, .textFieldAndStepper).frame.size)
     }
 
     @Test func theSizeDoesNotChangeWithTheDate() {
