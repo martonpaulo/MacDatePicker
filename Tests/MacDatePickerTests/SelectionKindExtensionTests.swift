@@ -275,7 +275,7 @@ import Testing
         #expect(Self.selectedLabels(harness) == ["29", "30", "1", "2", "3", "4", "5"])
         #expect(harness.control.selectedWeekOfYear.weekOfYear == 49)
         #expect(harness.control.selectedWeekOfYear.yearForWeekOfYear == 2026)
-        #expect(harness.control.graphical.monthView.grid.title == "Dec 2026")
+        #expect(harness.control.graphical.monthView.grid.title == "December 2026")
         #expect(harness.receiver.actions == 1)
     }
 

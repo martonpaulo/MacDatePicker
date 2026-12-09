@@ -42,7 +42,9 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
 - The graphical style: the month grid, drawn in the look of the iOS calendar (each day a circle,
   the selection a filled circle of the tint or the accent colour, today a light circle of the tint
   behind its number, a bold month title, arrows on targets of 28 points), beside an analogue clock with its AM/PM word in every locale, which a click or the first
-  letter of the word changes.
+  letter of the word changes. The title writes the month in full where it fits; one with no room
+  takes the locale's short month name, then loses its era, and only then is cut with an ellipsis,
+  in the same font.
 - The calendar, the locale and the time zone, from `calendar`, `locale` and `timeZone` in AppKit
   and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a
   drag or a key keeps the era and the wall-clock time, also on the day of a daylight-saving

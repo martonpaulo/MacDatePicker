@@ -40,7 +40,7 @@ import Testing
         let grid = Self.grid(day17, selection: day17...day17)
 
         #expect(grid.days.count == MonthGrid.dayCount)
-        #expect(grid.title == "Dec 2026")
+        #expect(grid.title == "December 2026")
         #expect(grid.weekdaySymbols == ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"])
         #expect(Self.labels(grid.days.prefix(3)) == ["30", "1", "2"])
         #expect(grid.days[0].isInDisplayedMonth == false)
