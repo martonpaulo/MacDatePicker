@@ -290,22 +290,22 @@ On Linux, `make build test` builds and tests the date rules alone.
 <!-- measurements:start -->
 ## 📏 Measured against the native control
 
-Measured on macOS 27.2.1 with Xcode 27.2, at commit `a538421`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is off unless a row names one.
+Measured on macOS 27.0.1 with Xcode 27.2, at commit `b1b3bf6`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is off unless a row names one.
 
 ### Speed
 
 | Case | Style | Native | MacDatePicker | Result |
 | :--- | :--- | ---: | ---: | :--- |
-| a new date, redrawn | graphical | 2.671&nbsp;ms | 1.970&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.36×&nbsp;faster |
-| a new date, redrawn | text field | 2.329&nbsp;ms | 0.794&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.9×&nbsp;faster |
+| a new date, redrawn | graphical | 2.844&nbsp;ms | 1.875&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.52×&nbsp;faster |
+| a new date, redrawn | text field | 9.690&nbsp;ms | 1.290&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;7.5×&nbsp;faster |
 
-$\color{green}{\textsf{▲}}$ MacDatePicker is better, – about the same, $\color{red}{\textsf{▼}}$ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 14% in this run.
+$\color{green}{\textsf{▲}}$ MacDatePicker is better, – about the same, $\color{red}{\textsf{▼}}$ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 66% in this run.
 
 ### Size
 
 | Measure | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| Sample app | 51&nbsp;KB | 727&nbsp;KB | $\color{red}{\textsf{▼▼}}$&nbsp;native is smaller by 676&nbsp;KB |
+| Sample app | 51&nbsp;KB | 780&nbsp;KB | $\color{red}{\textsf{▼▼}}$&nbsp;native is smaller by 729&nbsp;KB |
 
 Sizes are as Finder shows them: 1 KB is 1,000 bytes and 1 MB is 1,000 KB. The native control is part of AppKit and adds no bytes to an app.
 
@@ -317,21 +317,21 @@ In the graphical style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `minuteInterval` | 2.836&nbsp;ms | 2.091&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.36×&nbsp;faster |
-| `canSelectDate` | 2.776&nbsp;ms | 2.009&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.38×&nbsp;faster |
-| `dayMark` | 3.129&nbsp;ms | 2.798&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.12×&nbsp;faster |
-| `allowsMonthYearJump` | 2.754&nbsp;ms | 2.092&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.32×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 3.155&nbsp;ms | 2.239&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.41×&nbsp;faster |
-| `selectionKind:`<br />`multipleDates` | 3.899&nbsp;ms | 2.363&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.65×&nbsp;faster |
-| `selectionKind:`<br />`weekOfYear` | 3.165&nbsp;ms | 2.572&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.23×&nbsp;faster |
+| `minuteInterval` | 2.039&nbsp;ms | 1.445&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.41×&nbsp;faster |
+| `canSelectDate` | 2.593&nbsp;ms | 1.879&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.38×&nbsp;faster |
+| `dayMark` | 2.361&nbsp;ms | 2.118&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
+| `allowsMonthYearJump` | 2.365&nbsp;ms | 1.629&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.45×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 2.932&nbsp;ms | 1.793&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.63×&nbsp;faster |
+| `selectionKind:`<br />`multipleDates` | 2.743&nbsp;ms | 1.356&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.0×&nbsp;faster |
+| `selectionKind:`<br />`weekOfYear` | 2.487&nbsp;ms | 2.149&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
 
 In the text field style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `fieldFormat` | 2.789&nbsp;ms | 1.027&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.7×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 2.693&nbsp;ms | 0.932&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.9×&nbsp;faster |
-| `selectionKind:`<br />`duration` | 2.766&nbsp;ms | 0.524&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.3×&nbsp;faster |
+| `fieldFormat` | 5.597&nbsp;ms | 1.074&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.2×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 5.408&nbsp;ms | 0.978&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.5×&nbsp;faster |
+| `selectionKind:`<br />`duration` | 6.991&nbsp;ms | 0.694&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;10×&nbsp;faster |
 
 ### Hit targets
 
@@ -339,7 +339,7 @@ The controls a pointer acts on (buttons, steppers, pop-up buttons), as assistive
 
 | Style | Native | Smallest | MacDatePicker | Smallest |
 | :--- | ---: | ---: | ---: | ---: |
-| graphical | 3 | not reported | 46 | 28 × 28 pt |
+| graphical | 3 | not reported | 48 | 28 × 20 pt |
 | text field | 3 | 20 × 10 pt | 8 | 16 × 16 pt |
 
 The counts are no score. The native control reports its whole calendar as a few controls, and MacDatePicker reports each day as one, so a higher count means that a pointer and assistive technology reach more parts by name.
@@ -348,7 +348,7 @@ The counts are no score. The native control reports its whole calendar as a few 
 
 | Style | Native | MacDatePicker |
 | :--- | ---: | ---: |
-| graphical | 4 | 47 |
+| graphical | 4 | 50 |
 | text field | 4 | 9 |
 
 These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and the clock its own element, which is finer reach for assistive technology, not more of the same thing.
