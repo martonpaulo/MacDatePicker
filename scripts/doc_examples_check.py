@@ -29,10 +29,9 @@ FENCE = re.compile(r"^```swift[ \t]*\n(.*?)^```[ \t]*$", re.MULTILINE | re.DOTAL
 ACCESS = re.compile(r"^(?:private|fileprivate) ")
 SKIPPED = re.compile(r"^(?://|import )")
 MANIFEST = ".package("
-# shortcut: the samples of TimeZones.md were written before their copies; upgrade by copying them
-# into DocumentationExampleTests.swift (a Swift change, #56) and lowering the count to 0. A
-# document may have at most this many blocks with no copy, and a lower count must be written here.
-KNOWN = {"Sources/MacDatePicker/MacDatePicker.docc/TimeZones.md": 6}
+# A document may have at most this many blocks with no copy, and a lower count must be written
+# here. None has any: each block of each document has its copy (#56).
+KNOWN: dict[str, int] = {}
 
 
 def lines(code: str) -> list[str]:

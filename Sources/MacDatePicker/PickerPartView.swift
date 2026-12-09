@@ -1,7 +1,8 @@
 import AppKit
 
 /// The base of every view of the control: created in code only, with its origin at the top left.
-/// It draws text through a cache of laid-out lines, so a redraw lays out no text again.
+/// It owns the enabled, dimmed and bezel state and the surface every part draws, and it draws text
+/// through a cache of laid-out lines, so a redraw lays out no text again.
 class PickerPartView: NSView {
     private struct LineKey: Hashable {
         let text: String
@@ -23,8 +24,49 @@ class PickerPartView: NSView {
     /// The colour of the selection.
     var accent: NSColor { PickerStyle.Color.accent(tint) }
 
+    /// Whether the person can use the view. A subclass adds what a change also stops.
+    var isEnabled = true {
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
+    var dimsWhenDisabled = true {
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view draws its own surface and outline.
+    var isBezeled = true {
+        didSet { needsDisplay = true }
+    }
+
+    /// Whether the view draws for Increase Contrast, as its appearance says; a test sets
+    /// `contrastOverride`, since an appearance made by its name is never the high-contrast one.
+    var increasesContrast: Bool { contrastOverride ?? effectiveAppearance.isHighContrast }
+
+    var contrastOverride: Bool? {
+        didSet {
+            updateDimming()
+            needsDisplay = true
+        }
+    }
+
+    /// Dims the whole view when it is disabled, more lightly under Increase Contrast.
+    private func updateDimming() {
+        let dimmed = !isEnabled && dimsWhenDisabled
+        alphaValue =
+            dimmed ? PickerStyle.Opacity.disabled(highContrast: increasesContrast) : PickerStyle.Opacity.enabled
+    }
+
+    /// A drawn symbol: its name, its configuration and its colour, so another colour or size of the
+    /// same symbol is never drawn from the first image (#49).
+    private struct SymbolKey: Hashable {
+        let name: String
+        let configuration: NSImage.SymbolConfiguration
+        let color: NSColor
+    }
+
     private var lines: [LineKey: Line] = [:]
-    private var symbols: [String: NSImage] = [:]
+    private var symbols: [SymbolKey: NSImage] = [:]
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -37,6 +79,32 @@ class PickerPartView: NSView {
 
     override var isFlipped: Bool { true }
 
+    // MARK: Surface
+
+    /// The view's bounds, inset so that a hairline outline sits on whole pixels.
+    var outlineRect: CGRect {
+        bounds.insetBy(dx: PickerStyle.Stroke.outlineInset, dy: PickerStyle.Stroke.outlineInset)
+    }
+
+    /// The shape of the view's surface: its outline rectangle with corners of a radius.
+    func surfacePath(cornerRadius radius: CGFloat) -> NSBezierPath {
+        NSBezierPath(roundedRect: outlineRect, xRadius: radius, yRadius: radius)
+    }
+
+    /// Fills a shape as the control surface and outlines it with a hairline.
+    func drawSurface(_ path: NSBezierPath) {
+        PickerStyle.Color.surface.setFill()
+        path.fill()
+        strokeOutline(path)
+    }
+
+    /// Outlines a shape with the hairline of a surface.
+    func strokeOutline(_ path: NSBezierPath) {
+        PickerStyle.Color.outline.setStroke()
+        path.lineWidth = PickerStyle.Stroke.outline
+        path.stroke()
+    }
+
     /// Forgets the laid-out text and symbols. A view calls it when its words or digits change.
     func forgetDrawnText() {
         lines.removeAll(keepingCapacity: true)
@@ -45,6 +113,8 @@ class PickerPartView: NSView {
 
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
+        // A dimmed view takes the disabled opacity of its new appearance.
+        updateDimming()
         forgetDrawnText()
         needsDisplay = true
     }
@@ -98,22 +168,29 @@ class PickerPartView: NSView {
         CTLineDraw(line.line, context)
     }
 
-    /// Draws a system symbol with its centre at a point. The configured image is kept, so a view
-    /// that changes the configuration of a symbol forgets its drawn text first.
+    /// Draws a system symbol with its centre at a point, in the colour given. The symbol is a mask
+    /// filled with the colour, as a text is, so it shows the colour's own value: a palette colour
+    /// drew a translucent colour such as `secondaryLabelColor` about twice as pale (#49).
     func draw(
         symbol name: String, configuration: NSImage.SymbolConfiguration = PickerStyle.Font.glyph, color: NSColor,
         centeredAt center: CGPoint
     ) {
+        let key = SymbolKey(name: name, configuration: configuration, color: color)
         let image: NSImage
-        if let kept = symbols[name] {
+        if let kept = symbols[key] {
             image = kept
         } else {
-            let configuration = configuration.applying(NSImage.SymbolConfiguration(paletteColors: [color]))
             guard
-                let made = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                let mask = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
                     .withSymbolConfiguration(configuration)
             else { return }
-            symbols[name] = made
+            let made = NSImage(size: mask.size, flipped: false) { rect in
+                mask.draw(in: rect)
+                color.setFill()
+                rect.fill(using: .sourceIn)
+                return true
+            }
+            symbols[key] = made
             image = made
         }
         let size = image.size

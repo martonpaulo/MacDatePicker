@@ -122,12 +122,54 @@ import Testing
         // The hub at the centre is in the accent colour.
         let hub = try #require(bitmap.colorAt(x: 90, y: 90)?.usingColorSpace(.deviceRGB))
         let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))
+        // Every channel, so the check holds for any accent colour, an orange one too (#63).
+        let apart = [
+            hub.redComponent - accent.redComponent, hub.greenComponent - accent.greenComponent,
+            hub.blueComponent - accent.blueComponent,
+        ]
 
-        #expect(abs(hub.blueComponent - accent.blueComponent) < 0.1)
+        #expect(apart.allSatisfy { abs($0) < 0.1 }, "\(hub) is not the accent \(accent)")
 
         if let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] {
             let url = URL(fileURLWithPath: folder).appendingPathComponent("clock.png")
             try bitmap.representation(using: .png, properties: [:])?.write(to: url)
         }
+    }
+
+    /// The pixels that move from one second to the next are the hand of the seconds, in the system
+    /// orange of each appearance, as Apple's Clock draws it (#94).
+    @Test(arguments: [NSAppearance.Name.aqua, .darkAqua])
+    func theHandOfTheSecondsIsTheSystemOrange(appearance name: NSAppearance.Name) throws {
+        let appearance = try #require(NSAppearance(named: name))
+        func picture(second: Int) throws -> NSBitmapImageRep {
+            let view = Self.view(Self.date(hour: 10, minute: 9, second: second), seconds: true)
+            view.appearance = appearance
+            return try Offscreen.picture(of: view)
+        }
+        let first = try picture(second: 36)
+        let second = try picture(second: 37)
+        var orange = NSColor.clear
+        appearance.performAsCurrentDrawingAppearance {
+            orange = NSColor.systemOrange.usingColorSpace(.deviceRGB) ?? .clear
+        }
+
+        var moved = 0
+        var closest = CGFloat.infinity
+        for y in 0..<first.pixelsHigh {
+            for x in 0..<first.pixelsWide {
+                guard let before = first.colorAt(x: x, y: y), let after = second.colorAt(x: x, y: y),
+                    before != after, let pixel = after.usingColorSpace(.deviceRGB), pixel.alphaComponent == 1
+                else { continue }
+                moved += 1
+                let distance =
+                    abs(pixel.redComponent - orange.redComponent) + abs(pixel.greenComponent - orange.greenComponent)
+                    + abs(pixel.blueComponent - orange.blueComponent)
+                closest = min(closest, distance)
+            }
+        }
+
+        #expect(moved > 0)
+        // The hand's middle pixels are the colour itself; its edges blend with the face.
+        #expect(closest < 0.05)
     }
 }

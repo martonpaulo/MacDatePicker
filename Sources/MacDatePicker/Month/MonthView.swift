@@ -22,25 +22,20 @@ final class MonthView: PickerPartView {
     }
 
     var model: Model {
-        didSet { if model != oldValue { reload(previous: oldValue) } }
+        didSet {
+            guard model != oldValue else { return }
+            reload(previous: oldValue)
+            if model.displayedMonth != oldValue.displayedMonth, Self.month(of: model) != Self.month(of: oldValue) {
+                onDisplayedMonthChange?()
+            }
+        }
     }
 
-    var isEnabled = true {
-        didSet { updateDimming() }
-    }
+    /// Called after the view shows another month, whoever changed it.
+    var onDisplayedMonthChange: (() -> Void)?
 
-    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
-    var dimsWhenDisabled = true {
-        didSet { updateDimming() }
-    }
-
-    private func updateDimming() {
-        dim(!isEnabled && dimsWhenDisabled)
-    }
-
-    /// Whether the view draws its own surface and outline.
-    var isBezeled = true {
-        didSet { needsDisplay = true }
+    private static func month(of model: Model) -> Date {
+        MonthNavigation(displaying: model.displayedMonth, calendar: model.calendar).displayed
     }
 
     /// Whether the first click in a window that is not the key window already picks a day. The
@@ -81,7 +76,7 @@ final class MonthView: PickerPartView {
     /// Called for Escape, in place of the next responder. The calendar overlay sets it, to close.
     var onCancel: (() -> Void)?
 
-    private let gridCache = MonthGridCache()
+    let gridCache = MonthGridCache()
     private(set) var grid: MonthGrid
     /// Whether the accessibility children no longer match the grid. They are built when asked for,
     /// never on a change, so a drag pays nothing for them.

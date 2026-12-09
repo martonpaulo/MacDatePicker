@@ -18,6 +18,13 @@ final class CalendarOverlay {
         didSet { monthView?.tint = tint }
     }
 
+    /// Whether a click on the month title opens the menu of months and years, for the month shown
+    /// now and the next one: the same calendar as the graphical style's, as the compact
+    /// `UIDatePicker` opens the inline one.
+    var jumps = false {
+        didSet { monthView?.model.jumps = jumps }
+    }
+
     /// Called with the day the person picks, at the time of day the date had.
     var onSelect: ((Date) -> Void)?
     /// Called when Tab or Shift-Tab leaves the month: the overlay has closed, and the focus moves
@@ -25,6 +32,14 @@ final class CalendarOverlay {
     var onLeave: ((_ forward: Bool) -> Void)?
     /// Called for Escape in the month. The owner closes the overlay.
     var onCancel: (() -> Void)?
+    /// Called for a mouse-down outside the overlay and outside `owner`, as a transient popover
+    /// closes (#84). The owner closes the overlay; the click goes on to where it landed.
+    var onOutsideClick: (() -> Void)?
+    /// The view whose clicks keep the overlay open: the control of the field.
+    weak var owner: NSView?
+
+    /// The local monitor of mouse-downs while the overlay is present.
+    private var clickMonitor: Any?
 
     /// The date a day picked for a field with no date takes its time of day from, or `nil` while
     /// the field holds a date.
@@ -53,16 +68,42 @@ final class CalendarOverlay {
         model.today = today
         model.calendar = calendar
         model.locale = locale
+        model.jumps = jumps
         month.model = model
+        watchClicks()
         guard anchor.window?.isVisible == true, popover?.isShown != true else { return }
         let popover = self.popover ?? makePopover(holding: month)
         popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
     }
 
     func close() {
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
+        clickMonitor = nil
         popover?.close()
         popover = nil
         monthView = nil
+    }
+
+    /// Whether the popover is on screen.
+    var isShown: Bool { popover?.isShown == true }
+
+    /// The popover's behavior is `applicationDefined`, so the control keeps a click on its own
+    /// field from closing it. Apple's HIG: a popover closes when people click outside its bounds.
+    private func watchClicks() {
+        guard clickMonitor == nil else { return }
+        clickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]) {
+            [weak self] event in
+            MainActor.assumeIsolated { self?.mouseDown(in: event.window, at: event.locationInWindow) }
+            return event
+        }
+    }
+
+    /// A mouse-down anywhere in the app, at a point of a window: outside the overlay and its
+    /// owner, it closes the overlay. A press in no window of the app changes nothing.
+    func mouseDown(in window: NSWindow?, at point: CGPoint) {
+        guard let month = monthView, let window, window !== month.window else { return }
+        if let owner, window === owner.window, owner.bounds.contains(owner.convert(point, from: nil)) { return }
+        onOutsideClick?()
     }
 
     private func makeMonthView(
@@ -105,7 +146,9 @@ final class CalendarOverlay {
         let popover = NSPopover()
         popover.contentViewController = controller
         popover.contentSize = month.intrinsicContentSize
-        // The control closes it: when a time segment is selected or the focus leaves the field.
+        // The control closes it: when a time segment is selected, the focus leaves the field or a
+        // click lands outside the overlay and the control. `.transient` would also close it for a
+        // click on the field, and the field's next click would open it again.
         popover.behavior = .applicationDefined
         self.popover = popover
         return popover

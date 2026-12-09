@@ -15,11 +15,8 @@ final class StepperView: PickerPartView {
         }
     }
 
-    var isEnabled = true {
-        didSet {
-            dim(!isEnabled)
-            if !isEnabled { release() }
-        }
+    override var isEnabled: Bool {
+        didSet { if !isEnabled { release() } }
     }
 
     /// Called once per step: on a press, and again for each repeat while the press is held.
@@ -93,12 +90,12 @@ final class StepperView: PickerPartView {
 
     override func draw(_ dirtyRect: NSRect) {
         let radius = min(FieldMetrics.cornerRadius, bounds.width / 2)
-        let surface = NSBezierPath(roundedRect: outlineRect, xRadius: radius, yRadius: radius)
-        surface.drawAsSurface()
+        let surface = surfacePath(cornerRadius: radius)
+        drawSurface(surface)
         if let pressed {
             NSGraphicsContext.saveGraphicsState()
             surface.addClip()
-            PickerStyle.Color.pressed.setFill()
+            PickerStyle.Color.pressed(highContrast: increasesContrast).setFill()
             rect(of: pressed).fill()
             NSGraphicsContext.restoreGraphicsState()
         }
