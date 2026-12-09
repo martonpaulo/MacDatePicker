@@ -7,6 +7,12 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 [![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml)
 
 [![Swift 6.4](https://img.shields.io/badge/Swift-6.4-0a66c8?style=flat&labelColor=30363d)](https://swift.org/)
+[![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.png">
+  <img src="docs/readme/hero-light.png" width="704" alt="The native graphical date picker of macOS with its small month and its clock, and beside it MacDatePicker with the same date and time: a larger month grid in the look of the iOS calendar, the selected day in a filled circle of the accent colour, and a clock on the same surface.">
+</picture>
 
 </div>
 
@@ -98,6 +104,68 @@ Then add the `MacDatePicker` product to your target. The package has no release 
 
 <br />
 
+## Gallery
+
+In each picture, the native control is at the left and MacDatePicker at the right, under the same
+settings. The pictures follow the light or the dark appearance of your system.
+
+**The month**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/month-dark.png">
+  <img src="docs/readme/month-light.png" width="704" alt="The native graphical picker showing one month, and MacDatePicker showing the same month: each day in a circle, today in a light circle of the accent colour, the selected day in a filled one.">
+</picture>
+
+**A range of days**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/range-dark.png">
+  <img src="docs/readme/range-light.png" width="704" alt="The native picker in range mode with a run of days marked, and MacDatePicker with the same range: the days of the range joined by a band of the accent colour.">
+</picture>
+
+**The text styles**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/text-styles-dark.png">
+  <img src="docs/readme/text-styles-light.png" width="704" alt="The field and the field with a stepper of the native picker, and the same two styles of MacDatePicker, with the same date, time and size.">
+</picture>
+
+**The accent colour**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/accent-dark.png">
+  <img src="docs/readme/accent-light.png" width="704" alt="MacDatePicker's month in several accent colours of macOS, beside the native picker under the same setting: the selected day and today take the colour.">
+</picture>
+
+**A minimum and a maximum**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/limits-dark.png">
+  <img src="docs/readme/limits-light.png" width="704" alt="Both pickers with a minimum and a maximum date: the days outside the limits are dimmed and cannot be chosen.">
+</picture>
+
+**Disabled**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/disabled-dark.png">
+  <img src="docs/readme/disabled-light.png" width="704" alt="Both pickers disabled: the native one dims its title, and MacDatePicker dims the whole control.">
+</picture>
+
+**A right-to-left language**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/right-to-left-dark.png">
+  <img src="docs/readme/right-to-left-light.png" width="704" alt="Both pickers in Arabic: the days run from the right, the arrows of the month are mirrored, and the words and digits come from the locale.">
+</picture>
+
+**Another calendar**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/calendars-dark.png">
+  <img src="docs/readme/calendars-light.png" width="704" alt="Both pickers in the Japanese calendar: the year is shown with its era, in Japanese.">
+</picture>
+<br />
+
 ## Capabilities
 
 Beyond the native control, each capability is a parameter with a default that turns it off, so a
@@ -120,6 +188,17 @@ change nothing until the person uses them.
 | Selected segment of the field, the first segment in reading order by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
 | Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
+
+### How each capability looks
+
+MacDatePicker alone: the native control of macOS has none of these.
+
+| | |
+| :---: | :---: |
+| **Month and year jump**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/month-year-jump-dark.png"><img src="docs/readme/month-year-jump-light.png" width="340" alt="MacDatePicker's month with the month and the year of its title as two pop-up buttons, and the list of months open."></picture> | **A date that can be absent**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/optional-date-dark.png"><img src="docs/readme/optional-date-light.png" width="340" alt="MacDatePicker's month with no day selected, and its field showing an empty value."></picture> |
+| **Several days**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/multiple-dates-dark.png"><img src="docs/readme/multiple-dates-light.png" width="340" alt="MacDatePicker's month with five separate days selected, each in a filled circle."></picture> | **A whole week**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/week-dark.png"><img src="docs/readme/week-light.png" width="340" alt="MacDatePicker's month with the seven days of one week selected together."></picture> |
+| **Unavailable days**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/unavailable-days-dark.png"><img src="docs/readme/unavailable-days-light.png" width="340" alt="MacDatePicker's month with the weekends dimmed: they cannot be chosen."></picture> | **Marks on days**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/day-marks-dark.png"><img src="docs/readme/day-marks-light.png" width="340" alt="MacDatePicker's month with a dot of colour on some days."></picture> |
+| **Minute interval**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/minute-interval-dark.png"><img src="docs/readme/minute-interval-light.png" width="340" alt="MacDatePicker's clock and field moving in steps of fifteen minutes."></picture> | **A length of time**<br /><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/duration-dark.png"><img src="docs/readme/duration-light.png" width="340" alt="MacDatePicker's field showing a length of time in hours and minutes, with its stepper."></picture> |
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 

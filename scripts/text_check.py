@@ -10,7 +10,9 @@ a Git repository; dot folders, `node_modules`, `vendor`, `third_party` and `.bui
   reviewer cannot see what a tool or an agent reads. An emoji joined by a zero-width joiner to an
   emoji or a symbol (U+1F642 U+200D U+2194) passes, and so do a subdivision flag's tag characters
   (U+1F3F4 then tags).
-- `links`: every relative Markdown link resolves, and its `#anchor` names a heading GitHub
+- `links`: every relative Markdown link resolves, and so does the relative `src` or `srcset` of an
+  HTML `img` or `source` element, the form a README's light and dark picture takes (workbench#2702);
+  a link's `#anchor` names a heading GitHub
   generates. Repeated headings take `-1`, `-2`; a `#` line inside a fence is no heading; a `#L12`
   line anchor and an absolute or external link are not checked. In a documentation site that
   declares itself (an `astro.config.*` file beside `src/content/docs/`), a page there may link to a
@@ -100,6 +102,9 @@ SPAN_MARK = "\x00"  # stands for one inline code span while a sentence is split
 FENCE = re.compile(r"^\s*(?:```|~~~)")
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 REFERENCE_LINK = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)")
+# An HTML picture's file: `<img src="a.png">`, or `<source srcset="a.png 1x, b.png 2x">` (workbench#2702).
+PICTURE_FILE = re.compile(r"""<(?:img|source)\b[^>]*?\bsrc(?P<set>set)?\s*=\s*(?P<quote>["'])(?P<value>.*?)(?P=quote)""",
+                          re.IGNORECASE)
 # An inline code span: a run of backticks closed by a run of the same length (CommonMark 6.1).
 CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 
@@ -209,6 +214,10 @@ def _destinations(text: str) -> list[tuple[int, str]]:
         reference = REFERENCE_LINK.match(line)
         if reference:
             found.append((number, reference.group(1).strip()))
+        for match in PICTURE_FILE.finditer(line):
+            # A `srcset` lists addresses, each with an optional width or density after a space.
+            values = match["value"].split(",") if match["set"] else [match["value"]]
+            found.extend((number, value.split()[0]) for value in values if value.strip())
     return found
 
 
