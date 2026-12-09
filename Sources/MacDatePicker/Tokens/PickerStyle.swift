@@ -101,6 +101,8 @@ enum PickerStyle {
         static let fieldInset = PickerPrimitive.NativeField.textInset
         /// Between the field and its stepper, when the field has its bezel.
         static let stepperGap = PickerPrimitive.Points.pt4
+        /// How far the field passes a higher stepper, above and below.
+        static let fieldPastStepper = PickerPrimitive.NativeField.fieldPastStepper
         /// Between the field and the calendar overlay under it.
         static let overlayGap = PickerPrimitive.Points.pt4
     }

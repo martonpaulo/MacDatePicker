@@ -87,7 +87,9 @@ open class MacDatePickerControl: NSControl {
 
     /// The control size. In the text styles it changes only the stepper, as natively; the text
     /// follows `font`. In SwiftUI, `controlSize(_:)` sets both this and `font`, to the system font
-    /// of that size, as SwiftUI's `DatePicker` does.
+    /// of that size, as SwiftUI's `DatePicker` does. At the large and extra large sizes the field
+    /// beside the stepper is drawn one point past the control's frame above and below, as the
+    /// native field in a window, so a parent that clips to the frame cuts those two lines.
     open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {
@@ -823,12 +825,17 @@ open class MacDatePickerControl: NSControl {
         let rightToLeft = field.source.isRightToLeft
         let cellWidth = showsStepper ? FieldMetrics.stepperCell(for: controlSize).width : 0
         let size = FieldMetrics.stepperSize(for: controlSize)
-        // Beside a higher stepper the field grows to the stepper's height, as natively at the
-        // large sizes, and its text stays centred.
+        // Beside a higher stepper the field passes the stepper by a point above and below, as
+        // natively at the large sizes, and its text stays centred. Beside a lower one it stands
+        // on the bottom edge of the fitted control, as the native field does (#144). A higher
+        // frame keeps the fitted control centred.
         let ownHeight = field.intrinsicContentSize.height
-        let fieldHeight = showsStepper ? max(ownHeight, size.height) : ownHeight
+        let grows = showsStepper && size.height > ownHeight
+        let fieldHeight = grows ? size.height + FieldMetrics.fieldPastStepper * 2 : ownHeight
+        let fitted = fittedSize.height
+        let onBottomEdge = top(centering: fitted) + fitted - fieldHeight
         field.frame = CGRect(
-            x: rightToLeft ? cellWidth : 0, y: top(centering: fieldHeight),
+            x: rightToLeft ? cellWidth : 0, y: max(top(centering: fieldHeight), onBottomEdge),
             width: max(bounds.width - cellWidth, 0), height: fieldHeight)
         // Without the bezel the stepper moves the gap's width toward the field.
         let gap = isBezeled ? FieldMetrics.stepperGap : 0

@@ -136,7 +136,10 @@ import Testing
         harness.control.layoutSubtreeIfNeeded()
 
         #expect(harness.field.rect(of: .month)?.minX == fitted.minX)
-        #expect(harness.field.frame.midY == 19.5)
+        // The fitted control stays centred in the higher frame, and the field stands on its
+        // bottom edge, beside the stepper, as natively (#144).
+        let line = harness.control.fittingSize.height
+        #expect(harness.field.frame.maxY == ((40 - line) / 2).rounded(.down) + line)
     }
 
     // MARK: Styles
