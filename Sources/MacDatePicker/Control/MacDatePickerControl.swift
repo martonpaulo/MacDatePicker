@@ -987,6 +987,13 @@ open class MacDatePickerControl: NSControl {
 
     // MARK: Calendar overlay
 
+    /// Whether the person closed the overlay with Escape. It then stays closed while the same
+    /// segment is stepped or typed into.
+    private var isOverlayDismissed = false
+}
+
+// The calendar overlay, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
     /// The overlay is shown in both text styles while the field has the focus on a day, month or
     /// year segment, and never for a time segment or the graphical style, as natively.
     private func updateOverlay() {
@@ -1001,10 +1008,6 @@ open class MacDatePickerControl: NSControl {
             date: shown.flatMap { $0.isEmpty ? $0.date : nil } ?? dateValue, isEmpty: field.source.isEmpty,
             allowed: allowed, today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
-
-    /// Whether the person closed the overlay with Escape. It then stays closed while the same
-    /// segment is stepped or typed into.
-    private var isOverlayDismissed = false
 
     /// Escape, in the field or in the overlay's month: the overlay closes, the value stays, and
     /// the keys are the field's again. `false` when no overlay is open, so the key goes on.
