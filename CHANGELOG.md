@@ -80,7 +80,7 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
     `macDatePickerFieldFormat(_:)`; off by default;
   - the selected segment of the field, read and set by code: `selectedElement`, a
     `MacDatePickerElement`, `selectedElementDidChange` and `macDatePickerSelectedElement(_:)`;
-    none set by default;
+    the first segment in reading order by default;
   - Undo and Redo of each change the person makes: `allowsUndo`, `macDatePickerUndo(_:)`; off by
     default;
   - Copy, Paste and Cut in the text styles, from the keyboard, the Edit menu and a context menu:
@@ -102,7 +102,6 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   compiled code, at most 768 KiB (786,432 bytes) to an app built in release.
 - The month and clock take more room than the native graphical style. When disabled, the whole
   control is dimmed; the native control dims its title alone.
-- A day mark is a dot or an image, never a view of the app's own.
 - The control ignores the font, the dynamic type sizes and the layout direction of the
   environment, as the native control does.
 - The accessibility tree is tested from the window down in AppKit. The speech of VoiceOver and the
