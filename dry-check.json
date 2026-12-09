@@ -1,6 +1,9 @@
 {
  "magicValues": {
   "folders": [],
+  "owners": [
+   "Sources/MacDatePicker/Tokens"
+  ],
   "exclude": [
    "scripts/dry_check.py",
    "scripts/issue_links.py",
@@ -11,7 +14,20 @@
    "scripts/lib/cli.sh",
    "scripts/skd/**"
   ],
-  "counts": {}
+  "counts": {
+   "Tools/Sources/MacDatePickerDemo/DemoBitmap.swift": {
+    "number": 1
+   },
+   "Tools/Sources/MacDatePickerDemo/DemoReadmePictures.swift": {
+    "number": 2
+   },
+   "Tools/Sources/MacDatePickerDemo/DemoSettings.swift": {
+    "number": 1
+   },
+   "Tools/Sources/MacDatePickerMeasure/main.swift": {
+    "number": 4
+   }
+  }
  },
  "duplicates": {
   "depth": 1,
