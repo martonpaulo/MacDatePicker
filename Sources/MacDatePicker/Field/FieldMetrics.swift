@@ -7,6 +7,8 @@ enum FieldMetrics {
     static let cornerRadius = PickerStyle.Radius.field
     static let segmentRadius = PickerStyle.Radius.segment
     static let stepperGap = PickerStyle.Spacing.stepperGap
+    /// From each side of the stepper to the hairline between its arrows.
+    static let stepperDividerInset = PickerPrimitive.Points.pt3
     static let fieldPastStepper = PickerStyle.Spacing.fieldPastStepper
     static let pendingDigitDelay = PickerStyle.Timing.pendingDigit
 

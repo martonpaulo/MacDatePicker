@@ -29,6 +29,9 @@ enum PickerStyle {
                 highContrast ? PickerPrimitive.Opacity.pressedHighContrast : PickerPrimitive.Opacity.pressed)
         }
         static var outline: NSColor { .separatorColor }
+        /// The ground of the stepper: the native stepper's grey, black at 8 % in light and white
+        /// at 8 % in dark, measured in the captures of #14.
+        static var stepperGround: NSColor { .secondarySystemFill }
         /// The system orange, as the hand of Apple's Clock; red keeps its meaning of an error (#94).
         static var secondsHand: NSColor { .systemOrange }
         /// The band of a range. Under Increase Contrast it keeps this fill and gains an outline in
@@ -69,7 +72,7 @@ enum PickerStyle {
         }
         /// The arrows of the stepper, which grow with the control size.
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
-            NSImage.SymbolConfiguration(pointSize: Stepper.native(size).glyphSize, weight: .bold)
+            NSImage.SymbolConfiguration(pointSize: Stepper.native(size).glyphSize, weight: .heavy)
         }
         /// The dot of the month's title row and the symbol of the month and year menu.
         static var glyph: NSImage.SymbolConfiguration {

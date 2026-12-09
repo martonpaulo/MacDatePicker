@@ -31,6 +31,17 @@ import Testing
         return try #require(picture.colorAt(x: Int(point.x), y: Int(point.y)))
     }
 
+    /// A translucent pixel as it shows over an opaque colour.
+    private static func over(_ pixel: NSColor, _ ground: NSColor) -> NSColor {
+        let top = pixel.usingColorSpace(.sRGB) ?? pixel
+        let bottom = ground.usingColorSpace(.sRGB) ?? ground
+        let alpha = top.alphaComponent
+        func mix(_ one: CGFloat, _ other: CGFloat) -> CGFloat { one * alpha + other * (1 - alpha) }
+        return NSColor(
+            srgbRed: mix(top.redComponent, bottom.redComponent), green: mix(top.greenComponent, bottom.greenComponent),
+            blue: mix(top.blueComponent, bottom.blueComponent), alpha: 1)
+    }
+
     /// A month with 8 to 12 December 2026 selected as a range.
     private static func month(_ appearance: NSAppearance.Name, high: Bool) -> MonthView {
         var calendar = Calendar(identifier: .gregorian)
@@ -98,13 +109,19 @@ import Testing
             stepper.frame = CGRect(origin: .zero, size: stepper.intrinsicContentSize)
             stepper.appearance = NSAppearance(named: appearance)
             stepper.contrastOverride = high
-            let point = CGPoint(x: stepper.bounds.midX - 3, y: stepper.bounds.height / 4)
-            let plain = try Self.pixel(stepper, at: point)
+            // Inside the upper half, above its arrow: the arrow covers the half's middle, and the
+            // rounded ends leave its corners outside the stepper.
+            let point = CGPoint(x: stepper.bounds.midX, y: 2)
+            // The stepper's ground is translucent, so each pixel is seen over the window's background.
+            let ground = try #require(stepper.appearance).resolved(.windowBackgroundColor)
+            let plain = try Self.over(Self.pixel(stepper, at: point), ground)
             stepper.press(.up)
-            let marked = try Self.pixel(stepper, at: point)
+            let marked = try Self.over(Self.pixel(stepper, at: point), ground)
             return Self.contrast(marked, plain)
         }
-        #expect(try pressed(high: true) > pressed(high: false))
+        let high = try pressed(high: true)
+        let normal = try pressed(high: false)
+        #expect(high > normal, "pressed \(high) against \(normal)")
     }
 
     @Test(arguments: appearances)
@@ -116,5 +133,14 @@ import Testing
         }
         #expect(opacity(high: true) > opacity(high: false))
         #expect(opacity(high: false) < 1)
+    }
+}
+
+extension NSAppearance {
+    /// A dynamic colour as it is in this appearance.
+    fileprivate func resolved(_ color: NSColor) -> NSColor {
+        var resolved = color
+        performAsCurrentDrawingAppearance { resolved = color.usingColorSpace(.sRGB) ?? color }
+        return resolved
     }
 }

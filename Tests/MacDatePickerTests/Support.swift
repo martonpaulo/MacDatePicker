@@ -152,13 +152,34 @@ enum Snapshot {
     private static let margin: CGFloat = 12
     private static let scale = 3
 
-    private static func bitmap(of size: CGSize) -> NSBitmapImageRep? {
+    private static func bitmap(of size: CGSize, scale: Int) -> NSBitmapImageRep? {
         let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
             bytesPerRow: 0, bitsPerPixel: 0)
         bitmap?.size = size
         return bitmap
+    }
+
+    /// A view drawn in its own appearance on the window's background of an appearance, with a
+    /// margin around it, at a scale. A test reads the pixels of the page.
+    static func page(of view: NSView, on appearance: NSAppearance?, margin: CGFloat = 0, scale: Int)
+        -> NSBitmapImageRep?
+    {
+        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
+        guard let page = bitmap(of: size, scale: scale), let context = NSGraphicsContext(bitmapImageRep: page) else {
+            return nil
+        }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        appearance?.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            CGRect(origin: .zero, size: size).fill()
+        }
+        context.cgContext.translateBy(x: margin, y: margin)
+        view.displayIgnoringOpacity(view.bounds, in: context)
+        NSGraphicsContext.restoreGraphicsState()
+        return page
     }
 
     /// Whether one pixel of the picture differs from its first one, which lies in the margin
@@ -183,18 +204,8 @@ enum Snapshot {
         view.appearance = appearance
         defer { view.appearance = previous }
         view.layoutSubtreeIfNeeded()
-        let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
-        let page = try #require(bitmap(of: size), "\(name) has no size to draw")
-        let context = try #require(NSGraphicsContext(bitmapImageRep: page))
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = context
-        appearance?.performAsCurrentDrawingAppearance {
-            NSColor.windowBackgroundColor.setFill()
-            CGRect(origin: .zero, size: size).fill()
-        }
-        context.cgContext.translateBy(x: margin, y: margin)
-        view.displayIgnoringOpacity(view.bounds, in: context)
-        NSGraphicsContext.restoreGraphicsState()
+        let page = try #require(
+            page(of: view, on: appearance, margin: margin, scale: scale), "\(name) has no size to draw")
         #expect(drawsOnTheBackground(page), "\(name) draws no pixel on the window's background")
         guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
