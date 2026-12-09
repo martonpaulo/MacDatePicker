@@ -12,6 +12,8 @@ AGENTS.md records. `check` fails unless:
   as the workflow runs after it is pushed);
 - the commit that is checked out is on `--branch` (default `origin/main`);
 - CHANGELOG.md has a section `## [X.Y.Z] - YYYY-MM-DD` with text in it;
+- no tracked Markdown document says that the package has no release, as the tag would carry the
+  sentence (#55). The dated research notes and the decision history are not read.
 - no commit after the one `docs/measurements.json` names changes `Sources/MacDatePicker` or
   `Sources/MacDatePickerKit`, so the README's numbers are those of the released code (#57).
 
@@ -49,6 +51,14 @@ HEADING = re.compile(r"^## \[(?P<name>[^\]]+)\](?P<rest>.*)$")
 DATED = re.compile(r" - \d{4}-\d{2}-\d{2}")
 # The link definitions that close a changelog, such as `[1.2.3]: https://...`.
 LINK = re.compile(r"^\[[^\]]+\]: \S+$")
+# A sentence that says the package has no release yet, or the advice that goes with one (#55).
+NO_RELEASE = re.compile(
+    r"\b(?:has\s+no\s+release|no\s+release\s+(?:yet|exists)|no\s+version\s+exists"
+    r"|not\s+(?:yet\s+)?(?:published|released)\b|depend\s+on\s+the\s+`?main`?\s+branch)",
+    re.IGNORECASE,
+)
+# What may say what was true before a release: the dated notes and the decision history.
+HISTORY = ("docs/research/", "docs/decisions.md")
 
 Version = tuple[int, int, int]
 
@@ -128,6 +138,29 @@ def annotated_tag(version: str, remote: str = REMOTE, cwd: Path | None = None) -
     return _git("rev-parse", f"refs/tags/{version}", cwd=cwd).stdout.strip()
 
 
+def unreleased_claims(cwd: Path | None = None) -> list[str]:
+    """`file:line: text` for each sentence of a tracked Markdown document that says no release exists."""
+    listed = _git("ls-files", "-z", "--", "*.md", cwd=cwd)
+    if listed.returncode != 0:
+        raise ReleaseError(f"git ls-files failed: {listed.stderr.strip()}")
+    root = cwd or Path.cwd()
+    found: list[str] = []
+    for name in filter(None, listed.stdout.split("\0")):
+        if name.startswith(HISTORY):
+            continue
+        text = (root / name).read_text(encoding="utf-8")
+        for match in NO_RELEASE.finditer(text):
+            line = text.count("\n", 0, match.start()) + 1
+            found.append(f"{name}:{line}: {' '.join(match.group(0).split())}")
+    return found
+
+
+def check_documents(cwd: Path | None = None) -> None:
+    claims = unreleased_claims(cwd)
+    if claims:
+        raise ReleaseError("a document says the package has no release:\n  " + "\n  ".join(claims))
+
+
 def check_repository(version: str, branch: str) -> None:
     tags = _git("tag", "--list")
     if tags.returncode != 0:
@@ -179,6 +212,7 @@ def main(arguments: list[str] | None = None) -> int:
     try:
         parse_version(options.version)
         check_repository(options.version, options.branch)
+        check_documents()
         check_measurements()
         text = notes(options.changelog.read_text(encoding="utf-8"), options.version, options.dry_run)
     except (ReleaseError, OSError) as error:
