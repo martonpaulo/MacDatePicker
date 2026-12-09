@@ -23,8 +23,9 @@ No capture is in the tree: a picture in Git weighs on every app that adds the pa
   the last commit that holds them.
 - The drawings of every section of the demo app, the native control beside MacDatePicker, are in
   the `captures` artifact of each run of the
-  [Measure workflow](https://github.com/martonpaulo/MacDatePicker/actions/workflows/measure.yml).
-  They are drawn with no window on screen, in each appearance, locale and direction.
+  [Measure workflow](https://github.com/martonpaulo/MacDatePicker/actions/workflows/measure.yml),
+  kept for 7 days. They are drawn with no window on screen, in each appearance, locale and
+  direction, and a run started by hand draws them again.
 - A new real-screen capture goes to the issue it is evidence for, as an attachment, and its row
   here cites that issue.
 

@@ -65,6 +65,8 @@ jobs:
           name: release-notes
           path: ${{ runner.temp }}/release-notes.md
           if-no-files-found: error
+          # Evidence of one run, not a record: GitHub's default keeps it 90 days (#152).
+          retention-days: 7
 
   # The full gate at the commit to release: the Validate workflow, on Linux and on a Mac.
   gate:
