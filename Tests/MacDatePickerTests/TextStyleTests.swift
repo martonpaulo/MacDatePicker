@@ -249,6 +249,23 @@ import Testing
         #expect(harness.control.dateValue == Harness.date(2026, 12, 20))
     }
 
+    /// A view removed from its window gets no release, so the held press ends with the removal (#62).
+    @Test func aHeldPressStopsWhenTheStepperLeavesItsWindow() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+        let window = Offscreen.window(holding: harness.control)
+        harness.field.select(.day)
+
+        stepper.press(.up)
+        #expect(stepper.pressed == .up && harness.time.isRepeating)
+        harness.control.removeFromSuperview()
+        harness.time.fire()
+
+        #expect(stepper.pressed == nil && !harness.time.isRepeating)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 18) && harness.receiver.actions == 1)
+        #expect(window.contentView?.subviews.isEmpty == true)
+    }
+
     @Test func eachHalfOfTheStepperIsOneArrow() {
         let stepper = Harness().control.stepper
 

@@ -131,20 +131,17 @@ open class MacDatePickerControl: NSControl {
     /// to the interval while `roundsToMinuteInterval` is on.
     ///
     /// It is key-value observing compliant, as natively: an observer is told once for each
-    /// change of the value, by code or by the person.
+    /// change of the value read, by code, by the person, or by a change of `minuteInterval`,
+    /// `roundsToMinuteInterval`, a limit or the calendar that moves the value read.
     @objc open dynamic var dateValue: Date {
-        get {
-            guard interval != .standard else { return selection.dateValue }
-            return interval.rounding(
-                selection.dateValue, rounds: roundsToMinuteInterval, allowed: allowed, calendar: resolvedCalendar)
-        }
-        set { store(dateValue: newValue, timeInterval: timeInterval) }
+        get { valueRead.dateValue }
+        set { store(dateValue: newValue, timeInterval: selection.timeInterval) }
     }
 
-    /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
-    /// Key-value observing compliant, as `dateValue`.
+    /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range in
+    /// the `native` kind. Key-value observing compliant, as `dateValue`.
     @objc open dynamic var timeInterval: TimeInterval {
-        get { selection.timeInterval }
+        get { valueRead.timeInterval }
         set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
@@ -216,13 +213,30 @@ open class MacDatePickerControl: NSControl {
             && super.automaticallyNotifiesObservers(forKey: key)
     }
 
-    /// Stores the selection and tells the key-value observers of each value that changed.
+    /// Stores the selection and tells the key-value observers of each value read that changed.
     private func setSelection(_ stored: SelectionRules.RangeSelection) {
-        var changed: [String] = []
-        if stored.dateValue != selection.dateValue { changed.append(Self.dateValueKey) }
-        if stored.timeInterval != selection.timeInterval { changed.append(Self.timeIntervalKey) }
-        changed.forEach(willChangeValue(forKey:))
         selection = stored
+        noteValuesRead()
+    }
+
+    /// What `dateValue` and `timeInterval` read, as their observers were last told.
+    private var valueRead: (dateValue: Date, timeInterval: TimeInterval) = (.now, 0)
+
+    /// Reads `dateValue` and `timeInterval` again from the selection, the interval, the rounding,
+    /// the limits, the calendar and the kind, and tells the observers of each one that changed,
+    /// once, and of none that did not (#62).
+    private func noteValuesRead() {
+        var date = selection.dateValue
+        if interval != .standard {
+            let calendar = resolvedCalendar
+            date = interval.rounding(date, rounds: roundsToMinuteInterval, allowed: allowed, calendar: calendar)
+        }
+        let read = (dateValue: date, timeInterval: extras.kind == .native ? selection.timeInterval : 0)
+        var changed: [String] = []
+        if read.dateValue != valueRead.dateValue { changed.append(Self.dateValueKey) }
+        if read.timeInterval != valueRead.timeInterval { changed.append(Self.timeIntervalKey) }
+        changed.forEach(willChangeValue(forKey:))
+        valueRead = read
         changed.reversed().forEach(didChangeValue(forKey:))
     }
 
@@ -674,7 +688,7 @@ open class MacDatePickerControl: NSControl {
             // A date for a field that had none is a change, whatever the date.
             let fills = field.source.isEmpty
             if fills { extras.isEmpty = false }
-            personChanged(date: date, timeInterval: timeInterval, always: fills, from: before)
+            personChanged(date: date, timeInterval: selection.timeInterval, always: fills, from: before)
         }
         field.onClear = { [weak self] in
             guard let self else { return }
@@ -876,6 +890,7 @@ open class MacDatePickerControl: NSControl {
     /// Brings the part the style shows up to date. The other part is brought up to date when the
     /// style shows it, so a change pays for one part.
     private func applyModel() {
+        noteValuesRead()
         // A month that a change of the value shows is the person's when the person changed it.
         let wasByCode = isShowingMonthByCode
         isShowingMonthByCode = !isStoringPersonsChange
@@ -948,13 +963,24 @@ open class MacDatePickerControl: NSControl {
         let canBeEmpty = extras.kind == .optionalDate
         let isEmpty = canBeEmpty && extras.isEmpty
         let model = DateFieldView.Model(
-            date: isEmpty ? SelectionRules.clamp(now(), to: allowed) : dateValue,
+            date: isEmpty ? emptyFieldDate : dateValue,
             elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
             calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval,
             format: fieldFormat?.rules ?? .native, isEmpty: isEmpty, canBeEmpty: canBeEmpty)
         // A source is made only for a new model: making one lays the segments out again, and a
         // new source ends the typing.
         if (field.source as? DateFieldSource)?.model != model { field.source = DateFieldSource(model: model) }
+    }
+
+    /// The date a field with no date starts from: today, inside the limits. The date the empty
+    /// field has is kept while it is still that day and allowed, so a change that does not touch
+    /// the date leaves the model as it is and keeps a typed digit that waits (#62).
+    private var emptyFieldDate: Date {
+        let today = SelectionRules.clamp(now(), to: allowed)
+        guard let current = (field.source as? DateFieldSource)?.model else { return today }
+        let kept = current.date
+        let keeps = current.isEmpty && resolvedCalendar.isDate(kept, inSameDayAs: today)
+        return keeps && (allowed?.contains(kept) ?? true) ? kept : today
     }
 
     private func applyAppearance() {
@@ -972,6 +998,13 @@ open class MacDatePickerControl: NSControl {
 
     // MARK: Calendar overlay
 
+    /// Whether the person closed the overlay with Escape. It then stays closed while the same
+    /// segment is stepped or typed into.
+    private var isOverlayDismissed = false
+}
+
+// The calendar overlay, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
     /// The overlay is shown in both text styles while the field has the focus on a day, month or
     /// year segment, and never for a time segment or the graphical style, as natively.
     private func updateOverlay() {
@@ -986,10 +1019,6 @@ open class MacDatePickerControl: NSControl {
             date: shown.flatMap { $0.isEmpty ? $0.date : nil } ?? dateValue, isEmpty: field.source.isEmpty,
             allowed: allowed, today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
-
-    /// Whether the person closed the overlay with Escape. It then stays closed while the same
-    /// segment is stepped or typed into.
-    private var isOverlayDismissed = false
 
     /// Escape, in the field or in the overlay's month: the overlay closes, the value stays, and
     /// the keys are the field's again. `false` when no overlay is open, so the key goes on.

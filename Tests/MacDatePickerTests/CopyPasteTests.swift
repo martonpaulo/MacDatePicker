@@ -227,6 +227,33 @@ import Testing
         #expect(try !press("a"))
     }
 
+    /// Caps Lock on: the keys arrive in upper case with the Caps Lock flag, and still copy, paste
+    /// and cut, as the Edit menu's shortcuts do (#62).
+    @Test func commandWithCVAndXWorkWithCapsLockOn() throws {
+        let desk = Desk()
+        let window = Offscreen.window(holding: desk.control)
+        window.makeFirstResponder(desk.field)
+        func press(_ key: String) throws -> Bool {
+            let event = try #require(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [.command, .capsLock], timestamp: 0,
+                    windowNumber: window.windowNumber, context: nil, characters: key,
+                    charactersIgnoringModifiers: key, isARepeat: false, keyCode: 0))
+            return desk.field.performKeyEquivalent(with: event)
+        }
+
+        #expect(try press("C"))
+        #expect(desk.copied == "12/17/2026")
+        desk.pasteboard.clearContents()
+        desk.pasteboard.setString("2030-03-09", forType: .string)
+        #expect(try press("V"))
+        #expect(desk.control.dateValue == Harness.date(2030, 3, 9))
+
+        desk.control.selectionKind = .optionalDate
+        #expect(try press("X"))
+        #expect(desk.control.selectedDate == nil && desk.copied == "3/9/2030")
+    }
+
     @Test func theModifierTurnsItOffInSwiftUI() {
         var extensions = MacDatePickerExtensions()
         #expect(extensions.allowsCopyAndPaste)
