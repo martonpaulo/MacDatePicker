@@ -64,8 +64,13 @@ class PageTests(unittest.TestCase):
         self.assertIn("| [Sample](https://github.com/example/sample) | `1.2.3` | iOS | One view | 304,600 | 305 |", rendered)
         self.assertIn("| not measured | not measured |", rendered)
         self.assertIn("- Broken was not measured: the sample did not build", rendered)
-        self.assertIn("- Sample: 4,000 bytes of its growth are files", rendered)
+        self.assertIn("- Sample: 4,000 bytes of its growth are resource files", rendered)
         self.assertIn("(https://example.com/run/1)", rendered)
+
+    def test_a_commit_is_shown_in_its_short_form(self) -> None:
+        commit = comparison.part(ROW, dict(SIZES), None, "0123456789abcdef0123456789abcdef01234567")
+        rendered = comparison.render({"environment": dict(ENVIRONMENT), "packages": [commit]})
+        self.assertIn("| `0123456` |", rendered)
 
     def test_check_fails_on_a_stale_page_and_passes_on_a_written_one(self) -> None:
         self.assertIsNone(comparison.check(None, None))

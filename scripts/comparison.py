@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,6 +38,8 @@ NOT_MEASURED = "not measured"
 GITHUB = "https://github.com/"
 # The longest reason kept from a build log: one line of it.
 REASON_LIMIT = 300
+# The length Git shows a commit in.
+SHORT_COMMIT = 7
 # The tools a run measured with, as scripts/compare_size.sh reads them on the runner.
 ENVIRONMENT = ("macos", "xcode", "swift")
 
@@ -104,6 +107,11 @@ def merge(parts: list[dict], environment: dict, path: Path = PACKAGES) -> dict:
     return {"environment": environment, "packages": rows}
 
 
+def _version(version: str) -> str:
+    """A version tag as written, or the short form of a commit."""
+    return version[:SHORT_COMMIT] if re.fullmatch("[0-9a-f]{40}", version) else version
+
+
 def _count(value: int) -> str:
     return f"{value:,}"
 
@@ -128,10 +136,10 @@ def render(data: dict) -> str:
             growth = [_count(row["growth_bytes"]), _kilobytes(row["growth_bytes"])]
             if row["other_growth_bytes"]:
                 notes.append(
-                    f"- {row['name']}: {_count(row['other_growth_bytes'])} bytes of its growth are files "
-                    "beside the executable, such as its translations."
+                    f"- {row['name']}: {_count(row['other_growth_bytes'])} bytes of its growth are resource "
+                    "files beside the executable."
                 )
-        lines.append(f"| {name} | `{row['version']}` | {row['platform']} | {row['shows']} | {growth[0]} | {growth[1]} |")
+        lines.append(f"| {name} | `{_version(row['version'])}` | {row['platform']} | {row['shows']} | {growth[0]} | {growth[1]} |")
     environment = data["environment"]
     lines += ["", *notes, ""] if notes else [""]
     lines.append(

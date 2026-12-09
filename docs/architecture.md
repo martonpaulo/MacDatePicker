@@ -161,6 +161,16 @@ the two times), `size` (`native_app_bytes` and `ours_app_bytes`),
 when no target reports a size) and
 `accessibility` (per style, two counts), with `schema` and the `environment` they were measured in.
 
+**Other projects' components.** `scripts/compare_size.sh <package id>` measures the growth of a
+sample app with a component of another project, as `scripts/measure.sh size` measures
+MacDatePicker's, with the size code both share in `scripts/lib/size.sh`
+([#151](https://github.com/martonpaulo/MacDatePicker/issues/151)). `scripts/compare/packages.json`
+names each package, its pinned commit and what its sample shows; the samples are beside it. The
+Compare workflow (`.github/workflows/compare.yml`) runs it for every package, only when asked, and
+attaches the merged numbers. `scripts/comparison.py` writes the table of
+[`docs/comparisons/app-growth.md`](comparisons/app-growth.md) from the committed copy of that file,
+and `make validate` fails when the two differ.
+
 ## Releases
 
 A release is a signed tag `X.Y.Z` on `main` with its section of `CHANGELOG.md` and a GitHub
