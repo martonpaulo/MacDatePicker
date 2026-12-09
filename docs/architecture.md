@@ -128,9 +128,9 @@ How each number is read:
 - A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window.
   The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
-- `make speed`, the gate of the Speed limit, is simpler: the mean of 300 rounds of one control,
-  then of the other, and the mean time to make a control in a text style against a native one,
-  over 300 rounds that make one of each
+- `make speed`, the gate of the Speed limit, is simpler: the means of 300 rounds that each time
+  both controls, the one timed first changing each round, and the mean time to make a control
+  in a text style against a native one, over 300 rounds that make one of each
   ([#61](https://github.com/martonpaulo/MacDatePicker/issues/61),
   [#146](https://github.com/martonpaulo/MacDatePicker/issues/146)). It fails unless its six
   `speed:` lines are printed ([#57](https://github.com/martonpaulo/MacDatePicker/issues/57)).
