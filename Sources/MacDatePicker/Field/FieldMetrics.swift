@@ -7,6 +7,7 @@ enum FieldMetrics {
     static let cornerRadius = PickerStyle.Radius.field
     static let segmentRadius = PickerStyle.Radius.segment
     static let stepperGap = PickerStyle.Spacing.stepperGap
+    static let fieldPastStepper = PickerStyle.Spacing.fieldPastStepper
     static let pendingDigitDelay = PickerStyle.Timing.pendingDigit
 
     /// The height of one line of text: whole points above and below the baseline, as the native

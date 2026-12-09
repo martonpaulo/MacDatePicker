@@ -32,6 +32,9 @@ enum PickerPrimitive {
     enum NativeField {
         /// From the edge of the field to its text, on each of the four sides.
         static let textInset: CGFloat = 2.5
+        /// How far the field passes a stepper higher than its own line, above and below, in a
+        /// window (#144).
+        static let fieldPastStepper: CGFloat = 1
 
         /// The stepper at one control size.
         struct Stepper: Equatable {
