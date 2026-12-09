@@ -2,7 +2,7 @@
 # Written by `scripts/public_symbols.py write` from the symbol graphs of `make docs`; the gate
 # fails when the code and this list differ (#54).
 swift.associatedtype	MacDatePickerStyle.Body	associatedtype Body : View
-swift.class	MacDatePickerControl	@MainActor class MacDatePickerControl
+swift.class	MacDatePickerControl	@objc(MacDatePickerControl) @MainActor class MacDatePickerControl
 swift.enum	MacDatePickerElement	@objc nonisolated enum MacDatePickerElement
 swift.enum	MacDatePickerFieldFormat.HourCycle	nonisolated enum HourCycle
 swift.enum	MacDatePickerFieldFormat.Weekday	nonisolated enum Weekday
@@ -144,6 +144,7 @@ swift.method	View.macDatePickerSelectedElement(_:)	@MainActor func macDatePicker
 swift.method	View.macDatePickerStyle(_:)	nonisolated func macDatePickerStyle(_ style: some MacDatePickerStyle) -> some View
 swift.method	View.macDatePickerTextColor(_:)	@MainActor func macDatePickerTextColor(_ color: Color?) -> some View
 swift.method	View.macDatePickerUndo(_:)	@MainActor func macDatePickerUndo(_ isAllowed: Bool = true) -> some View
+swift.method	View.macDatePickerVisibleDateComponents(_:)	@MainActor func macDatePickerVisibleDateComponents(_ components: Binding<DateComponents>) -> some View
 swift.property	MacDatePicker.body	@MainActor var body: some View { get }
 swift.property	MacDatePickerControl.acceptsFirstResponder	@MainActor override var acceptsFirstResponder: Bool { get }
 swift.property	MacDatePickerControl.allowsCopyAndPaste	@MainActor var allowsCopyAndPaste: Bool { get set }
@@ -189,6 +190,8 @@ swift.property	MacDatePickerControl.textColor	@objc @MainActor var textColor: NS
 swift.property	MacDatePickerControl.timeInterval	@objc @MainActor dynamic var timeInterval: TimeInterval { get set }
 swift.property	MacDatePickerControl.timeZone	@MainActor var timeZone: TimeZone? { get set }
 swift.property	MacDatePickerControl.tintColor	@MainActor var tintColor: NSColor? { get set }
+swift.property	MacDatePickerControl.visibleDateComponents	@MainActor var visibleDateComponents: DateComponents { get set }
+swift.property	MacDatePickerControl.visibleDateComponentsDidChange	@MainActor var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
 swift.property	MacDatePickerFieldFormat.hourCycle	var hourCycle: HourCycle?
 swift.property	MacDatePickerFieldFormat.leadingZeros	var leadingZeros: Bool?
 swift.property	MacDatePickerFieldFormat.showsYearAlone	var showsYearAlone: Bool
