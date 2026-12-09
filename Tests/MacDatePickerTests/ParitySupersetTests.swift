@@ -148,7 +148,74 @@ import Testing
         return nil
     }
 
+    // MARK: The runtime's list
+
+    /// The properties the Objective-C runtime gives a class, by the name Swift reads: the getter's
+    /// when it has one, so `bezeled` is `isBezeled`. A property that the superclass answers too,
+    /// such as `hash` or `isBezeled` of a cell, is not the class's own, and a private one starts
+    /// with `_`.
+    private static func runtimeProperties(of type: AnyClass) -> Set<String> {
+        var count: UInt32 = 0
+        guard let list = class_copyPropertyList(type, &count) else { return [] }
+        defer { free(list) }
+        var names: Set<String> = []
+        for property in UnsafeBufferPointer(start: list, count: Int(count)) {
+            let name = String(cString: property_getName(property))
+            var swiftName = name
+            if let getter = property_copyAttributeValue(property, "G") {
+                swiftName = String(cString: getter)
+                free(getter)
+            }
+            if name.hasPrefix("_") { continue }
+            if let superclass = class_getSuperclass(type),
+                class_respondsToSelector(superclass, NSSelectorFromString(swiftName))
+            {
+                continue
+            }
+            names.insert(swiftName)
+        }
+        return names
+    }
+
+    /// The runtime's properties that the control lacks and that the list does not give a reason
+    /// for, each as `Owner.name`.
+    private static func unexplained(
+        _ runtime: [(owner: String, names: Set<String>)], offered: Set<String>, explained: Set<String>
+    ) -> [String] {
+        runtime.flatMap { entry in
+            entry.names.filter { !offered.contains($0) }.map { "\(entry.owner).\($0)" }
+                .filter { !explained.contains($0) }
+        }
+        .sorted()
+    }
+
     // MARK: Tests
+
+    /// The committed list cannot fall behind the SDK the gate builds with: a property that the
+    /// runtime gives `NSDatePicker` or `NSDatePickerCell` is offered, or the list names it as an
+    /// exception or as missing ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
+    @Test func everyRuntimePropertyOfTheNativeClassesIsOfferedOrHasItsReason() throws {
+        let runtime: [(owner: String, names: Set<String>)] = [
+            ("NSDatePicker", Self.runtimeProperties(of: NSDatePicker.self)),
+            ("NSDatePickerCell", Self.runtimeProperties(of: NSDatePickerCell.self)),
+        ]
+        let explained = Set(try Self.members().filter { $0.status != "offered" }.map(\.symbol))
+
+        #expect(runtime.allSatisfy { !$0.names.isEmpty })
+        #expect(runtime.first?.names.isSuperset(of: ["dateValue", "isBezeled", "minDate"]) == true)
+        let missing = Self.unexplained(runtime, offered: Set(Self.properties.keys), explained: explained)
+        #expect(
+            missing.isEmpty,
+            "Native properties the control lacks: offer each, or list it as an exception or as missing, with the reason: \(missing)"
+        )
+    }
+
+    @Test func aRuntimePropertyTheControlLacksIsFoundUnlessTheListExplainsIt() {
+        let runtime: [(owner: String, names: Set<String>)] = [("NSDatePicker", ["dateValue", "pastelColor"])]
+
+        #expect(Self.unexplained(runtime, offered: ["dateValue"], explained: []) == ["NSDatePicker.pastelColor"])
+        #expect(Self.unexplained(runtime, offered: ["dateValue"], explained: ["NSDatePicker.pastelColor"]).isEmpty)
+    }
 
     @Test func everyNativeMemberIsOfferedOrHasItsReason() throws {
         let others = Self.others()

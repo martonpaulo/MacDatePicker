@@ -1,7 +1,8 @@
 import AppKit
 
 /// The base of every view of the control: created in code only, with its origin at the top left.
-/// It draws text through a cache of laid-out lines, so a redraw lays out no text again.
+/// It owns the enabled, dimmed and bezel state and the surface every part draws, and it draws text
+/// through a cache of laid-out lines, so a redraw lays out no text again.
 class PickerPartView: NSView {
     private struct LineKey: Hashable {
         let text: String
@@ -23,19 +24,35 @@ class PickerPartView: NSView {
     /// The colour of the selection.
     var accent: NSColor { PickerStyle.Color.accent(tint) }
 
+    /// Whether the person can use the view. A subclass adds what a change also stops.
+    var isEnabled = true {
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
+    var dimsWhenDisabled = true {
+        didSet { updateDimming() }
+    }
+
+    /// Whether the view draws its own surface and outline.
+    var isBezeled = true {
+        didSet { needsDisplay = true }
+    }
+
     /// Whether the view draws for Increase Contrast, as its appearance says; a test sets
     /// `contrastOverride`, since an appearance made by its name is never the high-contrast one.
     var increasesContrast: Bool { contrastOverride ?? effectiveAppearance.isHighContrast }
 
     var contrastOverride: Bool? {
         didSet {
-            if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
+            updateDimming()
             needsDisplay = true
         }
     }
 
     /// Dims the whole view when it is disabled, more lightly under Increase Contrast.
-    func dim(_ dimmed: Bool) {
+    private func updateDimming() {
+        let dimmed = !isEnabled && dimsWhenDisabled
         alphaValue =
             dimmed ? PickerStyle.Opacity.disabled(highContrast: increasesContrast) : PickerStyle.Opacity.enabled
     }
@@ -62,6 +79,32 @@ class PickerPartView: NSView {
 
     override var isFlipped: Bool { true }
 
+    // MARK: Surface
+
+    /// The view's bounds, inset so that a hairline outline sits on whole pixels.
+    var outlineRect: CGRect {
+        bounds.insetBy(dx: PickerStyle.Stroke.outlineInset, dy: PickerStyle.Stroke.outlineInset)
+    }
+
+    /// The shape of the view's surface: its outline rectangle with corners of a radius.
+    func surfacePath(cornerRadius radius: CGFloat) -> NSBezierPath {
+        NSBezierPath(roundedRect: outlineRect, xRadius: radius, yRadius: radius)
+    }
+
+    /// Fills a shape as the control surface and outlines it with a hairline.
+    func drawSurface(_ path: NSBezierPath) {
+        PickerStyle.Color.surface.setFill()
+        path.fill()
+        strokeOutline(path)
+    }
+
+    /// Outlines a shape with the hairline of a surface.
+    func strokeOutline(_ path: NSBezierPath) {
+        PickerStyle.Color.outline.setStroke()
+        path.lineWidth = PickerStyle.Stroke.outline
+        path.stroke()
+    }
+
     /// Forgets the laid-out text and symbols. A view calls it when its words or digits change.
     func forgetDrawnText() {
         lines.removeAll(keepingCapacity: true)
@@ -71,7 +114,7 @@ class PickerPartView: NSView {
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         // A dimmed view takes the disabled opacity of its new appearance.
-        if alphaValue < PickerStyle.Opacity.enabled { dim(true) }
+        updateDimming()
         forgetDrawnText()
         needsDisplay = true
     }

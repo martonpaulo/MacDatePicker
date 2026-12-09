@@ -30,7 +30,7 @@ import Testing
     @Test func withoutTheKindTheFieldAlwaysHoldsADate() {
         let harness = Harness(.yearMonthDay)
 
-        #expect(!harness.field.model.canBeEmpty && !harness.field.model.isEmpty)
+        #expect(!harness.field.source.canBeEmpty && !harness.field.source.isEmpty)
         harness.control.selectedDate = nil
         #expect(harness.text == "12/17/2026")
         #expect(harness.press(.forwardDelete))

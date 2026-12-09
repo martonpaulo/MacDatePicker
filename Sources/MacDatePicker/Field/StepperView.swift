@@ -15,11 +15,8 @@ final class StepperView: PickerPartView {
         }
     }
 
-    var isEnabled = true {
-        didSet {
-            dim(!isEnabled)
-            if !isEnabled { release() }
-        }
+    override var isEnabled: Bool {
+        didSet { if !isEnabled { release() } }
     }
 
     /// Called once per step: on a press, and again for each repeat while the press is held.
