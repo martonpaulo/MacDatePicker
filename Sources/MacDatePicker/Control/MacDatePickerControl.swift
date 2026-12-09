@@ -5,6 +5,10 @@ import MacDatePickerKit
 ///
 /// Replace `NSDatePicker` with this class and keep the same properties, target and action. The
 /// style, mode and element types are AppKit's own, so existing values pass through unchanged.
+///
+/// Its Objective-C name is `MacDatePickerControl`, with no module, as an AppKit class has a fixed
+/// name: an archive, a nib and `NSClassFromString(_:)` find it under that name.
+@objc(MacDatePickerControl)
 open class MacDatePickerControl: NSControl {
     // MARK: Appearance
 
@@ -543,6 +547,47 @@ open class MacDatePickerControl: NSControl {
         }
     }
 
+    // MARK: Visible month, an extension
+
+    /// The month the graphical style shows, as `UICalendarView.visibleDateComponents`: its era,
+    /// year and month in the control's calendar, with that calendar.
+    ///
+    /// Setting it shows that month and keeps the selection, as the arrows do. A day in the
+    /// components is ignored, components of another calendar are converted, and components with
+    /// no year and month change nothing. A month outside `minDate` and `maxDate` shows the
+    /// nearest allowed month, where `UICalendarView` raises an exception. A date set in code shows
+    /// its own month, as natively.
+    open var visibleDateComponents: DateComponents {
+        get {
+            MonthNavigation.visibleDateComponents(
+                of: graphical.monthView.model.displayedMonth, calendar: resolvedCalendar)
+        }
+        set {
+            guard let month = MonthNavigation.month(named: newValue, allowed: allowed, calendar: resolvedCalendar)
+            else { return }
+            isShowingMonthByCode = true
+            graphical.monthView.model.displayedMonth = month
+            isShowingMonthByCode = false
+        }
+    }
+
+    /// Called with ``visibleDateComponents`` after the person shows another month in the
+    /// graphical style: with the arrows, the today button, the jump, the keys or a day of another
+    /// month. A month shown by code calls nothing, as
+    /// `UICalendarViewDelegate.calendarView(_:didChangeVisibleDateComponentsFrom:)` and as
+    /// ``selectedElementDidChange``.
+    open var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
+
+    /// Whether the month the graphical style shows changes because of code, not the person.
+    private var isShowingMonthByCode = false
+    /// Whether the control is storing a change the person made.
+    private var isStoringPersonsChange = false
+
+    private func displayedMonthChanged() {
+        guard !isShowingMonthByCode else { return }
+        visibleDateComponentsDidChange?(visibleDateComponents)
+    }
+
     /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
     /// second tap does on `UICalendarView` when its single-date delegate lets `nil` be selected.
     /// Off by default, as there: a click on the selected day then changes nothing. The click
@@ -582,7 +627,8 @@ open class MacDatePickerControl: NSControl {
     let graphical = GraphicalPickerView(
         model: GraphicalPickerView.Model(date: .now, today: .now, calendar: .current, locale: .current))
     let field = DateFieldView(
-        model: DateFieldView.Model(date: .now, elements: [], calendar: .current, locale: .current))
+        source: DateFieldSource(
+            model: DateFieldView.Model(date: .now, elements: [], calendar: .current, locale: .current)))
     let stepper = StepperView()
     let overlay = CalendarOverlay()
 
@@ -612,6 +658,7 @@ open class MacDatePickerControl: NSControl {
         addSubview(graphical)
         addSubview(field)
         addSubview(stepper)
+        graphical.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
         graphical.onChange = { [weak self] date, timeInterval in
             guard let self else { return }
             let before = undoState
@@ -625,7 +672,7 @@ open class MacDatePickerControl: NSControl {
             guard let self else { return }
             let before = undoState
             // A date for a field that had none is a change, whatever the date.
-            let fills = field.model.isEmpty
+            let fills = field.source.isEmpty
             if fills { extras.isEmpty = false }
             personChanged(date: date, timeInterval: timeInterval, always: fills, from: before)
         }
@@ -637,15 +684,18 @@ open class MacDatePickerControl: NSControl {
             registerUndo(from: before)
             sendAction(action, to: target)
         }
-        field.onChange = changeDate
-        field.onDurationChange = { [weak self] seconds in
+        field.onChange = { [weak self] value in
             guard let self else { return }
-            let before = undoState
-            let changed = storeDuration(seconds)
-            applyModel()
-            guard changed else { return }
-            registerUndo(from: before)
-            sendAction(action, to: target)
+            switch value {
+            case .date(let date): changeDate(date)
+            case .duration(let seconds):
+                let before = undoState
+                let changed = storeDuration(seconds)
+                applyModel()
+                guard changed else { return }
+                registerUndo(from: before)
+                sendAction(action, to: target)
+            }
         }
         overlay.onSelect = changeDate
         field.onCancel = { [weak self] in self?.dismissOverlay() ?? false }
@@ -782,8 +832,10 @@ open class MacDatePickerControl: NSControl {
     ///   - before: What the person could change, before the change.
     private func personChanged(date: Date, timeInterval: TimeInterval, always: Bool, from before: UndoState) {
         let previous = selection
+        isStoringPersonsChange = true
         setSelection(validated(dateValue: date, timeInterval: timeInterval))
         applyModel()
+        isStoringPersonsChange = false
         registerUndo(from: before)
         if always || selection != previous { sendAction(action, to: target) }
     }
@@ -824,6 +876,10 @@ open class MacDatePickerControl: NSControl {
     /// Brings the part the style shows up to date. The other part is brought up to date when the
     /// style shows it, so a change pays for one part.
     private func applyModel() {
+        // A month that a change of the value shows is the person's when the person changed it.
+        let wasByCode = isShowingMonthByCode
+        isShowingMonthByCode = !isStoringPersonsChange
+        defer { isShowingMonthByCode = wasByCode }
         let before = intrinsicContentSize
         if isGraphical { applyGraphicalModel() } else { applyFieldModel() }
         updateOverlay()
@@ -880,10 +936,10 @@ open class MacDatePickerControl: NSControl {
 
     private func applyFieldModel() {
         guard extras.kind != .duration else {
-            field.duration = durationRule(of: seconds)
+            let rule = durationRule(of: seconds)
+            if (field.source as? DurationFieldSource)?.rule != rule { field.source = DurationFieldSource(rule) }
             return
         }
-        field.duration = nil
         // The era flag adds no segment, as natively: a calendar that needs its era shows it
         // whatever the flag says. With no element at all the field still shows the date.
         let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinuteSecond]
@@ -891,11 +947,14 @@ open class MacDatePickerControl: NSControl {
         let elements = shown.isEmpty ? NSDatePicker.ElementFlags.yearMonthDay : shown
         let canBeEmpty = extras.kind == .optionalDate
         let isEmpty = canBeEmpty && extras.isEmpty
-        field.model = DateFieldView.Model(
+        let model = DateFieldView.Model(
             date: isEmpty ? SelectionRules.clamp(now(), to: allowed) : dateValue,
             elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
             calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval,
             format: fieldFormat?.rules ?? .native, isEmpty: isEmpty, canBeEmpty: canBeEmpty)
+        // A source is made only for a new model: making one lays the segments out again, and a
+        // new source ends the typing.
+        if (field.source as? DateFieldSource)?.model != model { field.source = DateFieldSource(model: model) }
     }
 
     private func applyAppearance() {
@@ -922,9 +981,10 @@ open class MacDatePickerControl: NSControl {
             && field.selectedPart.map(dateParts.contains) ?? false
         guard wanted else { return overlay.close() }
         // A field with no date marks no day and shows the month of the date it starts from.
+        let shown = (field.source as? DateFieldSource)?.model
         overlay.present(
-            date: field.model.isEmpty ? field.model.date : dateValue, isEmpty: field.model.isEmpty, allowed: allowed,
-            today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
+            date: shown.flatMap { $0.isEmpty ? $0.date : nil } ?? dateValue, isEmpty: field.source.isEmpty,
+            allowed: allowed, today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
 
     /// Whether the person closed the overlay with Escape. It then stays closed while the same
