@@ -166,7 +166,7 @@ MacDatePicker alone: the native control of macOS has none of these.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/capabilities-dark.png">
-  <img src="docs/readme/capabilities-light.png" width="560" alt="Three months of MacDatePicker side by side: one with several separate days selected and a dot of colour on some days, one with the weekends dimmed as unavailable, and one with the month and the year of its title as two pop-up buttons.">
+  <img src="docs/readme/capabilities-light.png" width="560" alt="Three months of MacDatePicker side by side: one with several separate days selected and a dot or a star under some days, one with the weekends dimmed as unavailable, and one with the month and the year of its title as two pop-up buttons.">
 </picture>
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
