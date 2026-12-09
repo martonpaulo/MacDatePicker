@@ -87,7 +87,7 @@ extension DateFieldView {
     }
 
     private func drawMark(in rect: CGRect) {
-        accent.setFill()
+        PickerStyle.Color.segmentMark(tint).setFill()
         NSBezierPath(
             roundedRect: backingAlignedRect(rect, options: .alignAllEdgesNearest),
             xRadius: FieldMetrics.segmentRadius, yRadius: FieldMetrics.segmentRadius

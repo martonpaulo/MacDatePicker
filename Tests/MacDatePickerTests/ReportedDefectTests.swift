@@ -202,7 +202,7 @@ import Testing
         menu.update()
 
         #expect(item.view === harness.control && harness.control.isEnabled)
-        #expect(harness.control.frame.size == harness.control.intrinsicContentSize)
+        #expect(harness.control.frame.size == harness.control.fittingSize)
         #expect(harness.control.frame.width > 0)
         // A menu gives the keys only to a view that asks for a key window, as a text field does.
         #expect(harness.field.acceptsFirstResponder && harness.field.needsPanelToBecomeKey)

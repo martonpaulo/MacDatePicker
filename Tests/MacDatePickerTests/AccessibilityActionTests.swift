@@ -156,4 +156,48 @@ import Testing
         let pastTheHourHand = (ClockMetrics.hourHand.length + ClockMetrics.minuteHand.length) / 2
         #expect(clock.hand(at: clock.point(atAngle: 0, distance: pastTheHourHand)) == .minute)
     }
+
+    // MARK: The arrows' words
+
+    /// The two arrows are named by Foundation's words for one month back and forward, as UIKit
+    /// names those of `UICalendarView`, with no month name; the month they lead to is their help,
+    /// and the middle button keeps the date it leads to (#90).
+    @Test(arguments: ["en_US", "pt_BR"])
+    func theArrowsAreNamedInWordsWithNoMonthName(locale identifier: String) throws {
+        let harness = Harness(.yearMonthDay, locale: identifier)
+        harness.control.datePickerStyle = .clockAndCalendar
+        harness.control.layoutSubtreeIfNeeded()
+        let locale = Locale(identifier: identifier)
+        let arrows = Array(Self.elements(of: harness.control.graphical.monthView).prefix(3))
+        let words = RelativeDateTimeFormatter()
+        words.dateTimeStyle = .named
+        words.calendar = harness.calendar
+        words.locale = locale
+        var calendar = harness.calendar
+        calendar.locale = locale
+        let monthNames = (calendar.monthSymbols + calendar.standaloneMonthSymbols).map { $0.lowercased() }
+
+        let before = try #require(arrows.first?.accessibilityLabel())
+        let after = try #require(arrows.last?.accessibilityLabel())
+        #expect(before == words.localizedString(from: DateComponents(month: -1)))
+        #expect(after == words.localizedString(from: DateComponents(month: 1)))
+        for label in [before, after] {
+            #expect(!monthNames.contains { label.lowercased().contains($0) }, "\(label)")
+        }
+        #expect(arrows.first?.accessibilityHelp()?.contains("2026") == true)
+        #expect(arrows.last?.accessibilityHelp()?.contains("2027") == true)
+        #expect(arrows[1].accessibilityLabel()?.contains("2026") == true)
+    }
+
+    @Test func theArrowsReadTheMeasuredWords() throws {
+        for (identifier, expected) in [
+            ("en_US", ["last month", "next month"]), ("pt_BR", ["mês passado", "próximo mês"]),
+        ] {
+            let harness = Harness(.yearMonthDay, locale: identifier)
+            harness.control.datePickerStyle = .clockAndCalendar
+            harness.control.layoutSubtreeIfNeeded()
+            let arrows = Self.elements(of: harness.control.graphical.monthView).prefix(3)
+            #expect([arrows.first?.accessibilityLabel(), arrows.last?.accessibilityLabel()] == expected)
+        }
+    }
 }

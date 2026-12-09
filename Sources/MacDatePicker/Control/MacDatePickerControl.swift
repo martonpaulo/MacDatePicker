@@ -86,7 +86,8 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// The control size. In the text styles it changes only the stepper, as natively; the text
-    /// follows `font`.
+    /// follows `font`. In SwiftUI, `controlSize(_:)` sets both this and `font`, to the system font
+    /// of that size, as SwiftUI's `DatePicker` does.
     open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {
@@ -785,7 +786,7 @@ open class MacDatePickerControl: NSControl {
 
     /// The native fitting size of each text style: the field alone, or the field beside the room
     /// of the stepper, as high as the higher of the two.
-    open override var intrinsicContentSize: NSSize {
+    private var fittedSize: NSSize {
         if isGraphical { return graphical.intrinsicContentSize }
         let fieldSize = field.intrinsicContentSize
         guard showsStepper else { return fieldSize }
@@ -793,10 +794,25 @@ open class MacDatePickerControl: NSControl {
         return CGSize(width: fieldSize.width + cell.width, height: max(fieldSize.height, cell.height))
     }
 
-    open override var fittingSize: NSSize { intrinsicContentSize }
+    /// The stepper style has the native alignment insets, so a layout lines it up and sizes it as
+    /// the native control: Auto Layout and SwiftUI place its alignment rectangle (#38).
+    open override var alignmentRectInsets: NSEdgeInsets {
+        guard showsStepper else { return NSEdgeInsetsZero }
+        return PickerStyle.Stepper.alignmentInsets(for: controlSize, rightToLeft: field.source.isRightToLeft)
+    }
+
+    /// The fitting size inside the alignment insets, as the native control reports it.
+    open override var intrinsicContentSize: NSSize {
+        let size = fittedSize
+        let insets = alignmentRectInsets
+        return CGSize(
+            width: size.width - insets.left - insets.right, height: size.height - insets.top - insets.bottom)
+    }
+
+    open override var fittingSize: NSSize { fittedSize }
 
     open override func sizeToFit() {
-        setFrameSize(intrinsicContentSize)
+        setFrameSize(fittedSize)
     }
 
     open override func layout() {
