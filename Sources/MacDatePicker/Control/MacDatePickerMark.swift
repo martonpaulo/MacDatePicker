@@ -9,8 +9,11 @@ nonisolated public struct MacDatePickerMark {
     /// The size of a mark, as `UICalendarView.DecorationSize`. Each raw value is written, as
     /// Apple writes those of its enumerations, so it never changes when a case is added.
     nonisolated public enum Size: Int, Sendable {
+        /// A small mark, as `UICalendarView.DecorationSize.small`.
         case small = 0
+        /// A mark of the middle size, as `UICalendarView.DecorationSize.medium`. The default.
         case medium = 1
+        /// A large mark, as `UICalendarView.DecorationSize.large`.
         case large = 2
     }
 
