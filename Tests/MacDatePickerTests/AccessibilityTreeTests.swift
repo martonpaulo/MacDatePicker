@@ -1,4 +1,5 @@
 import AppKit
+import MacDatePickerKit
 import Testing
 
 @testable import MacDatePicker
@@ -148,6 +149,24 @@ import Testing
                 }
                 #expect(element is NSWindow, "\(found.role?.rawValue ?? "") \(found.label)")
             }
+        }
+    }
+
+    /// Every control a pointer acts on in the graphical style, as the control reports it from
+    /// inside a window, has the size the Human Interface Guidelines recommend on macOS: the days,
+    /// the month's three controls and the parts of the clock, its AM/PM word too
+    /// ([#158](https://github.com/martonpaulo/MacDatePicker/issues/158)). The roles are those the
+    /// measurement of the hit targets counts.
+    @Test func everyPointerTargetOfTheGraphicalStyleHasTheRecommendedSize() throws {
+        let roles: Set<NSAccessibility.Role> = [.button, .incrementor, .popUpButton, .checkBox, .radioButton]
+        let found = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar)))
+        let targets = found.filter { $0.role.map(roles.contains) ?? false }
+
+        // The three controls of the month, its days, then the hour, the minute and the word.
+        #expect(targets.count == MonthNavigationControl.allCases.count + MonthGrid.dayCount + 3)
+        for target in targets {
+            let size = target.element.accessibilityFrame().size
+            #expect(size.width >= 28 && size.height >= 28, "\(target.label) \(size)")
         }
     }
 

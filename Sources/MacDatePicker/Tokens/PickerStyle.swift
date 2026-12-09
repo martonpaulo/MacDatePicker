@@ -184,11 +184,10 @@ enum PickerStyle {
     }
 
     enum Target {
-        /// The smallest pointer target of the graphical style: a navigation button of the month
-        /// and the AM/PM word of the clock. The stepper of the text styles takes the native sizes
-        /// of `Stepper` instead, as natively.
-        static let minimum = PickerPrimitive.Points.pt20
-        /// The pointer target the Human Interface Guidelines recommend on macOS (#87).
+        /// The pointer target the Human Interface Guidelines recommend on macOS, and the smallest
+        /// of the graphical style: a navigation control of the month and the AM/PM word of the
+        /// clock (#87, #158). The stepper of the text styles takes the native sizes of `Stepper`
+        /// instead, as natively.
         static let recommended = PickerPrimitive.Points.pt28
         /// How near a press must be to a thin part, such as a clock hand, to take it.
         static let grabDistance = PickerPrimitive.Points.pt8

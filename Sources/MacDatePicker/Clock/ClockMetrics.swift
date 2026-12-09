@@ -11,7 +11,8 @@ enum ClockMetrics {
     static let numeralInset = PickerPrimitive.Points.pt24
     /// From the centre down to the centre of the AM or PM symbol.
     static let dayPeriodOffset = PickerPrimitive.Points.pt36
-    static let dayPeriodHitSize = CGSize(width: PickerPrimitive.Points.pt36, height: PickerStyle.Target.minimum)
+    /// What a press on the AM or PM symbol takes, around its centre: the recommended target (#158).
+    static let dayPeriodHitSize = CGSize(width: PickerPrimitive.Points.pt36, height: PickerStyle.Target.recommended)
     static let tickOuterInset = PickerPrimitive.Points.pt6
     static let tickInnerInset = PickerPrimitive.Points.pt10
     static let tickWidth = PickerPrimitive.Stroke.hairline
