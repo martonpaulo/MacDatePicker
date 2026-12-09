@@ -58,7 +58,8 @@ open class MacDatePickerControl: NSControl {
     /// SwiftUI's `tint(_:)` sets it for a `MacDatePicker`.
     open var tintColor: NSColor? {
         didSet {
-            for part in [graphical.monthView, graphical.clockView, field] { part.tint = tintColor }
+            let parts: [PickerPartView?] = [madeGraphical?.monthView, madeGraphical?.clockView, field]
+            for part in parts { part?.tint = tintColor }
             overlay.tint = tintColor
         }
     }
@@ -535,7 +536,7 @@ open class MacDatePickerControl: NSControl {
     /// Asks `dayMark` again for the days of the dates given and draws only those days again, as
     /// `UICalendarView.reloadDecorations(forDateComponents:animated:)`.
     open func reloadDayMarks(for dates: [Date]) {
-        graphical.monthView.reloadMarks(for: dates)
+        madeGraphical?.monthView.reloadMarks(for: dates)
         overlay.monthView?.reloadMarks(for: dates)
     }
 
@@ -553,11 +554,10 @@ open class MacDatePickerControl: NSControl {
     ///
     /// The month and the year of the title are two pop-up buttons, each a flat list that opens
     /// with the checked item over its part, as `NSPopUpButton` opens.
-    open var allowsMonthYearJump: Bool {
-        get { graphical.monthView.model.jumps }
-        set {
-            graphical.monthView.model.jumps = newValue
-            overlay.jumps = newValue
+    open var allowsMonthYearJump = false {
+        didSet {
+            madeGraphical?.monthView.model.jumps = allowsMonthYearJump
+            overlay.jumps = allowsMonthYearJump
         }
     }
 
@@ -607,14 +607,15 @@ open class MacDatePickerControl: NSControl {
     /// Off by default, as there: a click on the selected day then changes nothing. The click
     /// sends the action once. Delete clears the date either way, and in the other kinds the
     /// switch does nothing.
-    public var allowsDeselectingDate: Bool {
-        get { graphical.monthView.model.deselects }
-        set { graphical.monthView.model.deselects = newValue }
+    public var allowsDeselectingDate = false {
+        didSet { madeGraphical?.monthView.model.deselects = allowsDeselectingDate }
     }
 
+    private var dayRules: MonthView.DayRules { MonthView.DayRules(canSelect: canSelectDate, mark: dayMark) }
+
     private func applyDayRules() {
-        let rules = MonthView.DayRules(canSelect: canSelectDate, mark: dayMark)
-        graphical.monthView.dayRules = rules
+        let rules = dayRules
+        madeGraphical?.monthView.dayRules = rules
         overlay.dayRules = rules
     }
 
@@ -638,8 +639,12 @@ open class MacDatePickerControl: NSControl {
 
     // Each starts at now; `setUp()` then gives every part the control's one value.
     private var selection = SelectionRules.range(dateValue: .now, timeInterval: 0)
-    let graphical = GraphicalPickerView(
-        model: GraphicalPickerView.Model(date: .now, today: .now, calendar: .current, locale: .current))
+    /// The view of the graphical style, once it is made.
+    private(set) var madeGraphical: GraphicalPickerView?
+    /// The view of the graphical style: the month and the clock. It is made the first time the
+    /// style shows it or a caller reads it, so a control in a text style never builds a month and
+    /// a clock it does not show (#61).
+    var graphical: GraphicalPickerView { madeGraphical ?? makeGraphical() }
     let field = DateFieldView(
         source: DateFieldSource(
             model: DateFieldView.Model(date: .now, elements: [], calendar: .current, locale: .current)))
@@ -668,19 +673,38 @@ open class MacDatePickerControl: NSControl {
         subviews = parts
     }
 
-    private func setUp() {
-        addSubview(graphical)
-        addSubview(field)
-        addSubview(stepper)
-        graphical.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
-        graphical.onChange = { [weak self] date, timeInterval in
+    /// Makes the view of the graphical style with every setting the control holds, below the
+    /// field, as the first part.
+    private func makeGraphical() -> GraphicalPickerView {
+        let view = GraphicalPickerView(
+            model: GraphicalPickerView.Model(
+                date: dateValue, today: now(), calendar: resolvedCalendar, locale: resolvedLocale))
+        madeGraphical = view
+        view.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
+        view.onChange = { [weak self, unowned view] date, timeInterval in
             guard let self else { return }
             let before = undoState
             // The month has already toggled a day or cleared the date.
             let previous = extras
-            extras = graphical.model.extras
+            extras = view.model.extras
             personChanged(date: date, timeInterval: timeInterval, always: extras != previous, from: before)
         }
+        view.monthView.model.jumps = allowsMonthYearJump
+        view.monthView.model.deselects = allowsDeselectingDate
+        view.monthView.dayRules = dayRules
+        view.monthView.tint = tintColor
+        view.clockView.tint = tintColor
+        view.isEnabled = isEnabled
+        view.isBezeled = isBezeled
+        view.isHidden = !isGraphical
+        addSubview(view, positioned: .below, relativeTo: field)
+        applyGraphicalModel()
+        return view
+    }
+
+    private func setUp() {
+        addSubview(field)
+        addSubview(stepper)
         // In range mode the field steps the start and the length stays, as natively.
         let changeDate: (Date) -> Void = { [weak self] date in
             guard let self else { return }
@@ -748,7 +772,7 @@ open class MacDatePickerControl: NSControl {
 
     open override var isEnabled: Bool {
         didSet {
-            graphical.isEnabled = isEnabled
+            madeGraphical?.isEnabled = isEnabled
             field.isEnabled = isEnabled
             stepper.isEnabled = isEnabled
             updateOverlay()
@@ -777,7 +801,7 @@ open class MacDatePickerControl: NSControl {
 
     open override func layout() {
         super.layout()
-        graphical.frame = CGRect(origin: .zero, size: graphical.intrinsicContentSize)
+        if let madeGraphical { madeGraphical.frame = CGRect(origin: .zero, size: madeGraphical.intrinsicContentSize) }
         // The stepper is on the trailing side of the locale, whatever the layout direction, as
         // natively. The field takes the rest of the width and keeps its own height.
         let rightToLeft = field.source.isRightToLeft
@@ -984,10 +1008,10 @@ open class MacDatePickerControl: NSControl {
     }
 
     private func applyAppearance() {
-        graphical.isHidden = !isGraphical
+        madeGraphical?.isHidden = !isGraphical
         field.isHidden = isGraphical
         stepper.isHidden = !showsStepper
-        graphical.isBezeled = isBezeled
+        madeGraphical?.isBezeled = isBezeled
         field.look = DateFieldView.Look(
             isBezeled: isBezeled, isBordered: isBordered, drawsBackground: drawsBackground,
             backgroundColor: backgroundColor, textColor: textColor)
