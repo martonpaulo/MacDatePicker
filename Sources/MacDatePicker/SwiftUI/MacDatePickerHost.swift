@@ -163,6 +163,23 @@ struct MacDatePickerHost: NSViewRepresentable {
             if control.duration != seconds.wrappedValue { control.duration = seconds.wrappedValue }
         }
         if control.isEnabled != environment.isEnabled { control.isEnabled = environment.isEnabled }
+        // As SwiftUI's `DatePicker`: the control size reaches the control, and the text styles take
+        // the system font of that size; the graphical style ignores both (#95).
+        let size = controlSize(environment.controlSize)
+        if control.controlSize != size { control.controlSize = size }
+        let font = PickerStyle.Font.field(for: size)
+        if control.font != font { control.font = font }
+    }
+
+    /// The AppKit control size of a SwiftUI one.
+    static func controlSize(_ size: ControlSize) -> NSControl.ControlSize {
+        switch size {
+        case .mini: .mini
+        case .small: .small
+        case .large: .large
+        case .extraLarge: .extraLarge
+        default: .regular
+        }
     }
 
     /// The AppKit elements for SwiftUI's components. SwiftUI has no seconds on macOS: the

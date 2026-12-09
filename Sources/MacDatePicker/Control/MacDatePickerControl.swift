@@ -85,7 +85,8 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// The control size. In the text styles it changes only the stepper, as natively; the text
-    /// follows `font`.
+    /// follows `font`. In SwiftUI, `controlSize(_:)` sets both this and `font`, to the system font
+    /// of that size, as SwiftUI's `DatePicker` does.
     open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {

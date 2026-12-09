@@ -114,12 +114,22 @@ enum Offscreen {
 
     /// The control a SwiftUI view makes, or `nil` when the view holds none.
     static func controlIfAny(hosting view: some View) -> MacDatePickerControl? {
+        self.view(of: MacDatePickerControl.self, hostingIfAny: view)
+    }
+
+    /// The first AppKit view of a type that SwiftUI made for a view: the native `NSDatePicker` of a
+    /// `DatePicker`, for one.
+    static func view<Found: NSView>(of type: Found.Type, hosting view: some View) throws -> Found {
+        try #require(self.view(of: type, hostingIfAny: view))
+    }
+
+    private static func view<Found: NSView>(of type: Found.Type, hostingIfAny view: some View) -> Found? {
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
         _ = window(holding: host)
         host.layoutSubtreeIfNeeded()
-        func find(in view: NSView) -> MacDatePickerControl? {
-            (view as? MacDatePickerControl) ?? view.subviews.lazy.compactMap(find).first
+        func find(in view: NSView) -> Found? {
+            (view as? Found) ?? view.subviews.lazy.compactMap(find).first
         }
         return find(in: host)
     }
