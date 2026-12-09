@@ -142,4 +142,19 @@ import Testing
         #expect(weeks == [DaySelection.Week(weekOfYear: 50, yearForWeekOfYear: 2026)])
     }
 
+    /// https://github.com/martonpaulo/MacDatePicker/issues/165
+    @Test func aJapaneseWeekOfAnEarlierEraHoldsItsOwnDays() {
+        // 13 June 2018 is a Wednesday of Heisei 30; the era of today is Reiwa.
+        var japanese = Fixtures.calendar(.japanese)
+        japanese.firstWeekday = 1
+        let heisei = DaySelection.Week(containing: Fixtures.date(2018, 6, 13, 15), calendar: japanese)
+        // 13 June 2048 is Reiwa 30, the year a week of Heisei 30 would become with the era lost.
+        let reiwa = DaySelection.Week(containing: Fixtures.date(2048, 6, 13, 15), calendar: japanese)
+
+        #expect(heisei.days(calendar: japanese) == (10...16).map { Fixtures.date(2018, 6, $0) })
+        #expect(heisei.range(calendar: japanese) == Fixtures.date(2018, 6, 10)...Fixtures.date(2018, 6, 16))
+        #expect(reiwa.days(calendar: japanese) == (7...13).map { Fixtures.date(2048, 6, $0) })
+        #expect(heisei != reiwa)
+    }
+
 }
