@@ -74,12 +74,33 @@ final class ManualScheduler {
     }
 }
 
+/// A window that reports the pixels in a point a test gives it, whatever the Mac's screen has.
+/// The native field and ours both place their text on the pixels of their window, and a window
+/// that is never shown takes the scale of the main screen, which differs between two Macs and
+/// changes on one Mac with its display mode ([#145](https://github.com/martonpaulo/MacDatePicker/issues/145)).
+final class ScaledWindow: NSWindow {
+    var scale: CGFloat = 1
+
+    override var backingScaleFactor: CGFloat { scale }
+}
+
 enum Offscreen {
     /// A window that holds a view and is never shown, so the view can have the keyboard focus.
     static func window(holding view: NSView) -> NSWindow {
         let window = NSWindow(
             contentRect: CGRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled], backing: .buffered,
             defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView?.addSubview(view)
+        return window
+    }
+
+    /// A window that holds a view, is never shown, and has `scale` pixels in a point.
+    static func window(holding view: NSView, scale: CGFloat) -> NSWindow {
+        let window = ScaledWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.titled], backing: .buffered,
+            defer: true)
+        window.scale = scale
         window.isReleasedWhenClosed = false
         window.contentView?.addSubview(view)
         return window

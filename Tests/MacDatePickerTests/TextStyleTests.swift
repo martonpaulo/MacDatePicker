@@ -356,9 +356,11 @@ import Testing
         // The time is drawn to the left of the date, as natively, and reads left to right.
         #expect(hour < minute && minute < second && second < day)
         #expect(Set(drawn) == Set(harness.field.segments.fields))
-        // The text ends at the right edge, where the locale's reading starts.
+        // The text ends at the right edge, where the locale's reading starts, to a pixel: each
+        // segment stands on whole pixels (#145).
         let rects = harness.field.segmentRects()
-        #expect(rects.map(\.maxX).max() == harness.field.bounds.maxX - 2.5)
+        let end = try #require(rects.map(\.maxX).max())
+        #expect(abs(end - (harness.field.bounds.maxX - 2.5)) < 1)
     }
 
     @Test func theArrowsFollowThePictureAndTheSelectionStartsInReadingOrder() {

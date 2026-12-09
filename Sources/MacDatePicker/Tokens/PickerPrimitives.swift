@@ -35,6 +35,9 @@ enum PickerPrimitive {
         /// How far the field passes a stepper higher than its own line, above and below, in a
         /// window (#144).
         static let fieldPastStepper: CGFloat = 1
+        /// How far the mark of the selected segment passes the segment, left and right, in a key
+        /// window (#145).
+        static let segmentMarkOutset: CGFloat = 1
 
         /// The stepper at one control size.
         struct Stepper: Equatable {

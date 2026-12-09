@@ -252,6 +252,30 @@ import Testing
         }
     }
 
+    /// The texts of a part are formatted once for a calendar and a format, and a field on
+    /// another date reads the same ones: formatting them was most of the time a control took to
+    /// be made (#146).
+    @Test func theTextsOfAPartAreFormattedOnceForACalendarAndAFormat() {
+        let kept = PossibleTexts()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let key = PossibleTexts.Key(calendar: calendar, symbol: "mm", field: .minute)
+        var formatted = 0
+        let make: () -> Set<String> = {
+            formatted += 1
+            return ["00", "59"]
+        }
+
+        #expect(kept.texts(for: key, make: make) == ["00", "59"])
+        #expect(kept.texts(for: key, make: make) == ["00", "59"])
+        #expect(formatted == 1)
+        // Another format, or another calendar, has its own texts.
+        _ = kept.texts(for: PossibleTexts.Key(calendar: calendar, symbol: "m", field: .minute), make: make)
+        calendar.timeZone = TimeZone(secondsFromGMT: 3600) ?? .gmt
+        _ = kept.texts(for: PossibleTexts.Key(calendar: calendar, symbol: "mm", field: .minute), make: make)
+        #expect(formatted == 3)
+    }
+
     @Test func aHebrewMonthSegmentListsItsLeapMonth() {
         let field = Self.field(afternoon, .yearMonthDay, calendar: .hebrew)
 
