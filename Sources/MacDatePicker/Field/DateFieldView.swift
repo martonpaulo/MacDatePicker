@@ -281,7 +281,7 @@ final class DateFieldView: PickerPartView {
         endTyping()
         needsDisplay = true
         accessibilityIsStale = true
-        NSAccessibility.post(element: self, notification: .selectedChildrenChanged)
+        post(.selectedChildrenChanged)
         onSelectionChange?()
     }
 

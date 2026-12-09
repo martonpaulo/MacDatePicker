@@ -190,6 +190,53 @@ import Testing
         #expect(intervals() == 2 && harness.control.timeInterval == 0)
     }
 
+    /// The value read moves when the minute interval or the rounding changes, though the date
+    /// that was set stays: the observer is told once, and not for a change that moves nothing (#62).
+    @Test func anObserverOfTheDateIsToldWhenTheValueReadMoves() {
+        let harness = Harness()
+        harness.control.minuteInterval = 15
+        harness.control.dateValue = Harness.date(2026, 12, 17, 10, 7, 0)
+        let record = Record()
+        let observation = harness.control.observe(\.dateValue, options: [.old, .new]) { _, change in
+            record.count += 1
+            record.dates = [change.oldValue, change.newValue]
+        }
+        defer { observation.invalidate() }
+
+        harness.control.minuteInterval = 1
+        #expect(record.count == 1)
+        #expect(record.dates == [Harness.date(2026, 12, 17, 10, 0, 0), Harness.date(2026, 12, 17, 10, 7, 0)])
+
+        // The same interval again, a colour, or the rounding while it rounds nothing: no change.
+        harness.control.minuteInterval = 1
+        harness.control.drawsBackground = true
+        harness.control.roundsToMinuteInterval = false
+        harness.control.minuteInterval = 15
+        #expect(record.count == 1 && harness.control.dateValue == Harness.date(2026, 12, 17, 10, 7, 0))
+
+        harness.control.roundsToMinuteInterval = true
+        #expect(record.count == 2 && harness.control.dateValue == Harness.date(2026, 12, 17, 10, 0, 0))
+    }
+
+    /// The interval of a range reads 0 in every kind but `native`, and its observer is told when
+    /// the kind changes what it reads (#62).
+    @Test func theIntervalReadsZeroInEveryKindButNative() {
+        let harness = Harness()
+        harness.control.datePickerMode = .range
+        harness.control.timeInterval = 259_200
+        let (observation, intervals) = Self.count(\.timeInterval, of: harness.control)
+        defer { observation.invalidate() }
+
+        for kind in [MacDatePickerSelectionKind.weekOfYear, .multipleDates, .optionalDate, .duration] {
+            harness.control.selectionKind = kind
+            #expect(harness.control.timeInterval == 0, "\(kind)")
+        }
+        #expect(intervals() == 1)
+
+        harness.control.selectionKind = .native
+        #expect(harness.control.timeInterval == 259_200 && intervals() == 2)
+    }
+
     @Test func aDragInTheMonthTellsTheObserverOncePerDay() throws {
         let control = MacDatePickerControl(frame: .zero)
         control.datePickerStyle = .clockAndCalendar

@@ -58,7 +58,8 @@ open class MacDatePickerControl: NSControl {
     /// SwiftUI's `tint(_:)` sets it for a `MacDatePicker`.
     open var tintColor: NSColor? {
         didSet {
-            for part in [graphical.monthView, graphical.clockView, field] { part.tint = tintColor }
+            let parts: [PickerPartView?] = [madeGraphical?.monthView, madeGraphical?.clockView, field]
+            for part in parts { part?.tint = tintColor }
             overlay.tint = tintColor
         }
     }
@@ -134,20 +135,17 @@ open class MacDatePickerControl: NSControl {
     /// to the interval while `roundsToMinuteInterval` is on.
     ///
     /// It is key-value observing compliant, as natively: an observer is told once for each
-    /// change of the value, by code or by the person.
+    /// change of the value read, by code, by the person, or by a change of `minuteInterval`,
+    /// `roundsToMinuteInterval`, a limit or the calendar that moves the value read.
     @objc open dynamic var dateValue: Date {
-        get {
-            guard interval != .standard else { return selection.dateValue }
-            return interval.rounding(
-                selection.dateValue, rounds: roundsToMinuteInterval, allowed: allowed, calendar: resolvedCalendar)
-        }
-        set { store(dateValue: newValue, timeInterval: timeInterval) }
+        get { valueRead.dateValue }
+        set { store(dateValue: newValue, timeInterval: selection.timeInterval) }
     }
 
-    /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range.
-    /// Key-value observing compliant, as `dateValue`.
+    /// The seconds from `dateValue` to the end of the range. Zero unless the mode is a range in
+    /// the `native` kind. Key-value observing compliant, as `dateValue`.
     @objc open dynamic var timeInterval: TimeInterval {
-        get { selection.timeInterval }
+        get { valueRead.timeInterval }
         set { store(dateValue: selection.dateValue, timeInterval: newValue) }
     }
 
@@ -219,13 +217,30 @@ open class MacDatePickerControl: NSControl {
             && super.automaticallyNotifiesObservers(forKey: key)
     }
 
-    /// Stores the selection and tells the key-value observers of each value that changed.
+    /// Stores the selection and tells the key-value observers of each value read that changed.
     private func setSelection(_ stored: SelectionRules.RangeSelection) {
-        var changed: [String] = []
-        if stored.dateValue != selection.dateValue { changed.append(Self.dateValueKey) }
-        if stored.timeInterval != selection.timeInterval { changed.append(Self.timeIntervalKey) }
-        changed.forEach(willChangeValue(forKey:))
         selection = stored
+        noteValuesRead()
+    }
+
+    /// What `dateValue` and `timeInterval` read, as their observers were last told.
+    private var valueRead: (dateValue: Date, timeInterval: TimeInterval) = (.now, 0)
+
+    /// Reads `dateValue` and `timeInterval` again from the selection, the interval, the rounding,
+    /// the limits, the calendar and the kind, and tells the observers of each one that changed,
+    /// once, and of none that did not (#62).
+    private func noteValuesRead() {
+        var date = selection.dateValue
+        if interval != .standard {
+            let calendar = resolvedCalendar
+            date = interval.rounding(date, rounds: roundsToMinuteInterval, allowed: allowed, calendar: calendar)
+        }
+        let read = (dateValue: date, timeInterval: extras.kind == .native ? selection.timeInterval : 0)
+        var changed: [String] = []
+        if read.dateValue != valueRead.dateValue { changed.append(Self.dateValueKey) }
+        if read.timeInterval != valueRead.timeInterval { changed.append(Self.timeIntervalKey) }
+        changed.forEach(willChangeValue(forKey:))
+        valueRead = read
         changed.reversed().forEach(didChangeValue(forKey:))
     }
 
@@ -524,7 +539,7 @@ open class MacDatePickerControl: NSControl {
     /// Asks `dayMark` again for the days of the dates given and draws only those days again, as
     /// `UICalendarView.reloadDecorations(forDateComponents:animated:)`.
     open func reloadDayMarks(for dates: [Date]) {
-        graphical.monthView.reloadMarks(for: dates)
+        madeGraphical?.monthView.reloadMarks(for: dates)
         overlay.monthView?.reloadMarks(for: dates)
     }
 
@@ -542,11 +557,10 @@ open class MacDatePickerControl: NSControl {
     ///
     /// The month and the year of the title are two pop-up buttons, each a flat list that opens
     /// with the checked item over its part, as `NSPopUpButton` opens.
-    open var allowsMonthYearJump: Bool {
-        get { graphical.monthView.model.jumps }
-        set {
-            graphical.monthView.model.jumps = newValue
-            overlay.jumps = newValue
+    open var allowsMonthYearJump = false {
+        didSet {
+            madeGraphical?.monthView.model.jumps = allowsMonthYearJump
+            overlay.jumps = allowsMonthYearJump
         }
     }
 
@@ -596,14 +610,15 @@ open class MacDatePickerControl: NSControl {
     /// Off by default, as there: a click on the selected day then changes nothing. The click
     /// sends the action once. Delete clears the date either way, and in the other kinds the
     /// switch does nothing.
-    public var allowsDeselectingDate: Bool {
-        get { graphical.monthView.model.deselects }
-        set { graphical.monthView.model.deselects = newValue }
+    public var allowsDeselectingDate = false {
+        didSet { madeGraphical?.monthView.model.deselects = allowsDeselectingDate }
     }
 
+    private var dayRules: MonthView.DayRules { MonthView.DayRules(canSelect: canSelectDate, mark: dayMark) }
+
     private func applyDayRules() {
-        let rules = MonthView.DayRules(canSelect: canSelectDate, mark: dayMark)
-        graphical.monthView.dayRules = rules
+        let rules = dayRules
+        madeGraphical?.monthView.dayRules = rules
         overlay.dayRules = rules
     }
 
@@ -627,8 +642,12 @@ open class MacDatePickerControl: NSControl {
 
     // Each starts at now; `setUp()` then gives every part the control's one value.
     private var selection = SelectionRules.range(dateValue: .now, timeInterval: 0)
-    let graphical = GraphicalPickerView(
-        model: GraphicalPickerView.Model(date: .now, today: .now, calendar: .current, locale: .current))
+    /// The view of the graphical style, once it is made.
+    private(set) var madeGraphical: GraphicalPickerView?
+    /// The view of the graphical style: the month and the clock. It is made the first time the
+    /// style shows it or a caller reads it, so a control in a text style never builds a month and
+    /// a clock it does not show (#61).
+    var graphical: GraphicalPickerView { madeGraphical ?? makeGraphical() }
     let field = DateFieldView(
         source: DateFieldSource(
             model: DateFieldView.Model(date: .now, elements: [], calendar: .current, locale: .current)))
@@ -657,19 +676,38 @@ open class MacDatePickerControl: NSControl {
         subviews = parts
     }
 
-    private func setUp() {
-        addSubview(graphical)
-        addSubview(field)
-        addSubview(stepper)
-        graphical.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
-        graphical.onChange = { [weak self] date, timeInterval in
+    /// Makes the view of the graphical style with every setting the control holds, below the
+    /// field, as the first part.
+    private func makeGraphical() -> GraphicalPickerView {
+        let view = GraphicalPickerView(
+            model: GraphicalPickerView.Model(
+                date: dateValue, today: now(), calendar: resolvedCalendar, locale: resolvedLocale))
+        madeGraphical = view
+        view.monthView.onDisplayedMonthChange = { [weak self] in self?.displayedMonthChanged() }
+        view.onChange = { [weak self, unowned view] date, timeInterval in
             guard let self else { return }
             let before = undoState
             // The month has already toggled a day or cleared the date.
             let previous = extras
-            extras = graphical.model.extras
+            extras = view.model.extras
             personChanged(date: date, timeInterval: timeInterval, always: extras != previous, from: before)
         }
+        view.monthView.model.jumps = allowsMonthYearJump
+        view.monthView.model.deselects = allowsDeselectingDate
+        view.monthView.dayRules = dayRules
+        view.monthView.tint = tintColor
+        view.clockView.tint = tintColor
+        view.isEnabled = isEnabled
+        view.isBezeled = isBezeled
+        view.isHidden = !isGraphical
+        addSubview(view, positioned: .below, relativeTo: field)
+        applyGraphicalModel()
+        return view
+    }
+
+    private func setUp() {
+        addSubview(field)
+        addSubview(stepper)
         // In range mode the field steps the start and the length stays, as natively.
         let changeDate: (Date) -> Void = { [weak self] date in
             guard let self else { return }
@@ -677,7 +715,7 @@ open class MacDatePickerControl: NSControl {
             // A date for a field that had none is a change, whatever the date.
             let fills = field.source.isEmpty
             if fills { extras.isEmpty = false }
-            personChanged(date: date, timeInterval: timeInterval, always: fills, from: before)
+            personChanged(date: date, timeInterval: selection.timeInterval, always: fills, from: before)
         }
         field.onClear = { [weak self] in
             guard let self else { return }
@@ -737,7 +775,7 @@ open class MacDatePickerControl: NSControl {
 
     open override var isEnabled: Bool {
         didSet {
-            graphical.isEnabled = isEnabled
+            madeGraphical?.isEnabled = isEnabled
             field.isEnabled = isEnabled
             stepper.isEnabled = isEnabled
             updateOverlay()
@@ -781,7 +819,7 @@ open class MacDatePickerControl: NSControl {
 
     open override func layout() {
         super.layout()
-        graphical.frame = CGRect(origin: .zero, size: graphical.intrinsicContentSize)
+        if let madeGraphical { madeGraphical.frame = CGRect(origin: .zero, size: madeGraphical.intrinsicContentSize) }
         // The stepper is on the trailing side of the locale, whatever the layout direction, as
         // natively. The field takes the rest of the width and keeps its own height.
         let rightToLeft = field.source.isRightToLeft
@@ -899,6 +937,7 @@ open class MacDatePickerControl: NSControl {
     /// Brings the part the style shows up to date. The other part is brought up to date when the
     /// style shows it, so a change pays for one part.
     private func applyModel() {
+        noteValuesRead()
         // A month that a change of the value shows is the person's when the person changed it.
         let wasByCode = isShowingMonthByCode
         isShowingMonthByCode = !isStoringPersonsChange
@@ -971,7 +1010,7 @@ open class MacDatePickerControl: NSControl {
         let canBeEmpty = extras.kind == .optionalDate
         let isEmpty = canBeEmpty && extras.isEmpty
         let model = DateFieldView.Model(
-            date: isEmpty ? SelectionRules.clamp(now(), to: allowed) : dateValue,
+            date: isEmpty ? emptyFieldDate : dateValue,
             elements: DatePickerElements(rawValue: elements.rawValue), allowed: allowed,
             calendar: resolvedCalendar, locale: resolvedLocale, minuteInterval: interval,
             format: fieldFormat?.rules ?? .native, isEmpty: isEmpty, canBeEmpty: canBeEmpty)
@@ -981,10 +1020,10 @@ open class MacDatePickerControl: NSControl {
     }
 
     private func applyAppearance() {
-        graphical.isHidden = !isGraphical
+        madeGraphical?.isHidden = !isGraphical
         field.isHidden = isGraphical
         stepper.isHidden = !showsStepper
-        graphical.isBezeled = isBezeled
+        madeGraphical?.isBezeled = isBezeled
         field.look = DateFieldView.Look(
             isBezeled: isBezeled, isBordered: isBordered, drawsBackground: drawsBackground,
             backgroundColor: backgroundColor, textColor: textColor)
@@ -1047,5 +1086,19 @@ extension MacDatePickerControl {
         guard let window else { return }
         window.makeKey()
         if forward { window.selectKeyView(following: field) } else { window.selectKeyView(preceding: field) }
+    }
+}
+
+// The empty field's date, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
+    /// The date a field with no date starts from: today, inside the limits. The date the empty
+    /// field has is kept while it is still that day and allowed, so a change that does not touch
+    /// the date leaves the model as it is and keeps a typed digit that waits (#62).
+    private var emptyFieldDate: Date {
+        let today = SelectionRules.clamp(now(), to: allowed)
+        guard let current = (field.source as? DateFieldSource)?.model else { return today }
+        let kept = current.date
+        let keeps = current.isEmpty && resolvedCalendar.isDate(kept, inSameDayAs: today)
+        return keeps && (allowed?.contains(kept) ?? true) ? kept : today
     }
 }

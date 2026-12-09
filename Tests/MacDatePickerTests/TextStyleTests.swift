@@ -146,7 +146,11 @@ import Testing
 
     @Test func eachStyleShowsItsParts() throws {
         let harness = Harness()
-        let graphical = try #require(harness.control.subviews.first as? GraphicalPickerView)
+        // A text style makes no month and no clock until something reads them (#61).
+        #expect(harness.control.madeGraphical == nil)
+        #expect(!harness.control.subviews.contains { $0 is GraphicalPickerView })
+        let graphical = harness.control.graphical
+        #expect(harness.control.subviews.first === graphical)
 
         #expect(graphical.isHidden && !harness.field.isHidden && !harness.control.stepper.isHidden)
 
@@ -157,6 +161,28 @@ import Testing
         #expect(!graphical.isHidden && harness.field.isHidden && harness.control.stepper.isHidden)
         #expect(harness.control.intrinsicContentSize == graphical.intrinsicContentSize)
         // The part a style shows holds the value set while another style was shown.
+        #expect(graphical.model.date == Harness.date(2026, 12, 17))
+    }
+
+    /// The month and the clock made when the graphical style first shows them hold every setting
+    /// given while a text style was shown (#61).
+    @Test func theGraphicalViewMadeLaterHoldsEverySettingGivenBefore() throws {
+        let harness = Harness()
+        let tint = NSColor(srgbRed: 0.8, green: 0.1, blue: 0.6, alpha: 1)
+        harness.control.tintColor = tint
+        harness.control.allowsMonthYearJump = true
+        harness.control.allowsDeselectingDate = true
+        harness.control.canSelectDate = { _ in true }
+        harness.control.isEnabled = false
+        #expect(harness.control.madeGraphical == nil)
+
+        harness.control.datePickerStyle = .clockAndCalendar
+
+        let graphical = try #require(harness.control.madeGraphical)
+        #expect(graphical.monthView.tint == tint && graphical.clockView.tint == tint)
+        #expect(graphical.monthView.model.jumps && graphical.monthView.model.deselects)
+        #expect(graphical.monthView.dayRules.canSelect != nil)
+        #expect(!graphical.isEnabled && !graphical.isHidden && harness.field.isHidden)
         #expect(graphical.model.date == Harness.date(2026, 12, 17))
     }
 
@@ -273,6 +299,23 @@ import Testing
         harness.time.fire()
         #expect(stepper.pressed == nil && !harness.time.isRepeating)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 20))
+    }
+
+    /// A view removed from its window gets no release, so the held press ends with the removal (#62).
+    @Test func aHeldPressStopsWhenTheStepperLeavesItsWindow() {
+        let harness = Harness()
+        let stepper = harness.control.stepper
+        let window = Offscreen.window(holding: harness.control)
+        harness.field.select(.day)
+
+        stepper.press(.up)
+        #expect(stepper.pressed == .up && harness.time.isRepeating)
+        harness.control.removeFromSuperview()
+        harness.time.fire()
+
+        #expect(stepper.pressed == nil && !harness.time.isRepeating)
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 18) && harness.receiver.actions == 1)
+        #expect(window.contentView?.subviews.isEmpty == true)
     }
 
     @Test func eachHalfOfTheStepperIsOneArrow() {

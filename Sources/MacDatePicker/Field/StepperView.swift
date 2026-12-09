@@ -68,6 +68,13 @@ final class StepperView: PickerPartView {
         release()
     }
 
+    /// A view leaving its window gets no `mouseUp`, so a press held while the stepper is removed
+    /// ends here and repeats no more (#62).
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil { release() }
+    }
+
     /// One step now, then one per repeat, at the system's key repeat pace, until `release()`.
     func press(_ step: DateFieldStep) {
         guard isEnabled else { return }

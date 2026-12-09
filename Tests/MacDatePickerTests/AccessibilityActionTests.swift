@@ -75,6 +75,56 @@ import Testing
         #expect(enabled[MonthNavigationControl.next.rawValue] == false)
     }
 
+    @Test func theMonthPostsANewMonthAndANewDayAndReportsTheSelectedDay() throws {
+        let harness = Self.harness()
+        let month = harness.control.graphical.monthView
+        let heard = PostedNotifications(listeningTo: month)
+
+        month.navigate(.next)
+        #expect(heard.posted == [.layoutChanged])
+
+        heard.posted = []
+        #expect(try Self.day("January 5, 2027", in: month).accessibilityPerformPress())
+        #expect(heard.posted.contains(.valueChanged))
+        #expect(!heard.posted.contains(.layoutChanged))
+        let selected = try #require(month.accessibilitySelectedChildren() as? [NSAccessibilityElement])
+        #expect(selected.count == 1)
+        #expect(selected.first?.accessibilityLabel()?.contains("January 5, 2027") == true)
+    }
+
+    @Test func aSteppedSegmentPostsItsNewValue() {
+        let harness = Harness()
+        let heard = PostedNotifications(listeningTo: harness.field)
+        harness.field.select(.day)
+        heard.posted = []
+
+        harness.field.step(.up)
+
+        #expect(harness.control.dateValue == Harness.date(2026, 12, 18))
+        #expect(heard.posted == [.valueChanged])
+    }
+
+    /// The ring sits on the selected day, else on today in its month, else on the month's first
+    /// day, so the month always shows that it has the focus.
+    @Test func theMonthShowsItsFocusWithNoSelectedDayInIt() throws {
+        let harness = Self.harness(.optionalDate)
+        let month = harness.control.graphical.monthView
+        let days = { month.grid.days }
+        let selected = harness.calendar.startOfDay(for: Harness.date(2026, 12, 17))
+        let seventeenth = try #require(days().firstIndex { $0.date == selected })
+        #expect(month.focusRingMaskBounds == month.markRect(at: seventeenth))
+
+        month.navigate(.next)
+        let first = try #require(days().firstIndex { $0.isInDisplayedMonth })
+        #expect(month.focusRingMaskBounds == month.markRect(at: first))
+
+        month.navigate(.previous)
+        _ = month.clearOptionalDate()
+        #expect(month.model.extras.isEmpty)
+        let today = try #require(days().firstIndex { $0.isToday })
+        #expect(month.focusRingMaskBounds == month.markRect(at: today))
+    }
+
     @Test func theLabelOfTodaySaysSoInTheWordsOfFoundation() throws {
         let harness = Self.harness()
         harness.control.now = { Harness.date(2026, 12, 9) }

@@ -1,26 +1,111 @@
 import AppKit
 import MacDatePickerKit
 
-extension ClockView {
-    /// The clock is one adjustable element: its value is the time, and the increment and decrement
-    /// actions step the active hand. The value is formatted when asked for, never on a change.
+/// A part of the clock as assistive technology sees it: a hand to step, or the half of the day to
+/// switch. Its value is read when asked for, so it follows the time with no rebuild.
+///
+/// AppKit declares the element outside the main actor and calls it on the main thread.
+nonisolated final class ClockAccessibilityElement: NSAccessibilityElement {
+    nonisolated(unsafe) var value: (@MainActor () -> String)?
+    /// Moves the part by a number of its units. `nil` offers no increment or decrement.
+    nonisolated(unsafe) var step: (@MainActor (Int) -> Void)?
+    /// `nil` offers no press.
+    nonisolated(unsafe) var press: (@MainActor () -> Void)?
+
     override func accessibilityValue() -> Any? {
+        guard let value else { return nil }
+        return MainActor.assumeIsolated { value() }
+    }
+
+    override func accessibilityPerformIncrement() -> Bool { perform(by: 1) }
+    override func accessibilityPerformDecrement() -> Bool { perform(by: -1) }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let press else { return false }
+        MainActor.assumeIsolated { press() }
+        return true
+    }
+
+    private func perform(by amount: Int) -> Bool {
+        guard let step else { return false }
+        MainActor.assumeIsolated { step(amount) }
+        return true
+    }
+}
+
+extension ClockView {
+    /// The clock is a group whose value is the time. Its children are the hour and the minute,
+    /// each adjustable, then the half of the day, a button that switches it: the hour, minute and
+    /// AM/PM wheels of the iOS time picker (#59). The value is formatted when asked for.
+    override func accessibilityValue() -> Any? {
+        let formatter = timeFormatter()
+        formatter.timeStyle = model.showsSeconds ? .medium : .short
+        return formatter.string(from: model.date)
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        if accessibilityParts.isEmpty { accessibilityParts = makeAccessibilityParts() }
+        // The parent space has its origin at the bottom left; the view is flipped.
+        let period = dayPeriodRect
+        let frames = [
+            bounds, bounds,
+            CGRect(x: period.minX, y: bounds.height - period.maxY, width: period.width, height: period.height),
+        ]
+        for (part, frame) in zip(accessibilityParts, frames) {
+            part.setAccessibilityFrameInParentSpace(frame)
+            part.setAccessibilityEnabled(isEnabled)
+        }
+        return accessibilityParts
+    }
+
+    private func makeAccessibilityParts() -> [ClockAccessibilityElement] {
+        var calendar = model.calendar
+        calendar.locale = model.locale
+        let hourName = DateComponentsFormatter.name(of: .hour, one: DateComponents(hour: 1), calendar: calendar)
+        let minuteName = DateComponentsFormatter.name(of: .minute, one: DateComponents(minute: 1), calendar: calendar)
+        let hour = part(.incrementor, label: hourName)
+        hour.value = { [weak self] in self?.hourText ?? "" }
+        hour.step = { [weak self] amount in self?.step(.hour, by: amount) }
+        let minute = part(.incrementor, label: minuteName)
+        minute.value = { [weak self] in self?.minuteText ?? "" }
+        minute.step = { [weak self] amount in self?.step(.minute, by: amount) }
+        let period = part(.button, label: [calendar.amSymbol, calendar.pmSymbol].joined(separator: "/"))
+        period.value = { [weak self] in self?.face.dayPeriodSymbol ?? "" }
+        period.press = { [weak self] in self?.toggleDayPeriod() }
+        return [hour, minute, period]
+    }
+
+    private func part(_ role: NSAccessibility.Role, label: String?) -> ClockAccessibilityElement {
+        let element = ClockAccessibilityElement()
+        element.setAccessibilityRole(role)
+        element.setAccessibilityLabel(label)
+        element.setAccessibilityParent(self)
+        return element
+    }
+
+    /// Steps one hand, which becomes the active hand, as the arrow keys choose it.
+    private func step(_ hand: Hand, by amount: Int) {
+        activeHand = hand
+        step(by: amount)
+    }
+
+    /// The hour as the face writes it, in the locale's digits.
+    private var hourText: String {
+        face.hourNumerals[model.calendar.component(.hour, from: model.date) % ClockFace.hourCount]
+    }
+
+    private var minuteText: String {
+        let formatter = timeFormatter()
+        formatter.dateFormat = "mm"
+        return formatter.string(from: model.date)
+    }
+
+    private func timeFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = model.calendar
         formatter.locale = model.locale
         formatter.timeZone = model.calendar.timeZone
         formatter.dateStyle = .none
-        formatter.timeStyle = model.showsSeconds ? .medium : .short
-        return formatter.string(from: model.date)
-    }
-
-    override func accessibilityPerformIncrement() -> Bool {
-        step(by: 1)
-        return isEnabled
-    }
-
-    override func accessibilityPerformDecrement() -> Bool {
-        step(by: -1)
-        return isEnabled
+        return formatter
     }
 }
