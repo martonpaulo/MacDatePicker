@@ -151,6 +151,9 @@ import Testing
         // 13 June 2048 is Reiwa 30, the year a week of Heisei 30 would become with the era lost.
         let reiwa = DaySelection.Week(containing: Fixtures.date(2048, 6, 13, 15), calendar: japanese)
 
+        // The year for the week of the year counts across the eras, so the week needs no era.
+        #expect(japanese.component(.year, from: Fixtures.date(2018, 6, 13)) == 30)
+        #expect(heisei.yearForWeekOfYear == 2018)
         #expect(heisei.days(calendar: japanese) == (10...16).map { Fixtures.date(2018, 6, $0) })
         #expect(heisei.range(calendar: japanese) == Fixtures.date(2018, 6, 10)...Fixtures.date(2018, 6, 16))
         #expect(reiwa.days(calendar: japanese) == (7...13).map { Fixtures.date(2048, 6, $0) })
