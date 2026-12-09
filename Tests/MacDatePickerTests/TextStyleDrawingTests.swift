@@ -136,4 +136,16 @@ import Testing
         plain.control.drawsBackground = true
         try Snapshot.write(plain.control, named: "field-border-and-background")
     }
+
+    /// A snapshot asserts in every run, with no folder named: a view that draws nothing on the
+    /// window's background fails it ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
+    @Test func aSnapshotFailsForAViewThatDrawsNothing() throws {
+        let side: CGFloat = 20
+        let empty = NSView(frame: CGRect(x: 0, y: 0, width: side, height: side))
+        withKnownIssue("an empty view draws no pixel") {
+            try Snapshot.write(empty, named: "empty-view")
+        }
+
+        try Snapshot.write(Harness(.yearMonthDay).control, named: "field-drawn")
+    }
 }
