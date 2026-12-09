@@ -22,9 +22,62 @@ extension MonthView {
         let monthText: String
         let yearText: String
     }
+    /// The title as it is drawn: the full one where it fits between the leading edge and the
+    /// navigation controls, else with the locale's short month name, else cut with an ellipsis.
+    /// The font is the same in each form (#160).
+    struct ShownTitle: Equatable {
+        enum Form {
+            case full
+            case shortMonth
+            case cut
+        }
+
+        let text: String
+        let form: Form
+    }
+
+    /// The room of the title's text: from where it starts to the navigation controls, less the
+    /// room of the menu symbol, which is kept with the jump off too, so the jump changes no title.
+    private var titleRoom: CGFloat {
+        let symbol = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth
+        let controls = CGFloat(MonthNavigationControl.allCases.count) * MonthMetrics.navigationButton
+        return bounds.width - MonthMetrics.padding * 2 - MonthMetrics.titleInset - symbol - controls
+    }
+
+    /// Fitted once for a title and a room; the full title, the common case, formats nothing.
+    var shownTitle: ShownTitle {
+        let room = titleRoom
+        if let fittedTitle, fittedTitle.full == grid.title, fittedTitle.room == room { return fittedTitle.shown }
+        let shown = fit(grid.title, into: room)
+        fittedTitle = (grid.title, room, shown)
+        return shown
+    }
+
+    private func fit(_ full: String, into room: CGFloat) -> ShownTitle {
+        let font = PickerStyle.Font.title
+        if width(of: full, font: font) <= room { return ShownTitle(text: full, form: .full) }
+        let short = MonthGrid.titleParts(
+            of: model.displayedMonth, calendar: model.calendar, locale: model.locale, abbreviatingMonth: true)?.title
+        if let short, width(of: short, font: font) <= room { return ShownTitle(text: short, form: .shortMonth) }
+        // The longest start of the shorter title that fits with the ellipsis after it.
+        let characters = Array(short ?? full)
+        func cut(_ count: Int) -> String {
+            String(characters.prefix(count)).trimmingCharacters(in: .whitespaces) + Self.ellipsis
+        }
+        var fitting = 0
+        var tooLong = characters.count
+        while tooLong - fitting > 1 {
+            let middle = (fitting + tooLong) / 2
+            if width(of: cut(middle), font: font) <= room { fitting = middle } else { tooLong = middle }
+        }
+        return ShownTitle(text: cut(fitting), form: .cut)
+    }
+
+    private static let ellipsis = "\u{2026}"
+
     /// The title text, at the leading end of the title row.
     var titleRect: CGRect {
-        let width = width(of: grid.title, font: PickerStyle.Font.title)
+        let width = width(of: shownTitle.text, font: PickerStyle.Font.title)
         let leading = MonthMetrics.padding + MonthMetrics.titleInset
         return CGRect(
             x: isRightToLeft ? bounds.maxX - leading - width : leading, y: MonthMetrics.padding, width: width,
@@ -62,18 +115,25 @@ extension MonthView {
     }
 
     /// The month and the year of the title as they are drawn, or `nil` when Foundation's fields
-    /// do not make the title again. Read when a press, a key or assistive technology needs them,
-    /// never on a change, so it may format.
+    /// do not make the title again or the title is cut. Read when a press, a key or assistive
+    /// technology needs them, never on a change, so it may format. The words are those of the
+    /// full title, also where the short month name is drawn (#160).
     var jumpParts: JumpParts? {
+        let shown = shownTitle
+        func titleParts(abbreviatingMonth: Bool) -> (title: String, month: NSRange, year: NSRange)? {
+            MonthGrid.titleParts(
+                of: model.displayedMonth, calendar: model.calendar, locale: model.locale,
+                abbreviatingMonth: abbreviatingMonth)
+        }
         guard
-            let parts = MonthGrid.titleParts(of: model.displayedMonth, calendar: model.calendar, locale: model.locale),
-            parts.title == grid.title
+            shown.form != .cut, let full = titleParts(abbreviatingMonth: false), full.title == grid.title,
+            let parts = shown.form == .full ? full : titleParts(abbreviatingMonth: true), parts.title == shown.text
         else { return nil }
         let title = titleRect
-        let text = grid.title as NSString
+        let text = full.title as NSString
         func rect(_ range: NSRange) -> CGRect {
             let font = PickerStyle.Font.title
-            let ends = [range.location, NSMaxRange(range)].map { offset(ofUTF16: $0, in: grid.title, font: font) }
+            let ends = [range.location, NSMaxRange(range)].map { offset(ofUTF16: $0, in: shown.text, font: font) }
             let minX = title.minX + (ends.min() ?? 0)
             return CGRect(x: minX, y: title.minY, width: abs(ends[1] - ends[0]), height: title.height)
         }
@@ -97,7 +157,7 @@ extension MonthView {
         }
         return JumpParts(
             month: month, year: year, monthArea: areas.month, yearArea: areas.year,
-            monthText: text.substring(with: parts.month), yearText: text.substring(with: parts.year))
+            monthText: text.substring(with: full.month), yearText: text.substring(with: full.year))
     }
 
     /// The area of a part whose text stands inside the other part's: its text, as wide as the

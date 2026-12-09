@@ -167,8 +167,12 @@ package struct MonthGrid: Equatable, Sendable {
     /// Where the month and the year stand in the title of the month that holds `month`, as
     /// ranges of UTF-16 offsets, so each part can open its own list (#86). Each field of the
     /// title's pattern is formatted alone; `nil` when the parts do not make the title again.
+    ///
+    /// With `abbreviatingMonth`, a month that the pattern writes in full is written in the
+    /// locale's short form, for a title that has no room for the full name (#160): the title
+    /// returned is then that shorter one.
     package static func titleParts(
-        of month: Date, calendar: Calendar, locale: Locale
+        of month: Date, calendar: Calendar, locale: Locale, abbreviatingMonth: Bool = false
     ) -> (title: String, month: NSRange, year: NSRange)? {
         var calendar = calendar
         calendar.locale = locale
@@ -183,7 +187,10 @@ package struct MonthGrid: Equatable, Sendable {
             let start = text.utf16.count
             switch token {
             case .literal(let literal): text += literal
-            case .symbol(let symbol):
+            case .symbol(var symbol):
+                if abbreviatingMonth, let letter = symbol.first, monthLetters.contains(letter) {
+                    symbol = String(symbol.prefix(abbreviatedMonthLetters))
+                }
                 formatter.dateFormat = symbol
                 text += formatter.string(from: monthStart)
                 let range = NSRange(location: start, length: text.utf16.count - start)
@@ -194,11 +201,13 @@ package struct MonthGrid: Equatable, Sendable {
                 }
             }
         }
-        guard text == title, let monthRange, let yearRange else { return nil }
-        return (title, monthRange, yearRange)
+        guard abbreviatingMonth || text == title, let monthRange, let yearRange else { return nil }
+        return (text, monthRange, yearRange)
     }
 
     private static let monthLetters = "ML"
+    /// Three letters of a pattern write the short name of a month; four write the full one.
+    private static let abbreviatedMonthLetters = 3
     /// The year and the era, which a year needs where years restart with each era.
     private static let yearLetters = "yYuUrG"
 

@@ -156,6 +156,10 @@ import Testing
         let date = Fixtures.date(2026, 12, 8)
         let locale = Locale(identifier: identifier)
         let parts = try #require(MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: locale))
+        // The short month name changes nothing in a title that has it already (#160).
+        let short = MonthGrid.titleParts(
+            of: date, calendar: Fixtures.calendar(), locale: locale, abbreviatingMonth: true)
+        #expect(short?.title.count ?? .max <= parts.title.count)
         let grid = MonthGrid(
             displaying: date, selection: nil, today: date, calendar: Fixtures.calendar(), locale: locale)
         #expect(parts.title == grid.title)

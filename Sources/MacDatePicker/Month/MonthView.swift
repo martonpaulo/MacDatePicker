@@ -105,6 +105,9 @@ final class MonthView: PickerPartView {
     override var intrinsicContentSize: NSSize { MonthMetrics.size }
     override var acceptsFirstResponder: Bool { isEnabled }
 
+    /// The title as it was last fitted into its row, for the full title and the room it names.
+    var fittedTitle: (full: String, room: CGFloat, shown: ShownTitle)?
+
     /// Whether the days run from the right, the title is at the right and the arrows at the left.
     /// It follows the locale alone, as the native month: a layout direction set on the control or
     /// by SwiftUI moves nothing (https://github.com/martonpaulo/MacDatePicker/issues/22).
@@ -141,7 +144,10 @@ final class MonthView: PickerPartView {
     private func reload(previous: Model) {
         if model.locale != previous.locale { isRightToLeft = Self.isRightToLeft(model.locale) }
         let wordsChanged = model.calendar != previous.calendar || model.locale != previous.locale
-        if wordsChanged { forgetDrawnText() }
+        if wordsChanged {
+            forgetDrawnText()
+            fittedTitle = nil
+        }
         // A model that gives the same days and the same title, such as another time of the same
         // day, draws nothing again (#61).
         let sameLook = !wordsChanged && model.jumps == previous.jumps && model.allowed == previous.allowed

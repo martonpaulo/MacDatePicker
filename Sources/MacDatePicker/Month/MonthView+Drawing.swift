@@ -31,7 +31,7 @@ extension MonthView {
     private func drawTitle() {
         let rect = titleRect
         draw(
-            grid.title, font: PickerStyle.Font.title, color: PickerStyle.Color.text, startingAt: rect.minX,
+            shownTitle.text, font: PickerStyle.Font.title, color: PickerStyle.Color.text, startingAt: rect.minX,
             centerY: rect.midY)
         guard model.jumps else { return }
         let offset = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth / 2
