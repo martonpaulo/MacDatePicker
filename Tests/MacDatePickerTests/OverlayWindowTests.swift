@@ -3,58 +3,59 @@ import Testing
 
 @testable import MacDatePicker
 
-/// A closed calendar overlay leaves no window on screen, however often it opens (#43). The
-/// overlay is a popover, so the windows are counted in the window server's on-screen list, from a
-/// window that is shown in an active app, as a person uses it.
+/// A closed calendar overlay leaves no window behind, however often it opens (#43). The overlay
+/// is a popover, so each opening adds a visible window to `NSApp.windows`, and each close must
+/// remove it. The window that holds the anchor is ordered in where no person sees it.
 ///
-/// It runs only where the window server lists the windows of the test process. GitHub's macOS
-/// runner does not: there a shown window and an open popover are visible to AppKit, but the
-/// on-screen list holds neither, and no window becomes key, so nothing can be measured there.
+/// The window server's on-screen list is not read here: it lists only a window on a screen, and
+/// no test shows one (#84). It was measured once on a real screen, with the same five openings:
+/// the row of #43 in `docs/answered-suspicions.md`.
 @Suite(.serialized) struct OverlayWindowTests {
     private static let openings = 5
 
-    /// Whether a window this process orders front reaches the window server's on-screen list.
-    static func showsWindowsOnScreen() -> Bool {
+    /// Whether a popover shown under a view of an invisibly ordered window becomes a visible
+    /// window of the app. Where it does not, no opening can be counted.
+    static func showsPopovers() -> Bool {
         guard NSScreen.main != nil else { return false }
-        prepareApp()
-        let window = Offscreen.window(holding: NSView(frame: CGRect(x: 0, y: 0, width: 40, height: 40)))
-        window.orderFrontRegardless()
+        let (window, anchor) = orderedWindow()
         defer { window.orderOut(nil) }
-        wait { onScreen().contains(window.windowNumber) }
-        return onScreen().contains(window.windowNumber)
+        let popover = plainPopover()
+        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        defer { popover.close() }
+        wait { others(than: window) > 0 }
+        return others(than: window) > 0
     }
 
     /// A popover is shown only by an app that finished launching and may own windows.
+    /// `NSApplication.shared` makes the application object: `NSApp` is nil until then.
     private static func prepareApp() {
-        NSApp.setActivationPolicy(.accessory)
-        NSApp.finishLaunching()
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        app.finishLaunching()
     }
 
-    /// The numbers of this process's windows in the window server's on-screen list.
-    private static func onScreen() -> [Int] {
-        let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-        return list.filter { ($0[kCGWindowOwnerPID as String] as? Int32) == getpid() }
-            .compactMap { $0[kCGWindowNumber as String] as? Int }
-    }
-
-    /// A shown window in the active app, key, that holds a view to show a popover under.
-    private static func shownWindow() throws -> (NSWindow, NSView) {
+    /// A window ordered in where no person sees it, with a view to show a popover under.
+    private static func orderedWindow() -> (NSWindow, NSView) {
         prepareApp()
         let anchor = NSView(frame: CGRect(x: 20, y: 20, width: 160, height: 24))
         let window = Offscreen.window(holding: anchor)
-        window.setFrameOrigin(NSScreen.main?.visibleFrame.origin ?? .zero)
-        // As in an app a person uses: the popover opens and closes with its animation.
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
-        try #require(window.isVisible)
+        Offscreen.orderInvisibly(window)
         return (window, anchor)
     }
 
-    /// The windows of this process that are visible, apart from the shown window: as AppKit
-    /// counts them, and as the window server lists them on screen.
-    private static func others(than window: NSWindow) -> (app: Int, screen: Int) {
-        let app = NSApp.windows.filter { $0.isVisible && $0 !== window }.count
-        return (app, onScreen().filter { $0 != window.windowNumber }.count)
+    /// A popover with an empty view that closes only when it is told to, as the overlay's does.
+    private static func plainPopover() -> NSPopover {
+        let popover = NSPopover()
+        let controller = NSViewController()
+        controller.view = NSView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        popover.contentViewController = controller
+        popover.behavior = .applicationDefined
+        return popover
+    }
+
+    /// The visible windows of the app, apart from the ordered window.
+    private static func others(than window: NSWindow) -> Int {
+        NSApp.windows.filter { $0.isVisible && $0 !== window }.count
     }
 
     /// Runs the run loop until a condition holds, for at most two seconds.
@@ -66,28 +67,28 @@ import Testing
         }
     }
 
-    /// Opens and closes a popover several times, and counts the openings the window server saw
-    /// and the windows left after the last close.
+    /// Opens and closes a popover several times, and counts the openings that added a visible
+    /// window and the windows left after the last close.
     private static func leftovers(
         in window: NSWindow, open: () -> Void, close: () -> Void
-    ) -> (opened: Int, left: (app: Int, screen: Int)) {
+    ) -> (opened: Int, left: Int) {
         let before = others(than: window)
         var opened = 0
         for _ in 0..<openings {
             open()
-            wait { others(than: window).screen > before.screen }
-            if others(than: window).screen > before.screen { opened += 1 }
+            wait { others(than: window) > before }
+            if others(than: window) > before { opened += 1 }
             close()
-            wait { others(than: window).screen <= before.screen }
+            wait { others(than: window) <= before }
         }
-        let after = others(than: window)
-        return (opened, (after.app - before.app, after.screen - before.screen))
+        return (opened, others(than: window) - before)
     }
 
-    @Test(.enabled("the window server lists this process's windows") { await Self.showsWindowsOnScreen() })
+    @Test(.enabled("a popover under an invisibly ordered window is shown") { await Self.showsPopovers() })
     func aClosedOverlayLeavesNoWindow() throws {
-        let (window, anchor) = try Self.shownWindow()
+        let (window, anchor) = Self.orderedWindow()
         defer { window.orderOut(nil) }
+        try #require(window.isVisible && Offscreen.isInvisible(window))
         let overlay = CalendarOverlay()
         let day = FieldHarness.date(2026, 12, 17)
         let ours = Self.leftovers(
@@ -105,11 +106,7 @@ import Testing
         let system = Self.leftovers(
             in: window,
             open: {
-                let popover = NSPopover()
-                let controller = NSViewController()
-                controller.view = NSView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
-                popover.contentViewController = controller
-                popover.behavior = .applicationDefined
+                let popover = Self.plainPopover()
                 popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
                 plain = popover
             },
@@ -122,6 +119,6 @@ import Testing
             + "plain popover: opened \(system.opened), left \(system.left)"
 
         #expect(ours.opened == Self.openings, "\(report)")
-        #expect(ours.left.app == 0 && ours.left.screen == 0, "\(report)")
+        #expect(ours.left == 0, "\(report)")
     }
 }
