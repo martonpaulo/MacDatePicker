@@ -24,8 +24,11 @@ extension DateFieldView {
                 drawMark(in: rect)
                 color = PickerStyle.Color.onAccent
             }
+            // As the native field: the line stands on a whole point, its baseline the font's
+            // whole ascent under the top of the line (#144).
+            let baseline = rect.minY.rounded(.up) + font.ascender.rounded(.up)
             for run in textRuns(of: segment, at: index, in: rect) {
-                draw(run.text, font: font, color: color, startingAt: run.x, centerY: rect.midY)
+                draw(run.text, font: font, color: color, startingAt: run.x, baseline: baseline)
             }
         }
     }

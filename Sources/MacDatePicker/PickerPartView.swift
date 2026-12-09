@@ -171,6 +171,11 @@ class PickerPartView: NSView {
         draw(line, color: color, at: CGPoint(x: x, y: centerY + line.baselineOffset))
     }
 
+    /// Draws one line of text that starts at `x`, on a baseline.
+    func draw(_ text: String, font: NSFont, color: NSColor, startingAt x: CGFloat, baseline: CGFloat) {
+        draw(line(for: text, font: font), color: color, at: CGPoint(x: x, y: baseline))
+    }
+
     private func draw(_ line: Line, color: NSColor, at baseline: CGPoint) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         color.setFill()

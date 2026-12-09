@@ -9,6 +9,7 @@ enum FieldMetrics {
     static let stepperGap = PickerStyle.Spacing.stepperGap
     /// From each side of the stepper to the hairline between its arrows.
     static let stepperDividerInset = PickerPrimitive.Points.pt3
+    static let fieldPastStepper = PickerStyle.Spacing.fieldPastStepper
     static let pendingDigitDelay = PickerStyle.Timing.pendingDigit
 
     /// The height of one line of text: whole points above and below the baseline, as the native
