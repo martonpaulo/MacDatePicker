@@ -29,10 +29,26 @@ grep -qE '^ +platform: macos-spm$' .spi.yml || fail ".spi.yml must build the doc
 grep -qF 'Context.environment["SPI_PROCESSING"]' Package.swift \
   || fail "Package.swift must declare the control's product when SPI_PROCESSING is set (#29)"
 
-# docs/architecture.md: the field view reads its rule through FieldSource, never a rule itself.
-if grep -qF 'DateFieldEditing(' Sources/MacDatePicker/Field/DateFieldView*.swift; then
-  fail "a DateFieldView file makes a DateFieldEditing; the view reads its rule through FieldSource"
+# docs/architecture.md: the field view reads its rule through FieldSource, never a rule itself:
+# it makes no rule or source and calls no rule's function (#65). Its owner gives it the source.
+if grep -nE 'DateFieldEditing[(]|DateFieldSegments[(]|DurationField[(]|DateFieldSource[(]|DurationFieldSource[(]|(DateFieldEditing|DateFieldSegments|DurationField)[.][a-z]' \
+    Sources/MacDatePicker/Field/DateFieldView*.swift; then
+  fail "a DateFieldView file makes or calls a field rule; the view reads its rule through FieldSource (#65)"
 fi
+
+# docs/architecture.md: SwiftUI stays in its folder, so the AppKit control builds without it (#65).
+while IFS= read -r file; do
+  fail "$file imports SwiftUI; only Sources/MacDatePicker/SwiftUI/ may"
+done < <(grep -rlE '^import SwiftUI' Sources --include='*.swift' | grep -v '^Sources/MacDatePicker/SwiftUI/' | sort)
+
+# docs/architecture.md: one Xcode version, owned by XCODE_VERSION in validate.yml (#65).
+xcode=$(sed -n 's/^  XCODE_VERSION: "\(.*\)"$/\1/p' .github/workflows/validate.yml)
+[[ -n $xcode ]] || fail ".github/workflows/validate.yml sets no XCODE_VERSION"
+measured=$(sed -n 's/^ *XCODE_VERSION: "\(.*\)"$/\1/p' .github/workflows/measure.yml)
+[[ $measured == "$xcode" ]] || fail ".github/workflows/measure.yml uses Xcode ${measured:-none}, validate.yml $xcode"
+while IFS= read -r line; do
+  fail "$line names another Xcode than $xcode, the XCODE_VERSION of validate.yml"
+done < <(grep -noE 'Xcode [0-9]+[.][0-9]+([.][0-9]+)?' README.md docs/architecture.md | grep -vF "Xcode $xcode")
 
 # docs/architecture.md: every view of the control inherits PickerPartView, which alone inherits
 # NSView (#56).
