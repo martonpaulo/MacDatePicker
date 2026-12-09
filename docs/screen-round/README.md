@@ -17,6 +17,7 @@ The captures of the real-screen round of [#14](https://github.com/martonpaulo/Ma
 - Each picture is a region of the screen inside the demo window (`screencapture -R`), so it shows the demo and its own menus and overlays only. `01` and `11a` are captures of one window.
 - The system appearance was dark. The demo was set to light by its Debug menu, and a native overlay or menu still follows the system, so it is dark in some pictures.
 - A negative result from synthetic input is «inconclusive», never «failed».
+- Step 38 was added on 2026-12-09 from commit `2955032`, on macOS 27.2.1 at 2x: one key window of an active app holds the native field above MacDatePicker's, each focused in turn, light appearance. Each picture is a region of the screen (`screencapture -R`). In both, the most frequent colour of the mark is the same, red 41 to 42, green 98, blue 217 of 255.
 - «Same» and «different» compare MacDatePicker with the native control in the same picture. «Shown» is a step with no native side.
 
 ## Results
@@ -55,12 +56,13 @@ The captures of the real-screen round of [#14](https://github.com/martonpaulo/Ma
 | 32 | `32a-duration-right-to-left.png`, `32b-duration-ar.png` | No such setting | With `ar` the stepper is on the left. With `en_US` and Right to Left it stays on the right, as the native stepper of the date field does in `20e` | shown |
 | 33 | `33-after-paste.png` | No such setting | Copy gives `1:02:03`; a paste of `0:10:00` gives `0:10:00` | shown |
 | 37 | `37a-native-swiftui-field.png`, `37b-native-swiftui-field-stepper.png`, `37c-macdatepicker-swiftui-field.png`, `37d-macdatepicker-swiftui-field-stepper.png` | The overlay opens in both text styles | The overlay opens in both text styles | same |
+| 38 | `38a-native-field-focused.png`, `38b-macdatepicker-field-focused.png` | The month is marked, with no focus ring around the field | The same: no focus ring, and the mark has the colour and the place of the native one | same |
 
 ## Differences from the native control
 
 Each has its own issue; the issue numbers are in the comment on [#14](https://github.com/martonpaulo/MacDatePicker/issues/14).
 
-- The focus ring around a focused field, where the native field shows none (`02a`, `02b`).
+- The focus ring around a focused field, where the native field shows none (`02a`, `02b`). Fixed since: step 38 shows the two fields focused, the same ([#37](https://github.com/martonpaulo/MacDatePicker/issues/37)).
 - The look of the stepper: the native one has dark arrows on a grey ground, MacDatePicker's has pale arrows in an outline (`02a`, `17a`).
 - The size of the field with its stepper: 165 x 26 points against 162 x 22 in AppKit, and 163 x 24 against 160 x 20 in SwiftUI, read from the accessibility tree (`17h`).
 - In `ar`, the place of the comma between the date and the time (`20c`).
