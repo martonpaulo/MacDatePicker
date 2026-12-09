@@ -98,6 +98,10 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   `scripts/public_symbols.py check`, run by `make docs` on the symbol graphs it writes; a change
   that is meant writes the list again with `scripts/public_symbols.py write`
   ([#54](https://github.com/martonpaulo/MacDatePicker/issues/54)).
+- **Every public symbol has a documentation comment.** A symbol with none passes only when it
+  overrides a member, implements a documented requirement of a protocol, or was written by the
+  compiler. Guard: the same `scripts/public_symbols.py check`, which reads `docComment` in the
+  symbol graphs ([#163](https://github.com/martonpaulo/MacDatePicker/issues/163)).
 
 A change that would break one of these, or set a new one, stops and asks the owner first.
 
