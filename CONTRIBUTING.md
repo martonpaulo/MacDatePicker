@@ -23,6 +23,18 @@ its sizes, colours and fonts from the system, and keeps its own words in `DemoTe
 `make demo-check`, a part of `make check`, builds the same window without showing it and draws each
 section to a PNG file under `.scratch/demo/`: look at those pictures after a change to a view.
 
+## Pictures
+
+Swift Package Manager clones the whole repository with its history, so a picture in Git weighs on
+every app that adds the package (owner, 2026-12-09,
+[#152](https://github.com/martonpaulo/MacDatePicker/issues/152)).
+
+- The only tracked pictures are the README's, in `docs/readme/`: at most 12 files, 600 KB in all,
+  and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else.
+- A capture is evidence, never a tracked file. `make demo-check` and `make captures` write under
+  `.scratch/demo/`, which Git ignores, and the Measure workflow attaches the same drawings to its
+  run as the `captures` artifact. Cite the run, or attach the picture to the issue it proves.
+
 ## Comparisons with the native control
 
 Every comparison puts the native control first and MacDatePicker second: a table's columns, a
