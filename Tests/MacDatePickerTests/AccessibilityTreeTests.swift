@@ -67,6 +67,38 @@ import Testing
         #expect(ours.element.accessibilityRoleDescription() == native.element.accessibilityRoleDescription())
     }
 
+    /// What assistive technology is told of the selected segment, against the native field, in
+    /// place of a pass with a screen reader (#45). The native field is one area whose value is
+    /// the date and which names no selected segment. Ours tells the same of its area, and adds
+    /// the selected segment as one element with a name, a text and a step of its own. The native
+    /// area refuses its increment in a window that is not shown, so the step is ours alone.
+    @Test func theSelectedSegmentIsToldAsTheNativeFieldTellsItAndByItsOwnElement() throws {
+        let control = Self.control(.textFieldAndStepper)
+        let picker = Self.native(.textFieldAndStepper)
+        let ours = try #require(Self.walk(from: try Self.content(holding: control)).first)
+        let nativeContent = try Self.content(holding: picker)
+        let native = try #require(Self.walk(from: nativeContent).first)
+        // The native field selects its first segment, the month, when it takes the focus.
+        #expect(nativeContent.window?.makeFirstResponder(picker) == true)
+        control.field.select(.month)
+
+        #expect(ours.role == native.role)
+        #expect(ours.element.accessibilityRoleDescription() == native.element.accessibilityRoleDescription())
+        #expect(ours.element.accessibilityValue() as? Date == Harness.date(2026, 12, 17))
+        #expect(native.element.accessibilityValue() as? Date == Harness.date(2026, 12, 17))
+        #expect(ours.element.isAccessibilityEnabled() == native.element.isAccessibilityEnabled())
+        #expect((native.element.accessibilitySelectedChildren() ?? []).isEmpty)
+
+        let selected = try #require(control.field.accessibilitySelectedChildren() as? [NSAccessibilityElement])
+        #expect(selected.count == 1)
+        #expect(selected.first?.accessibilityRole() == .incrementor)
+        #expect(selected.first?.accessibilityLabel() == "month")
+        #expect(selected.first?.accessibilityValue() as? String == "12")
+        #expect(selected.first?.accessibilityPerformIncrement() == true)
+        #expect(control.dateValue == Harness.date(2027, 1, 17))
+        #expect(ours.element.accessibilityValue() as? Date == Harness.date(2027, 1, 17))
+    }
+
     @Test func theWalkReachesEverySegmentAndTheStepperOfATextStyle() throws {
         let found = Self.walk(from: try Self.content(holding: Self.control(.textFieldAndStepper)))
         let segments = found.filter { $0.role == .incrementor && $0.depth == 2 }

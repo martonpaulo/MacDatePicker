@@ -128,9 +128,11 @@ How each number is read:
 - A time is the median of 300 rounds of one change and its redraw into a bitmap, with no window.
   The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
-- `make speed`, the gate of the Speed limit, is simpler: the mean of 300 rounds of one control,
-  then of the other, and the time to make 1,000 controls in a text style against 1,000 native
-  ones ([#61](https://github.com/martonpaulo/MacDatePicker/issues/61)). It fails unless its six
+- `make speed`, the gate of the Speed limit, is simpler: the means of 300 rounds that each time
+  both controls, the one timed first changing each round, and the mean time to make a control
+  in a text style against a native one, over 300 rounds that make one of each
+  ([#61](https://github.com/martonpaulo/MacDatePicker/issues/61),
+  [#146](https://github.com/martonpaulo/MacDatePicker/issues/146)). It fails unless its six
   `speed:` lines are printed ([#57](https://github.com/martonpaulo/MacDatePicker/issues/57)).
 - A size is the bytes of the sample app's executable in a release build with every symbol stripped.
 - The README section reads the native control first, then MacDatePicker, then a result in words,
@@ -167,7 +169,7 @@ Release; `AGENTS.md` records the policy and who makes one
 
 | Part | Path | Does |
 | :--- | :--- | :--- |
-| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text. It writes that section as the release notes, and makes no tag and no release. Its `tag` command fetches the pushed tag again and fails unless it is annotated, so a tag that the checkout left lightweight is never read. Tested by `scripts/test_release.py`, which rehearses the tag path with throwaway local tags ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). |
+| Checks | `scripts/release.py` | Fails unless the version is `MAJOR.MINOR.PATCH`, greater than every version tag, its commit on `main`, and `CHANGELOG.md` has its dated section with text, and no tracked document still calls the package unreleased ([#55](https://github.com/martonpaulo/MacDatePicker/issues/55)). It writes that section as the release notes, and makes no tag and no release. Its `tag` command fetches the pushed tag again and fails unless it is annotated, so a tag that the checkout left lightweight is never read. Tested by `scripts/test_release.py`, which rehearses the tag path with throwaway local tags ([#50](https://github.com/martonpaulo/MacDatePicker/issues/50)). |
 | Rehearsal | `make release-check VERSION=X.Y.Z` | The same checks on a Mac or on Linux, before a tag exists: the notes come from `## [Unreleased]`. |
 | Workflow | `.github/workflows/release.yml` | Started by hand with a version, a dry run with read access only: the checks, the whole Validate workflow as its gate, and the notes in the run's summary and attached. Started by the push of a tag `X.Y.Z`, the same checks and gate, then the tag's signature as GitHub verifies it, then the GitHub Release with the notes, from a checkout that keeps no credentials. |
 

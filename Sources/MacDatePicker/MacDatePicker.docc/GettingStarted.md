@@ -28,8 +28,6 @@ targets: [
 ]
 ```
 
-The first release, `1.0.0`, is not published yet. Until it is, depend on the `main` branch.
-
 ### Show a picker in SwiftUI
 
 ``MacDatePicker/MacDatePicker`` takes the arguments of `DatePicker`, and

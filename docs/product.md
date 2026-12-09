@@ -228,5 +228,5 @@ search.
 - **Parity test:** `ParitySupersetTests` fails when the package lacks a member of the native
   macOS date picker that `docs/parity/macos.json` lists, unless the list records it as an exception
   or as missing ([#2](https://github.com/martonpaulo/MacDatePicker/issues/2)).
-- **What does not exist:** a screenshot and a release. The demo app is `Tools/Sources/MacDatePickerDemo`
+- **What does not exist:** a screenshot. The demo app is `Tools/Sources/MacDatePickerDemo`
   ([#14](https://github.com/martonpaulo/MacDatePicker/issues/14)).

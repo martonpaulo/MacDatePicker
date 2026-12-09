@@ -71,7 +71,7 @@ package struct DateFieldFormat: Equatable, Sendable {
 /// right-to-left locale the view lays them out from the right.
 package struct DateFieldSegments: Equatable, Sendable {
     /// What an editable segment changes.
-    package enum Field: Equatable, Sendable, CaseIterable {
+    package enum Field: Hashable, Sendable, CaseIterable {
         case day
         case month
         case year
@@ -219,22 +219,27 @@ package struct DateFieldSegments: Equatable, Sendable {
     /// letters, as in Hebrew, gives only its text for this date.
     package func possibleTexts(of field: Field) -> Set<String> {
         guard let segment = segments.first(where: { $0.field == field }), let symbol = segment.symbol else { return [] }
+        if field == .year { return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewestYearDigits) }
+        let key = PossibleTexts.Key(calendar: calendar, symbol: symbol, field: field)
+        return PossibleTexts.shared.texts(for: key) { formattedTexts(of: field, symbol: symbol) }.union([segment.text])
+    }
+
+    /// The texts of a part that is not the year, each formatted once. They do not change with
+    /// the date: the walk meets every value of the part.
+    private func formattedTexts(of field: Field, symbol: String) -> Set<String> {
+        if field == .era, calendar.identifier == .japanese { return modernJapaneseEraNames() }
         let formatter = DateFormatter.picker(calendar: calendar, locale: calendar.locale ?? .current)
         formatter.dateFormat = symbol
-        var dates: [Date] = []
-        switch field {
-        case .year:
-            return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewestYearDigits)
-        case .era:
-            if calendar.identifier == .japanese { return modernJapaneseEraNames().union([segment.text]) }
+        let dates: [Date]
+        if field == .era {
             let eras = calendar.maximumRange(of: .era) ?? 0..<0
             dates = eras.compactMap { calendar.date(from: DateComponents(era: $0, year: 1, month: 1, day: 1)) }
-        case .day, .month, .hour, .minute, .second, .dayPeriod, .weekday:
+        } else {
             let unit = Self.unit(of: field)
             let count = (calendar.maximumRange(of: unit)?.count ?? 0) * (Self.walkedCycles[field] ?? 1)
             dates = (0..<count).compactMap { calendar.date(byAdding: unit, value: $0, to: date) }
         }
-        return Set(dates.map(formatter.string(from:))).union([segment.text])
+        return Set(dates.map(formatter.string(from:)))
     }
 
     /// The texts the era of the Japanese calendar is measured with: the names of the eras since
@@ -512,5 +517,36 @@ enum DateFieldDigits {
             return scalar.value - UInt32(value)
         }
         return latin
+    }
+}
+
+/// Keeps the texts each part can show, by calendar and format, for every field of the process.
+/// Formatting them is most of the time a control in a text style takes to be made: about 200
+/// dates and a formatter for each part, 2 ms of 3 on a Mac of 2020. A second control with the
+/// same calendar and format formats nothing
+/// ([#146](https://github.com/martonpaulo/MacDatePicker/issues/146)).
+final class PossibleTexts: @unchecked Sendable {
+    /// The calendar holds its locale and its time zone; the symbol is the part's format.
+    struct Key: Hashable {
+        let calendar: Calendar
+        let symbol: String
+        let field: DateFieldSegments.Field
+    }
+
+    static let shared = PossibleTexts()
+    /// More calendars and formats than an app shows at once; past it the cache starts again.
+    private static let limit = 64
+
+    private let lock = NSLock()
+    private var kept: [Key: Set<String>] = [:]
+
+    func texts(for key: Key, make: () -> Set<String>) -> Set<String> {
+        lock.lock()
+        defer { lock.unlock() }
+        if let texts = kept[key] { return texts }
+        if kept.count >= Self.limit { kept.removeAll(keepingCapacity: true) }
+        let texts = make()
+        kept[key] = texts
+        return texts
     }
 }
