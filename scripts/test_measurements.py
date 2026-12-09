@@ -87,7 +87,7 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(text.endswith(measurements.END + "\n"))
         self.assertIn("| a new date, redrawn | graphical | 0.010&nbsp;ms | 0.012&nbsp;ms | $\\color{red}{\\textsf{▼}}$&nbsp;1.20×&nbsp;slower |",
                       text)
-        self.assertIn("| `minuteInterval` | graphical | 0.001&nbsp;ms | 0.001&nbsp;ms | $\\color{green}{\\textsf{▲}}$&nbsp;1.25×&nbsp;faster |",
+        self.assertIn("| `minuteInterval` | 0.001&nbsp;ms | 0.001&nbsp;ms | $\\color{green}{\\textsf{▲}}$&nbsp;1.25×&nbsp;faster |",
                       text)
         self.assertIn("| Sample app | 60&nbsp;KB | 460&nbsp;KB | $\\color{red}{\\textsf{▼▼}}$&nbsp;native is smaller by 400&nbsp;KB |", text)
         self.assertIn("| graphical | 3 | 13 × 13 pt | 44 | 24 × 24 pt |", text)
@@ -229,7 +229,22 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(measurements._extension("selectionKind: duration"), "`selectionKind:`<br />`duration`")
         data = sample()
         data["extensions"][0]["name"] = "selectionKind: duration"
-        self.assertIn("| `selectionKind:`<br />`duration` | graphical |", measurements.render(data))
+        self.assertIn("| `selectionKind:`<br />`duration` | 0.001&nbsp;ms |", measurements.render(data))
+
+    def test_the_extensions_have_one_table_for_each_style_and_no_style_column(self) -> None:
+        # A table with a Style column is wider than GitHub's README column (#72).
+        data = sample()
+        data["extensions"] += [
+            {"name": "fieldFormat", "style": "text field", "ours_ns": 500.0, "native_ns": 1_000.0, "spread": 0.05},
+            {"name": "dayMark", "style": "graphical", "ours_ns": 900.0, "native_ns": 1_000.0, "spread": 0.05}]
+        text = measurements.render(data)
+        extensions = text[text.index("### Extensions"):text.index("### Hit targets")]
+        graphical, field = extensions.index("In the graphical style:"), extensions.index("In the text field style:")
+        self.assertLess(graphical, extensions.index("`minuteInterval`"))
+        self.assertLess(extensions.index("`dayMark`"), field)
+        self.assertLess(field, extensions.index("`fieldFormat`"))
+        self.assertEqual(extensions.count("| Extension | Native | MacDatePicker | Result |"), 2)
+        self.assertNotIn("| Style |", extensions)
 
     def test_the_counts_have_a_sentence_and_no_mark(self) -> None:
         text = measurements.render(sample())
