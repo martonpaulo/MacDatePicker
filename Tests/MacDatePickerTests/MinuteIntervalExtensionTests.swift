@@ -103,7 +103,8 @@ import Testing
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17, 16, 0))
         clock.step(by: -1)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17, 15, 40))
-        #expect(clock.accessibilityPerformIncrement())
+        let minute = (clock.accessibilityChildren() as? [NSAccessibilityElement])?[1]
+        #expect(minute?.accessibilityPerformIncrement() == true)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17, 16, 0))
     }
 }

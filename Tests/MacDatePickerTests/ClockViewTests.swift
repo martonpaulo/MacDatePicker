@@ -110,10 +110,32 @@ import Testing
     @Test func theClockTellsItsTimeToAssistiveTechnology() {
         let view = Self.view()
 
-        #expect(view.accessibilityRole() == .incrementor)
+        #expect(view.accessibilityRole() == .group)
         #expect(view.accessibilityValue() as? String == "3:30\u{202F}PM")
-        #expect(view.accessibilityPerformIncrement())
-        #expect(view.accessibilityValue() as? String == "3:31\u{202F}PM")
+    }
+
+    /// The hour and the minute are each adjustable, and the half of the day is a button, as the
+    /// wheels of the iOS time picker; each change is posted (#59).
+    @Test func theClockOffersTheHourTheMinuteAndTheHalfOfTheDay() throws {
+        let view = Self.view()
+        view.frame.size = ClockMetrics.size
+        let heard = PostedNotifications(listeningTo: view)
+        let parts = try #require(view.accessibilityChildren() as? [NSAccessibilityElement])
+        let values = { parts.map { $0.accessibilityValue() as? String } }
+
+        #expect(parts.map { $0.accessibilityRole() } == [.incrementor, .incrementor, .button])
+        #expect(parts.map { $0.accessibilityLabel() } == ["hour", "minute", "AM/PM"])
+        #expect(values() == ["3", "30", "PM"])
+        #expect(parts.allSatisfy { $0.accessibilityParent() as? ClockView === view })
+
+        #expect(parts[0].accessibilityPerformIncrement())
+        #expect(view.model.date == Self.date(hour: 16, minute: 30))
+        #expect(parts[1].accessibilityPerformDecrement())
+        #expect(view.model.date == Self.date(hour: 16, minute: 29))
+        #expect(parts[2].accessibilityPerformPress())
+        #expect(view.model.date == Self.date(hour: 4, minute: 29))
+        #expect(values() == ["4", "29", "AM"])
+        #expect(heard.posted == [.valueChanged, .valueChanged, .valueChanged])
     }
 
     @Test func theClockDrawsItsHands() throws {
