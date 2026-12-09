@@ -45,17 +45,36 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
   `PickerPrimitive` holds every number, `PickerStyle` gives a value its role (a colour, a font, a
   space, an opacity) from the system's semantic colours and text styles, and each view's `Metrics`
   composes those. A view holds no number, colour or font of its own, and a glyph is a system
-  symbol. Guard: `TokenLayerTests`.
+  symbol. A constant of time or of a turn is a rule, read from `MacDatePickerKit`, such as
+  `ClockFace.degreesPerTurn` and `MinuteInterval.minutesPerHour`; the stepper's sizes are read by
+  the control size's name, never by a position in a list
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: `TokenLayerTests` for
+  the values, and `TextStyleTests` for the stepper at every control size; the levels themselves
+  have no guard but review.
 - **Every view of the control inherits `PickerPartView`** (created in code, origin at the top
-  left), and a surface is drawn by `drawAsSurface()` alone. Guard: `scripts/validate.sh` fails
-  when a class of the control target other than `PickerPartView` inherits `NSView`; the surface
-  rule has review alone.
+  left), which owns the enabled, dimmed and bezel state and the surface: `surfacePath(cornerRadius:)`,
+  `drawSurface(_:)` and `strokeOutline(_:)`. A view adds only what its own change stops
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). Guard: `scripts/validate.sh` fails
+  when a class of the control target other than `PickerPartView` inherits `NSView`; one owner of
+  the state and the surface has review alone, with the duplicates check of `scripts/dry_check.py`,
+  which finds a block three times, not twice.
 - **The field of the text styles reads its rule through `FieldSource`.** `DateFieldView` holds the
   measuring, the drawing, the keys, the typing state and the accessibility once, and each rule it
   shows gives a source: `DateFieldSource` for a date and `DurationFieldSource` for a length of time
-  ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). A second field view is never
-  written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file makes a
-  `DateFieldEditing` itself.
+  ([#7](https://github.com/martonpaulo/MacDatePicker/issues/7)). The owner gives the view its
+  source, and the view tells it each change through one `onChange` with a `FieldValue`, a date
+  or a length of time ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)). A second
+  field view is never written. Guard: `scripts/validate.sh` fails when a `DateFieldView` file
+  makes a rule or a source, or calls a function of `DateFieldEditing`, `DateFieldSegments` or
+  `DurationField`.
+- **SwiftUI stays in `Sources/MacDatePicker/SwiftUI/`.** The AppKit control, its views and its
+  tokens import AppKit alone, so the two could become separate products. Guard:
+  `scripts/validate.sh` fails when another file imports SwiftUI
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)).
+- **One Xcode version.** `XCODE_VERSION` in `.github/workflows/validate.yml` owns it, and the
+  Linux job's container is the swift.org image of the same Swift. Guard: `scripts/validate.sh`
+  fails when `measure.yml`, the README or this page names another Xcode version
+  ([#65](https://github.com/martonpaulo/MacDatePicker/issues/65)).
 - **Every warning is an error, in the project's own gate only.** `make build` and `make test`
   pass `-warnings-as-errors` to the compiler, the nested package `Tools` sets
   `.treatAllWarnings(as: .error)`, and `scripts/fail-on-warnings.sh` fails on a warning the
@@ -73,8 +92,12 @@ Each of the first two targets has one Swift Testing target beside it in `Tests/`
 - **Tests use Swift Testing** (`import Testing`), never XCTest. Guard: review.
 - **Every `swift` sample of the README and the DocC catalog has a copy in
   `DocumentationExampleTests`**, so the compiler checks it. Guard: `scripts/doc_examples_check.py`
-  in `make validate`, with a count for the samples of `TimeZones.md`, which have no copy yet and
-  may only go down ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
+  in `make validate` ([#56](https://github.com/martonpaulo/MacDatePicker/issues/56)).
+- **The public surface changes only on purpose.** `docs/public-symbols.txt` lists each public and
+  open symbol of the module `MacDatePicker` with its declaration. Guard:
+  `scripts/public_symbols.py check`, run by `make docs` on the symbol graphs it writes; a change
+  that is meant writes the list again with `scripts/public_symbols.py write`
+  ([#54](https://github.com/martonpaulo/MacDatePicker/issues/54)).
 
 A change that would break one of these, or set a new one, stops and asks the owner first.
 
@@ -83,7 +106,7 @@ A change that would break one of these, or set a new one, stops and asks the own
 | Command | When |
 | :--- | :--- |
 | `make validate` | On every change: the invariants and the text checks, in seconds, with no compiler. |
-| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, and the known warnings in the Swift sources may only go down), `make validate`, then `make speed` and `make size`. |
+| `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, the known warnings in the Swift sources may only go down, and the public symbols must match `docs/public-symbols.txt`), `make validate`, then `make speed` and `make size`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
 that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
@@ -106,8 +129,9 @@ How each number is read:
   The rounds alternate between MacDatePicker and the native control, so a busy
   moment of the Mac reaches both.
 - `make speed`, the gate of the Speed limit, is simpler: the mean of 300 rounds of one control,
-  then of the other, and it fails unless its five `speed:` lines are printed
-  ([#57](https://github.com/martonpaulo/MacDatePicker/issues/57)).
+  then of the other, and the time to make 1,000 controls in a text style against 1,000 native
+  ones ([#61](https://github.com/martonpaulo/MacDatePicker/issues/61)). It fails unless its six
+  `speed:` lines are printed ([#57](https://github.com/martonpaulo/MacDatePicker/issues/57)).
 - A size is the bytes of the sample app's executable in a release build with every symbol stripped.
 - The README section reads the native control first, then MacDatePicker, then a result in words,
   with each time in milliseconds and each size in decimal kilobytes or megabytes, as

@@ -39,6 +39,7 @@ extension MacDatePickerControl {
     /// The parts the style shows, in the order they are drawn: the month and the clock, or the
     /// field and its stepper.
     public override func accessibilityChildren() -> [Any]? {
-        NSAccessibility.unignoredChildren(from: [graphical, field, stepper].filter { !$0.isHidden })
+        let parts: [NSView?] = [madeGraphical, field, stepper]
+        return NSAccessibility.unignoredChildren(from: parts.compactMap { $0 }.filter { !$0.isHidden })
     }
 }

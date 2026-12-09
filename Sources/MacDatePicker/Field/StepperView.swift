@@ -15,11 +15,8 @@ final class StepperView: PickerPartView {
         }
     }
 
-    var isEnabled = true {
-        didSet {
-            dim(!isEnabled)
-            if !isEnabled { release() }
-        }
+    override var isEnabled: Bool {
+        didSet { if !isEnabled { release() } }
     }
 
     /// Called once per step: on a press, and again for each repeat while the press is held.
@@ -71,6 +68,13 @@ final class StepperView: PickerPartView {
         release()
     }
 
+    /// A view leaving its window gets no `mouseUp`, so a press held while the stepper is removed
+    /// ends here and repeats no more (#62).
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil { release() }
+    }
+
     /// One step now, then one per repeat, at the system's key repeat pace, until `release()`.
     func press(_ step: DateFieldStep) {
         guard isEnabled else { return }
@@ -91,10 +95,21 @@ final class StepperView: PickerPartView {
 
     // MARK: Drawing
 
+    /// As the native stepper of macOS 27: a grey ground with no outline, a hairline between the
+    /// two halves, and arrows in the text colour (#40).
     override func draw(_ dirtyRect: NSRect) {
         let radius = min(FieldMetrics.cornerRadius, bounds.width / 2)
-        let surface = NSBezierPath(roundedRect: outlineRect, xRadius: radius, yRadius: radius)
-        surface.drawAsSurface()
+        let surface = NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius)
+        PickerStyle.Color.stepperGround.setFill()
+        surface.fill()
+        let inset = FieldMetrics.stepperDividerInset
+        PickerStyle.Color.outline.setFill()
+        backingAlignedRect(
+            CGRect(
+                x: inset, y: bounds.midY - PickerStyle.Stroke.outlineInset, width: bounds.width - inset * 2,
+                height: PickerStyle.Stroke.outline),
+            options: .alignAllEdgesNearest
+        ).fill()
         if let pressed {
             NSGraphicsContext.saveGraphicsState()
             surface.addClip()
@@ -106,7 +121,7 @@ final class StepperView: PickerPartView {
             let rect = rect(of: step)
             draw(
                 symbol: step.symbolName, configuration: PickerStyle.Font.stepperGlyph(for: controlSize),
-                color: PickerStyle.Color.secondaryText, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+                color: PickerStyle.Color.text, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
         }
     }
 

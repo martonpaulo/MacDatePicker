@@ -110,10 +110,32 @@ import Testing
     @Test func theClockTellsItsTimeToAssistiveTechnology() {
         let view = Self.view()
 
-        #expect(view.accessibilityRole() == .incrementor)
+        #expect(view.accessibilityRole() == .group)
         #expect(view.accessibilityValue() as? String == "3:30\u{202F}PM")
-        #expect(view.accessibilityPerformIncrement())
-        #expect(view.accessibilityValue() as? String == "3:31\u{202F}PM")
+    }
+
+    /// The hour and the minute are each adjustable, and the half of the day is a button, as the
+    /// wheels of the iOS time picker; each change is posted (#59).
+    @Test func theClockOffersTheHourTheMinuteAndTheHalfOfTheDay() throws {
+        let view = Self.view()
+        view.frame.size = ClockMetrics.size
+        let heard = PostedNotifications(listeningTo: view)
+        let parts = try #require(view.accessibilityChildren() as? [NSAccessibilityElement])
+        let values = { parts.map { $0.accessibilityValue() as? String } }
+
+        #expect(parts.map { $0.accessibilityRole() } == [.incrementor, .incrementor, .button])
+        #expect(parts.map { $0.accessibilityLabel() } == ["hour", "minute", "AM/PM"])
+        #expect(values() == ["3", "30", "PM"])
+        #expect(parts.allSatisfy { $0.accessibilityParent() as? ClockView === view })
+
+        #expect(parts[0].accessibilityPerformIncrement())
+        #expect(view.model.date == Self.date(hour: 16, minute: 30))
+        #expect(parts[1].accessibilityPerformDecrement())
+        #expect(view.model.date == Self.date(hour: 16, minute: 29))
+        #expect(parts[2].accessibilityPerformPress())
+        #expect(view.model.date == Self.date(hour: 4, minute: 29))
+        #expect(values() == ["4", "29", "AM"])
+        #expect(heard.posted == [.valueChanged, .valueChanged, .valueChanged])
     }
 
     @Test func theClockDrawsItsHands() throws {
@@ -122,8 +144,13 @@ import Testing
         // The hub at the centre is in the accent colour.
         let hub = try #require(bitmap.colorAt(x: 90, y: 90)?.usingColorSpace(.deviceRGB))
         let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))
+        // Every channel, so the check holds for any accent colour, an orange one too (#63).
+        let apart = [
+            hub.redComponent - accent.redComponent, hub.greenComponent - accent.greenComponent,
+            hub.blueComponent - accent.blueComponent,
+        ]
 
-        #expect(abs(hub.blueComponent - accent.blueComponent) < 0.1)
+        #expect(apart.allSatisfy { abs($0) < 0.1 }, "\(hub) is not the accent \(accent)")
 
         if let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] {
             let url = URL(fileURLWithPath: folder).appendingPathComponent("clock.png")

@@ -21,7 +21,8 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   whose one optional method validates a proposed date), the Cocoa bindings of `NSDatePicker` and
   key-value observing of `dateValue`, `timeInterval`, `minDate` and `maxDate` work as they do
   natively. It loads from a nib or an archive with its default values, and it is `open` for a
-  subclass, as `NSDatePicker` is.
+  subclass, as `NSDatePicker` is. Its Objective-C name is `MacDatePickerControl`, with no module,
+  as an AppKit class's, and the raw values of its public enumerations never change.
 - `MacDatePicker`, the SwiftUI view, with every initializer of `DatePicker`: a
   `LocalizedStringKey`, a `LocalizedStringResource`, a string or a label view; with or without
   `in:` and a closed, from or through range; and `displayedComponents`. `macDatePickerStyle(_:)`
@@ -33,10 +34,13 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
 - The text styles: an editable field with one segment for each part of the date and a stepper,
   with the keys, sizes and limits of the native field, in the order, separators, words and digits
   of the locale, mirrored for a right-to-left locale, and an optional calendar overlay in a
-  popover, which Escape, Tab or a click outside it closes.
+  panel under the field that never takes the keyboard, which Escape, Tab or a click outside it
+  closes. The field with its stepper takes the native room and alignment, a focused field draws no
+  focus ring and marks its segment in the system's selected content colour, and the stepper has the
+  grey ground and the arrows of the native stepper.
 - The graphical style: the month grid, drawn in the look of the iOS calendar (each day a circle,
-  the selection in the tint or the accent colour, a bold month title, arrows on targets of 28
-  points), beside an analogue clock with its AM/PM word in every locale, which a click or the first
+  the selection a filled circle of the tint or the accent colour, today a light circle of the tint
+  behind its number, a bold month title, arrows on targets of 28 points), beside an analogue clock with its AM/PM word in every locale, which a click or the first
   letter of the word changes.
 - The calendar, the locale and the time zone, from `calendar`, `locale` and `timeZone` in AppKit
   and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a drag or a key keeps the era
@@ -44,7 +48,8 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
 - Accessibility: the control is one date and time area whose value is the date, and assistive
   technology reaches each day of the month (a button with its full date), each segment of the
   field, the stepper and the clock. The month is navigated with the arrow keys, by day and by week,
-  and Full Keyboard Access works. Under Increase Contrast, the band of a range, a pressed part and
+  and Full Keyboard Access works. The month's arrows are named in Foundation's words for the month
+  before and after, and each change the person makes is announced. Under Increase Contrast, the band of a range, a pressed part and
   the disabled look are stronger.
 - The capabilities of the iOS date controls that macOS lacks, each off by default:
   - the month and year jump: `allowsMonthYearJump`, `macDatePickerMonthYearJump(_:)`; the month
@@ -60,7 +65,9 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   - marks on days, a dot or an image in three sizes: `dayMark`, `reloadDayMarks(for:)`,
     `macDatePickerDayMarks(_:)`;
   - the minute interval: `minuteInterval`, `roundsToMinuteInterval`,
-    `macDatePickerMinuteInterval(_:rounds:)`.
+    `macDatePickerMinuteInterval(_:rounds:)`;
+  - the visible month: `visibleDateComponents`, `visibleDateComponentsDidChange` and
+    `macDatePickerVisibleDateComponents(_:)`, as `UICalendarView.visibleDateComponents`.
 - The capabilities developers ask for and neither native control has:
   - a length of time: the `duration` kind, `duration` and `maxDuration`, as hours, minutes and
     seconds with no date, and `MacDatePicker(duration:)` for a `TimeInterval` or a `Duration`;

@@ -22,25 +22,20 @@ final class MonthView: PickerPartView {
     }
 
     var model: Model {
-        didSet { if model != oldValue { reload(previous: oldValue) } }
+        didSet {
+            guard model != oldValue else { return }
+            reload(previous: oldValue)
+            if model.displayedMonth != oldValue.displayedMonth, Self.month(of: model) != Self.month(of: oldValue) {
+                onDisplayedMonthChange?()
+            }
+        }
     }
 
-    var isEnabled = true {
-        didSet { updateDimming() }
-    }
+    /// Called after the view shows another month, whoever changed it.
+    var onDisplayedMonthChange: (() -> Void)?
 
-    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
-    var dimsWhenDisabled = true {
-        didSet { updateDimming() }
-    }
-
-    private func updateDimming() {
-        dim(!isEnabled && dimsWhenDisabled)
-    }
-
-    /// Whether the view draws its own surface and outline.
-    var isBezeled = true {
-        didSet { needsDisplay = true }
+    private static func month(of model: Model) -> Date {
+        MonthNavigation(displaying: model.displayedMonth, calendar: model.calendar).displayed
     }
 
     /// Whether the first click in a window that is not the key window already picks a day. The
@@ -151,6 +146,10 @@ final class MonthView: PickerPartView {
         // day, draws nothing again (#61).
         let sameLook = !wordsChanged && model.jumps == previous.jumps && model.allowed == previous.allowed
         reloadGrid(onlyWhenChanged: sameLook)
+        // Another month is another set of days for assistive technology (#59).
+        if !model.calendar.isDate(model.displayedMonth, equalTo: previous.displayedMonth, toGranularity: .month) {
+            post(.layoutChanged)
+        }
     }
 
     /// Brings the grid up to date with the model and the day rules.
@@ -223,12 +222,21 @@ final class MonthView: PickerPartView {
 
     // MARK: Focus ring
 
+    /// The day the focus ring is drawn on: the focused day, or, when the shown month holds no
+    /// selected day or the optional date is empty, today when the month shows it and else the
+    /// month's first day, so the month always shows that it has the focus (#59).
+    var focusRingIndex: Int? {
+        focusedIndex
+            ?? grid.days.firstIndex { $0.isToday && $0.isInDisplayedMonth }
+            ?? grid.days.firstIndex(where: \.isInDisplayedMonth)
+    }
+
     override func drawFocusRingMask() {
-        guard let index = focusedIndex else { return }
+        guard let index = focusRingIndex else { return }
         NSBezierPath(ovalIn: markRect(at: index)).fill()
     }
 
     override var focusRingMaskBounds: NSRect {
-        focusedIndex.map(markRect(at:)) ?? .zero
+        focusRingIndex.map(markRect(at:)) ?? .zero
     }
 }

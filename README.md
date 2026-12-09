@@ -16,7 +16,8 @@ picker of macOS and wants a better month grid. **It changes the look, not the be
 - `MacDatePickerControl` has every property of `NSDatePicker`, with the same names, types and
   defaults. `MacDatePicker` has every initializer of SwiftUI's `DatePicker`.
 - The text styles stay an editable field with a stepper, as on the Mac. The month grid is drawn in
-  the look of the iOS calendar: each day a circle, the selection in the accent colour.
+  the look of the iOS calendar: each day a circle, the selection in the accent colour, and today
+  a light circle of it behind a number that stays readable.
 - Every word comes from a Foundation formatter, in the person's locale and calendar.
 - With no extension turned on, it behaves as the native control.
 
@@ -102,6 +103,7 @@ change nothing until the person uses them.
 | Capability | AppKit, then SwiftUI |
 | :--- | :--- |
 | Month and year jump | `allowsMonthYearJump`<br />`macDatePickerMonthYearJump(_:)` |
+| Visible month, the selection's month by default | `visibleDateComponents`, `visibleDateComponentsDidChange`<br />`macDatePickerVisibleDateComponents(_:)` |
 | A date that can be absent | `selectionKind = .optionalDate`, `selectedDate`<br />a `Binding<Date?>` |
 | A click on the selected day clears an absent-able date | `allowsDeselectingDate`<br />`macDatePickerDateDeselection(_:)` |
 | Several days | `selectionKind = .multipleDates`, `selectedDates`<br />`MacMultiDatePicker` |
@@ -235,7 +237,7 @@ The counts are no score. The native control reports its whole calendar as a few 
 | graphical | 4 | 47 |
 | text field | 4 | 9 |
 
-These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and each hand of the clock its own element, which is finer reach for assistive technology, not more of the same thing.
+These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and the clock its own element, which is finer reach for assistive technology, not more of the same thing.
 <!-- measurements:end -->
 
 <br />

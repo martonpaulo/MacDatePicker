@@ -86,9 +86,11 @@ import Testing
         let found = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar)))
         let buttons = found.filter { $0.role == .button }
 
-        // The month, then the clock, in the order they are drawn.
-        #expect(found.filter { $0.depth == 1 }.map(\.role) == [.group, .incrementor])
-        #expect(buttons.count == 42 + 3)
+        // The month, then the clock, in the order they are drawn: the clock holds its hour, its
+        // minute and its half of the day (#59).
+        #expect(found.filter { $0.depth == 1 }.map(\.role) == [.group, .group])
+        #expect(found.suffix(3).map(\.role) == [.incrementor, .incrementor, .button])
+        #expect(buttons.count == 42 + 3 + 1)
         #expect(buttons.contains { $0.label.contains("December 17, 2026") })
         #expect(buttons.allSatisfy { !$0.label.isEmpty && !$0.element.accessibilityFrame().isEmpty })
 
@@ -99,7 +101,7 @@ import Testing
         let dateOnly = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar, .yearMonthDay)))
         #expect(dateOnly.filter { $0.depth == 1 }.map(\.role) == [.group])
         let timeOnly = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar, .hourMinute)))
-        #expect(timeOnly.filter { $0.depth == 1 }.map(\.role) == [.incrementor])
+        #expect(timeOnly.filter { $0.depth == 1 }.map(\.role) == [.group])
     }
 
     @Test func everyElementLeadsBackToTheWindow() throws {

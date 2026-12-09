@@ -30,7 +30,7 @@ import Testing
     @Test func withoutTheKindTheFieldAlwaysHoldsADate() {
         let harness = Harness(.yearMonthDay)
 
-        #expect(!harness.field.model.canBeEmpty && !harness.field.model.isEmpty)
+        #expect(!harness.field.source.canBeEmpty && !harness.field.source.isEmpty)
         harness.control.selectedDate = nil
         #expect(harness.text == "12/17/2026")
         #expect(harness.press(.forwardDelete))
@@ -196,6 +196,28 @@ import Testing
         harness.type("9")
         #expect(harness.control.selectedDate == Harness.date(2027, 3, 19, 9, 15, 0))
         #expect(harness.text == "3/19/2027")
+        #expect(harness.receiver.actions == 1)
+    }
+
+    /// The present moves on while a digit waits. A change that does not touch the date keeps the
+    /// digit, and the value it makes keeps the rest of the date it started from (#62).
+    @Test func aWaitingDigitSurvivesAChangeThatDoesNotTouchTheDate() {
+        final class MovingClock {
+            var date = EmptyFieldTests.today
+        }
+        let clock = MovingClock()
+        let harness = Self.harness()
+        harness.control.now = { clock.date }
+        harness.control.selectedDate = nil
+
+        harness.type("1", into: .day)
+        clock.date = Harness.date(2027, 3, 3, 9, 16, 0)
+        harness.control.drawsBackground = true
+
+        #expect(harness.field.entry != nil)
+        #expect(harness.text == "--/1/----")
+        harness.type("9")
+        #expect(harness.control.selectedDate == Harness.date(2027, 3, 19, 9, 15, 0))
         #expect(harness.receiver.actions == 1)
     }
 

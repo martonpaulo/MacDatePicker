@@ -24,24 +24,6 @@ final class ClockView: PickerPartView {
         didSet { if model != oldValue { reload(previous: oldValue) } }
     }
 
-    var isEnabled = true {
-        didSet { updateDimming() }
-    }
-
-    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
-    var dimsWhenDisabled = true {
-        didSet { updateDimming() }
-    }
-
-    private func updateDimming() {
-        dim(!isEnabled && dimsWhenDisabled)
-    }
-
-    /// Whether the view draws its own face and outline.
-    var isBezeled = true {
-        didSet { needsDisplay = true }
-    }
-
     /// Called when the person changes the time.
     var onChange: ((Date) -> Void)?
 
@@ -50,6 +32,10 @@ final class ClockView: PickerPartView {
     var activeHand = Hand.minute {
         didSet { noteFocusRingMaskChanged() }
     }
+
+    /// The hour, the minute and the half of the day for assistive technology, made when first
+    /// asked for and kept, so a step keeps the element VoiceOver is on (#59).
+    var accessibilityParts: [ClockAccessibilityElement] = []
 
     /// Whether the pointer holds a hand.
     var isDraggingHand = false
@@ -61,7 +47,7 @@ final class ClockView: PickerPartView {
         face = Self.face(for: model)
         super.init(frame: CGRect(origin: .zero, size: ClockMetrics.size))
         setAccessibilityElement(true)
-        setAccessibilityRole(.incrementor)
+        setAccessibilityRole(.group)
     }
 
     override var intrinsicContentSize: NSSize { ClockMetrics.size }
@@ -89,6 +75,8 @@ final class ClockView: PickerPartView {
         } else {
             face = Self.face(for: model)
             forgetDrawnText()
+            // Another locale or calendar names the parts again.
+            accessibilityParts = []
         }
         needsDisplay = true
         noteFocusRingMaskChanged()
@@ -100,14 +88,14 @@ final class ClockView: PickerPartView {
 
     /// The point at a distance from the centre, at an angle in degrees clockwise from twelve.
     func point(atAngle degrees: Double, distance: CGFloat) -> CGPoint {
-        let radians = degrees * .pi / PickerPrimitive.Turn.half
+        let radians = degrees * .pi / ClockMetrics.halfTurn
         return CGPoint(x: center.x + distance * sin(radians), y: center.y - distance * cos(radians))
     }
 
     /// The angle of a point, in degrees clockwise from twelve, from 0 up to 360.
     func angle(of point: CGPoint) -> Double {
-        let degrees = atan2(point.x - center.x, center.y - point.y) * PickerPrimitive.Turn.half / .pi
-        return degrees < 0 ? degrees + PickerPrimitive.Turn.full : degrees
+        let degrees = atan2(point.x - center.x, center.y - point.y) * ClockMetrics.halfTurn / .pi
+        return degrees < 0 ? degrees + ClockMetrics.fullTurn : degrees
     }
 
     var dayPeriodRect: CGRect {

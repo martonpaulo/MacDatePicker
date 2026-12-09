@@ -32,6 +32,15 @@ final class ActionReceiver: NSObject, MacDatePickerDelegate {
     }
 }
 
+/// Records the notifications a view posts for assistive technology, in place of posting them.
+final class PostedNotifications {
+    var posted: [NSAccessibility.Notification] = []
+
+    init(listeningTo view: PickerPartView) {
+        view.notificationPoster = { [weak self] _, notification in self?.posted.append(notification) }
+    }
+}
+
 /// Stands in for time: it keeps the work a view schedules, and a test runs it when it chooses.
 final class ManualScheduler {
     private struct Scheduled {
@@ -126,12 +135,14 @@ enum Offscreen {
 }
 
 /// A picture of a view on the window's background, written only when `MDP_SNAPSHOT_DIR` names a
-/// folder, for a person to look at.
+/// folder, for a person to look at. The picture is drawn in every run, and a view that draws no
+/// pixel on the background fails the test, so a test that writes a snapshot asserts something in
+/// the gate too ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 enum Snapshot {
     private static let margin: CGFloat = 12
     private static let scale = 3
 
-    private static func bitmap(of size: CGSize) -> NSBitmapImageRep? {
+    private static func bitmap(of size: CGSize, scale: Int) -> NSBitmapImageRep? {
         let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
@@ -140,16 +151,15 @@ enum Snapshot {
         return bitmap
     }
 
-    /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
-    static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
-        guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
-        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
-        let previous = view.appearance
-        view.appearance = appearance
-        defer { view.appearance = previous }
-        view.layoutSubtreeIfNeeded()
+    /// A view drawn in its own appearance on the window's background of an appearance, with a
+    /// margin around it, at a scale. A test reads the pixels of the page.
+    static func page(of view: NSView, on appearance: NSAppearance?, margin: CGFloat = 0, scale: Int)
+        -> NSBitmapImageRep?
+    {
         let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
-        guard let page = bitmap(of: size), let context = NSGraphicsContext(bitmapImageRep: page) else { return }
+        guard let page = bitmap(of: size, scale: scale), let context = NSGraphicsContext(bitmapImageRep: page) else {
+            return nil
+        }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
         appearance?.performAsCurrentDrawingAppearance {
@@ -159,6 +169,35 @@ enum Snapshot {
         context.cgContext.translateBy(x: margin, y: margin)
         view.displayIgnoringOpacity(view.bounds, in: context)
         NSGraphicsContext.restoreGraphicsState()
+        return page
+    }
+
+    /// Whether one pixel of the picture differs from its first one, which lies in the margin
+    /// around the view and holds the window's background.
+    static func drawsOnTheBackground(_ page: NSBitmapImageRep) -> Bool {
+        guard let data = page.bitmapData else { return false }
+        let samples = page.samplesPerPixel
+        let background = Array(UnsafeBufferPointer(start: data, count: samples))
+        for row in 0..<page.pixelsHigh {
+            let line = UnsafeBufferPointer(start: data + row * page.bytesPerRow, count: page.pixelsWide * samples)
+            for (index, sample) in line.enumerated() where sample != background[index % samples] {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
+    static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let previous = view.appearance
+        view.appearance = appearance
+        defer { view.appearance = previous }
+        view.layoutSubtreeIfNeeded()
+        let page = try #require(
+            page(of: view, on: appearance, margin: margin, scale: scale), "\(name) has no size to draw")
+        #expect(drawsOnTheBackground(page), "\(name) draws no pixel on the window's background")
+        guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
         try page.representation(using: .png, properties: [:])?.write(to: url)
     }
@@ -221,10 +260,10 @@ final class FieldHarness {
     }
 
     /// The text of the field as it is drawn, with the digits that wait.
-    var text: String { field.segments.segments.map(field.text(of:)).joined() }
+    var text: String { field.source.segments.map(field.text(of:)).joined() }
 
     func text(of part: DateFieldPart) -> String? {
-        field.segments.segments.first { $0.field == part }.map(field.text(of:))
+        field.source.segments.first { $0.field == part }.map(field.text(of:))
     }
 
     @discardableResult
@@ -278,5 +317,14 @@ enum Keys {
         let window = Offscreen.window(holding: spy)
         window.makeFirstResponder(harness.control)
         return (window, spy)
+    }
+}
+
+extension DateFieldView {
+    /// The date rule of the source the control gave the field, for a test that reads the date's
+    /// segments. The field receives its source and keeps no rule of its own (#65).
+    var segments: DateFieldSegments {
+        guard let date = source as? DateFieldSource else { preconditionFailure("the field shows no date") }
+        return date.rule
     }
 }

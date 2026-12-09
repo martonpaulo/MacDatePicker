@@ -77,6 +77,10 @@ python3 -I scripts/parity_lists.py --report
 
 - `ParitySupersetTests` in `MacDatePickerTests` compares `macos.json` with the package. It fails
   for an offered member that no longer exists, for a member with no decision, for an exception
-  without a reason, and when a new control's values differ from a new `NSDatePicker`'s.
+  without a reason, and when a new control's values differ from a new `NSDatePicker`'s. It also
+  reads the properties of `NSDatePicker` and `NSDatePickerCell` from the Objective-C runtime of
+  the SDK it builds with, and fails for one the control lacks and the list does not name as an
+  exception or as missing, so a native property that is new since the list was read fails the
+  gate ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 - `ParityListTests` in `MacDatePickerKitTests` reads both files and fails on a malformed entry, an
   unknown status, or a member listed twice. It asks for no member.

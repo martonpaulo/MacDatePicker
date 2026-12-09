@@ -127,6 +127,7 @@ extension MonthView {
         guard isEnabled, model.extras.kind == .optionalDate, !model.extras.isEmpty else { return false }
         model.extras.isEmpty = true
         onClear?()
+        post(.valueChanged)
         return true
     }
 
@@ -201,7 +202,12 @@ extension MonthView {
             ) { rule.isSelectable($0, calendar: model.calendar) }
         }
         if follow { changed.displayedMonth = selection.lowerBound }
+        let isNew = changed != model
         model = changed
         onSelect?(selection)
+        // Assistive technology hears the new day, and reads it in the selected children (#59).
+        guard isNew else { return }
+        post(.valueChanged)
+        post(.selectedChildrenChanged)
     }
 }

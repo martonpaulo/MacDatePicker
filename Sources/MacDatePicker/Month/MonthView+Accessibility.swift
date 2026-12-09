@@ -38,6 +38,11 @@ extension MonthView {
         return super.accessibilityChildren()
     }
 
+    /// The days drawn as selected (#59).
+    override func accessibilitySelectedChildren() -> [Any]? {
+        (accessibilityChildren() as? [NSAccessibilityElement])?.filter { $0.isAccessibilitySelected() }
+    }
+
     /// Rebuilds the accessibility children: three navigation buttons, then one button per day.
     private func rebuildAccessibility() {
 

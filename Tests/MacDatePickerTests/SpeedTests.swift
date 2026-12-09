@@ -141,13 +141,45 @@ struct SpeedTests {
             style: .textFieldAndStepper)
     }
 
+    /// A control in a text style also builds its graphical view at once. Making 1,000 of them
+    /// takes at most the factor of making 1,000 native ones in the same style, so the graphical
+    /// view stays eager (#61).
+    @Test func creatingAThousandControlsInATextStyle() throws {
+        let count = 1_000
+        func ours() -> MacDatePickerControl {
+            let control = MacDatePickerControl(frame: .zero)
+            control.datePickerStyle = .textFieldAndStepper
+            control.datePickerElements = [.yearMonthDay, .hourMinuteSecond]
+            control.sizeToFit()
+            return control
+        }
+        func native() -> NSDatePicker {
+            let control = NSDatePicker(frame: .zero)
+            control.datePickerStyle = .textFieldAndStepper
+            control.datePickerElements = [.yearMonthDay, .hourMinuteSecond]
+            control.sizeToFit()
+            return control
+        }
+        // One of each first, so neither pays for loading its code and its formats.
+        var made: [NSView] = [ours(), native()]
+        made.reserveCapacity(count * 2 + 2)
+        let nativeTime = ContinuousClock().measure { for _ in 0..<count { made.append(native()) } }
+        let ourTime = ContinuousClock().measure { for _ in 0..<count { made.append(ours()) } }
+        let ratio = ourTime / nativeTime
+        let line = "speed: \(count) controls made in a text style: \(ourTime), native: \(nativeTime), ratio \(ratio)"
+        FileHandle.standardError.write(Data("\(line)\n".utf8))
+
+        #expect(made.count == count * 2 + 2)
+        #expect(ratio < Self.allowedFactor, "\(ourTime) against \(nativeTime)")
+    }
+
     @Test func draggingAClockHand() throws {
         let view = sampleView()
         view.clockView.activeHand = .minute
         try Self.expectAsFastAsNative(
             "one step of a hand drag",
             Self.meanTime(of: view) { round in
-                let angle = Double(round) * PickerPrimitive.Turn.full / Double(Self.rounds)
+                let angle = Double(round) * ClockMetrics.fullTurn / Double(Self.rounds)
                 view.clockView.moveActiveHand(to: view.clockView.point(atAngle: angle, distance: ClockMetrics.radius))
             })
     }
