@@ -182,20 +182,23 @@ import Testing
         return page
     }
 
-    /// What a view draws in the columns left of `width` points.
-    private static func drawn(in view: NSView, leftOf width: CGFloat) throws -> Drawn {
+    /// What a view draws in the columns from `start` to `end`, in points of the view. The
+    /// columns of the glyphs are counted from `start`.
+    private static func drawn(in view: NSView, from start: CGFloat = 0, to end: CGFloat) throws -> Drawn {
         let page = try page(of: view)
         let data = try #require(page.bitmapData)
         let samples = page.samplesPerPixel
         let background = (0..<3).map { Int(data[$0]) }
-        let columns = (margin + Int(width)) * pictureScale
+        let first = start == 0 ? 0 : Int((CGFloat(margin) + start) * CGFloat(pictureScale))
+        let origin = Int((CGFloat(margin) + start) * CGFloat(pictureScale))
+        let columns = min(page.pixelsWide, Int((CGFloat(margin) + end) * CGFloat(pictureScale)))
         var bezel: [Int] = []
         var textRows: [Int] = []
         var darkColumns = [Bool](repeating: false, count: columns)
         for row in 0..<page.pixelsHigh {
             var differs = false
             var dark = false
-            for column in 0..<columns {
+            for column in first..<columns {
                 let pixel = data + row * page.bytesPerRow + column * samples
                 // A pixel of the bezel differs clearly from the background; one of the text is dark.
                 if (0..<3).contains(where: { abs(Int(pixel[$0]) - background[$0]) > bezelDifference }) {
@@ -210,12 +213,12 @@ import Testing
             if dark { textRows.append(row - margin * pictureScale) }
         }
         var glyphs: [ClosedRange<Int>] = []
-        var start: Int?
-        for (column, dark) in darkColumns.enumerated() {
-            if dark, start == nil { start = column }
-            if !dark, let begun = start {
-                glyphs.append((begun - margin * pictureScale)...(column - 1 - margin * pictureScale))
-                start = nil
+        var begin: Int?
+        for (column, dark) in (darkColumns + [false]).enumerated() {
+            if dark, begin == nil { begin = column }
+            if !dark, let begun = begin {
+                glyphs.append((begun - origin)...(column - 1 - origin))
+                begin = nil
             }
         }
         return Drawn(
@@ -253,7 +256,7 @@ import Testing
     /// native field draws past its frame. Everything of the host that changes the picture is
     /// pinned: the appearance, the pixels in a point of the window and of the picture, the
     /// locale, the calendar, the time zone, the clock and the font (#144, #145). The line is read
-    /// left to right: a right-to-left line has its own issue (#147).
+    /// left to right: a right-to-left line has its own test below (#147).
     @Test(arguments: DrawnCase.all)
     func theFieldBesideTheStepperIsDrawnAsTheNativeOne(drawnCase: DrawnCase) throws {
         let size = Self.sizes[drawnCase.sizeIndex]
@@ -274,13 +277,67 @@ import Testing
 
         // The columns of the field in both controls: the native field ends where ours does or before.
         let width = harness.field.frame.width - FieldMetrics.stepperGap
-        let theirs = try Self.drawn(in: native, leftOf: width)
-        let ours = try Self.drawn(in: harness.control, leftOf: width)
+        let theirs = try Self.drawn(in: native, to: width)
+        let ours = try Self.drawn(in: harness.control, to: width)
 
         #expect(ours.bezel == theirs.bezel, "native: \(theirs)")
         if Self.nativeTextIsCentred {
             #expect(ours.textRows == theirs.textRows, "native: \(theirs)")
             #expect(ours.textColumns == theirs.textColumns, "native: \(theirs)")
+        }
+    }
+
+    /// The points the native control draws its field to the right of ours in a right-to-left
+    /// locale, past its own frame and its alignment rectangle, measured on macOS 27.2.1 at every
+    /// control size and at 1 and 2 pixels a point. The owner chose to stay inside the frame, so
+    /// this is the one accepted difference, here only; a macOS that changes it fails the test
+    /// ([#147](https://github.com/martonpaulo/MacDatePicker/issues/147)).
+    private static let nativeRightToLeftOverflow: CGFloat = 4
+    /// How far a glyph may stand from the native one inside the field in a right-to-left line,
+    /// in pixels of the picture: one point. The native sides of a part are measured to an eighth
+    /// of a point for a left-to-right line only.
+    private static let rightToLeftTolerance = pictureScale
+
+    /// In a right-to-left locale the field stands inside the control's frame, beside the stepper
+    /// at the left, and inside it the bezel and the text are drawn as the native field draws
+    /// them 4 points further right: the same rows, the same glyphs, each within a point (#147).
+    @Test(arguments: DrawnCase.all)
+    func aRightToLeftFieldIsDrawnAsTheNativeOneInsideItsFrame(drawnCase: DrawnCase) throws {
+        let size = Self.sizes[drawnCase.sizeIndex]
+        let native = Self.native("he_IL", size)
+        let harness = Harness(
+            Self.elements, locale: "he_IL", forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
+        harness.control.datePickerStyle = .textFieldAndStepper
+        harness.control.controlSize = size
+        if drawnCase.sizedFont {
+            native.font = PickerStyle.Font.field(for: size)
+            harness.control.font = PickerStyle.Font.field(for: size)
+        }
+        _ = Offscreen.window(holding: native, scale: CGFloat(drawnCase.scale))
+        _ = Offscreen.window(holding: harness.control, scale: CGFloat(drawnCase.scale))
+        native.sizeToFit()
+        harness.control.sizeToFit()
+        harness.control.layoutSubtreeIfNeeded()
+        try #require(harness.control.frame.size == native.frame.size)
+        // Ours ends where the control ends; the native one is drawn past it.
+        #expect(harness.field.frame.maxX == harness.control.bounds.maxX)
+
+        let start = harness.field.frame.minX
+        let end = harness.control.bounds.maxX
+        let overflow = Self.nativeRightToLeftOverflow
+        let theirs = try Self.drawn(in: native, from: start + overflow, to: end + overflow)
+        let ours = try Self.drawn(in: harness.control, from: start, to: end)
+
+        #expect(ours.bezel == theirs.bezel, "native: \(theirs)")
+        if Self.nativeTextIsCentred {
+            #expect(ours.textRows == theirs.textRows, "native: \(theirs)")
+            try #require(ours.textColumns.count == theirs.textColumns.count, "native: \(theirs), ours: \(ours)")
+            for (one, other) in zip(ours.textColumns, theirs.textColumns) {
+                #expect(
+                    abs(one.lowerBound - other.lowerBound) <= Self.rightToLeftTolerance
+                        && abs(one.upperBound - other.upperBound) <= Self.rightToLeftTolerance,
+                    "native: \(theirs), ours: \(ours)")
+            }
         }
     }
 }

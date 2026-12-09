@@ -74,7 +74,10 @@ problem, or a custom calendar that loses the native control's behaviour.
     Transparency have nothing to change: the control has no animation and no material, as the
     native one.
 - **Native layout.** Spacing, sizes, alignment and arrangement come from the system's own metrics
-  for each control size, so it reads as a system control.
+  for each control size, so it reads as a system control. One exception: in a right-to-left
+  locale the native field with a stepper is drawn 4 points past its own frame, and MacDatePicker
+  keeps its field inside the frame
+  ([#147](https://github.com/martonpaulo/MacDatePicker/issues/147)).
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
   draws the field, the stepper and the clock itself. A focused field draws no ring, as the native
