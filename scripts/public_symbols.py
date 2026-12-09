@@ -16,6 +16,11 @@ implements a documented requirement of a protocol its type conforms to, or the c
 
   public_symbols.py check GRAPHS_DIR   # exit 1 and print each difference and each missing comment
   public_symbols.py write GRAPHS_DIR   # write the list from the graphs
+  public_symbols.py collect FROM TO    # copy the graphs the last compile of the module wrote
+
+The compiler's graphs folder keeps the graph of an extension that the sources no longer make, as
+the compiler deletes nothing there (#175). `collect` copies only the extension graphs written with
+the module's own graph, so a stale one reaches neither the check nor DocC.
 
 Exit status: 0 the list matches (or was written) and every symbol is documented, 1 the list
 differs or a comment is missing, 2 no symbol graph was found.
@@ -25,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -38,6 +44,12 @@ REQUIREMENT_KINDS = {"requirementOf", "optionalRequirementOf"}
 # shortcut: a short table of names; read the SDK's own symbol graph when a second protocol or a
 # requirement with overloads joins it.
 SDK_REQUIREMENTS = {"s:7SwiftUI4ViewP": frozenset({"body"})}
+# One compile writes the module's graph and its extension graphs together, at the end of the
+# module's emission. An extension graph older than the module's by more than this is left from an
+# earlier compile (#175).
+# shortcut: a time window, not a record of the compile; key the graphs folder on the sources if
+# two compiles ever land within the window.
+SAME_COMPILE_SECONDS = 10
 HEADER = (
     "# The public symbols of the module MacDatePicker, one per line: kind, path, declaration.\n"
     "# Written by `scripts/public_symbols.py write` from the symbol graphs of `make docs`; the gate\n"
@@ -52,6 +64,22 @@ def graph_files(directory: Path) -> list[Path]:
         for path in directory.glob("*.symbols.json")
         if path.name == f"{MODULE}.symbols.json" or path.name.startswith(f"{MODULE}@")
     )
+
+
+def current_graph_files(directory: Path) -> list[Path]:
+    """The graphs of the module's last compile: its own graph and the extension graphs written with
+    it. An empty list when the module has no graph."""
+    module = directory / f"{MODULE}.symbols.json"
+    if not module.is_file():
+        return []
+    written = module.stat().st_mtime
+    return [path for path in graph_files(directory) if path.stat().st_mtime >= written - SAME_COMPILE_SECONDS]
+
+
+def collect(source: Path, target: Path) -> list[Path]:
+    """Copy the graphs of the module's last compile from SOURCE into TARGET; the copies they became."""
+    target.mkdir(parents=True, exist_ok=True)
+    return [Path(shutil.copy2(path, target / path.name)) for path in current_graph_files(source)]
 
 
 def is_own(symbol: dict) -> bool:
@@ -144,10 +172,18 @@ def differences(expected: list[str], actual: list[str]) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("mode", choices=("check", "write"))
+    parser.add_argument("mode", choices=("check", "write", "collect"))
     parser.add_argument("graphs", type=Path)
+    parser.add_argument("target", type=Path, nargs="?", help="collect: the folder to copy the graphs into")
     parser.add_argument("--list", type=Path, default=LIST)
     args = parser.parse_args(argv)
+    if args.mode == "collect":
+        if args.target is None:
+            parser.error("collect needs the folder to copy the graphs into")
+        if not collect(args.graphs, args.target):
+            print(f"public-symbols: no symbol graph of {MODULE} in {args.graphs}", file=sys.stderr)
+            return 2
+        return 0
     try:
         actual = symbols(args.graphs)
     except FileNotFoundError:
