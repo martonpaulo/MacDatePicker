@@ -4,9 +4,11 @@ What assistive technology reads, and how the control follows the accessibility s
 
 ## Overview
 
-- **The month.** Each day is a button with its full date, after three navigation buttons, each named with the
-  month and year it shows: the month before, the month of the selection or today, and the month
-  after. A day that ``MacDatePickerControl/canSelectDate`` refuses
+- **The month.** Each day is a button with its full date, after three navigation buttons. The two
+  arrows are named in words, as UIKit names those of `UICalendarView`: Foundation's words for one
+  month back and forward, such as «last month» and «next month», with the month they lead to as
+  their help. The button between them is named by the month of the selected date or today. A day
+  that ``MacDatePickerControl/canSelectDate`` refuses
   reads as unavailable, and a mark's `accessibilityLabel` is read after the date. The selected day
   of an optional date has the Delete action.
 - **The field.** Each editable segment is its own adjustable element, in reading order, named with
@@ -20,7 +22,9 @@ What assistive technology reads, and how the control follows the accessibility s
 
 The selection follows the system accent colour. Under Increase Contrast a pressed part of the
 stepper and the disabled look are stronger, as the system colours are, and the band of a range
-gains an outline in the accent colour. It has
+gains an outline in the accent colour. A focused field of the text styles draws no ring around
+itself, as the native field: its focus is the marked segment, in the system's selected content
+colour. It has
 no animation and no material, as the native control, so Reduce Motion and Reduce Transparency have
 nothing to change. The dynamic type sizes change only the label, as natively: the native picker
 keeps its text size. `focused(_:)` and `help(_:)` were not measured against the native control,
