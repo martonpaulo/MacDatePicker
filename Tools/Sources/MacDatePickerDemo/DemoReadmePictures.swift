@@ -1,9 +1,9 @@
 import AppKit
 import MacDatePicker
 
-/// Writes the pictures of `README.md`: one tight picture for each case, in the light and in the
-/// dark appearance, drawn from the running controls with no window shown, as PNG files with a
-/// palette of at most 256 colours
+/// Writes the pictures of `README.md`: one tight picture for each case, in the light appearance,
+/// which the README shows to every reader, drawn from the running controls with no window shown,
+/// as PNG files with a palette of at most 256 colours
 /// ([#1](https://github.com/martonpaulo/MacDatePicker/issues/1)). `make readme-pictures` runs it.
 ///
 /// Every picture has the same settings on every Mac: the appearance is given to the window, never
@@ -20,7 +20,6 @@ enum DemoReadmePictures {
         static let wrote = "wrote"
         static let failed = "readme pictures failed:"
         static let light = "light"
-        static let dark = "dark"
         static let arabic = "ar_SA"
     }
 
@@ -103,9 +102,7 @@ enum DemoReadmePictures {
         do {
             try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
             for scene in scenes {
-                for (look, name) in [(NSAppearance.Name.aqua, Text.light), (.darkAqua, Text.dark)] {
-                    try write(scene, look: look, to: "\(folder)/\(scene.name)-\(name).png")
-                }
+                try write(scene, to: "\(folder)/\(scene.name)-\(Text.light).png")
             }
             return EXIT_SUCCESS
         } catch {
@@ -142,7 +139,7 @@ enum DemoReadmePictures {
         return stack([title, stack(controls, .vertical, Metrics.spacing)], .vertical, Metrics.spacing)
     }
 
-    private static func write(_ scene: Scene, look: NSAppearance.Name, to file: String) throws {
+    private static func write(_ scene: Scene, to file: String) throws {
         var settings = DemoSettings()
         settings.localeIdentifier = scene.locale
         let sides =
@@ -163,7 +160,7 @@ enum DemoReadmePictures {
         ])
         let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
-        window.appearance = NSAppearance(named: look)
+        window.appearance = NSAppearance(named: .aqua)
         window.contentView = content
         window.setContentSize(content.fittingSize)
         window.layoutIfNeeded()

@@ -18,8 +18,7 @@ LIGHT = check.FILE_LIMIT // 2
 
 class Rules(unittest.TestCase):
     def test_the_readme_pictures_within_every_limit_pass(self) -> None:
-        sizes = {f"docs/readme/picture-{index}-{mode}.webp": LIGHT
-                 for index in range(check.COUNT_LIMIT // 2) for mode in ("light", "dark")}
+        sizes = {f"docs/readme/picture-{index}-light.webp": LIGHT for index in range(check.COUNT_LIMIT)}
         sizes |= {"README.md": check.TOTAL_LIMIT, "Sources/MacDatePicker/Control.swift": check.TOTAL_LIMIT}
         self.assertEqual(check.check(sizes), [])
 
@@ -29,30 +28,26 @@ class Rules(unittest.TestCase):
         self.assertIn("docs/screen-round/01-styles-light.png: a picture outside docs/readme/", errors[2])
 
     def test_a_picture_over_the_file_limit_is_refused_and_one_at_it_passes(self) -> None:
-        pair = {"docs/readme/hero-light.png": check.FILE_LIMIT, "docs/readme/hero-dark.png": 1}
-        self.assertEqual(check.check(pair), [])
-        pair["docs/readme/hero-light.png"] += 1
-        self.assertEqual(check.check(pair), ["docs/readme/hero-light.png: 80,001 bytes, over the 80,000 of one picture"])
+        one = {"docs/readme/hero-light.png": check.FILE_LIMIT}
+        self.assertEqual(check.check(one), [])
+        one["docs/readme/hero-light.png"] += 1
+        self.assertEqual(check.check(one), ["docs/readme/hero-light.png: 80,001 bytes, over the 80,000 of one picture"])
 
     def test_one_picture_more_than_the_count_is_refused(self) -> None:
-        sizes = {f"docs/readme/picture-{index}-{mode}.png": 1
-                 for index in range(check.COUNT_LIMIT // 2 + 1) for mode in ("light", "dark")}
-        self.assertEqual(check.check(sizes), ["docs/readme/: 14 pictures, over the 12 the README may show"])
+        sizes = {f"docs/readme/picture-{index}-light.png": 1 for index in range(check.COUNT_LIMIT + 1)}
+        self.assertEqual(check.check(sizes), ["docs/readme/: 7 pictures, over the 6 the README may show"])
 
     def test_a_folder_over_its_total_is_refused_and_one_at_it_passes(self) -> None:
-        each = check.TOTAL_LIMIT // 10
-        sizes = {f"docs/readme/picture-{index}-{mode}.png": each for index in range(5) for mode in ("light", "dark")}
+        each = check.TOTAL_LIMIT // 5
+        sizes = {f"docs/readme/picture-{index}-light.png": each for index in range(5)}
         self.assertEqual(check.check(sizes), [])
-        sizes["docs/readme/picture-0-dark.png"] += 1
-        self.assertEqual(check.check(sizes), ["docs/readme/: 600,001 bytes in all, over the 600,000 of the folder"])
+        sizes["docs/readme/picture-0-light.png"] += 1
+        self.assertEqual(check.check(sizes), ["docs/readme/: 300,001 bytes in all, over the 300,000 of the folder"])
 
-
-    def test_a_picture_with_no_twin_or_no_mode_in_its_name_is_refused(self) -> None:
-        self.assertEqual(check.check({"docs/readme/hero-light.webp": 1, "docs/readme/hero-dark.png": 1}), [])
-        self.assertEqual(check.check({"docs/readme/hero-light.png": 1}), ["docs/readme/hero-light: no dark twin beside it"])
-        self.assertEqual(check.check({"docs/readme/hero-dark.png": 1}), ["docs/readme/hero-dark: no light twin beside it"])
-        self.assertEqual(check.check({"docs/readme/hero.png": 1}),
-                         ["docs/readme/hero: a README picture is named <name>-light or <name>-dark"])
+    def test_a_dark_picture_is_refused_and_a_light_one_needs_no_twin(self) -> None:
+        self.assertEqual(check.check({"docs/readme/hero-light.png": 1, "docs/readme/hero.webp": 1}), [])
+        self.assertEqual(check.check({"docs/readme/hero-light.png": 1, "docs/readme/hero-dark.png": 1}),
+                         ["docs/readme/hero-dark.png: a dark picture; the README shows the light one to every reader"])
 
 
 class Checkout(unittest.TestCase):
@@ -67,7 +62,6 @@ class Checkout(unittest.TestCase):
             subprocess.run(["git", "init", "-q", str(root)], check=True)
             (root / "docs" / "readme").mkdir(parents=True)
             (root / "docs" / "readme" / "hero-light.png").write_bytes(b"x")
-            (root / "docs" / "readme" / "hero-dark.png").write_bytes(b"x")
             (root / "capture.png").write_bytes(b"x")
             subprocess.run(["git", "-C", str(root), "add", "docs/readme"], check=True)
             self.assertEqual(self.run_check(root).returncode, 0)

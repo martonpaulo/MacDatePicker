@@ -71,7 +71,7 @@ demo: ## Open the demo app: every style and capability beside the native control
 demo-check: ## Draw each section of the demo app to .scratch/demo, with no window shown
 	@swift run $(TOOLS) MacDatePickerDemo --self-check
 
-readme-pictures: ## Write the README's pictures to docs/readme, light and dark, with no window shown (macOS)
+readme-pictures: ## Write the README's pictures to docs/readme, in the light appearance, with no window shown (macOS)
 	@swift run $(TOOLS) MacDatePickerDemo --readme-pictures docs/readme
 
 # The measurements against the native control (#15). Each runs on a Mac and writes one JSON part
