@@ -41,20 +41,21 @@ enum PickerPrimitive {
             let height: CGFloat
             /// The height of the control in the stepper style.
             let controlHeight: CGFloat
-            /// The point size of the arrows.
+            /// The point size of the arrows: about 8 x 5 pt at the regular size, as the native
+            /// stepper draws them in the captures of #14 (#40).
             let glyphSize: CGFloat
         }
 
-        private static let regularStepper = Stepper(cellWidth: 20, height: 20, controlHeight: 24, glyphSize: 7)
+        private static let regularStepper = Stepper(cellWidth: 20, height: 20, controlHeight: 24, glyphSize: 9)
 
         /// The stepper of a control size, read by its name, so every size has its own values.
         static func stepper(for size: NSControl.ControlSize) -> Stepper {
             switch size {
-            case .mini: Stepper(cellWidth: 13, height: 16, controlHeight: 16, glyphSize: 5)
-            case .small: Stepper(cellWidth: 17, height: 18, controlHeight: 20, glyphSize: 6)
+            case .mini: Stepper(cellWidth: 13, height: 16, controlHeight: 16, glyphSize: 6)
+            case .small: Stepper(cellWidth: 17, height: 18, controlHeight: 20, glyphSize: 8)
             case .regular: regularStepper
-            case .large: Stepper(cellWidth: 23, height: 28, controlHeight: 28, glyphSize: 9)
-            case .extraLarge: Stepper(cellWidth: 30, height: 36, controlHeight: 36, glyphSize: 11)
+            case .large: Stepper(cellWidth: 23, height: 28, controlHeight: 28, glyphSize: 12)
+            case .extraLarge: Stepper(cellWidth: 30, height: 36, controlHeight: 36, glyphSize: 14)
             @unknown default: regularStepper
             }
         }

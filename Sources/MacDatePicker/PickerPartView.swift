@@ -208,6 +208,8 @@ class PickerPartView: NSView {
         let size = image.size
         let target = CGRect(
             x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        // The image already holds the colour, applied once (#49); filling it again here, as the
+        // merge of #40 and #49 did, applied a translucent colour's alpha twice.
         image.draw(
             in: target, from: .zero, operation: .sourceOver, fraction: PickerStyle.Opacity.enabled,
             respectFlipped: true, hints: nil)
