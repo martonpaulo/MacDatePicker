@@ -31,6 +31,21 @@ every app that adds the package (owner, 2026-12-09,
 
 - The only tracked pictures are the README's, in `docs/readme/`: at most 12 files, 600 KB in all,
   and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else.
+- `make readme-pictures` writes the README's pictures on a Mac, from the running controls, with no
+  window shown: each case in the light and in the dark appearance, given to the window and never
+  read from the Mac, as PNG with a palette of at most 256 colours. Two runs write the same bytes.
+- A README picture has the format that weighs least and still shows its text sharp at the width
+  the README gives it. Make it as lossless WebP, as PNG with a reduced palette and as plain PNG,
+  and keep the smallest that draws wherever the README is shown, in the light and the dark
+  appearance: the repository's page on github.com, and the Swift Package Index, which shows
+  GitHub's rendering of the README. GitHub documents PNG, GIF, JPEG and SVG for every context and
+  not WebP in a README, so WebP is kept only after it is seen there; else the palette PNG is.
+  DocC takes PNG, JPEG, SVG and GIF only, so a picture an article reuses is never WebP.
+- In the README, each picture is a `<picture>` element. Its `img` names the light file by a
+  relative address, which the text check follows. Its dark `source` names the file by its
+  absolute address on `main`: the Swift Package Index rewrites the relative address of an `img`
+  and leaves a `srcset` as written. `scripts/picture_check.py` checks that each light file has
+  its dark twin.
 - A capture is evidence, never a tracked file. `make demo-check` and `make captures` write under
   `.scratch/demo/`, which Git ignores, and the Measure workflow attaches the same drawings to its
   run as the `captures` artifact. Cite the run, or attach the picture to the issue it proves.

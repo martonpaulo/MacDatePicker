@@ -85,23 +85,11 @@ enum DemoSelfCheck {
         guard !frames.isEmpty, frames.allSatisfy({ !$0.isEmpty && view.bounds.contains($0) }) else {
             throw Failure(reason: name)
         }
-        let bitmap = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale,
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-            bytesPerRow: 0, bitsPerPixel: 0)
-        // The size in points comes first, so the context draws at the scale of the bitmap.
-        bitmap?.size = size
-        guard let page = bitmap, let context = NSGraphicsContext(bitmapImageRep: page) else {
-            throw Failure(reason: name)
-        }
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = context
-        window.effectiveAppearance.performAsCurrentDrawingAppearance {
-            NSColor.windowBackgroundColor.setFill()
-            CGRect(origin: .zero, size: size).fill()
-        }
-        view.displayIgnoringOpacity(view.bounds, in: context)
-        NSGraphicsContext.restoreGraphicsState()
+        guard
+            let page = DemoBitmap.draw(
+                view, in: window, size: size, pixelsWide: Int(size.width) * scale,
+                pixelsHigh: Int(size.height) * scale)
+        else { throw Failure(reason: name) }
         let file = "\(folder)/\(name.lowercased().replacing(" ", with: "-")).png"
         guard let data = page.representation(using: .png, properties: [:]) else { throw Failure(reason: file) }
         try data.write(to: URL(fileURLWithPath: file))

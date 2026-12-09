@@ -7,6 +7,12 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 [![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml)
 
 [![Swift 6.4](https://img.shields.io/badge/Swift-6.4-0a66c8?style=flat&labelColor=30363d)](https://swift.org/)
+[![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/hero-dark.png">
+  <img src="docs/readme/hero-light.png" width="640" alt="The native graphical date picker of macOS with its small month, and beside it MacDatePicker with the same date: a larger month grid in the look of the iOS calendar, the selected day in a filled circle of the accent colour and today in a light one.">
+</picture>
 
 </div>
 
@@ -97,6 +103,40 @@ Then add the `MacDatePicker` product to your target.
 
 <br />
 
+## Gallery
+
+In each picture, the native control is at the left and MacDatePicker at the right, under the same
+settings. The pictures follow the light or the dark appearance of your system.
+
+**The text styles**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/styles-dark.png">
+  <img src="docs/readme/styles-light.png" width="560" alt="The field and the field with a stepper of the native picker, and the same two styles of MacDatePicker, with the same date, time and size.">
+</picture>
+
+**Date and time**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/clock-dark.png">
+  <img src="docs/readme/clock-light.png" width="560" alt="The native graphical picker with its month and its clock, and MacDatePicker with the same date and time: the month grid and a clock on one surface.">
+</picture>
+
+**A range of days**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/range-dark.png">
+  <img src="docs/readme/range-light.png" width="560" alt="The native picker in range mode with a run of days marked, and MacDatePicker with the same range: the days of the range joined by a band of the accent colour.">
+</picture>
+
+**A right-to-left language and another calendar**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/right-to-left-dark.png">
+  <img src="docs/readme/right-to-left-light.png" width="560" alt="Both pickers in Arabic with the Islamic calendar: the days run from the right, the arrows of the month are mirrored, and the words and digits come from the locale.">
+</picture>
+<br />
+
 ## Capabilities
 
 Beyond the native control, each capability is a parameter with a default that turns it off, so a
@@ -119,6 +159,15 @@ change nothing until the person uses them.
 | Selected segment of the field, the first segment in reading order by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
 | Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
+
+### How the capabilities look
+
+MacDatePicker alone: the native control of macOS has none of these.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/martonpaulo/MacDatePicker/raw/main/docs/readme/capabilities-dark.png">
+  <img src="docs/readme/capabilities-light.png" width="560" alt="Three months of MacDatePicker side by side: one with several separate days selected and a dot or a star under some days, one with the weekends dimmed as unavailable, and one with the month and the year of its title as two pop-up buttons.">
+</picture>
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 
