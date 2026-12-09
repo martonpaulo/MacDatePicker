@@ -160,7 +160,7 @@ final class DateFieldView: PickerPartView {
         let segments = source.segments
         contentWidth = segments.reduce(0) { $0 + width(of: $1) }
         drawnOrder = source.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.indices)
-        endsAtRightEdge = Self.sides(of: drawnOrder, isRightToLeft: source.isRightToLeft)
+        endsAtRightEdge = Self.sides(of: drawnOrder, fields: segments.map(\.field), isRightToLeft: source.isRightToLeft)
         // The lines of every possible text are not needed again.
         forgetDrawnText()
         invalidateIntrinsicContentSize()
@@ -179,11 +179,14 @@ final class DateFieldView: PickerPartView {
     /// The side each segment's text is drawn at. A segment is as wide as its widest text, so a
     /// shorter text leaves room: the text stays beside the segment that follows it in reading
     /// order, wherever the line draws that one, and the last segment stays beside the one before
-    /// it. So the text and the separator after it read as the formatter writes them.
-    private static func sides(of drawnOrder: [Int], isRightToLeft: Bool) -> [Bool] {
+    /// it. So the text and the separator after it read as the formatter writes them. The era
+    /// starts at the leading edge of its room, as on the native field
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)).
+    private static func sides(of drawnOrder: [Int], fields: [DateFieldPart?], isRightToLeft: Bool) -> [Bool] {
         var places = [Int](repeating: 0, count: drawnOrder.count)
         for (place, index) in drawnOrder.enumerated() { places[index] = place }
         return places.indices.map { index in
+            if fields[index] == .era { return isRightToLeft }
             let neighbour = index + 1 < places.count ? index + 1 : index - 1
             // A segment alone starts at the leading edge.
             guard places.indices.contains(neighbour) else { return isRightToLeft }
@@ -221,7 +224,10 @@ final class DateFieldView: PickerPartView {
 
     override var intrinsicContentSize: NSSize {
         let inset = FieldMetrics.textInset * 2
-        return CGSize(width: (contentWidth + inset).rounded(.up), height: FieldMetrics.lineHeight(of: font) + inset)
+        // Up to a whole pixel, as the native field: half a point on a screen of two pixels a point.
+        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let width = ((contentWidth + inset) * scale).rounded(.up) / scale
+        return CGSize(width: width, height: FieldMetrics.lineHeight(of: font) + inset)
     }
 
     /// The rectangle of each segment, in the order of the segments. The text is pinned to the
@@ -298,6 +304,14 @@ final class DateFieldView: PickerPartView {
         return true
     }
 
+    /// The width is whole pixels of the screen, so a screen of another scale changes it (#95).
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        invalidateIntrinsicContentSize()
+        superview?.invalidateIntrinsicContentSize()
+        superview?.needsLayout = true
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         // AppKit gives the focus to the window when the focused view leaves it, and does not
@@ -322,9 +336,7 @@ final class DateFieldView: PickerPartView {
         surfacePath(cornerRadius: FieldMetrics.cornerRadius)
     }
 
-    override func drawFocusRingMask() {
-        if look.isBezeled { framePath.fill() } else { bounds.fill() }
-    }
-
-    override var focusRingMaskBounds: NSRect { bounds }
+    /// No ring, as the native field: its focus is the marked segment, and `focusRingMaskBounds`
+    /// of the native text styles is empty, also as first responder (#37).
+    override var focusRingMaskBounds: NSRect { .zero }
 }
