@@ -11,9 +11,14 @@ enum PickerStyle {
         static var quietText: NSColor { .tertiaryLabelColor }
         /// The colour of the selection: the tint the app gave, or the system accent colour.
         static func accent(_ tint: NSColor?) -> NSColor { tint ?? .controlAccentColor }
+        /// The mark of the field's selected segment: the tint the app gave, or the colour the
+        /// native field marks it with in a key window, the system's selected content (#37).
+        static func segmentMark(_ tint: NSColor?) -> NSColor { tint ?? .selectedContentBackgroundColor }
         /// Text on the accent colour.
         static var onAccent: NSColor { .alternateSelectedControlTextColor }
         static var surface: NSColor { .controlBackgroundColor }
+        /// The ground of a window whose view draws its own surface, such as the calendar overlay.
+        static var clearGround: NSColor { .clear }
         /// The text of the text styles, the native default of `textColor`.
         static var controlText: NSColor { .controlTextColor }
         /// The dashes of a field that holds no date.
@@ -92,6 +97,8 @@ enum PickerStyle {
         static let fieldInset = PickerPrimitive.NativeField.textInset
         /// Between the field and its stepper, when the field has its bezel.
         static let stepperGap = PickerPrimitive.Points.pt4
+        /// Between the field and the calendar overlay under it.
+        static let overlayGap = PickerPrimitive.Points.pt4
     }
 
     /// The stepper of the text styles, which alone follows the control size, as natively.
@@ -105,6 +112,13 @@ enum PickerStyle {
 
         /// The height the stepper is drawn with.
         static func height(for size: NSControl.ControlSize) -> CGFloat { native(size).height }
+
+        /// The alignment insets of the control when it shows the stepper, on the side of the
+        /// stepper: the native control reports its intrinsic content size inside them (#38).
+        static func alignmentInsets(for size: NSControl.ControlSize, rightToLeft: Bool) -> NSEdgeInsets {
+            let (top, side) = PickerPrimitive.NativeField.stepperAlignment(size)
+            return NSEdgeInsets(top: top, left: rightToLeft ? side : 0, bottom: 0, right: rightToLeft ? 0 : side)
+        }
 
         /// The height of the control when it shows the stepper.
         static func controlHeight(for size: NSControl.ControlSize) -> CGFloat { native(size).controlHeight }

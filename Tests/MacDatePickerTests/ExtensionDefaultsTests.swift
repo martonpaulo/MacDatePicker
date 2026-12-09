@@ -54,7 +54,7 @@ import Testing
 
     @Test func theSizesAreThoseOfTheControlWithoutExtensions() {
         let harness = Harness()
-        let text = harness.control.intrinsicContentSize
+        let text = harness.control.fittingSize
         #expect(text.height == 24)
         #expect(text.width == harness.field.intrinsicContentSize.width + 20)
 

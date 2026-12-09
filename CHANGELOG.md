@@ -43,8 +43,10 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   behind its number, a bold month title, arrows on targets of 28 points), beside an analogue clock with its AM/PM word in every locale, which a click or the first
   letter of the word changes.
 - The calendar, the locale and the time zone, from `calendar`, `locale` and `timeZone` in AppKit
-  and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a drag or a key keeps the era
-  and the wall-clock time, also on the day of a daylight-saving change.
+  and from the environment in SwiftUI, with calendars other than the Gregorian one. A click, a
+  drag or a key keeps the era and the wall-clock time, also on the day of a daylight-saving
+  change. The field keeps the native room for the era of the Japanese calendar and for the year of
+  the Republic of China calendar.
 - Accessibility: the control is one date and time area whose value is the date, and assistive
   technology reaches each day of the month (a button with its full date), each segment of the
   field, the stepper and the clock. The month is navigated with the arrow keys, by day and by week,

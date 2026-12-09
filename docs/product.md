@@ -77,7 +77,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   for each control size, so it reads as a system control.
 - **Keeps the Mac shape of the typing field.** The text styles stay an editable field with a
   stepper, as on the Mac, with the behaviour of the native `NSDatePicker` field. The package
-  draws the field, the stepper and the clock itself. The iOS capsule shape was compared and not chosen.
+  draws the field, the stepper and the clock itself. A focused field draws no ring, as the native
+  one: the marked segment shows the focus, in the system's selected content colour, or the tint
+  ([#37](https://github.com/martonpaulo/MacDatePicker/issues/37)). The iOS capsule shape was compared and not chosen.
 - **Has three kinds of capability.** A capability belongs to exactly one kind, and with none set
   the control behaves as the native macOS one, so a plain replacement changes nothing. Each added
   capability is an added parameter with a default, never a changed native one.
@@ -132,7 +134,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   fields and steppers, at Mac sizes. A capability whose iOS form is touch-only, such as the
   wheels, gets a Mac form (a field with a stepper), never a copied wheel.
 - **Draws the month grid in the look of the iOS calendar.** The graphical style shows it beside
-  the clock, and the calendar overlay of the text styles opens it in a native popover. Each day is a circle, the tint is the accent colour, and the month title is bold.
+  the clock, and the calendar overlay of the text styles opens it in a panel under the field that
+  never takes the keyboard, as the native overlay's panel, so the field keeps the keys
+  ([#51](https://github.com/martonpaulo/MacDatePicker/issues/51)). Each day is a circle, the tint is the accent colour, and the month title is bold.
   The selected day is a filled circle of the tint, today too. Today is a circle of the tint at
   12 % behind its number, as `UICalendarView` draws it, and the number keeps the text colour, so it
   reads at 4.5:1 or more with any tint ([#105](https://github.com/martonpaulo/MacDatePicker/issues/105)).

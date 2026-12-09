@@ -38,7 +38,7 @@ import Testing
     @Test func escapeInTheMonthOfTheOverlayClosesItAndReturnsToTheField() throws {
         let (harness, window, _) = Self.compact()
         let month = try #require(harness.control.overlay.monthView)
-        // The overlay's month in a window of its own, with the keys, as in the popover.
+        // The overlay's month in a window of its own, with the keys, as in the overlay's panel.
         let overlayWindow = Offscreen.window(holding: month)
         #expect(overlayWindow.makeFirstResponder(month))
 
