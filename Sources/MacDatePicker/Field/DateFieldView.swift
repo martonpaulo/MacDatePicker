@@ -181,12 +181,15 @@ final class DateFieldView: PickerPartView {
     /// order, wherever the line draws that one, and the last segment stays beside the one before
     /// it. So the text and the separator after it read as the formatter writes them. The era
     /// starts at the leading edge of its room, as on the native field
-    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)).
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)), and a day period that
+    /// ends a left-to-right line ends at the right edge of its room, as there
+    /// ([#145](https://github.com/martonpaulo/MacDatePicker/issues/145)).
     private static func sides(of drawnOrder: [Int], fields: [DateFieldPart?], isRightToLeft: Bool) -> [Bool] {
         var places = [Int](repeating: 0, count: drawnOrder.count)
         for (place, index) in drawnOrder.enumerated() { places[index] = place }
         return places.indices.map { index in
             if fields[index] == .era { return isRightToLeft }
+            if fields[index] == .dayPeriod, index == places.count - 1, !isRightToLeft { return true }
             let neighbour = index + 1 < places.count ? index + 1 : index - 1
             // A segment alone starts at the leading edge.
             guard places.indices.contains(neighbour) else { return isRightToLeft }
@@ -225,14 +228,30 @@ final class DateFieldView: PickerPartView {
     override var intrinsicContentSize: NSSize {
         let inset = FieldMetrics.textInset * 2
         // Up to a whole pixel, as the native field: half a point on a screen of two pixels a point.
-        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let scale = backingScale
         let width = ((contentWidth + inset) * scale).rounded(.up) / scale
         return CGSize(width: width, height: FieldMetrics.lineHeight(of: font) + inset)
     }
 
     /// The rectangle of each segment, in the order of the segments. The text is pinned to the
     /// leading edge of the locale and centred vertically.
+    ///
+    /// Each rectangle stands on whole pixels, as the native field's: its left edge goes down to a
+    /// pixel, its width and its top edge go up to one. So on a screen of two pixels a point a
+    /// line can stand on a half point, and two rectangles can share a pixel
+    /// ([#145](https://github.com/martonpaulo/MacDatePicker/issues/145)).
     func segmentRects() -> [CGRect] {
+        let scale = backingScale
+        return unalignedSegmentRects().map { rect in
+            CGRect(
+                x: (rect.minX * scale).rounded(.down) / scale, y: (rect.minY * scale).rounded(.up) / scale,
+                width: (rect.width * scale).rounded(.up) / scale, height: rect.height)
+        }
+    }
+
+    /// The rectangle of each segment before it is put on whole pixels: one after the other, each
+    /// as wide as its widest text, in the middle of the field's height.
+    private func unalignedSegmentRects() -> [CGRect] {
         let height = FieldMetrics.lineHeight(of: font)
         let segments = source.segments
         var x = source.isRightToLeft ? bounds.maxX - FieldMetrics.textInset - contentWidth : FieldMetrics.textInset
@@ -243,6 +262,26 @@ final class DateFieldView: PickerPartView {
             x += width
         }
         return rects
+    }
+
+    /// The rectangle of the mark behind a selected part, as the native field draws it: the part's
+    /// place before it is put on pixels, a point wider on each side, each edge on the nearest
+    /// pixel. The native field counts its rows from the bottom, so a mark half way between two
+    /// rows of pixels goes up: on a screen of one pixel a point it can start a point above its
+    /// text ([#145](https://github.com/martonpaulo/MacDatePicker/issues/145)).
+    func markRect(of part: DateFieldPart) -> CGRect? {
+        guard let index = source.segments.firstIndex(where: { $0.field == part }) else { return nil }
+        let scale = backingScale
+        let rect = unalignedSegmentRects()[index].insetBy(dx: -FieldMetrics.segmentMarkOutset, dy: 0)
+        let minX = (rect.minX * scale).rounded(.toNearestOrAwayFromZero) / scale
+        let maxX = (rect.maxX * scale).rounded(.toNearestOrAwayFromZero) / scale
+        let fromBottom = ((bounds.height - rect.maxY) * scale).rounded(.toNearestOrAwayFromZero) / scale
+        return CGRect(x: minX, y: bounds.height - fromBottom - rect.height, width: maxX - minX, height: rect.height)
+    }
+
+    /// The pixels in a point of the screen the field is drawn for.
+    private var backingScale: CGFloat {
+        window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
     }
 
     /// The editable segments from left to right as drawn, which the arrow keys follow.

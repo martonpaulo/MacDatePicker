@@ -1,4 +1,5 @@
 import AppKit
+import MacDatePickerKit
 import Testing
 
 @testable import MacDatePicker
@@ -10,8 +11,13 @@ import Testing
     private typealias Harness = FieldHarness
 
     private static let tolerance: CGFloat = 0.01
+    /// The pixels in a point of the window each field stands in, and one pixel in points: a
+    /// segment stands on whole pixels, so its text and the next segment can be a pixel apart (#145).
+    private static let scale: CGFloat = 2
+    private static let pixel = 1 / scale
 
     private static func fitted(_ harness: Harness) -> Harness {
+        if harness.control.window == nil { _ = Offscreen.window(holding: harness.control, scale: scale) }
         harness.control.sizeToFit()
         harness.control.layoutSubtreeIfNeeded()
         return harness
@@ -27,15 +33,59 @@ import Testing
 
     /// The room between a segment's text and the rectangle of the segment it is read with: the
     /// next one in reading order, or the one before for the last. A text that fills its rectangle
-    /// leaves none; a right-to-left line draws some of those away from the segment read next.
+    /// to a pixel leaves none; a right-to-left line draws some of those away from the segment read next.
     private static func room(at index: Int, in field: DateFieldView) throws -> CGFloat {
         let rects = field.segmentRects()
         let runs = runs(of: field)[index]
         let first = try #require(runs.first)
         let last = try #require(runs.last)
-        if last.maxX - first.x > rects[index].width - tolerance { return 0 }
+        if last.maxX - first.x > rects[index].width - pixel - tolerance { return 0 }
         let neighbour = rects[index + 1 < rects.count ? index + 1 : index - 1]
         return min(abs(last.maxX - neighbour.minX), abs(first.x - neighbour.maxX))
+    }
+
+    /// Each segment stands on the pixels of its window, as on the native field: its left edge
+    /// goes down to a pixel, its width and its top edge go up to one. A number and a day period
+    /// that ends the line end at the right edge of their rectangle, and a fixed text starts at
+    /// the left edge of its own (#145). The text is drawn on the top edge of its rectangle, so
+    /// in a field of 21 points the line of 16 stands half a point higher on a screen of two
+    /// pixels a point than on a screen of one.
+    @Test(arguments: [1, 2])
+    func eachSegmentStandsOnThePixelsOfItsWindow(scale: Int) throws {
+        let scale = CGFloat(scale)
+        let harness = Harness(
+            [.yearMonthDay, .hourMinute], forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
+        _ = Offscreen.window(holding: harness.control, scale: scale)
+        let field = Self.fitted(harness).field
+        let rects = field.segmentRects()
+        let runs = Self.runs(of: field)
+
+        try #require(field.bounds.height == 21 && FieldMetrics.lineHeight(of: field.font) == 16)
+        for (index, segment) in field.segments.segments.enumerated() {
+            let rect = rects[index]
+            let run = try #require(runs[index].first)
+            #expect(rect.minY == (scale == 2 ? 2.5 : 3), "\(segment.text)")
+            for edge in [rect.minX, rect.maxX] {
+                #expect((edge * scale).rounded() == edge * scale, "\(segment.text): \(edge)")
+            }
+            if segment.field == nil {
+                #expect(run.x == rect.minX, "\(segment.text)")
+            } else {
+                #expect(abs(run.maxX - rect.maxX) < Self.tolerance, "\(segment.text)")
+            }
+        }
+        // The text of the day period is narrower than its room, so a text at the left edge fails.
+        let period = try #require(field.segments.segments.firstIndex { $0.field == .dayPeriod })
+        #expect(runs[period][0].x - rects[period].minX > Self.tolerance)
+
+        // The mark of the month, as measured on the native field in a key window, which no test
+        // may have: a point past the month on each side, on the nearest pixels, and on a screen
+        // of one pixel a point a point above the text.
+        let mark = try #require(field.markRect(of: .month))
+        #expect(
+            mark
+                == (scale == 2
+                    ? CGRect(x: 1.5, y: 2.5, width: 18, height: 16) : CGRect(x: 2, y: 2, width: 18, height: 16)))
     }
 
     @Test(arguments: ["en_US", "de_DE", "ja_JP", "ar"])
@@ -58,7 +108,7 @@ import Testing
             // No room opens between a text and the separator read after it.
             for index in field.segments.segments.indices {
                 let room = try Self.room(at: index, in: field)
-                #expect(room < Self.tolerance, "\(locale), day \(day), segment \(index): \(room)")
+                #expect(room <= Self.pixel + Self.tolerance, "\(locale), day \(day), segment \(index): \(room)")
             }
         }
     }
@@ -70,7 +120,7 @@ import Testing
         // The era starts at the leading edge of its room instead.
         for (index, segment) in field.segments.segments.enumerated() where segment.field != .era {
             let room = try Self.room(at: index, in: field)
-            #expect(room < Self.tolerance, "\(locale), segment \(index): \(room)")
+            #expect(room <= Self.pixel + Self.tolerance, "\(locale), segment \(index): \(room)")
         }
     }
 

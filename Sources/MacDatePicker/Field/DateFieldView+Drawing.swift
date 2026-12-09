@@ -15,18 +15,17 @@ extension DateFieldView {
         drawFrame()
         let rects = segmentRects()
         let marked = marksSelection ? selectedPart : nil
+        // The mark is wider than its segment, so it is drawn under the text of every segment.
+        if let marked, let rect = markRect(of: marked) { drawMark(in: rect) }
         for (index, segment) in source.segments.enumerated() {
             let rect = rects[index]
             // With no date the fixed text is quiet too, so the field reads as one placeholder.
             let isQuiet = source.isEmpty && entry?.field != segment.field
             var color = isQuiet ? PickerStyle.Color.placeholderText : look.textColor
-            if let part = segment.field, part == marked {
-                drawMark(in: rect)
-                color = PickerStyle.Color.onAccent
-            }
-            // As the native field: the line stands on a whole point, its baseline the font's
-            // whole ascent under the top of the line (#144).
-            let baseline = rect.minY.rounded(.up) + font.ascender.rounded(.up)
+            if let part = segment.field, part == marked { color = PickerStyle.Color.onAccent }
+            // As the native field: the line stands on a whole pixel, its baseline the font's
+            // whole ascent under the top of the line (#144, #145).
+            let baseline = rect.minY + font.ascender.rounded(.up)
             for run in textRuns(of: segment, at: index, in: rect) {
                 draw(run.text, font: font, color: color, startingAt: run.x, baseline: baseline)
             }
@@ -44,9 +43,10 @@ extension DateFieldView {
         let text = text(of: segment)
         let width = width(of: text, font: font)
         guard showsPlaceholder(in: segment), !text.isEmpty else {
-            return [
-                TextRun(text: text, x: textEndsAtRightEdge(at: index) ? rect.maxX - width : rect.minX, width: width)
-            ]
+            // A fixed text starts at the left edge of its rectangle, which is up to a pixel wider
+            // than the text, as on the native field (#145).
+            let endsAtRightEdge = segment.field != nil && textEndsAtRightEdge(at: index)
+            return [TextRun(text: text, x: endsAtRightEdge ? rect.maxX - width : rect.minX, width: width)]
         }
         guard segment.text.allSatisfy(\.isNumber) else {
             return [TextRun(text: text, x: rect.midX - width / 2, width: width)]
@@ -92,7 +92,7 @@ extension DateFieldView {
     private func drawMark(in rect: CGRect) {
         PickerStyle.Color.segmentMark(tint).setFill()
         NSBezierPath(
-            roundedRect: backingAlignedRect(rect, options: .alignAllEdgesNearest),
+            roundedRect: rect,
             xRadius: FieldMetrics.segmentRadius, yRadius: FieldMetrics.segmentRadius
         ).fill()
     }
