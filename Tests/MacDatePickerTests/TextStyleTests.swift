@@ -338,7 +338,8 @@ import Testing
         #expect(window.makeFirstResponder(harness.field))
         let month = try #require(harness.control.overlay.monthView)
         #expect(month.model.selection?.lowerBound == Harness.date(2026, 12, 17))
-        #expect(!month.isBezeled)
+        // The month draws its own surface in the overlay's clear panel (#51).
+        #expect(month.isBezeled)
 
         // 10 December, in the second week of the grid.
         let index = try #require(month.grid.days.firstIndex { $0.label == "10" && $0.isInDisplayedMonth })
