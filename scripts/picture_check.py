@@ -8,10 +8,9 @@ tree, and is never committed.
 
 - A tracked picture is under `docs/readme/`, and nowhere else.
 - No picture weighs more than 80 KB.
-- `docs/readme/` holds at most 12 pictures, 600 KB in all.
-- Each `<name>-light` picture there has its `<name>-dark` twin, and each dark one its light twin.
-  The README names the dark file by an absolute address, which the text check cannot follow: the
-  Swift Package Index rewrites only the relative `src` of an `img`, never a `srcset`.
+- `docs/readme/` holds at most 6 pictures, 300 KB in all.
+- No picture there is a `-dark` one: the README shows the light picture to every reader, in any
+  theme (owner, 2026-12-09, #1).
 
 1 KB is 1,000 bytes. A picture is a file whose name ends in one of `SUFFIXES`.
 
@@ -30,9 +29,9 @@ from pathlib import Path
 FOLDER = "docs/readme/"
 KB = 1000
 FILE_LIMIT = 80 * KB
-TOTAL_LIMIT = 600 * KB
-COUNT_LIMIT = 12
-TWINS = ("-light", "-dark")
+TOTAL_LIMIT = 300 * KB
+COUNT_LIMIT = 6
+DARK = "-dark"
 SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic", ".tif", ".tiff", ".bmp", ".svg", ".pdf", ".icns")
 
 
@@ -54,13 +53,8 @@ def check(sizes: dict[str, int]) -> list[str]:
         errors.append(f"{FOLDER}: {len(readme)} pictures, over the {COUNT_LIMIT} the README may show")
     if sum(readme) > TOTAL_LIMIT:
         errors.append(f"{FOLDER}: {sum(readme):,} bytes in all, over the {TOTAL_LIMIT:,} of the folder")
-    stems = {name.rsplit(".", 1)[0] for name in pictures if name.startswith(FOLDER)}
-    for stem in sorted(stems):
-        ends = [end for end in TWINS if stem.endswith(end)]
-        if not ends:
-            errors.append(f"{stem}: a README picture is named <name>-light or <name>-dark")
-        elif stem.removesuffix(ends[0]) + TWINS[1 - TWINS.index(ends[0])] not in stems:
-            errors.append(f"{stem}: no {TWINS[1 - TWINS.index(ends[0])].lstrip('-')} twin beside it")
+    errors += [f"{name}: a dark picture; the README shows the light one to every reader"
+               for name in pictures if name.startswith(FOLDER) and name.rsplit(".", 1)[0].endswith(DARK)]
     return errors
 
 
