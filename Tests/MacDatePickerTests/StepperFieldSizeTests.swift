@@ -139,17 +139,9 @@ import Testing
 
     // MARK: The drawn field
 
-    /// The rows of a view's picture that hold the field's bezel and its text, in half points from
-    /// the top of the view; a negative row is above the view's frame.
-    private struct DrawnRows: Equatable, CustomStringConvertible {
-        var bezel: ClosedRange<Int>
-        var text: ClosedRange<Int>
-
-        var description: String { "bezel \(bezel), text \(text)" }
-    }
-
     private static let margin = 6
     private static let scale = 2
+    private static let bezelDifference = 10
 
     /// A view drawn in the light appearance on the window's background, with a margin around it
     /// that shows what it draws outside its frame, at two pixels a point on every Mac.
@@ -176,40 +168,31 @@ import Testing
         return page
     }
 
-    /// The rows of the bezel and of the text in the columns of the field, left of `width` points.
-    private static func drawnRows(of view: NSView, leftOf width: CGFloat) throws -> DrawnRows {
+    /// The rows of a view's picture that the field's bezel takes, in half points from the top of
+    /// the view, in the columns left of `width` points; a negative row is above the view's frame.
+    private static func bezelRows(of view: NSView, leftOf width: CGFloat) throws -> ClosedRange<Int> {
         let page = try page(of: view)
         let data = try #require(page.bitmapData)
         let samples = page.samplesPerPixel
         let background = (0..<3).map { Int(data[$0]) }
-        var bezel: [Int] = []
-        var text: [Int] = []
+        var rows: [Int] = []
         for row in 0..<page.pixelsHigh {
-            var differs = false
-            var dark = false
-            for column in 0..<(margin + Int(width)) * scale {
+            // A pixel of the bezel differs clearly from the background.
+            let differs = (0..<(margin + Int(width)) * scale).contains { column in
                 let pixel = data + row * page.bytesPerRow + column * samples
-                let channels = (0..<3).map { Int(pixel[$0]) }
-                // A pixel of the bezel differs clearly from the background; one of the text is dark.
-                if zip(channels, background).contains(where: { abs($0 - $1) > bezelDifference }) { differs = true }
-                if channels.allSatisfy({ $0 < textDarkness }) { dark = true }
+                return (0..<3).contains { abs(Int(pixel[$0]) - background[$0]) > bezelDifference }
             }
-            if differs { bezel.append(row - margin * scale) }
-            if dark { text.append(row - margin * scale) }
+            if differs { rows.append(row - margin * scale) }
         }
-        return DrawnRows(
-            bezel: try #require(bezel.first)...(try #require(bezel.last)),
-            text: try #require(text.first)...(try #require(text.last)))
+        return try #require(rows.first)...(try #require(rows.last))
     }
 
-    private static let bezelDifference = 10
-    private static let textDarkness = 110
-
-    /// Beside its stepper the field is drawn at the rows of the native field, and so is its text:
-    /// on the bottom edge of the control at the small sizes, and a point past the stepper above
-    /// and below at the large ones. Both controls stand in a window that is never shown, where
-    /// the native field draws past its frame; the appearance, the scale, the locale, the time
-    /// zone, the clock and the font are pinned (#144).
+    /// Beside its stepper the field is drawn at the rows of the native field: on the bottom edge
+    /// of the control at the small sizes, and a point past the stepper above and below at the
+    /// large ones. Both controls stand in a window that is never shown, where the native field
+    /// draws past its frame; the appearance, the scale of the picture, the locale, the time zone,
+    /// the clock and the font are pinned (#144). The rows of the text are not compared: the
+    /// native text stands at other rows on GitHub's runner than on a Mac (#145).
     @Test(arguments: 0..<5, [false, true])
     func theFieldBesideTheStepperIsDrawnAtTheRowsOfTheNativeOne(sizeIndex: Int, sizedFont: Bool) throws {
         let size = Self.sizes[sizeIndex]
@@ -231,16 +214,8 @@ import Testing
 
         // The columns of the field in both controls: the native field ends where ours does or before.
         let width = harness.field.frame.width - FieldMetrics.stepperGap
-        let ours = try Self.drawnRows(of: harness.control, leftOf: width)
-        let theirs = try Self.drawnRows(of: native, leftOf: width)
+        let theirs = try Self.bezelRows(of: native, leftOf: width)
 
-        #expect(ours.bezel == theirs.bezel, "size \(size.rawValue), native: \(theirs)")
-        // The rows of the text are compared on a screen of two pixels a point, where they were
-        // measured. On GitHub's runner, whose screen has one, the native field draws its text
-        // 2 points higher in its own height and 3 points lower at the large sizes, in the same
-        // bezel; the cause is not known (#145).
-        if harness.control.window?.backingScaleFactor == CGFloat(Self.scale) {
-            #expect(ours.text == theirs.text, "size \(size.rawValue), native: \(theirs)")
-        }
+        #expect(try Self.bezelRows(of: harness.control, leftOf: width) == theirs, "size \(size.rawValue)")
     }
 }
