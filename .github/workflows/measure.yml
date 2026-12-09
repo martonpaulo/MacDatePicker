@@ -71,6 +71,8 @@ jobs:
             docs/measurements.json
             README.md
           if-no-files-found: error
+          # Evidence of one run, not a record: GitHub's default keeps it 90 days (#152).
+          retention-days: 7
       # Drawn with no window, by the demo app's self-check: the native control first, then
       # MacDatePicker, in both appearances, four locales and both layout directions.
       - name: Draw the side-by-side captures
@@ -81,3 +83,5 @@ jobs:
           name: captures
           path: .scratch/demo/*.png
           if-no-files-found: error
+          # Evidence of one run, not a record: GitHub's default keeps it 90 days (#152).
+          retention-days: 7

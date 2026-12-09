@@ -6,10 +6,28 @@ The captures of the real-screen round of [#14](https://github.com/martonpaulo/Ma
 
 ## Contents
 
+- [Where the captures are](#where-the-captures-are)
 - [How the captures were made](#how-the-captures-were-made)
 - [Results](#results)
 - [Differences from the native control](#differences-from-the-native-control)
 - [Steps left for the owner](#steps-left-for-the-owner)
+
+## Where the captures are
+
+No capture is in the tree: a picture in Git weighs on every app that adds the package
+([#152](https://github.com/martonpaulo/MacDatePicker/issues/152)).
+
+- The pictures this page names are regions of a real screen, so no workflow makes them again. Git's
+  history keeps them: each name in the Capture column is a file of
+  [`docs/screen-round/` at commit `fcb08c9`](https://github.com/martonpaulo/MacDatePicker/tree/fcb08c90c808fbfceda50ca5b153a63647bb0a77/docs/screen-round),
+  the last commit that holds them.
+- The drawings of every section of the demo app, the native control beside MacDatePicker, are in
+  the `captures` artifact of each run of the
+  [Measure workflow](https://github.com/martonpaulo/MacDatePicker/actions/workflows/measure.yml),
+  kept for 7 days. They are drawn with no window on screen, in each appearance, locale and
+  direction, and a run started by hand draws them again.
+- A new real-screen capture goes to the issue it is evidence for, as an attachment, and its row
+  here cites that issue.
 
 ## How the captures were made
 

@@ -47,6 +47,7 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 scripts/sleep_guard.py .
 	@python3 scripts/shortcut_check.py .
 	@python3 -B scripts/doc_examples_check.py
+	@python3 -B scripts/picture_check.py
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
 
