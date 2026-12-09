@@ -91,8 +91,7 @@ In Xcode, choose File > Add Package Dependencies and enter
 ),
 ```
 
-Then add the `MacDatePicker` product to your target. The package has no release yet, so until
-`1.0.0` exists, depend on the `main` branch.
+Then add the `MacDatePicker` product to your target.
 
 ---
 
@@ -131,8 +130,81 @@ SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 | The background | `macDatePickerBackground(_:)` |
 | The text colour | `macDatePickerTextColor(_:)` |
 
-The DocC catalog in `Sources/MacDatePicker/MacDatePicker.docc` has one article per capability, a
-getting-started article and the member-by-member mapping from the native control.
+<br />
+
+## Parity with the native control
+
+[`docs/parity/macos.json`](docs/parity/macos.json) lists each member that Apple documents for the
+native date controls, read from Apple's documentation. A test fails when the package lacks a member
+that the list does not record as an exception.
+
+- **AppKit.** `MacDatePickerControl` has each property of `NSDatePicker`, with the same name, type
+  and default. The style, mode and element types are AppKit's own.
+- **SwiftUI.** `MacDatePicker` has each initializer of `DatePicker`. Each native style has a style
+  of the same name here, from `.field` to `.graphical`.
+- **Environment.** The control follows each environment value that the native one follows, and
+  ignores each one that it ignores. One thing is added: the selection follows the tint.
+
+A few native members have no counterpart, each for a recorded reason:
+
+- **The cell.** The control is drawn by views, so it has no `NSDatePickerCell`. Each property of
+  the cell is on the control, with the same name.
+- **The cell's delegate.** `MacDatePickerDelegate` takes its place. Its one method takes the
+  control and the proposed values, and it is optional, as natively.
+- **The style modifier.** It is `macDatePickerStyle(_:)`. A second `datePickerStyle(_:)` would be
+  ambiguous for a native picker in the same app.
+
+<br />
+
+## Accessibility and localization
+
+- **Each part has its own element.** A day is a button with its full date, and a segment of the
+  field is an adjustable element. The native control is one element for its whole calendar.
+- **The keyboard.** In the month, the arrow keys move by day and by week, and Full Keyboard Access
+  works. The field is edited by segment, as the native field.
+- **The system's settings.** The selection follows the accent colour, and Increase Contrast makes
+  the pressed and the disabled looks stronger. The control has no animation and no material, so
+  Reduce Motion and Reduce Transparency have nothing to change.
+- **Every calendar and locale of Foundation.** The order of the parts, the separators, the words,
+  the digits and the first day of the week come from Foundation. In a right-to-left language, the
+  field and the month run from the right.
+- **No word of its own.** The package has no string to translate.
+
+Tests read the accessibility tree from the window down, as assistive technology does, and perform
+its actions. [Limitations](#limitations) says what no test covers.
+
+<br />
+
+## Questions
+
+**Why macOS only?** The date pickers of iOS already look good. The package exists for the
+graphical style of the Mac, which is the one part it redraws.
+
+**Why no option for a colour, a font or a size of its own?** Every colour and font is the
+system's, so the control looks native in any app and any appearance. The package adds only what
+Apple's date controls have on iOS, or what its research notes show developers asking for. The
+list is under [Capabilities](#capabilities).
+
+**How does it differ from the native control?** The month grid has the look of the iOS calendar
+and is larger, and a disabled control dims as a whole. Assistive technology reaches each day and
+each segment. The package adds its own code to your app, which the native control does not:
+see [Size](#size).
+
+**Can one app use both?** Yes. No name of the package is a name of the native control, so a
+native picker and its style modifier keep working beside it.
+
+<br />
+
+## Documentation
+
+The DocC catalog is in
+[`Sources/MacDatePicker/MacDatePicker.docc`](Sources/MacDatePicker/MacDatePicker.docc), and
+`make docs` builds it. It has a getting-started article, one article per capability and the
+member-by-member mapping from the native control.
+
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): where code goes, the demo app and the checks.
+- [`docs/product.md`](docs/product.md): what the package does, and what it will never do.
+- [`CHANGELOG.md`](CHANGELOG.md): what changed.
 
 <br />
 
@@ -256,7 +328,6 @@ These counts are no score either. The native control is one element for its whol
 ## Limitations
 
 - macOS 27 or later only. There is no iOS version, and none is planned.
-- The package has no release yet.
 - It has no dependency and no colour or font of its own: every colour, font and word is the
   system's.
 - A capability the native control lacks is off until you turn it on, except Copy, Paste and Cut.

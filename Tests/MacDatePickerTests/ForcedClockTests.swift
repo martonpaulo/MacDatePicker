@@ -76,4 +76,16 @@ import Testing
 
         #expect(harness.text == "15:30")
     }
+
+    /// Step 9 of the screen round, without the system setting: a field whose format asks for a
+    /// twelve-hour clock keeps it while the Mac forces a 24-hour clock (#45).
+    @Test func aTwelveHourFieldFormatKeepsItsClockUnderAForcedTwentyFourHourClock() {
+        let harness = Harness(.hourMinute, forcedClock: .twentyFourHour)
+        #expect(harness.text == "15:30")
+
+        harness.control.fieldFormat = MacDatePickerFieldFormat(hourCycle: .twelveHour)
+
+        #expect(harness.text(of: .hour) == "3")
+        #expect(harness.text(of: .dayPeriod) == "PM")
+    }
 }
