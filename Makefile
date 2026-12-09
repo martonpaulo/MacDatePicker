@@ -49,6 +49,7 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 -B scripts/doc_examples_check.py
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
+	@python3 -B scripts/comparison.py check
 
 speed: ## Compare the time of a change and its redraw with the native control's; fails unless all six ran (#57, #61)
 	@mkdir -p $(SWIFT_SCRATCH)

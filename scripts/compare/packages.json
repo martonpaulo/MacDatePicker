@@ -1,0 +1,122 @@
+{
+  "ios_deployment_target": "17.0",
+  "packages": [
+    {
+      "id": "macdatepicker",
+      "name": "MacDatePicker",
+      "repository": "martonpaulo/MacDatePicker",
+      "platform": "macOS",
+      "shows": "One `MacDatePickerControl`, clock and calendar style"
+    },
+    {
+      "id": "date-range-picker",
+      "name": "DateRangePicker",
+      "repository": "Timing-GmbH/DateRangePicker",
+      "version": "6.0",
+      "revision": "6b87a66efec130d1de6874a669f0a6bf677a8b23",
+      "product": "DateRangePicker",
+      "platform": "macOS",
+      "baseline": "appkit-date-picker",
+      "shows": "One `DateRangePickerView`"
+    },
+    {
+      "id": "mijick-calendar-view",
+      "name": "Mijick CalendarView",
+      "repository": "Mijick/CalendarView",
+      "version": "1.1.1",
+      "revision": "168cf14a50d33684caa2a411bbd0b3f988e9dff6",
+      "product": "MijickCalendarView",
+      "platform": "macOS",
+      "baseline": "swiftui-date-picker",
+      "shows": "One `MCalendarView` in SwiftUI"
+    },
+    {
+      "id": "extended-date-picker",
+      "name": "ExtendedDatePicker",
+      "repository": "abdullah-original/ExtendedDatePicker",
+      "version": "1.4.0",
+      "revision": "bd9b02a05bea13047dbfc1dbfd6860f1e35097b5",
+      "product": "ExtendedDatePicker",
+      "platform": "macOS",
+      "baseline": "swiftui-date-picker",
+      "shows": "One `ExtendedDatePicker` in SwiftUI, date mode"
+    },
+    {
+      "id": "keyboard-shortcuts",
+      "name": "KeyboardShortcuts",
+      "repository": "sindresorhus/KeyboardShortcuts",
+      "version": "3.1.0",
+      "revision": "772133d9dbe800fdac0473226822994c5c162c58",
+      "product": "KeyboardShortcuts",
+      "platform": "macOS",
+      "baseline": "appkit-search-field",
+      "shows": "A shortcut recorder: one `KeyboardShortcuts.RecorderCocoa`"
+    },
+    {
+      "id": "color-well-kit",
+      "name": "ColorWellKit",
+      "repository": "jordanbaird/ColorWellKit",
+      "version": "1.1.2",
+      "revision": "42fd8c4a4b47398eb2e4ce9eda3a0927e897c4bd",
+      "product": "ColorWellKit",
+      "platform": "macOS",
+      "baseline": "appkit-color-well",
+      "shows": "A colour well: one `CWColorWell`"
+    },
+    {
+      "id": "dsf-stepper-view",
+      "name": "DSFStepperView",
+      "repository": "dagronf/DSFStepperView",
+      "version": "4.4.0",
+      "revision": "6e433c1d87f8bc810756e276c168a87fcc2e98ae",
+      "product": "DSFStepperView",
+      "platform": "macOS",
+      "baseline": "appkit-stepper",
+      "shows": "A stepper field: one `DSFStepperView`"
+    },
+    {
+      "id": "horizon-calendar",
+      "name": "HorizonCalendar",
+      "repository": "airbnb/HorizonCalendar",
+      "version": "v2.0.0",
+      "revision": "a360d71a1255f0b24e378f2ee31a7a7d674a49b6",
+      "product": "HorizonCalendar",
+      "platform": "iOS",
+      "baseline": "uikit-date-picker",
+      "shows": "One `CalendarView`, vertical months, one year"
+    },
+    {
+      "id": "fs-calendar",
+      "name": "FSCalendar",
+      "repository": "WenchaoD/FSCalendar",
+      "version": "2.8.4",
+      "revision": "0fbdec5172fccb90f707472eeaea4ffe095278f6",
+      "product": "FSCalendar",
+      "platform": "iOS",
+      "baseline": "uikit-date-picker",
+      "shows": "One `FSCalendar`"
+    },
+    {
+      "id": "jt-apple-calendar",
+      "name": "JTAppleCalendar",
+      "repository": "patchthecode/JTAppleCalendar",
+      "version": "8.0.5",
+      "revision": "718f0ab68ba0fcd2bc134f6e9d30edc1b9b038e1",
+      "product": "JTAppleCalendar",
+      "platform": "iOS",
+      "baseline": "uikit-date-picker",
+      "shows": "One `JTACMonthView` with its base cell, one year"
+    },
+    {
+      "id": "calendar-kit",
+      "name": "CalendarKit",
+      "repository": "richardtop/CalendarKit",
+      "version": "1.1.16",
+      "revision": "7f597d20cae017b50b3998a29d959a4c0808bb92",
+      "product": "CalendarKit",
+      "platform": "iOS",
+      "baseline": "uikit-date-picker",
+      "shows": "One `DayViewController`"
+    }
+  ]
+}

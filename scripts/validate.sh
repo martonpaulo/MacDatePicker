@@ -44,8 +44,10 @@ done < <(grep -rlE '^import SwiftUI' Sources --include='*.swift' | grep -v '^Sou
 # docs/architecture.md: one Xcode version, owned by XCODE_VERSION in validate.yml (#65).
 xcode=$(sed -n 's/^  XCODE_VERSION: "\(.*\)"$/\1/p' .github/workflows/validate.yml)
 [[ -n $xcode ]] || fail ".github/workflows/validate.yml sets no XCODE_VERSION"
-measured=$(sed -n 's/^ *XCODE_VERSION: "\(.*\)"$/\1/p' .github/workflows/measure.yml)
-[[ $measured == "$xcode" ]] || fail ".github/workflows/measure.yml uses Xcode ${measured:-none}, validate.yml $xcode"
+for workflow in measure compare; do
+  measured=$(sed -n 's/^ *XCODE_VERSION: "\(.*\)"$/\1/p' ".github/workflows/$workflow.yml")
+  [[ $measured == "$xcode" ]] || fail ".github/workflows/$workflow.yml uses Xcode ${measured:-none}, validate.yml $xcode"
+done
 while IFS= read -r line; do
   fail "$line names another Xcode than $xcode, the XCODE_VERSION of validate.yml"
 done < <(grep -noE 'Xcode [0-9]+[.][0-9]+([.][0-9]+)?' README.md docs/architecture.md | grep -vF "Xcode $xcode")
