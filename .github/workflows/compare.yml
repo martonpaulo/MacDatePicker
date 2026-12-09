@@ -7,14 +7,6 @@ name: Compare
 # the attached file. It runs only when asked: a build of ten other projects is not a gate.
 on:
   workflow_dispatch:
-  # Temporary, removed before the merge (#151): a run before the workflow is on the default branch.
-  pull_request:
-    paths:
-      - "scripts/compare_size.sh"
-      - "scripts/compare/**"
-      - "scripts/comparison.py"
-      - "scripts/lib/size.sh"
-      - ".github/workflows/compare.yml"
 
 permissions:
   contents: read
