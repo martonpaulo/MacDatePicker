@@ -238,7 +238,7 @@ The counts are no score. The native control reports its whole calendar as a few 
 | graphical | 4 | 47 |
 | text field | 4 | 9 |
 
-These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and each hand of the clock its own element, which is finer reach for assistive technology, not more of the same thing.
+These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and the clock its own element, which is finer reach for assistive technology, not more of the same thing.
 <!-- measurements:end -->
 
 <br />
