@@ -26,7 +26,7 @@ import Testing
         let size = harness.control.intrinsicContentSize
 
         #expect(harness.control.fieldFormat == nil)
-        #expect(harness.field.model.format == .native)
+        #expect((harness.field.source as? DateFieldSource)?.model.format == .native)
         #expect(native == "12/17/2026, 3:30:20\u{202F}PM")
 
         // A format with nothing chosen changes nothing, and `nil` gives the native field back.

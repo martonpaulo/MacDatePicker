@@ -24,24 +24,6 @@ final class ClockView: PickerPartView {
         didSet { if model != oldValue { reload(previous: oldValue) } }
     }
 
-    var isEnabled = true {
-        didSet { updateDimming() }
-    }
-
-    /// Whether the view dims itself when disabled. A parent that dims the whole control turns it off.
-    var dimsWhenDisabled = true {
-        didSet { updateDimming() }
-    }
-
-    private func updateDimming() {
-        dim(!isEnabled && dimsWhenDisabled)
-    }
-
-    /// Whether the view draws its own face and outline.
-    var isBezeled = true {
-        didSet { needsDisplay = true }
-    }
-
     /// Called when the person changes the time.
     var onChange: ((Date) -> Void)?
 
@@ -106,14 +88,14 @@ final class ClockView: PickerPartView {
 
     /// The point at a distance from the centre, at an angle in degrees clockwise from twelve.
     func point(atAngle degrees: Double, distance: CGFloat) -> CGPoint {
-        let radians = degrees * .pi / PickerPrimitive.Turn.half
+        let radians = degrees * .pi / ClockMetrics.halfTurn
         return CGPoint(x: center.x + distance * sin(radians), y: center.y - distance * cos(radians))
     }
 
     /// The angle of a point, in degrees clockwise from twelve, from 0 up to 360.
     func angle(of point: CGPoint) -> Double {
-        let degrees = atan2(point.x - center.x, center.y - point.y) * PickerPrimitive.Turn.half / .pi
-        return degrees < 0 ? degrees + PickerPrimitive.Turn.full : degrees
+        let degrees = atan2(point.x - center.x, center.y - point.y) * ClockMetrics.halfTurn / .pi
+        return degrees < 0 ? degrees + ClockMetrics.fullTurn : degrees
     }
 
     var dayPeriodRect: CGRect {

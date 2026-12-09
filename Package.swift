@@ -9,13 +9,25 @@ let swiftSettings: [SwiftSetting] = [
     .swiftLanguageMode(.v6)
 ]
 
+// The two library targets optimize a release build for size, not speed: an app that links the
+// package gains about 63 KB less, and no measured operation gets slower beyond the run-to-run
+// spread (#122). SwiftPM accepts `unsafeFlags` in a dependency pinned by version from tools
+// version 6.2. A debug build keeps `-Onone`.
+let librarySettings = swiftSettings + [.unsafeFlags(["-Osize"], .when(configuration: .release))]
+
 // The date rules import only Foundation, so they build and test on every platform SwiftPM runs on,
 // Linux included. They keep the nonisolated default, so their callers decide isolation.
 var products: [Product] = []
 var targets: [Target] = [
     .target(
         name: "MacDatePickerKit",
-        swiftSettings: swiftSettings
+        swiftSettings: librarySettings,
+        // Only the control uses the rules, inside the same app, so the app's exports list leaves
+        // their symbols out (#122). The flag is Apple's linker's.
+        linkerSettings: [
+            .unsafeFlags(
+                ["-Xlinker", "-unexported_symbol", "-Xlinker", "_$s16MacDatePickerKit*"], .when(platforms: [.macOS]))
+        ]
     ),
     .testTarget(
         name: "MacDatePickerKitTests",
@@ -39,7 +51,7 @@ if declaresControl {
         .target(
             name: "MacDatePicker",
             dependencies: ["MacDatePickerKit"],
-            swiftSettings: swiftSettings + [.defaultIsolation(MainActor.self)]
+            swiftSettings: librarySettings + [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(
             name: "MacDatePickerTests",

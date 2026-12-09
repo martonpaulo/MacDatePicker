@@ -63,6 +63,8 @@ protocol FieldSource {
     func part(after part: DateFieldPart) -> DateFieldPart?
     /// The segment Shift-Tab moves to, or `nil` before the first.
     func part(before part: DateFieldPart) -> DateFieldPart?
+    /// Whether a typed character, such as a separator, moves to the next segment.
+    func movesToNextPart(_ character: Character) -> Bool
 
     func stepped(_ part: DateFieldPart, _ step: DateFieldStep) -> FieldValue
     /// The outcome of one typed digit, or `nil` for a segment that takes no digit.
@@ -91,6 +93,9 @@ struct FieldTyped {
 extension FieldSource {
     /// The editable segments in reading order.
     var parts: [DateFieldPart] { segments.compactMap(\.field) }
+
+    /// A date and a length of time move on at the same separators.
+    func movesToNextPart(_ character: Character) -> Bool { DateFieldEditing.movesToNextSegment(character) }
 
     /// The name of a unit of time in words Foundation has: «1 day» without its number.
     func name(of unit: NSCalendar.Unit, one: DateComponents, calendar: Calendar) -> String? {

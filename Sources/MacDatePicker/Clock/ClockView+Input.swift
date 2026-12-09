@@ -49,7 +49,7 @@ extension ClockView {
 
     /// Turns the active hand to point at a place on the face. The other parts of the time stay.
     func moveActiveHand(to point: CGPoint) {
-        let turn = angle(of: point) / PickerPrimitive.Turn.full
+        let turn = angle(of: point) / ClockMetrics.fullTurn
         let moved = ClockFace.date(
             model.date, turning: activeHand.rule, to: turn, interval: model.minuteInterval, calendar: model.calendar)
         if let moved { commit(moved) }
