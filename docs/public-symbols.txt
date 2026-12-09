@@ -147,6 +147,7 @@ swift.method	View.macDatePickerUndo(_:)	@MainActor func macDatePickerUndo(_ isAl
 swift.method	View.macDatePickerVisibleDateComponents(_:)	@MainActor func macDatePickerVisibleDateComponents(_ components: Binding<DateComponents>) -> some View
 swift.property	MacDatePicker.body	@MainActor var body: some View { get }
 swift.property	MacDatePickerControl.acceptsFirstResponder	@MainActor override var acceptsFirstResponder: Bool { get }
+swift.property	MacDatePickerControl.alignmentRectInsets	@MainActor override var alignmentRectInsets: NSEdgeInsets { get }
 swift.property	MacDatePickerControl.allowsCopyAndPaste	@MainActor var allowsCopyAndPaste: Bool { get set }
 swift.property	MacDatePickerControl.allowsDeselectingDate	@MainActor var allowsDeselectingDate: Bool { get set }
 swift.property	MacDatePickerControl.allowsMonthYearJump	@MainActor var allowsMonthYearJump: Bool { get set }

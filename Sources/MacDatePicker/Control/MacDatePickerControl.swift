@@ -747,7 +747,7 @@ open class MacDatePickerControl: NSControl {
 
     /// The native fitting size of each text style: the field alone, or the field beside the room
     /// of the stepper, as high as the higher of the two.
-    open override var intrinsicContentSize: NSSize {
+    private var fittedSize: NSSize {
         if isGraphical { return graphical.intrinsicContentSize }
         let fieldSize = field.intrinsicContentSize
         guard showsStepper else { return fieldSize }
@@ -755,10 +755,25 @@ open class MacDatePickerControl: NSControl {
         return CGSize(width: fieldSize.width + cell.width, height: max(fieldSize.height, cell.height))
     }
 
-    open override var fittingSize: NSSize { intrinsicContentSize }
+    /// The stepper style has the native alignment insets, so a layout lines it up and sizes it as
+    /// the native control: Auto Layout and SwiftUI place its alignment rectangle (#38).
+    open override var alignmentRectInsets: NSEdgeInsets {
+        guard showsStepper else { return NSEdgeInsetsZero }
+        return PickerStyle.Stepper.alignmentInsets(for: controlSize, rightToLeft: field.source.isRightToLeft)
+    }
+
+    /// The fitting size inside the alignment insets, as the native control reports it.
+    open override var intrinsicContentSize: NSSize {
+        let size = fittedSize
+        let insets = alignmentRectInsets
+        return CGSize(
+            width: size.width - insets.left - insets.right, height: size.height - insets.top - insets.bottom)
+    }
+
+    open override var fittingSize: NSSize { fittedSize }
 
     open override func sizeToFit() {
-        setFrameSize(intrinsicContentSize)
+        setFrameSize(fittedSize)
     }
 
     open override func layout() {
@@ -972,6 +987,13 @@ open class MacDatePickerControl: NSControl {
 
     // MARK: Calendar overlay
 
+    /// Whether the person closed the overlay with Escape. It then stays closed while the same
+    /// segment is stepped or typed into.
+    private var isOverlayDismissed = false
+}
+
+// The calendar overlay, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
     /// The overlay is shown in both text styles while the field has the focus on a day, month or
     /// year segment, and never for a time segment or the graphical style, as natively.
     private func updateOverlay() {
@@ -986,10 +1008,6 @@ open class MacDatePickerControl: NSControl {
             date: shown.flatMap { $0.isEmpty ? $0.date : nil } ?? dateValue, isEmpty: field.source.isEmpty,
             allowed: allowed, today: now(), calendar: resolvedCalendar, locale: resolvedLocale, under: field)
     }
-
-    /// Whether the person closed the overlay with Escape. It then stays closed while the same
-    /// segment is stepped or typed into.
-    private var isOverlayDismissed = false
 
     /// Escape, in the field or in the overlay's month: the overlay closes, the value stays, and
     /// the keys are the field's again. `false` when no overlay is open, so the key goes on.

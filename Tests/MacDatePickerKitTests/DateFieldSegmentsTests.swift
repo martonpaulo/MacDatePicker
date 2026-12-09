@@ -262,7 +262,27 @@ import Testing
     @Test func aJapaneseFieldListsItsErasAndATwoDigitYear() {
         let field = Self.field(afternoon, .yearMonthDay, calendar: .japanese, locale: "ja_JP")
 
-        #expect(field.possibleTexts(of: .era).isSuperset(of: ["R", "H", "S"]))
+        #expect(field.possibleTexts(of: .era).contains("R"))
         #expect(field.possibleTexts(of: .year).contains("88"))
+    }
+
+    /// The native field keeps the room of two ideographs for the Japanese era in every locale,
+    /// not the room of the widest of all the eras, such as the four ideographs of `神護景雲` (#42).
+    @Test(arguments: ["ja_JP", "en_US"])
+    func theJapaneseEraIsMeasuredWithTheErasSinceMeiji(locale: String) throws {
+        let field = Self.field(afternoon, .yearMonthDay, calendar: .japanese, locale: locale)
+        let shown = try #require(field.segments.first { $0.field == .era }?.text)
+
+        #expect(field.possibleTexts(of: .era) == Set(["明治", "大正", "昭和", "平成", "令和", shown]))
+    }
+
+    /// The Republic of China calendar keeps the room of its widest era and of a year of four
+    /// digits, as the native field.
+    @Test func theRepublicOfChinaEraIsMeasuredWithBothErasAndAFourDigitYear() {
+        let field = Self.field(afternoon, .yearMonthDay, calendar: .republicOfChina, locale: "zh_TW")
+
+        #expect(field.possibleTexts(of: .era) == ["民國前", "民國"])
+        #expect(field.possibleTexts(of: .year).contains("8888"))
+        #expect(field.placeholder(of: .year) == "----")
     }
 }

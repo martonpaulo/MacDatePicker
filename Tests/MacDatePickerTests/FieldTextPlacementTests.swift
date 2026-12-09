@@ -67,10 +67,25 @@ import Testing
     func aWordStaysBesideTheTextReadAfterIt(locale: String, calendar: Calendar.Identifier) throws {
         let field = Self.fitted(Harness(locale: locale, calendar: calendar)).field
 
-        for index in field.segments.segments.indices {
+        // The era starts at the leading edge of its room instead.
+        for (index, segment) in field.segments.segments.enumerated() where segment.field != .era {
             let room = try Self.room(at: index, in: field)
             #expect(room < Self.tolerance, "\(locale), segment \(index): \(room)")
         }
+    }
+
+    /// The native field draws the era at the leading edge of the room it keeps for it, and the
+    /// year beside the separator after it (#42).
+    @Test(arguments: [("ja_JP", Calendar.Identifier.japanese), ("zh_TW", .republicOfChina)])
+    func theEraStartsAtTheLeadingEdgeOfItsRoom(locale: String, calendar: Calendar.Identifier) throws {
+        let field = Self.fitted(Harness(.yearMonthDay, locale: locale, calendar: calendar)).field
+        let era = try #require(field.segments.segments.firstIndex { $0.field == .era })
+        let rect = field.segmentRects()[era]
+        let text = try #require(Self.runs(of: field)[era].first)
+
+        // The era's text is narrower than its room, so a text drawn at the trailing edge fails.
+        #expect(text.width < rect.width - Self.tolerance, "\(locale)")
+        #expect(abs(text.x - rect.minX) < Self.tolerance, "\(locale)")
     }
 
     @Test func anEmptyFieldHasItsSeparatorsAndItsMarksWhereAFilledOneHasItsDigits() throws {

@@ -160,7 +160,7 @@ final class DateFieldView: PickerPartView {
         let segments = source.segments
         contentWidth = segments.reduce(0) { $0 + width(of: $1) }
         drawnOrder = source.isRightToLeft ? Self.drawnOrder(of: segments, font: font) : Array(segments.indices)
-        endsAtRightEdge = Self.sides(of: drawnOrder, isRightToLeft: source.isRightToLeft)
+        endsAtRightEdge = Self.sides(of: drawnOrder, fields: segments.map(\.field), isRightToLeft: source.isRightToLeft)
         // The lines of every possible text are not needed again.
         forgetDrawnText()
         invalidateIntrinsicContentSize()
@@ -179,11 +179,14 @@ final class DateFieldView: PickerPartView {
     /// The side each segment's text is drawn at. A segment is as wide as its widest text, so a
     /// shorter text leaves room: the text stays beside the segment that follows it in reading
     /// order, wherever the line draws that one, and the last segment stays beside the one before
-    /// it. So the text and the separator after it read as the formatter writes them.
-    private static func sides(of drawnOrder: [Int], isRightToLeft: Bool) -> [Bool] {
+    /// it. So the text and the separator after it read as the formatter writes them. The era
+    /// starts at the leading edge of its room, as on the native field
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)).
+    private static func sides(of drawnOrder: [Int], fields: [DateFieldPart?], isRightToLeft: Bool) -> [Bool] {
         var places = [Int](repeating: 0, count: drawnOrder.count)
         for (place, index) in drawnOrder.enumerated() { places[index] = place }
         return places.indices.map { index in
+            if fields[index] == .era { return isRightToLeft }
             let neighbour = index + 1 < places.count ? index + 1 : index - 1
             // A segment alone starts at the leading edge.
             guard places.indices.contains(neighbour) else { return isRightToLeft }
