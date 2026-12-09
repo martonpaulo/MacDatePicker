@@ -13,7 +13,7 @@ import Testing
 
     private static func native(
         _ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style, locale: String = "en_US",
-        calendar identifier: Calendar.Identifier = .gregorian
+        calendar identifier: Calendar.Identifier = .gregorian, size: NSControl.ControlSize = .regular
     ) -> NSDatePicker {
         var calendar = Calendar(identifier: identifier)
         calendar.timeZone = .gmt
@@ -22,6 +22,7 @@ import Testing
         native.locale = Locale(identifier: locale)
         native.datePickerStyle = style
         native.datePickerElements = elements
+        native.controlSize = size
         native.sizeToFit()
         return native
     }
@@ -58,7 +59,10 @@ import Testing
             ("zh_TW", .republicOfChina, .yearMonthDay),
         ]
         for (locale, calendar, elements) in cases {
-            let harness = Harness(elements, locale: locale, calendar: calendar, forcedClock: .twentyFourHour)
+            // The clock the Mac forces, as the native field beside it has (#63).
+            let harness = Harness(
+                elements, locale: locale, calendar: calendar,
+                forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
             harness.control.datePickerStyle = .textField
             let native = Self.native(elements, .textField, locale: locale, calendar: calendar)
 
@@ -78,24 +82,21 @@ import Testing
         #expect(steppers.map(\.controlHeight) == steppers.map(\.controlHeight).sorted())
     }
 
+    /// In AppKit, as natively, the control size changes the stepper and not the text (#95).
     @Test func theStepperStyleFitsTheSizeOfTheNativeOneAtEveryControlSize() {
         let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
-        let fieldSize = CGSize(width: 143, height: 21)
-        let expected = [(156, 21), (160, 21), (163, 24), (166, 28), (173, 36)].map { CGSize(width: $0.0, height: $0.1) }
-        let harness = Harness(Self.dateAndTime)
+        let harness = Self.harnessBesideTheNative(Self.dateAndTime)
 
-        for (size, expected) in zip(sizes, expected) {
+        for size in sizes {
             harness.control.controlSize = size
+            let stepper = Self.native(Self.dateAndTime, .textFieldAndStepper, size: size)
+            let field = Self.native(Self.dateAndTime, .textField, size: size)
 
             harness.control.datePickerStyle = .textFieldAndStepper
-            #expect(harness.control.fittingSize == expected)
-            // The control size changes only the stepper.
+            #expect(harness.control.fittingSize == stepper.fittingSize, "stepper at \(size.rawValue)")
             harness.control.datePickerStyle = .textField
-            #expect(harness.control.intrinsicContentSize == fieldSize)
+            #expect(harness.control.intrinsicContentSize == field.frame.size, "field at \(size.rawValue)")
         }
-        let beside = Self.harnessBesideTheNative(Self.dateAndTime)
-        beside.control.datePickerStyle = .textFieldAndStepper
-        #expect(beside.control.fittingSize == Self.native(Self.dateAndTime, .textFieldAndStepper).frame.size)
     }
 
     @Test func theSizeDoesNotChangeWithTheDate() {

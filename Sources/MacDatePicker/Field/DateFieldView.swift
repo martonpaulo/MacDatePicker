@@ -224,7 +224,10 @@ final class DateFieldView: PickerPartView {
 
     override var intrinsicContentSize: NSSize {
         let inset = FieldMetrics.textInset * 2
-        return CGSize(width: (contentWidth + inset).rounded(.up), height: FieldMetrics.lineHeight(of: font) + inset)
+        // Up to a whole pixel, as the native field: half a point on a screen of two pixels a point.
+        let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 1
+        let width = ((contentWidth + inset) * scale).rounded(.up) / scale
+        return CGSize(width: width, height: FieldMetrics.lineHeight(of: font) + inset)
     }
 
     /// The rectangle of each segment, in the order of the segments. The text is pinned to the
@@ -299,6 +302,14 @@ final class DateFieldView: PickerPartView {
         needsDisplay = true
         onSelectionChange?()
         return true
+    }
+
+    /// The width is whole pixels of the screen, so a screen of another scale changes it (#95).
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        invalidateIntrinsicContentSize()
+        superview?.invalidateIntrinsicContentSize()
+        superview?.needsLayout = true
     }
 
     override func viewDidMoveToWindow() {

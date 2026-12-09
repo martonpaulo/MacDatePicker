@@ -35,7 +35,8 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   with the keys, sizes and limits of the native field, in the order, separators, words and digits
   of the locale, mirrored for a right-to-left locale, and an optional calendar overlay in a
   panel under the field that never takes the keyboard, which Escape, Tab or a click outside it
-  closes. The field with its stepper takes the native room and alignment, a focused field draws no
+  closes. In SwiftUI, `controlSize(_:)` gives them the native font and size at each control size.
+  The field with its stepper takes the native room and alignment, a focused field draws no
   focus ring and marks its segment in the system's selected content colour, and the stepper has the
   grey ground and the arrows of the native stepper.
 - The graphical style: the month grid, drawn in the look of the iOS calendar (each day a circle,

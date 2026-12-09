@@ -86,7 +86,8 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// The control size. In the text styles it changes only the stepper, as natively; the text
-    /// follows `font`.
+    /// follows `font`. In SwiftUI, `controlSize(_:)` sets both this and `font`, to the system font
+    /// of that size, as SwiftUI's `DatePicker` does.
     open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {
@@ -1011,17 +1012,6 @@ open class MacDatePickerControl: NSControl {
         if (field.source as? DateFieldSource)?.model != model { field.source = DateFieldSource(model: model) }
     }
 
-    /// The date a field with no date starts from: today, inside the limits. The date the empty
-    /// field has is kept while it is still that day and allowed, so a change that does not touch
-    /// the date leaves the model as it is and keeps a typed digit that waits (#62).
-    private var emptyFieldDate: Date {
-        let today = SelectionRules.clamp(now(), to: allowed)
-        guard let current = (field.source as? DateFieldSource)?.model else { return today }
-        let kept = current.date
-        let keeps = current.isEmpty && resolvedCalendar.isDate(kept, inSameDayAs: today)
-        return keeps && (allowed?.contains(kept) ?? true) ? kept : today
-    }
-
     private func applyAppearance() {
         madeGraphical?.isHidden = !isGraphical
         field.isHidden = isGraphical
@@ -1089,5 +1079,19 @@ extension MacDatePickerControl {
         guard let window else { return }
         window.makeKey()
         if forward { window.selectKeyView(following: field) } else { window.selectKeyView(preceding: field) }
+    }
+}
+
+// The empty field's date, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
+    /// The date a field with no date starts from: today, inside the limits. The date the empty
+    /// field has is kept while it is still that day and allowed, so a change that does not touch
+    /// the date leaves the model as it is and keeps a typed digit that waits (#62).
+    private var emptyFieldDate: Date {
+        let today = SelectionRules.clamp(now(), to: allowed)
+        guard let current = (field.source as? DateFieldSource)?.model else { return today }
+        let kept = current.date
+        let keeps = current.isEmpty && resolvedCalendar.isDate(kept, inSameDayAs: today)
+        return keeps && (allowed?.contains(kept) ?? true) ? kept : today
     }
 }

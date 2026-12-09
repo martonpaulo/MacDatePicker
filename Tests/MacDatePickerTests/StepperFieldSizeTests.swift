@@ -94,4 +94,45 @@ import Testing
                 .environment(\.locale, locale).environment(\.timeZone, .gmt))
         #expect(control.frame.size == control.fittingSize, "frame: \(control.frame.size)")
     }
+
+    /// Under each control size SwiftUI's `DatePicker` and `MacDatePicker` have the same font and
+    /// field size in the text styles, and the graphical style keeps one size (#95).
+    @Test(arguments: 0..<5)
+    func swiftUIControlSizeGivesTheNativeFontAndSize(sizeIndex: Int) throws {
+        let swiftUISizes: [ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
+        let size = swiftUISizes[sizeIndex]
+        let date = Harness.date(2026, 12, 17)
+        let locale = Locale(identifier: "en_US")
+        let native = DatePicker("", selection: .constant(date), displayedComponents: [.date, .hourAndMinute])
+            .labelsHidden()
+        let ours = MacDatePicker("", selection: .constant(date), displayedComponents: [.date, .hourAndMinute])
+            .labelsHidden()
+        let styles: [(name: String, native: AnyView, ours: AnyView)] = [
+            (
+                "stepper field", AnyView(native.datePickerStyle(.stepperField)),
+                AnyView(ours.macDatePickerStyle(.stepperField))
+            ),
+            ("field", AnyView(native.datePickerStyle(.field)), AnyView(ours.macDatePickerStyle(.field))),
+        ]
+        for style in styles {
+            let native = try Offscreen.view(
+                of: NSDatePicker.self,
+                hosting: style.native.controlSize(size).environment(\.locale, locale).environment(\.timeZone, .gmt))
+            let ours = try Offscreen.control(
+                hosting: style.ours.controlSize(size).environment(\.locale, locale).environment(\.timeZone, .gmt))
+
+            #expect(ours.font?.pointSize == native.font?.pointSize, "\(style.name), font at \(sizeIndex)")
+            #expect(ours.fittingSize == native.fittingSize, "\(style.name), native: \(native.fittingSize)")
+        }
+
+        let graphical = try Offscreen.control(
+            hosting: MacDatePicker("", selection: .constant(date), displayedComponents: [.date, .hourAndMinute])
+                .labelsHidden().macDatePickerStyle(.graphical).controlSize(size)
+                .environment(\.locale, locale).environment(\.timeZone, .gmt))
+        let regular = try Offscreen.control(
+            hosting: MacDatePicker("", selection: .constant(date), displayedComponents: [.date, .hourAndMinute])
+                .labelsHidden().macDatePickerStyle(.graphical)
+                .environment(\.locale, locale).environment(\.timeZone, .gmt))
+        #expect(graphical.fittingSize == regular.fittingSize)
+    }
 }

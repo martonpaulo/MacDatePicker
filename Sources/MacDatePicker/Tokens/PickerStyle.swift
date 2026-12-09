@@ -65,7 +65,11 @@ enum PickerStyle {
         static var dayPeriod: NSFont { .systemFont(ofSize: smallSize, weight: .medium) }
         /// The text styles' field: the system font at its own size, as the native default, with
         /// digits of one width.
-        static var field: NSFont { .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular) }
+        static var field: NSFont { field(for: .regular) }
+        /// The field's font at a control size, as SwiftUI gives the native field (#95).
+        static func field(for size: NSControl.ControlSize) -> NSFont {
+            .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize(for: size), weight: .regular)
+        }
         /// The arrows of the stepper, which grow with the control size.
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
             NSImage.SymbolConfiguration(pointSize: Stepper.native(size).glyphSize, weight: .heavy)
