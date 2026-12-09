@@ -11,12 +11,15 @@ import Testing
 
     private static let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinute]
 
-    private static func native(_ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style) -> NSDatePicker {
-        var calendar = Calendar(identifier: .gregorian)
+    private static func native(
+        _ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style, locale: String = "en_US",
+        calendar identifier: Calendar.Identifier = .gregorian
+    ) -> NSDatePicker {
+        var calendar = Calendar(identifier: identifier)
         calendar.timeZone = .gmt
         let native = NSDatePicker(frame: .zero)
         native.calendar = calendar
-        native.locale = Locale(identifier: "en_US")
+        native.locale = Locale(identifier: locale)
         native.datePickerStyle = style
         native.datePickerElements = elements
         native.sizeToFit()
@@ -45,6 +48,25 @@ import Testing
         }
     }
 
+    /// A field with an era keeps the room the native field keeps for it: two ideographs for the
+    /// Japanese calendar in every locale, and the widest era for the Republic of China (#42).
+    @Test func aFieldWithAnEraFitsTheSizeOfTheNativeField() {
+        let cases: [(String, Calendar.Identifier, NSDatePicker.ElementFlags)] = [
+            ("ja_JP", .japanese, .yearMonthDay), ("ja_JP", .japanese, .yearMonth),
+            ("ja_JP", .japanese, Self.dateAndTime), ("en_US", .japanese, .yearMonthDay),
+            ("ja_JP", .gregorian, .yearMonthDay),
+            ("zh_TW", .republicOfChina, .yearMonthDay),
+        ]
+        for (locale, calendar, elements) in cases {
+            let harness = Harness(elements, locale: locale, calendar: calendar, forcedClock: .twentyFourHour)
+            harness.control.datePickerStyle = .textField
+            let native = Self.native(elements, .textField, locale: locale, calendar: calendar)
+
+            let size = harness.control.intrinsicContentSize
+            #expect(size == native.frame.size, "\(locale), \(calendar), \(elements.rawValue)")
+        }
+    }
+
     /// The stepper's sizes are read by the control size's name, not by a position in a list, so
     /// every size has values of its own and the sizes grow with the control size (#65).
     @Test func everyControlSizeHasAStepperOfItsOwn() {
@@ -66,7 +88,7 @@ import Testing
             harness.control.controlSize = size
 
             harness.control.datePickerStyle = .textFieldAndStepper
-            #expect(harness.control.intrinsicContentSize == expected)
+            #expect(harness.control.fittingSize == expected)
             // The control size changes only the stepper.
             harness.control.datePickerStyle = .textField
             #expect(harness.control.intrinsicContentSize == fieldSize)
@@ -316,7 +338,8 @@ import Testing
         #expect(window.makeFirstResponder(harness.field))
         let month = try #require(harness.control.overlay.monthView)
         #expect(month.model.selection?.lowerBound == Harness.date(2026, 12, 17))
-        #expect(!month.isBezeled)
+        // The month draws its own surface in the overlay's clear panel (#51).
+        #expect(month.isBezeled)
 
         // 10 December, in the second week of the grid.
         let index = try #require(month.grid.days.firstIndex { $0.label == "10" && $0.isInDisplayedMonth })

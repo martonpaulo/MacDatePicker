@@ -38,7 +38,8 @@ import Testing
         let scale = CGFloat(bitmap.pixelsWide) / field.bounds.width
         let colour = try #require(
             bitmap.colorAt(x: Int(rect.midX * scale), y: Int((rect.minY + 1) * scale))?.usingColorSpace(.sRGB))
-        let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.sRGB))
+        // The mark of a segment, the colour the native field marks it with (#37).
+        let accent = try #require(PickerStyle.Color.segmentMark(nil).usingColorSpace(.sRGB))
         let distance =
             abs(colour.redComponent - accent.redComponent) + abs(colour.greenComponent - accent.greenComponent)
             + abs(colour.blueComponent - accent.blueComponent)

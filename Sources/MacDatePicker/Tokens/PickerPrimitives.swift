@@ -60,6 +60,12 @@ enum PickerPrimitive {
             }
         }
 
+        /// The alignment insets of the stepper style, at the top and at the side of the stepper:
+        /// mini 0 and 2, small 2 and 2, from regular up 4 and 3. Constants, not a list, to keep
+        /// the package under its size limit.
+        static func stepperAlignment(_ size: NSControl.ControlSize) -> (top: CGFloat, side: CGFloat) {
+            size == .mini ? (0, 2) : size == .small ? (2, 2) : (4, 3)
+        }
         /// The seconds a typed digit waits for a second one.
         static let pendingDigitDelay: TimeInterval = 1
     }

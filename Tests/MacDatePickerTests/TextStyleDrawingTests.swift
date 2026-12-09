@@ -26,19 +26,50 @@ import Testing
         return window
     }
 
-    @Test func theSelectedSegmentIsMarkedInTheAccentColourOnlyWithTheFocus() throws {
+    /// The native field marks its segment in the system's selected content colour, darker than
+    /// the accent colour: (41, 98, 217) against (52, 120, 246) for the accent in one capture of
+    /// macOS 27.2 (#37).
+    @Test func theSelectedSegmentIsMarkedInTheNativeColourOnlyWithTheFocus() throws {
         let harness = Harness(.yearMonthDay)
+        harness.field.appearance = NSAppearance(named: .aqua)
         let month = try #require(harness.field.rect(of: .month))
         let corner = CGPoint(x: month.minX + 1, y: month.midY)
         let plain = try Self.colour(Self.bitmap(of: harness.field), at: corner)
 
         _ = Self.focused(harness)
         let marked = try Self.colour(Self.bitmap(of: harness.field), at: corner)
-        let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))
+        var native = NSColor.clear
+        var accent = NSColor.clear
+        harness.field.effectiveAppearance.performAsCurrentDrawingAppearance {
+            native = NSColor.selectedContentBackgroundColor.usingColorSpace(.deviceRGB) ?? .clear
+            accent = NSColor.controlAccentColor.usingColorSpace(.deviceRGB) ?? .clear
+        }
+        func apart(_ one: NSColor, _ other: NSColor) -> CGFloat {
+            max(
+                abs(one.redComponent - other.redComponent), abs(one.greenComponent - other.greenComponent),
+                abs(one.blueComponent - other.blueComponent))
+        }
 
-        #expect(abs(marked.blueComponent - accent.blueComponent) < 0.1)
-        #expect(abs(marked.redComponent - accent.redComponent) < 0.1)
+        #expect(apart(marked, native) < 0.04, "\(marked) is not the native mark \(native)")
+        #expect(apart(native, accent) > 0.04, "The runner's selected content colour is its accent colour")
         #expect(plain != marked)
+    }
+
+    /// The native text styles draw no ring around the field: their focus is the marked segment,
+    /// and their `focusRingMaskBounds` is empty, also as first responder (#37).
+    @Test func theFocusedFieldDrawsNoRingAsTheNativeField() throws {
+        let harness = Harness(.yearMonthDay)
+        let window = Self.focused(harness)
+        let native = NSDatePicker(frame: CGRect(x: 0, y: 40, width: 160, height: 24))
+        native.datePickerStyle = .textFieldAndStepper
+        native.datePickerElements = .yearMonthDay
+        let nativeWindow = Offscreen.window(holding: native)
+
+        #expect(window.firstResponder === harness.field)
+        #expect(nativeWindow.makeFirstResponder(native))
+        #expect(native.focusRingMaskBounds.isEmpty)
+        #expect(harness.field.focusRingMaskBounds.isEmpty)
+        #expect(harness.control.focusRingMaskBounds.isEmpty)
     }
 
     @Test func theBezelOwnsTheFillAndTheBackgroundIsDrawnOnlyWithoutIt() throws {

@@ -203,8 +203,15 @@ package struct DateFieldSegments: Equatable, Sendable {
     /// How many times the largest count of a unit is walked to meet each of its texts: two months
     /// of days hold a whole longest month, and three years of months hold a leap month.
     private static let walkedCycles: [Field: Int] = [.day: 2, .month: 3]
-    /// The fewest digits a year is measured with: four, or two beside an era, which counts from 1.
-    private static let yearDigits = (plain: 4, besideAnEra: 2)
+    /// The fewest digits a year is measured with: four, or two in the Japanese calendar, whose
+    /// eras last a reign each. The native field keeps four for the Republic of China calendar,
+    /// whose era also counts from 1, measured on macOS 27.2
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)).
+    private static let yearDigits = (plain: 4, japanese: 2)
+
+    private var fewestYearDigits: Int {
+        calendar.identifier == .japanese ? Self.yearDigits.japanese : Self.yearDigits.plain
+    }
 
     /// Every text an editable segment can show, so a view gives the segment the width of its
     /// widest text and the field keeps one size for every date. It formats each value once, so a
@@ -217,9 +224,9 @@ package struct DateFieldSegments: Equatable, Sendable {
         var dates: [Date] = []
         switch field {
         case .year:
-            let fewest = fields.contains(.era) ? Self.yearDigits.besideAnEra : Self.yearDigits.plain
-            return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewest)
+            return DateFieldDigits.everyDigit(filling: segment.text, fewest: fewestYearDigits)
         case .era:
+            if calendar.identifier == .japanese { return modernJapaneseEraNames().union([segment.text]) }
             let eras = calendar.maximumRange(of: .era) ?? 0..<0
             dates = eras.compactMap { calendar.date(from: DateComponents(era: $0, year: 1, month: 1, day: 1)) }
         case .day, .month, .hour, .minute, .second, .dayPeriod, .weekday:
@@ -229,6 +236,34 @@ package struct DateFieldSegments: Equatable, Sendable {
         }
         return Set(dates.map(formatter.string(from:))).union([segment.text])
     }
+
+    /// The texts the era of the Japanese calendar is measured with: the names of the eras since
+    /// Meiji, in Japanese, which are two ideographs each, whatever the locale. The native field
+    /// keeps that room, measured on macOS 27.2 in `ja_JP` and in `en_US`, and not the room of the
+    /// widest of all the eras, whose names have up to four ideographs
+    /// ([#42](https://github.com/martonpaulo/MacDatePicker/issues/42)). The eras since Meiji are
+    /// the ones whose narrow name is one letter; an older era's narrow name is its whole name.
+    ///
+    /// Each era is read on the last day of its first year: an era starts during its first year,
+    /// so its first of January can still be in the era before, as Reiwa's is in Heisei.
+    private func modernJapaneseEraNames() -> Set<String> {
+        let eras = calendar.maximumRange(of: .era) ?? 0..<0
+        let dates = eras.compactMap { era in
+            calendar.date(from: DateComponents(era: era, year: 1, month: Self.lastMonth, day: Self.lastDay))
+        }
+        let japanese = Locale(languageCode: .japanese)
+        let narrow = DateFormatter.picker(calendar: calendar, locale: japanese)
+        narrow.dateFormat = Self.narrowEra
+        let name = DateFormatter.picker(calendar: calendar, locale: japanese)
+        name.dateFormat = Self.abbreviatedEra
+        return Set(dates.filter { narrow.string(from: $0).count == 1 }.map(name.string(from:)))
+    }
+
+    private static let narrowEra = "GGGGG"
+    private static let abbreviatedEra = "G"
+    /// The last day of a year of the Japanese calendar, whose months are the Gregorian ones.
+    private static let lastMonth = 12
+    private static let lastDay = 31
 
     // MARK: - Copy and paste
 
@@ -282,11 +317,11 @@ package struct DateFieldSegments: Equatable, Sendable {
     private static let placeholderLength = 2
 
     /// What an editable segment shows while the field holds no date: one dash for each digit the
-    /// segment is measured with, so four for a year and two for every other segment. It is no
+    /// segment is measured with, so four for a year (two in the Japanese calendar) and two for every
+    /// other segment. It is no
     /// word, so it needs no translation.
     package func placeholder(of field: Field) -> String {
-        let year = fields.contains(.era) ? Self.yearDigits.besideAnEra : Self.yearDigits.plain
-        return String(repeating: Self.placeholderMark, count: field == .year ? year : Self.placeholderLength)
+        String(repeating: Self.placeholderMark, count: field == .year ? fewestYearDigits : Self.placeholderLength)
     }
 
     // MARK: - Pattern
