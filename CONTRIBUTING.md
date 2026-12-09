@@ -31,6 +31,9 @@ every app that adds the package (owner, 2026-12-09,
 
 - The only tracked pictures are the README's, in `docs/readme/`: at most 12 files, 600 KB in all,
   and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else.
+- `make readme-pictures` writes the README's pictures on a Mac, from the running controls, with no
+  window shown: each case in the light and in the dark appearance, given to the window and never
+  read from the Mac, as PNG with a palette of at most 256 colours. Two runs write the same bytes.
 - A README picture has the format that weighs least and still shows its text sharp at the width
   the README gives it. Make it as lossless WebP, as PNG with a reduced palette and as plain PNG,
   and keep the smallest that draws wherever the README is shown, in the light and the dark

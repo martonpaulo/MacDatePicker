@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help build test lint format validate speed size docs demo demo-check check clean \
+.PHONY: help build test lint format validate speed size docs demo demo-check readme-pictures check clean \
 	measure measure-speed measure-size size-report measure-extensions measure-targets measure-accessibility \
 	measure-readme measure-check captures release-check
 
@@ -69,6 +69,9 @@ demo: ## Open the demo app: every style and capability beside the native control
 
 demo-check: ## Draw each section of the demo app to .scratch/demo, with no window shown
 	@swift run $(TOOLS) MacDatePickerDemo --self-check
+
+readme-pictures: ## Write the README's pictures to docs/readme, light and dark, with no window shown (macOS)
+	@swift run $(TOOLS) MacDatePickerDemo --readme-pictures docs/readme
 
 # The measurements against the native control (#15). Each runs on a Mac and writes one JSON part
 # under $(SWIFT_SCRATCH)/measure/parts; `measure` runs them all into docs/measurements.json.
