@@ -122,8 +122,13 @@ import Testing
         // The hub at the centre is in the accent colour.
         let hub = try #require(bitmap.colorAt(x: 90, y: 90)?.usingColorSpace(.deviceRGB))
         let accent = try #require(NSColor.controlAccentColor.usingColorSpace(.deviceRGB))
+        // Every channel, so the check holds for any accent colour, an orange one too (#63).
+        let apart = [
+            hub.redComponent - accent.redComponent, hub.greenComponent - accent.greenComponent,
+            hub.blueComponent - accent.blueComponent,
+        ]
 
-        #expect(abs(hub.blueComponent - accent.blueComponent) < 0.1)
+        #expect(apart.allSatisfy { abs($0) < 0.1 }, "\(hub) is not the accent \(accent)")
 
         if let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] {
             let url = URL(fileURLWithPath: folder).appendingPathComponent("clock.png")

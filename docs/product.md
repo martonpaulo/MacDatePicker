@@ -133,6 +133,9 @@ problem, or a custom calendar that loses the native control's behaviour.
   wheels, gets a Mac form (a field with a stepper), never a copied wheel.
 - **Draws the month grid in the look of the iOS calendar.** The graphical style shows it beside
   the clock, and the calendar overlay of the text styles opens it in a native popover. Each day is a circle, the tint is the accent colour, and the month title is bold.
+  The selected day is a filled circle of the tint, today too. Today is a circle of the tint at
+  12 % behind its number, as `UICalendarView` draws it, and the number keeps the text colour, so it
+  reads at 4.5:1 or more with any tint ([#105](https://github.com/martonpaulo/MacDatePicker/issues/105)).
 - **Is fully accessible.** VoiceOver reads it as a date picker, and each day is a button with its
   full date. The grid is navigated by week, and Full Keyboard Access works. It follows the system accent
   colour and Increase Contrast, and it has no animation for Reduce Motion to change.

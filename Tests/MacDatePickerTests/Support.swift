@@ -126,7 +126,9 @@ enum Offscreen {
 }
 
 /// A picture of a view on the window's background, written only when `MDP_SNAPSHOT_DIR` names a
-/// folder, for a person to look at.
+/// folder, for a person to look at. The picture is drawn in every run, and a view that draws no
+/// pixel on the background fails the test, so a test that writes a snapshot asserts something in
+/// the gate too ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
 enum Snapshot {
     private static let margin: CGFloat = 12
     private static let scale = 3
@@ -140,16 +142,31 @@ enum Snapshot {
         return bitmap
     }
 
+    /// Whether one pixel of the picture differs from its first one, which lies in the margin
+    /// around the view and holds the window's background.
+    static func drawsOnTheBackground(_ page: NSBitmapImageRep) -> Bool {
+        guard let data = page.bitmapData else { return false }
+        let samples = page.samplesPerPixel
+        let background = Array(UnsafeBufferPointer(start: data, count: samples))
+        for row in 0..<page.pixelsHigh {
+            let line = UnsafeBufferPointer(start: data + row * page.bytesPerRow, count: page.pixelsWide * samples)
+            for (index, sample) in line.enumerated() where sample != background[index % samples] {
+                return true
+            }
+        }
+        return false
+    }
+
     /// The view stays where it is, so a view with the focus keeps it and is drawn with it.
     static func write(_ view: NSView, named name: String, dark: Bool = false) throws {
-        guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
         let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let previous = view.appearance
         view.appearance = appearance
         defer { view.appearance = previous }
         view.layoutSubtreeIfNeeded()
         let size = view.bounds.insetBy(dx: -margin, dy: -margin).size
-        guard let page = bitmap(of: size), let context = NSGraphicsContext(bitmapImageRep: page) else { return }
+        let page = try #require(bitmap(of: size), "\(name) has no size to draw")
+        let context = try #require(NSGraphicsContext(bitmapImageRep: page))
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
         appearance?.performAsCurrentDrawingAppearance {
@@ -159,6 +176,8 @@ enum Snapshot {
         context.cgContext.translateBy(x: margin, y: margin)
         view.displayIgnoringOpacity(view.bounds, in: context)
         NSGraphicsContext.restoreGraphicsState()
+        #expect(drawsOnTheBackground(page), "\(name) draws no pixel on the window's background")
+        guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
         try page.representation(using: .png, properties: [:])?.write(to: url)
     }

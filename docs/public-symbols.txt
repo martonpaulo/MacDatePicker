@@ -1,0 +1,229 @@
+# The public symbols of the module MacDatePicker, one per line: kind, path, declaration.
+# Written by `scripts/public_symbols.py write` from the symbol graphs of `make docs`; the gate
+# fails when the code and this list differ (#54).
+swift.associatedtype	MacDatePickerStyle.Body	associatedtype Body : View
+swift.class	MacDatePickerControl	@objc(MacDatePickerControl) @MainActor class MacDatePickerControl
+swift.enum	MacDatePickerElement	@objc nonisolated enum MacDatePickerElement
+swift.enum	MacDatePickerFieldFormat.HourCycle	nonisolated enum HourCycle
+swift.enum	MacDatePickerFieldFormat.Weekday	nonisolated enum Weekday
+swift.enum	MacDatePickerMark.Size	nonisolated enum Size
+swift.enum	MacDatePickerSelectionKind	nonisolated enum MacDatePickerSelectionKind
+swift.enum.case	MacDatePickerElement.day	case day
+swift.enum.case	MacDatePickerElement.dayPeriod	case dayPeriod
+swift.enum.case	MacDatePickerElement.era	case era
+swift.enum.case	MacDatePickerElement.hour	case hour
+swift.enum.case	MacDatePickerElement.minute	case minute
+swift.enum.case	MacDatePickerElement.month	case month
+swift.enum.case	MacDatePickerElement.second	case second
+swift.enum.case	MacDatePickerElement.weekday	case weekday
+swift.enum.case	MacDatePickerElement.year	case year
+swift.enum.case	MacDatePickerFieldFormat.HourCycle.twelveHour	case twelveHour
+swift.enum.case	MacDatePickerFieldFormat.HourCycle.twentyFourHour	case twentyFourHour
+swift.enum.case	MacDatePickerFieldFormat.Weekday.abbreviated	case abbreviated
+swift.enum.case	MacDatePickerFieldFormat.Weekday.wide	case wide
+swift.enum.case	MacDatePickerMark.Size.large	case large
+swift.enum.case	MacDatePickerMark.Size.medium	case medium
+swift.enum.case	MacDatePickerMark.Size.small	case small
+swift.enum.case	MacDatePickerSelectionKind.duration	case duration
+swift.enum.case	MacDatePickerSelectionKind.multipleDates	case multipleDates
+swift.enum.case	MacDatePickerSelectionKind.native	case native
+swift.enum.case	MacDatePickerSelectionKind.optionalDate	case optionalDate
+swift.enum.case	MacDatePickerSelectionKind.weekOfYear	case weekOfYear
+swift.init	MacCompactDatePickerStyle.init()	init()
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ title: some StringProtocol, duration: Binding<Duration>, maxDuration: Duration? = nil)
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ title: some StringProtocol, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil)
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ titleKey: LocalizedStringKey, duration: Binding<Duration>, maxDuration: Duration? = nil)
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ titleKey: LocalizedStringKey, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil)
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ titleResource: LocalizedStringResource, duration: Binding<Duration>, maxDuration: Duration? = nil)
+swift.init	MacDatePicker.init(_:duration:maxDuration:)	init(_ titleResource: LocalizedStringResource, duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil)
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date?>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date?>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date?>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date?>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date?>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ title: some StringProtocol, selection: Binding<Date?>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Date?>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:selection:in:displayedComponents:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Date?>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date])
+swift.init	MacDatePicker.init(_:weekOfYear:)	init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>)
+swift.init	MacDatePicker.init(_:weekOfYear:)	init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>)
+swift.init	MacDatePicker.init(_:weekOfYear:)	init(_ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ title: some StringProtocol, weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleKey: LocalizedStringKey, weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>)
+swift.init	MacDatePicker.init(_:weekOfYear:in:)	init(_ titleResource: LocalizedStringResource, weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>)
+swift.init	MacDatePicker.init(duration:maxDuration:label:)	init(duration: Binding<Duration>, maxDuration: Duration? = nil, @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(duration:maxDuration:label:)	init(duration: Binding<TimeInterval>, maxDuration: TimeInterval? = nil, @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:displayedComponents:label:)	init(selection: Binding<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:displayedComponents:label:)	init(selection: Binding<Date?>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date?>, in range: ClosedRange<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date?>, in range: PartialRangeFrom<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(selection:in:displayedComponents:label:)	init(selection: Binding<Date?>, in range: PartialRangeThrough<Date>, displayedComponents: Components = [.hourAndMinute, .date], @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(weekOfYear:in:label:)	init(weekOfYear: Binding<DateComponents>, in range: ClosedRange<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(weekOfYear:in:label:)	init(weekOfYear: Binding<DateComponents>, in range: PartialRangeFrom<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(weekOfYear:in:label:)	init(weekOfYear: Binding<DateComponents>, in range: PartialRangeThrough<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacDatePicker.init(weekOfYear:label:)	init(weekOfYear: Binding<DateComponents>, @ViewBuilder label: () -> Label)
+swift.init	MacDatePickerControl.init(coder:)	@MainActor required init?(coder: NSCoder)
+swift.init	MacDatePickerControl.init(frame:)	@MainActor override init(frame frameRect: NSRect)
+swift.init	MacDatePickerElement.init(rawValue:)	init?(rawValue: Int)
+swift.init	MacDatePickerFieldFormat.init(leadingZeros:weekday:hourCycle:showsYearAlone:)	init(leadingZeros: Bool? = nil, weekday: Weekday? = nil, hourCycle: HourCycle? = nil, showsYearAlone: Bool = false)
+swift.init	MacDatePickerMark.Size.init(rawValue:)	init?(rawValue: Int)
+swift.init	MacDefaultDatePickerStyle.init()	init()
+swift.init	MacFieldDatePickerStyle.init()	init()
+swift.init	MacGraphicalDatePickerStyle.init()	init()
+swift.init	MacMultiDatePicker.init(_:selection:)	init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>)
+swift.init	MacMultiDatePicker.init(_:selection:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>)
+swift.init	MacMultiDatePicker.init(_:selection:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ title: some StringProtocol, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleKey: LocalizedStringKey, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>)
+swift.init	MacMultiDatePicker.init(_:selection:in:)	init(_ titleResource: LocalizedStringResource, selection: Binding<Set<DateComponents>>, in bounds: Range<Date>)
+swift.init	MacMultiDatePicker.init(selection:in:label:)	init(selection: Binding<Set<DateComponents>>, in bounds: PartialRangeFrom<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacMultiDatePicker.init(selection:in:label:)	init(selection: Binding<Set<DateComponents>>, in bounds: PartialRangeUpTo<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacMultiDatePicker.init(selection:in:label:)	init(selection: Binding<Set<DateComponents>>, in bounds: Range<Date>, @ViewBuilder label: () -> Label)
+swift.init	MacMultiDatePicker.init(selection:label:)	init(selection: Binding<Set<DateComponents>>, @ViewBuilder label: () -> Label)
+swift.init	MacStepperFieldDatePickerStyle.init()	init()
+swift.method	MacCompactDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
+swift.method	MacDatePickerControl.accessibilityChildren()	@MainActor override func accessibilityChildren() -> [Any]?
+swift.method	MacDatePickerControl.accessibilityRole()	@MainActor override func accessibilityRole() -> NSAccessibility.Role?
+swift.method	MacDatePickerControl.accessibilityValue()	@MainActor override func accessibilityValue() -> Any?
+swift.method	MacDatePickerControl.accessibilityValueDescription()	@MainActor override func accessibilityValueDescription() -> String?
+swift.method	MacDatePickerControl.becomeFirstResponder()	@MainActor override func becomeFirstResponder() -> Bool
+swift.method	MacDatePickerControl.encode(with:)	@MainActor override func encode(with coder: NSCoder)
+swift.method	MacDatePickerControl.isAccessibilityElement()	@MainActor override func isAccessibilityElement() -> Bool
+swift.method	MacDatePickerControl.isAccessibilityEnabled()	@MainActor override func isAccessibilityEnabled() -> Bool
+swift.method	MacDatePickerControl.layout()	@MainActor override func layout()
+swift.method	MacDatePickerControl.reloadDayMarks(for:)	@MainActor func reloadDayMarks(for dates: [Date])
+swift.method	MacDatePickerControl.sizeToFit()	@MainActor override func sizeToFit()
+swift.method	MacDatePickerDelegate.datePicker(_:validateProposedDateValue:timeInterval:)	@MainActor func datePicker(_ datePicker: MacDatePickerControl, validateProposedDateValue proposedDateValue: inout Date, timeInterval proposedTimeInterval: inout TimeInterval)
+swift.method	MacDatePickerStyle.makeBody(configuration:)	@ViewBuilder @MainActor func makeBody(configuration: Configuration) -> Body
+swift.method	MacDefaultDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
+swift.method	MacFieldDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
+swift.method	MacGraphicalDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
+swift.method	MacStepperFieldDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
+swift.method	View.macDatePickerBackground(_:)	@MainActor func macDatePickerBackground(_ color: Color?) -> some View
+swift.method	View.macDatePickerBezeled(_:)	@MainActor func macDatePickerBezeled(_ isBezeled: Bool = true) -> some View
+swift.method	View.macDatePickerBordered(_:)	@MainActor func macDatePickerBordered(_ isBordered: Bool = true) -> some View
+swift.method	View.macDatePickerCopyAndPaste(_:)	@MainActor func macDatePickerCopyAndPaste(_ isAllowed: Bool = true) -> some View
+swift.method	View.macDatePickerDateDeselection(_:)	@MainActor func macDatePickerDateDeselection(_ isAllowed: Bool = true) -> some View
+swift.method	View.macDatePickerDayMarks(_:)	@MainActor func macDatePickerDayMarks(_ mark: @escaping @MainActor (Date) -> MacDatePickerMark?) -> some View
+swift.method	View.macDatePickerFieldFormat(_:)	@MainActor func macDatePickerFieldFormat(_ format: MacDatePickerFieldFormat?) -> some View
+swift.method	View.macDatePickerMinuteInterval(_:rounds:)	@MainActor func macDatePickerMinuteInterval(_ minutes: Int, rounds: Bool = true) -> some View
+swift.method	View.macDatePickerMonthYearJump(_:)	@MainActor func macDatePickerMonthYearJump(_ isAllowed: Bool = true) -> some View
+swift.method	View.macDatePickerSeconds(_:)	@MainActor func macDatePickerSeconds(_ isShown: Bool = true) -> some View
+swift.method	View.macDatePickerSelectableDates(_:)	@MainActor func macDatePickerSelectableDates(_ canSelect: @escaping @MainActor (Date) -> Bool) -> some View
+swift.method	View.macDatePickerSelectedElement(_:)	@MainActor func macDatePickerSelectedElement(_ element: Binding<MacDatePickerElement?>) -> some View
+swift.method	View.macDatePickerStyle(_:)	nonisolated func macDatePickerStyle(_ style: some MacDatePickerStyle) -> some View
+swift.method	View.macDatePickerTextColor(_:)	@MainActor func macDatePickerTextColor(_ color: Color?) -> some View
+swift.method	View.macDatePickerUndo(_:)	@MainActor func macDatePickerUndo(_ isAllowed: Bool = true) -> some View
+swift.method	View.macDatePickerVisibleDateComponents(_:)	@MainActor func macDatePickerVisibleDateComponents(_ components: Binding<DateComponents>) -> some View
+swift.property	MacDatePicker.body	@MainActor var body: some View { get }
+swift.property	MacDatePickerControl.acceptsFirstResponder	@MainActor override var acceptsFirstResponder: Bool { get }
+swift.property	MacDatePickerControl.allowsCopyAndPaste	@MainActor var allowsCopyAndPaste: Bool { get set }
+swift.property	MacDatePickerControl.allowsDeselectingDate	@MainActor var allowsDeselectingDate: Bool { get set }
+swift.property	MacDatePickerControl.allowsMonthYearJump	@MainActor var allowsMonthYearJump: Bool { get set }
+swift.property	MacDatePickerControl.allowsUndo	@MainActor var allowsUndo: Bool
+swift.property	MacDatePickerControl.backgroundColor	@MainActor var backgroundColor: NSColor { get set }
+swift.property	MacDatePickerControl.calendar	@MainActor var calendar: Calendar? { get set }
+swift.property	MacDatePickerControl.canSelectDate	@MainActor var canSelectDate: (@MainActor (Date) -> Bool)? { get set }
+swift.property	MacDatePickerControl.controlSize	@MainActor override var controlSize: NSControl.ControlSize { get set }
+swift.property	MacDatePickerControl.datePickerElements	@MainActor var datePickerElements: NSDatePicker.ElementFlags { get set }
+swift.property	MacDatePickerControl.datePickerMode	@MainActor var datePickerMode: NSDatePicker.Mode { get set }
+swift.property	MacDatePickerControl.datePickerStyle	@MainActor var datePickerStyle: NSDatePicker.Style { get set }
+swift.property	MacDatePickerControl.dateValue	@objc @MainActor dynamic var dateValue: Date { get set }
+swift.property	MacDatePickerControl.dayMark	@MainActor var dayMark: (@MainActor (Date) -> MacDatePickerMark?)? { get set }
+swift.property	MacDatePickerControl.delegate	@MainActor weak var delegate: (any MacDatePickerDelegate)?
+swift.property	MacDatePickerControl.drawsBackground	@MainActor var drawsBackground: Bool { get set }
+swift.property	MacDatePickerControl.duration	@objc @MainActor dynamic var duration: TimeInterval { get set }
+swift.property	MacDatePickerControl.exposedBindings	nonisolated override var exposedBindings: [NSBindingName] { get }
+swift.property	MacDatePickerControl.fieldFormat	@MainActor var fieldFormat: MacDatePickerFieldFormat? { get set }
+swift.property	MacDatePickerControl.fittingSize	@MainActor override var fittingSize: NSSize { get }
+swift.property	MacDatePickerControl.font	@MainActor override var font: NSFont? { get set }
+swift.property	MacDatePickerControl.intrinsicContentSize	@MainActor override var intrinsicContentSize: NSSize { get }
+swift.property	MacDatePickerControl.isBezeled	@MainActor var isBezeled: Bool { get set }
+swift.property	MacDatePickerControl.isBordered	@MainActor var isBordered: Bool { get set }
+swift.property	MacDatePickerControl.isEnabled	@MainActor override var isEnabled: Bool { get set }
+swift.property	MacDatePickerControl.isFlipped	@MainActor override var isFlipped: Bool { get }
+swift.property	MacDatePickerControl.locale	@MainActor var locale: Locale? { get set }
+swift.property	MacDatePickerControl.maxDate	@objc @MainActor dynamic var maxDate: Date? { get set }
+swift.property	MacDatePickerControl.maxDuration	@MainActor var maxDuration: TimeInterval { get set }
+swift.property	MacDatePickerControl.minDate	@objc @MainActor dynamic var minDate: Date? { get set }
+swift.property	MacDatePickerControl.minuteInterval	@MainActor var minuteInterval: Int { get set }
+swift.property	MacDatePickerControl.objectValue	@MainActor override var objectValue: Any? { get set }
+swift.property	MacDatePickerControl.presentsCalendarOverlay	@MainActor var presentsCalendarOverlay: Bool { get set }
+swift.property	MacDatePickerControl.roundsToMinuteInterval	@MainActor var roundsToMinuteInterval: Bool { get set }
+swift.property	MacDatePickerControl.selectedDate	@MainActor var selectedDate: Date? { get set }
+swift.property	MacDatePickerControl.selectedDates	@MainActor var selectedDates: Set<DateComponents> { get set }
+swift.property	MacDatePickerControl.selectedElement	@MainActor var selectedElement: MacDatePickerElement? { get set }
+swift.property	MacDatePickerControl.selectedElementDidChange	@MainActor var selectedElementDidChange: (@MainActor (MacDatePickerElement) -> Void)?
+swift.property	MacDatePickerControl.selectedWeekOfYear	@MainActor var selectedWeekOfYear: DateComponents { get set }
+swift.property	MacDatePickerControl.selectionKind	@MainActor var selectionKind: MacDatePickerSelectionKind { get set }
+swift.property	MacDatePickerControl.textColor	@objc @MainActor var textColor: NSColor { get set }
+swift.property	MacDatePickerControl.timeInterval	@objc @MainActor dynamic var timeInterval: TimeInterval { get set }
+swift.property	MacDatePickerControl.timeZone	@MainActor var timeZone: TimeZone? { get set }
+swift.property	MacDatePickerControl.tintColor	@MainActor var tintColor: NSColor? { get set }
+swift.property	MacDatePickerControl.visibleDateComponents	@MainActor var visibleDateComponents: DateComponents { get set }
+swift.property	MacDatePickerControl.visibleDateComponentsDidChange	@MainActor var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
+swift.property	MacDatePickerFieldFormat.hourCycle	var hourCycle: HourCycle?
+swift.property	MacDatePickerFieldFormat.leadingZeros	var leadingZeros: Bool?
+swift.property	MacDatePickerFieldFormat.showsYearAlone	var showsYearAlone: Bool
+swift.property	MacDatePickerFieldFormat.weekday	var weekday: Weekday?
+swift.property	MacDatePickerMark.accessibilityLabel	var accessibilityLabel: String?
+swift.property	MacDatePickerStyleConfiguration.Label.body	@MainActor var body: some View { get }
+swift.property	MacDatePickerStyleConfiguration.displayedComponents	var displayedComponents: DatePickerComponents
+swift.property	MacDatePickerStyleConfiguration.label	let label: Label
+swift.property	MacDatePickerStyleConfiguration.maximumDate	var maximumDate: Date?
+swift.property	MacDatePickerStyleConfiguration.minimumDate	var minimumDate: Date?
+swift.property	MacDatePickerStyleConfiguration.selection	@Binding var selection: Date { get nonmutating set }
+swift.property	MacMultiDatePicker.body	@MainActor var body: some View { get }
+swift.protocol	MacDatePickerDelegate	@MainActor protocol MacDatePickerDelegate : AnyObject
+swift.protocol	MacDatePickerStyle	@MainActor protocol MacDatePickerStyle
+swift.struct	MacCompactDatePickerStyle	nonisolated struct MacCompactDatePickerStyle
+swift.struct	MacDatePicker	nonisolated struct MacDatePicker<Label> where Label : View
+swift.struct	MacDatePickerFieldFormat	nonisolated struct MacDatePickerFieldFormat
+swift.struct	MacDatePickerMark	nonisolated struct MacDatePickerMark
+swift.struct	MacDatePickerStyleConfiguration	nonisolated struct MacDatePickerStyleConfiguration
+swift.struct	MacDatePickerStyleConfiguration.Label	nonisolated struct Label
+swift.struct	MacDefaultDatePickerStyle	nonisolated struct MacDefaultDatePickerStyle
+swift.struct	MacFieldDatePickerStyle	nonisolated struct MacFieldDatePickerStyle
+swift.struct	MacGraphicalDatePickerStyle	nonisolated struct MacGraphicalDatePickerStyle
+swift.struct	MacMultiDatePicker	nonisolated struct MacMultiDatePicker<Label> where Label : View
+swift.struct	MacStepperFieldDatePickerStyle	nonisolated struct MacStepperFieldDatePickerStyle
+swift.type.method	MacDatePickerControl.automaticallyNotifiesObservers(forKey:)	nonisolated override class func automaticallyNotifiesObservers(forKey key: String) -> Bool
+swift.type.method	MacDatePickerMark.dot(color:size:)	static func dot(color: NSColor? = nil, size: Size = .medium) -> MacDatePickerMark
+swift.type.method	MacDatePickerMark.image(_:color:size:)	static func image(_ image: NSImage, color: NSColor? = nil, size: Size = .medium) -> MacDatePickerMark
+swift.type.property	MacDatePickerStyle.automatic	@MainActor static var automatic: Self { get }
+swift.type.property	MacDatePickerStyle.compact	@MainActor static var compact: Self { get }
+swift.type.property	MacDatePickerStyle.field	@MainActor static var field: Self { get }
+swift.type.property	MacDatePickerStyle.graphical	@MainActor static var graphical: Self { get }
+swift.type.property	MacDatePickerStyle.stepperField	@MainActor static var stepperField: Self { get }
+swift.typealias	MacDatePicker.Components	typealias Components = DatePickerComponents
+swift.typealias	MacDatePickerStyle.Configuration	typealias Configuration = MacDatePickerStyleConfiguration
