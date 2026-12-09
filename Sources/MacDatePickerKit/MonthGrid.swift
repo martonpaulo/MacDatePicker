@@ -158,50 +158,76 @@ package struct MonthGrid: Equatable, Sendable {
         return marked
     }
 
-    /// The template of the title: the month and the year, with the era where years restart with
-    /// each era.
-    static func titleTemplate(_ calendar: Calendar) -> String {
-        calendar.identifier == .japanese ? "GyMMM" : "yMMM"
+    /// The forms of the title of a month, from the widest to the narrowest. The view draws the
+    /// first that fits its row (#161).
+    package enum TitleForm: Sendable {
+        /// The month in full and the year, with the era where the calendar writes one.
+        case full
+        /// The same with the locale's short month name.
+        case shortMonth
+        /// The short month name and the year, without the era.
+        case shortMonthWithoutEra
+    }
+
+    /// The template of the title: the month, in full or short, and the year, with the era where
+    /// years restart with each era. Foundation adds the era itself in most other calendars.
+    static func titleTemplate(_ calendar: Calendar, shortMonth: Bool = false) -> String {
+        (calendar.identifier == .japanese ? "Gy" : "y") + (shortMonth ? "MMM" : "MMMM")
     }
 
     /// Where the month and the year stand in the title of the month that holds `month`, as
     /// ranges of UTF-16 offsets, so each part can open its own list (#86). Each field of the
     /// title's pattern is formatted alone; `nil` when the parts do not make the title again.
     ///
-    /// With `abbreviatingMonth`, a month that the pattern writes in full is written in the
-    /// locale's short form, for a title that has no room for the full name (#160): the title
-    /// returned is then that shorter one.
+    /// A narrower form is for a title that has no room (#160, #161): the title returned is then
+    /// that form. Its pattern is the one Foundation gives for the short month and the year, in
+    /// which a month still written in full takes the short name. The form without the era takes
+    /// the pattern that Foundation gives the same locale for the Gregorian calendar, which has no
+    /// era; it is `nil` for a title that has no era to drop.
     package static func titleParts(
-        of month: Date, calendar: Calendar, locale: Locale, abbreviatingMonth: Bool = false
+        of month: Date, calendar: Calendar, locale: Locale, form: TitleForm = .full
     ) -> (title: String, month: NSRange, year: NSRange)? {
         var calendar = calendar
         calendar.locale = locale
         let formatter = DateFormatter.picker(calendar: calendar, locale: locale)
         let monthStart = calendar.dateInterval(of: .month, for: month)?.start ?? month
-        formatter.setLocalizedDateFormatFromTemplate(titleTemplate(calendar))
+        let template = titleTemplate(calendar, shortMonth: form != .full)
+        formatter.setLocalizedDateFormatFromTemplate(template)
         let title = formatter.string(from: monthStart)
+        var tokens = DatePatternToken.tokens(of: formatter.dateFormat)
+        if form == .shortMonthWithoutEra {
+            var gregorian = Locale.Components(locale: formatter.locale)
+            gregorian.calendar = .gregorian
+            guard
+                tokens.contains(where: { $0.isSymbol(in: eraLetters) }),
+                let pattern = DateFormatter.dateFormat(
+                    fromTemplate: titleTemplate(Calendar(identifier: .gregorian), shortMonth: true), options: 0,
+                    locale: Locale(components: gregorian))
+            else { return nil }
+            tokens = DatePatternToken.tokens(of: pattern)
+        }
         var text = ""
         var monthRange: NSRange?
         var yearRange: NSRange?
-        for token in DatePatternToken.tokens(of: formatter.dateFormat) {
+        for token in tokens {
             let start = text.utf16.count
             switch token {
             case .literal(let literal): text += literal
             case .symbol(var symbol):
-                if abbreviatingMonth, let letter = symbol.first, monthLetters.contains(letter) {
+                if form != .full, token.isSymbol(in: monthLetters) {
                     symbol = String(symbol.prefix(abbreviatedMonthLetters))
                 }
                 formatter.dateFormat = symbol
                 text += formatter.string(from: monthStart)
                 let range = NSRange(location: start, length: text.utf16.count - start)
-                if let letter = symbol.first, monthLetters.contains(letter) {
+                if token.isSymbol(in: monthLetters) {
                     monthRange = monthRange.map { NSUnionRange($0, range) } ?? range
-                } else if let letter = symbol.first, yearLetters.contains(letter) {
+                } else if token.isSymbol(in: yearLetters) {
                     yearRange = yearRange.map { NSUnionRange($0, range) } ?? range
                 }
             }
         }
-        guard abbreviatingMonth || text == title, let monthRange, let yearRange else { return nil }
+        guard form != .full || text == title, let monthRange, let yearRange else { return nil }
         return (text, monthRange, yearRange)
     }
 
@@ -209,7 +235,8 @@ package struct MonthGrid: Equatable, Sendable {
     /// Three letters of a pattern write the short name of a month; four write the full one.
     private static let abbreviatedMonthLetters = 3
     /// The year and the era, which a year needs where years restart with each era.
-    private static let yearLetters = "yYuUrG"
+    private static let yearLetters = "yYuUr" + eraLetters
+    private static let eraLetters = "G"
 
     private init(title: String, weekdaySymbols: [String], days: [Day]) {
         self.title = title

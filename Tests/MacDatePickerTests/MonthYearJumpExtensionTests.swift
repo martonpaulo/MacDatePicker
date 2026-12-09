@@ -44,7 +44,7 @@ import Testing
         var shown: [(titles: [String], item: String?, point: CGPoint)] = []
         month.popUpMenu = { menu, item, point, _ in shown.append((menu.items.map(\.title), item?.title, point)) }
         let parts = try #require(month.jumpParts)
-        #expect(parts.monthText == "Dec" && parts.yearText == "2026")
+        #expect(parts.monthText == "December" && parts.yearText == "2026")
         #expect(parts.month.maxX <= parts.year.minX && parts.month.minX == month.titleRect.minX)
 
         let window = Offscreen.window(holding: harness.control)
@@ -68,10 +68,10 @@ import Testing
         let month = harness.control.graphical.monthView
 
         try Self.perform("March", in: month.monthMenu())
-        #expect(month.grid.title == "Mar 2026")
+        #expect(month.grid.title == "March 2026")
 
         try Self.perform("2031", in: month.yearMenu())
-        #expect(month.grid.title == "Mar 2031")
+        #expect(month.grid.title == "March 2031")
         #expect(harness.control.dateValue == Harness.date(2026, 12, 17))
         #expect(harness.receiver.actions == 0)
     }
@@ -89,7 +89,7 @@ import Testing
 
         // December does not exist inside the limits in 2027: the last allowed month is shown.
         try Self.perform("2027", in: years)
-        #expect(month.grid.title == "Feb 2027")
+        #expect(month.grid.title == "February 2027")
     }
 
     @Test func aCalendarWithThirteenMonthsListsThemAll() {
@@ -115,8 +115,10 @@ import Testing
     /// calendar, and where the month stands between the era and the year, as in Turkish with the
     /// Japanese calendar ([#159](https://github.com/martonpaulo/MacDatePicker/issues/159)). A
     /// title cut for its row has no parts: the whole of it is one target
-    /// ([#160](https://github.com/martonpaulo/MacDatePicker/issues/160)).
-    @Test(arguments: [Calendar.Identifier.gregorian, .japanese, .chinese, .persian])
+    /// ([#160](https://github.com/martonpaulo/MacDatePicker/issues/160)). The areas follow the
+    /// text that is drawn, also with the short month name or without the era
+    /// ([#161](https://github.com/martonpaulo/MacDatePicker/issues/161)).
+    @Test(arguments: [Calendar.Identifier.gregorian, .japanese, .chinese, .persian, .buddhist])
     func eachPartOfTheTitleTakesAPressInARecommendedTarget(calendar: Calendar.Identifier) throws {
         let locales = [
             "en_US", "pt_BR", "de_DE", "ru_RU", "fi_FI", "ar", "ja_JP", "fr_FR", "he_IL", "fa_IR", "mr_IN", "km_KH",
@@ -151,7 +153,7 @@ import Testing
 
     /// A cut title is one target, read here as both parts; any other title must have its parts.
     private static func whole(_ area: CGRect, when shown: MonthView.ShownTitle) -> MonthView.JumpParts? {
-        guard shown.form == .cut else { return nil }
+        guard shown.isCut else { return nil }
         return MonthView.JumpParts(
             month: area, year: area, monthArea: area, yearArea: area, monthText: shown.text, yearText: shown.text)
     }
@@ -177,7 +179,7 @@ import Testing
 
         #expect(children.count == MonthNavigationControl.allCases.count + MonthGrid.dayCount + 2)
         #expect(buttons.map { $0.accessibilityRole() } == [.popUpButton, .popUpButton])
-        #expect(buttons.map { $0.accessibilityLabel() } == ["Dec", "2026"])
+        #expect(buttons.map { $0.accessibilityLabel() } == ["December", "2026"])
         for button in buttons { #expect(button.accessibilityPerformPress()) }
         #expect(shown == ["December", "2026"])
     }

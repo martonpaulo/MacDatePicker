@@ -68,7 +68,7 @@ import Testing
 
         view.model.date = march
 
-        #expect(view.monthView.grid.title == "Mar 2027")
+        #expect(view.monthView.grid.title == "March 2027")
     }
 
     @Test func aDisabledControlDimsOnceAndStopsItsParts() {

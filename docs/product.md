@@ -139,7 +139,7 @@ problem, or a custom calendar that loses the native control's behaviour.
 - **Draws the month grid in the look of the iOS calendar.** The graphical style shows it beside
   the clock, and the calendar overlay of the text styles opens it in a panel under the field that
   never takes the keyboard, as the native overlay's panel, so the field keeps the keys
-  ([#51](https://github.com/martonpaulo/MacDatePicker/issues/51)). Each day is a circle, the tint is the accent colour, and the month title is bold. A title with no room between the leading edge and the navigation controls takes the locale's short month name, and one still too long is cut with an ellipsis, in the same font; assistive technology reads the full title ([#160](https://github.com/martonpaulo/MacDatePicker/issues/160)).
+  ([#51](https://github.com/martonpaulo/MacDatePicker/issues/51)). Each day is a circle, the tint is the accent colour, and the month title is bold. The title writes the month in full where it fits, as Apple's calendars on the iPhone and the iPad do. A title with no room between the leading edge and the navigation controls takes the locale's short month name, then loses its era, and only then is cut with an ellipsis, in the same font. Assistive technology reads the full title with its era, and the list of years keeps the era ([#160](https://github.com/martonpaulo/MacDatePicker/issues/160), [#161](https://github.com/martonpaulo/MacDatePicker/issues/161)).
   The selected day is a filled circle of the tint, today too. Today is a circle of the tint at
   12 % behind its number, as `UICalendarView` draws it, and the number keeps the text colour, so it
   reads at 4.5:1 or more with any tint ([#105](https://github.com/martonpaulo/MacDatePicker/issues/105)).

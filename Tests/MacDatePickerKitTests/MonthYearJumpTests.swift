@@ -139,8 +139,8 @@ import Testing
         let english = try #require(
             MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: Locale(identifier: "en_US")))
         let text = english.title as NSString
-        #expect(english.title == "Dec 2026")
-        #expect(text.substring(with: english.month) == "Dec" && text.substring(with: english.year) == "2026")
+        #expect(english.title == "December 2026")
+        #expect(text.substring(with: english.month) == "December" && text.substring(with: english.year) == "2026")
 
         let japanese = try #require(
             MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(.japanese), locale: Locale(identifier: "ja_JP")))
@@ -156,10 +156,13 @@ import Testing
         let date = Fixtures.date(2026, 12, 8)
         let locale = Locale(identifier: identifier)
         let parts = try #require(MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: locale))
-        // The short month name changes nothing in a title that has it already (#160).
-        let short = MonthGrid.titleParts(
-            of: date, calendar: Fixtures.calendar(), locale: locale, abbreviatingMonth: true)
+        // The short month name makes no title longer (#160), and the Gregorian title has no
+        // era to drop (#161).
+        let short = MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: locale, form: .shortMonth)
         #expect(short?.title.count ?? .max <= parts.title.count)
+        #expect(
+            MonthGrid.titleParts(of: date, calendar: Fixtures.calendar(), locale: locale, form: .shortMonthWithoutEra)
+                == nil)
         let grid = MonthGrid(
             displaying: date, selection: nil, today: date, calendar: Fixtures.calendar(), locale: locale)
         #expect(parts.title == grid.title)

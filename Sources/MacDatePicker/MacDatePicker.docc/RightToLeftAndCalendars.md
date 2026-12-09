@@ -15,6 +15,11 @@ Japanese calendar.
   order they are drawn.
 - **The month** follows the writing direction of the locale too: in a right-to-left language, its
   days run from the right, with the arrows of the month title mirrored.
+- **The title of the month** writes the month in full and the year, with the era where the
+  calendar writes one, in Foundation's format for the locale. A title that has no room beside the
+  arrows takes the locale's short month name, then loses its era, and only then is cut with an
+  ellipsis. The font is the same in each form, and assistive technology always reads the full
+  title with its era.
 
 The layout direction of the view moves nothing, as natively: the order of the parts comes from the
 locale alone ([#22](https://github.com/martonpaulo/MacDatePicker/issues/22)).

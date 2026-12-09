@@ -9,7 +9,9 @@ graphical style are two pop-up buttons, the Mac form of the two wheels of the iO
 on the month opens the months of the year shown, and a click on the year, or on the symbol beside
 it, opens the years. Each is a flat list of the months or years inside
 ``MacDatePickerControl/minDate`` and ``MacDatePickerControl/maxDate``, and opens with the checked
-item over its part, as a pop-up button opens. Assistive technology reads two pop-up buttons. The
+item over its part, as a pop-up button opens. Assistive technology reads two pop-up buttons, named
+with the full month and the year with its era, also where the title is drawn in a shorter form;
+the list of years keeps the era. The
 calendar that a text style opens under its field with
 ``MacDatePickerControl/presentsCalendarOverlay`` has the same title, as the compact
 `UIDatePicker` opens the inline one. It is off by default, as the native control has no such menu.
