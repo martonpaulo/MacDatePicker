@@ -22,7 +22,9 @@ What assistive technology reads, and how the control follows the accessibility s
 
 The selection follows the system accent colour. Under Increase Contrast a pressed part of the
 stepper and the disabled look are stronger, as the system colours are, and the band of a range
-gains an outline in the accent colour. It has
+gains an outline in the accent colour. A focused field of the text styles draws no ring around
+itself, as the native field: its focus is the marked segment, in the system's selected content
+colour. It has
 no animation and no material, as the native control, so Reduce Motion and Reduce Transparency have
 nothing to change. The dynamic type sizes change only the label, as natively: the native picker
 keeps its text size. `focused(_:)` and `help(_:)` were not measured against the native control,
