@@ -279,12 +279,20 @@ struct HitTargets: Encodable {
     let native: Targets
 }
 
+/// Each style, then the graphical style with the month and year jump on: the one extension that
+/// adds controls for a pointer, the two pop-up buttons of the title (#159). The native control
+/// has no such jump, so that row reads it as it is.
 func hitTargets() -> [HitTargets] {
-    Sample.styles.map { style in
+    let styles = Sample.styles.map { style in
         HitTargets(
             style: style.name, ours: Targets(hosted(ourPicker(style.style))),
             native: Targets(hosted(nativePicker(style.style))))
     }
+    let jump = HitTargets(
+        style: "graphical, month and year jump",
+        ours: Targets(hosted(ourPicker(.clockAndCalendar) { $0.allowsMonthYearJump = true })),
+        native: Targets(hosted(nativePicker(.clockAndCalendar))))
+    return styles + [jump]
 }
 
 // MARK: - Output

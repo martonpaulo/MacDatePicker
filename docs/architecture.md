@@ -141,7 +141,9 @@ How each number is read:
   keeps the measured nanoseconds and bytes.
 - A hit target and an accessibility element are what the control reports through
   `NSAccessibilityProtocol` from inside a window. A control that reports an empty frame counts and
-  has no size.
+  has no size. The hit targets have one more row, the graphical style with the month and year jump
+  on, the one extension that adds controls for a pointer
+  ([#159](https://github.com/martonpaulo/MacDatePicker/issues/159)).
 
 The Measure workflow (`.github/workflows/measure.yml`) runs `make measure` on the macOS runner for a
 push or a pull request that changes what it reads, the DocC articles excepted, and by hand. In it

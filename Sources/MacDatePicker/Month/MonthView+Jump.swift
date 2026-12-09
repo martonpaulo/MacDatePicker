@@ -12,10 +12,13 @@ extension MonthView {
         case year
     }
 
-    /// Where the month and the year of the title are drawn, and their words.
+    /// Where the month and the year of the title are drawn, the area in which a press opens the
+    /// list of each, and their words.
     struct JumpParts {
         let month: CGRect
         let year: CGRect
+        let monthArea: CGRect
+        let yearArea: CGRect
         let monthText: String
         let yearText: String
     }
@@ -28,10 +31,34 @@ extension MonthView {
             height: MonthMetrics.headerHeight)
     }
 
-    /// The title with its symbol: what a press takes to open the menu.
-    var jumpRect: CGRect {
+    /// The title with the room of its symbol at each end, as tall as the navigation controls of
+    /// the same row: the recommended target, so taller than the header (#159).
+    private var titlePressRect: CGRect {
         let symbol = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth
-        return titleRect.insetBy(dx: -symbol, dy: 0)
+        return titleRect.insetBy(dx: -symbol, dy: (MonthMetrics.headerHeight - MonthMetrics.navigationButton) / 2)
+    }
+
+    /// What a press takes to open the menu: the areas of the two parts, or the title with its
+    /// symbol when it has no parts.
+    var jumpRect: CGRect {
+        jumpParts.map { $0.monthArea.union($0.yearArea) } ?? titlePressRect
+    }
+
+    /// The press area of the title, split where the two parts meet, each side at least as wide as
+    /// the recommended target: a short month or year at an end of the title grows outward, up to
+    /// the edge of the month or the navigation controls. Nothing is drawn differently (#159).
+    private func pressAreas(meetingAt middle: CGFloat) -> (lower: CGRect, upper: CGRect) {
+        let press = titlePressRect
+        let side = MonthMetrics.navigationButton
+        let controls = MonthNavigationControl.allCases.map(navigationRect)
+        let lowerLimit = isRightToLeft ? controls.map(\.maxX).max() ?? bounds.minX : bounds.minX
+        let upperLimit = isRightToLeft ? bounds.maxX : controls.map(\.minX).min() ?? bounds.maxX
+        let minX = min(press.minX, max(middle - side, lowerLimit))
+        let maxX = max(press.maxX, min(middle + side, upperLimit))
+        return (
+            CGRect(x: minX, y: press.minY, width: middle - minX, height: press.height),
+            CGRect(x: middle, y: press.minY, width: maxX - middle, height: press.height)
+        )
     }
 
     /// The month and the year of the title as they are drawn, or `nil` when Foundation's fields
@@ -50,17 +77,44 @@ extension MonthView {
             let minX = title.minX + (ends.min() ?? 0)
             return CGRect(x: minX, y: title.minY, width: abs(ends[1] - ends[0]), height: title.height)
         }
+        let month = rect(parts.month)
+        let year = rect(parts.year)
+        let areas: (month: CGRect, year: CGRect)
+        if month.intersects(year) {
+            // One part stands inside the other, as the month between the era and the year of the
+            // Japanese calendar: the outer part takes the whole press area, the inner one its text.
+            let press = titlePressRect
+            let monthIsInner = month.width <= year.width
+            let inner = innerArea(around: monthIsInner ? month : year, in: press)
+            areas = monthIsInner ? (inner, press) : (press, inner)
+        } else {
+            // Each part takes the press area up to the middle of the gap between the two, so the
+            // gap and the room of the symbol at each end belong to the nearer part (#159).
+            let monthIsFirst = month.minX < year.minX
+            let middle = monthIsFirst ? (month.maxX + year.minX) / 2 : (year.maxX + month.minX) / 2
+            let sides = pressAreas(meetingAt: middle)
+            areas = monthIsFirst ? (sides.lower, sides.upper) : (sides.upper, sides.lower)
+        }
         return JumpParts(
-            month: rect(parts.month), year: rect(parts.year), monthText: text.substring(with: parts.month),
-            yearText: text.substring(with: parts.year))
+            month: month, year: year, monthArea: areas.month, yearArea: areas.year,
+            monthText: text.substring(with: parts.month), yearText: text.substring(with: parts.year))
     }
 
-    /// The part of the title under a point: the part that holds it, or the nearer one, so the
-    /// gap between them and the symbol each belong to a part.
+    /// The area of a part whose text stands inside the other part's: its text, as wide as the
+    /// recommended target at least, inside the press area.
+    private func innerArea(around text: CGRect, in press: CGRect) -> CGRect {
+        let width = min(max(text.width, MonthMetrics.navigationButton), press.width)
+        let minX = min(max(text.midX - width / 2, press.minX), press.maxX - width)
+        return CGRect(x: minX, y: press.minY, width: width, height: press.height)
+    }
+
+    /// The part of the title under a point of the press area: the one whose area holds it, and
+    /// the inner part where one area holds the other.
     func jumpPart(at point: CGPoint) -> JumpPart {
         guard let parts = jumpParts else { return .month }
-        func distance(_ rect: CGRect) -> CGFloat { max(rect.minX - point.x, point.x - rect.maxX, 0) }
-        return distance(parts.year) < distance(parts.month) ? .year : .month
+        let inMonth = parts.monthArea.contains(point)
+        guard inMonth == parts.yearArea.contains(point) else { return inMonth ? .month : .year }
+        return parts.monthArea.width <= parts.yearArea.width ? .month : .year
     }
 
     /// The months of the year shown that lie inside the allowed dates, the shown month checked.

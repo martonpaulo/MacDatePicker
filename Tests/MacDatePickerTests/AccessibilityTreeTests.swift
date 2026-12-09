@@ -156,14 +156,20 @@ import Testing
     /// inside a window, has the size the Human Interface Guidelines recommend on macOS: the days,
     /// the month's three controls and the parts of the clock, its AM/PM word too
     /// ([#158](https://github.com/martonpaulo/MacDatePicker/issues/158)). The roles are those the
-    /// measurement of the hit targets counts.
-    @Test func everyPointerTargetOfTheGraphicalStyleHasTheRecommendedSize() throws {
+    /// measurement of the hit targets counts. With the month and year jump on, the two pop-up
+    /// buttons of the title are among them
+    /// ([#159](https://github.com/martonpaulo/MacDatePicker/issues/159)).
+    @Test(arguments: [false, true])
+    func everyPointerTargetOfTheGraphicalStyleHasTheRecommendedSize(jump: Bool) throws {
         let roles: Set<NSAccessibility.Role> = [.button, .incrementor, .popUpButton, .checkBox, .radioButton]
-        let found = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar)))
+        let control = Self.control(.clockAndCalendar)
+        control.allowsMonthYearJump = jump
+        let found = Self.walk(from: try Self.content(holding: control))
         let targets = found.filter { $0.role.map(roles.contains) ?? false }
 
         // The three controls of the month, its days, then the hour, the minute and the word.
-        #expect(targets.count == MonthNavigationControl.allCases.count + MonthGrid.dayCount + 3)
+        let withoutJump = MonthNavigationControl.allCases.count + MonthGrid.dayCount + 3
+        #expect(targets.count == withoutJump + (jump ? 2 : 0))
         for target in targets {
             let size = target.element.accessibilityFrame().size
             #expect(size.width >= 28 && size.height >= 28, "\(target.label) \(size)")

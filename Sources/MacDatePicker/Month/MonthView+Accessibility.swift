@@ -102,10 +102,11 @@ extension MonthView {
         var children = navigation + days
         if model.jumps {
             // After the days, so a day keeps its place in the list: one pop-up button for the
-            // month and one for the year (#86), or the whole title when it has no parts.
+            // month and one for the year (#86), or the whole title when it has no parts. Each
+            // reports the area in which a press opens its list (#159).
             let parts = jumpParts
             let buttons: [(String, CGRect, JumpPart)] =
-                parts.map { [($0.monthText, $0.month, .month), ($0.yearText, $0.year, .year)] }
+                parts.map { [($0.monthText, $0.monthArea, .month), ($0.yearText, $0.yearArea, .year)] }
                 ?? [(grid.title, jumpRect, .month)]
             for (label, rect, part) in buttons {
                 let element = button(label: label, rect: rect) { [weak self] in self?.openJumpMenu(part) }

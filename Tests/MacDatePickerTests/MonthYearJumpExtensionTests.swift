@@ -109,6 +109,60 @@ import Testing
         #expect(month.titleRect.maxX > month.bounds.midX)
     }
 
+    /// Each part of the title takes a press in an area of the size the Human Interface Guidelines
+    /// recommend on macOS, inside the month and clear of its navigation controls, in titles with a
+    /// short month or year too, such as the Marathi May and the first month of the Chinese
+    /// calendar, and where the month stands between the era and the year, as in Turkish with the
+    /// Japanese calendar ([#159](https://github.com/martonpaulo/MacDatePicker/issues/159)). A
+    /// title too long for its row is [#160](https://github.com/martonpaulo/MacDatePicker/issues/160).
+    @Test(arguments: [Calendar.Identifier.gregorian, .japanese, .chinese, .persian])
+    func eachPartOfTheTitleTakesAPressInARecommendedTarget(calendar: Calendar.Identifier) throws {
+        let locales = [
+            "en_US", "pt_BR", "de_DE", "ru_RU", "fi_FI", "ar", "ja_JP", "fr_FR", "he_IL", "fa_IR", "mr_IN", "km_KH",
+            "my_MM", "gu_IN", "ne_NP", "hu_HU", "tr_TR", "lt_LT",
+        ]
+        let symbol = MonthMetrics.jumpSymbolGap + MonthMetrics.jumpSymbolWidth
+        for locale in locales {
+            let month = Self.harness(locale: locale, calendar: calendar).control.graphical.monthView
+            let controls = MonthNavigationControl.allCases.map(month.navigationRect)
+            for number in 1...12 {
+                month.model.displayedMonth = Harness.date(2026, number, 15)
+                let parts = try #require(month.jumpParts)
+                let title = "\(locale) \(month.grid.title)"
+
+                let drawn = month.titleRect.insetBy(dx: -symbol, dy: 0)
+                let fits = !controls.contains { $0.intersects(drawn) }
+                for area in [parts.monthArea, parts.yearArea] {
+                    #expect(area.width >= 28 && area.height >= 28, "\(title) \(area.size)")
+                    guard fits else { continue }
+                    #expect(month.bounds.contains(area), "\(title)")
+                    #expect(!controls.contains { $0.intersects(area) }, "\(title)")
+                }
+                // A hundredth of a point of room: the edges are sums of text widths.
+                let room = -0.01
+                #expect(parts.monthArea.insetBy(dx: room, dy: 0).contains(parts.month), "\(title)")
+                #expect(parts.yearArea.insetBy(dx: room, dy: 0).contains(parts.year), "\(title)")
+                #expect(parts.monthArea.union(parts.yearArea) == month.jumpRect)
+                #expect(month.jumpPart(at: CGPoint(x: parts.monthArea.midX, y: parts.monthArea.midY)) == .month)
+                // Where the month stands inside the year's text, the middle of the year's area may be the month's.
+                guard !parts.month.intersects(parts.year) else { continue }
+                #expect(month.jumpPart(at: CGPoint(x: parts.yearArea.midX, y: parts.yearArea.midY)) == .year)
+            }
+        }
+    }
+
+    /// Assistive technology reads each pop-up button on the area its press takes: the Khmer
+    /// December is a short word at the start of the title (#159).
+    @Test func eachPopUpButtonReportsTheAreaItsPressTakes() throws {
+        let month = Self.harness(locale: "km_KH").control.graphical.monthView
+        let parts = try #require(month.jumpParts)
+        let buttons = (month.accessibilityChildren() as? [NSAccessibilityElement] ?? []).suffix(2)
+        let sizes = buttons.map { $0.accessibilityFrameInParentSpace().size }
+
+        #expect(sizes == [parts.monthArea.size, parts.yearArea.size])
+        for size in sizes { #expect(size.width >= 28 && size.height >= 28) }
+    }
+
     @Test func assistiveTechnologyReadsTheMonthAndTheYearAsTwoPopUpButtonsAfterTheDays() throws {
         let month = Self.harness().control.graphical.monthView
         var shown: [String?] = []
