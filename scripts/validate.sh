@@ -52,6 +52,16 @@ while IFS= read -r line; do
   fail "$line names another Xcode than $xcode, the XCODE_VERSION of validate.yml"
 done < <(grep -noE 'Xcode [0-9]+[.][0-9]+([.][0-9]+)?' README.md docs/architecture.md | grep -vF "Xcode $xcode")
 
+# A dispatchable workflow with a concurrency group ends the group with its `proof` input, so N
+# proof dispatches of one ref each finish instead of cancelling one another (#183).
+for workflow in .github/workflows/*.yml; do
+  grep -qE '^  workflow_dispatch:' "$workflow" || continue
+  grep -qE '^concurrency:' "$workflow" || continue
+  grep -qE '^  group: .*-[$][{][{] inputs[.]proof [}][}]$' "$workflow" \
+    || fail "$workflow can be dispatched but its concurrency group does not end with \${{ inputs.proof }} (#183)"
+  grep -qE '^      proof:$' "$workflow" || fail "$workflow declares no workflow_dispatch input proof (#183)"
+done
+
 # docs/architecture.md: every view of the control inherits PickerPartView, which alone inherits
 # NSView (#56).
 while IFS= read -r match; do

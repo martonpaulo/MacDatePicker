@@ -7,13 +7,20 @@ name: Compare
 # the attached file. It runs only when asked: a build of ten other projects is not a gate.
 on:
   workflow_dispatch:
+    inputs:
+      # A proof run's own concurrency group, so N dispatches all finish (#183).
+      proof:
+        description: "Proof run number; empty for a normal run"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
-# A newer run for the same branch replaces the run in progress (#50).
+# A newer run for the same branch replaces the run in progress (#50); a proof dispatch keeps its
+# own group (#183).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.proof }}
   cancel-in-progress: true
 
 # The same Xcode as validate.yml: change them together.
