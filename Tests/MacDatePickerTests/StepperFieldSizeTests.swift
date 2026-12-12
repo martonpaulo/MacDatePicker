@@ -298,6 +298,42 @@ import Testing
     /// of a point for a left-to-right line only.
     private static let rightToLeftTolerance = pictureScale
 
+    /// Whether two right-to-left lines hold the same glyphs between the same edges, each within
+    /// `rightToLeftTolerance`: the same number of glyphs, the same widths in sorted order, the
+    /// same first and last column. The order of the glyphs inside the line is not compared: the
+    /// native field arranges the parts of a right-to-left date as the build of macOS decides, and
+    /// the hosted runner's build arranges them differently from a Mac's, so a comparison glyph by
+    /// glyph passed on one and failed on the other. The order is the product's own rule, held by
+    /// `TextStyleTests` and `DateFieldSegmentsTests` ([#182](https://github.com/martonpaulo/MacDatePicker/issues/182)).
+    private static func sameRightToLeftLine(_ ours: [ClosedRange<Int>], _ theirs: [ClosedRange<Int>]) -> Bool {
+        guard ours.count == theirs.count, let first = ours.first, let last = ours.last,
+            let theirFirst = theirs.first, let theirLast = theirs.last
+        else { return ours.isEmpty && theirs.isEmpty }
+        let tolerance = rightToLeftTolerance
+        let widths = zip(ours.map(\.count).sorted(), theirs.map(\.count).sorted())
+        return abs(first.lowerBound - theirFirst.lowerBound) <= tolerance
+            && abs(last.upperBound - theirLast.upperBound) <= tolerance
+            && widths.allSatisfy { abs($0 - $1) <= tolerance }
+    }
+
+    /// The columns of the line of the hosted runner whose native field arranged its parts
+    /// differently from ours (run 48383401804): the same glyphs between the same edges.
+    @Test func aRightToLeftLineIsComparedByItsGlyphsAndEdgesNotTheirOrder() {
+        let theirs = [
+            44...73, 102...151, 161...173, 204...233, 265...311, 321...333, 358...404, 420...471, 488...534,
+            549...601, 606...619, 684...713, 744...792, 801...813, 838...887, 902...953,
+        ]
+        let ours = [
+            44...73, 104...152, 161...173, 192...241, 255...306, 350...363, 396...425, 454...503, 513...525,
+            556...585, 617...663, 673...685, 706...752, 767...818, 835...881, 896...948,
+        ]
+        #expect(Self.sameRightToLeftLine(ours, theirs))
+        // A line that stands further left, or lacks a glyph, or holds a wider one, is still refused.
+        #expect(!Self.sameRightToLeftLine(ours.map { ($0.lowerBound - 40)...($0.upperBound - 40) }, theirs))
+        #expect(!Self.sameRightToLeftLine(Array(ours.dropLast()), theirs))
+        #expect(!Self.sameRightToLeftLine(ours.map { $0.lowerBound...($0.upperBound + 20) }, theirs))
+    }
+
     /// In a right-to-left locale the field stands inside the control's frame, beside the stepper
     /// at the left, and inside it the bezel and the text are drawn as the native field draws
     /// them 4 points further right: the same rows, the same glyphs, each within a point (#147).
@@ -331,13 +367,9 @@ import Testing
         #expect(ours.bezel == theirs.bezel, "native: \(theirs)")
         if Self.nativeTextIsCentred {
             #expect(ours.textRows == theirs.textRows, "native: \(theirs)")
-            try #require(ours.textColumns.count == theirs.textColumns.count, "native: \(theirs), ours: \(ours)")
-            for (one, other) in zip(ours.textColumns, theirs.textColumns) {
-                #expect(
-                    abs(one.lowerBound - other.lowerBound) <= Self.rightToLeftTolerance
-                        && abs(one.upperBound - other.upperBound) <= Self.rightToLeftTolerance,
-                    "native: \(theirs), ours: \(ours)")
-            }
+            #expect(
+                Self.sameRightToLeftLine(ours.textColumns, theirs.textColumns),
+                "native: \(theirs), ours: \(ours)")
         }
     }
 }
