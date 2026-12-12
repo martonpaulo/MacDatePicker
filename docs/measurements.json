@@ -2,7 +2,7 @@
   "accessibility": [
     {
       "native": 4,
-      "ours": 47,
+      "ours": 50,
       "style": "graphical"
     },
     {
@@ -12,7 +12,7 @@
     }
   ],
   "environment": {
-    "commit": "a538421",
+    "commit": "7b948fb",
     "macos": "27.2.1",
     "swift": "swift-driver version: 1.168.6 Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
     "xcode": "Xcode 27.2"
@@ -20,72 +20,72 @@
   "extensions": [
     {
       "name": "minuteInterval",
-      "native_ns": 2836459,
-      "ours_ns": 2091167,
-      "spread": 0.05162647801945308,
+      "native_ns": 1079125,
+      "ours_ns": 815958,
+      "spread": 0.03413545391031621,
       "style": "graphical"
     },
     {
       "name": "canSelectDate",
-      "native_ns": 2776333,
-      "ours_ns": 2008667,
-      "spread": 0.07099040075956692,
+      "native_ns": 1064417,
+      "ours_ns": 810458,
+      "spread": 0.012287161723615905,
       "style": "graphical"
     },
     {
       "name": "dayMark",
-      "native_ns": 3128541,
-      "ours_ns": 2798375,
-      "spread": 0.10083566898723274,
+      "native_ns": 1069792,
+      "ours_ns": 1081084,
+      "spread": 0.012492645901268837,
       "style": "graphical"
     },
     {
       "name": "allowsMonthYearJump",
-      "native_ns": 2753875,
-      "ours_ns": 2092458,
-      "spread": 0.12008240574051425,
+      "native_ns": 1098459,
+      "ours_ns": 865000,
+      "spread": 0.022582067030410224,
       "style": "graphical"
     },
     {
       "name": "selectionKind: optionalDate",
-      "native_ns": 3154708,
-      "ours_ns": 2239208,
-      "spread": 0.134122995378202,
+      "native_ns": 1060417,
+      "ours_ns": 799125,
+      "spread": 0.014148337652395397,
       "style": "graphical"
     },
     {
       "name": "selectionKind: multipleDates",
-      "native_ns": 3899000,
-      "ours_ns": 2363291,
-      "spread": 0.10789853965634193,
+      "native_ns": 1049084,
+      "ours_ns": 541583,
+      "spread": 0.028489193180256247,
       "style": "graphical"
     },
     {
       "name": "selectionKind: weekOfYear",
-      "native_ns": 3165416,
-      "ours_ns": 2572208,
-      "spread": 0.11918084650376762,
+      "native_ns": 1071041,
+      "ours_ns": 867875,
+      "spread": 0.010688410892212466,
       "style": "graphical"
     },
     {
       "name": "fieldFormat",
-      "native_ns": 2788625,
-      "ours_ns": 1027125,
-      "spread": 0.06254111641129546,
+      "native_ns": 1671459,
+      "ours_ns": 599333,
+      "spread": 0.03275382058214196,
       "style": "text field"
     },
     {
       "name": "selectionKind: optionalDate",
-      "native_ns": 2692708,
-      "ours_ns": 931958,
-      "spread": 0.03801331074913735,
+      "native_ns": 1503750,
+      "ours_ns": 488875,
+      "spread": 0.004993831086241843,
       "style": "text field"
     },
     {
       "name": "selectionKind: duration",
-      "native_ns": 2766042,
-      "ours_ns": 523625,
-      "spread": 0.14358401137714163,
+      "native_ns": 1530000,
+      "ours_ns": 257167,
+      "spread": 0.05628074467428162,
       "style": "text field"
     }
   ],
@@ -95,7 +95,7 @@
         "count": 3
       },
       "ours": {
-        "count": 46,
+        "count": 48,
         "min_height": 28,
         "min_width": 28
       },
@@ -113,26 +113,37 @@
         "min_width": 16
       },
       "style": "text field"
+    },
+    {
+      "native": {
+        "count": 3
+      },
+      "ours": {
+        "count": 50,
+        "min_height": 28,
+        "min_width": 28
+      },
+      "style": "graphical, month and year jump"
     }
   ],
   "schema": 2,
   "size": {
     "native_app_bytes": 51208,
-    "ours_app_bytes": 726952
+    "ours_app_bytes": 797592
   },
   "speed": [
     {
       "name": "a new date, redrawn",
-      "native_ns": 2671208,
-      "ours_ns": 1970208,
-      "spread": 0.02817950027499124,
+      "native_ns": 1091667,
+      "ours_ns": 820584,
+      "spread": 0.016208248414358632,
       "style": "graphical"
     },
     {
       "name": "a new date, redrawn",
-      "native_ns": 2329209,
-      "ours_ns": 794500,
-      "spread": 0.03445454795746659,
+      "native_ns": 1502167,
+      "ours_ns": 493000,
+      "spread": 0.025874526085793995,
       "style": "text field"
     }
   ]
