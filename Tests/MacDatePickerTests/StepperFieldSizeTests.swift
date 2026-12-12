@@ -327,6 +327,13 @@ import Testing
         let overflow = Self.nativeRightToLeftOverflow
         let theirs = try Self.drawn(in: native, from: start + overflow, to: end + overflow)
         let ours = try Self.drawn(in: harness.control, from: start, to: end)
+        if drawnCase.sizeIndex == 0, drawnCase.scale == 1, !drawnCase.sizedFont {
+            let he = Locale(identifier: "he_IL")
+            let f = DateFormatter(); f.locale = he; f.setLocalizedDateFormatFromTemplate("yMdjm")
+            let families = NSFontManager.shared.availableFontFamilies.filter { $0.localizedCaseInsensitiveContains("arial") || $0.localizedCaseInsensitiveContains("hebrew") || $0.localizedCaseInsensitiveContains("lucida") || $0.localizedCaseInsensitiveContains("times") }
+            print("DIAGTXT format=\(f.dateFormat ?? "nil") sample=\(f.string(from: Date(timeIntervalSince1970: 1_800_000_000))) langs=\(Locale.preferredLanguages) cur=\(Locale.current.identifier) fam=\(families) nfont=\(String(describing: native.font?.fontName)) \(native.font?.pointSize ?? 0) oursfont=\(String(describing: harness.control.font?.fontName)) nativeLayout=\(NSApp?.userInterfaceLayoutDirection.rawValue ?? -1) \(ProcessInfo.processInfo.operatingSystemVersionString)")
+        }
+        print("DIAG \(drawnCase.testDescription) native: \(theirs) ours: \(ours)")
 
         #expect(ours.bezel == theirs.bezel, "native: \(theirs)")
         if Self.nativeTextIsCentred {
