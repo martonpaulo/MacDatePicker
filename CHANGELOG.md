@@ -6,6 +6,8 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-14
+
 The first release, and the finished product. MacDatePicker is a drop-in date and time picker for
 macOS 27 and later: the native control's parameters and behaviour, with a month grid in the look of
 the iOS calendar. It is one Swift package with one library product, `MacDatePicker`, for AppKit
@@ -108,3 +110,6 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
   environment, as the native control does.
 - The accessibility tree is tested from the window down in AppKit. The speech of VoiceOver and the
   tree inside a SwiftUI host are checked by reading the code, not by a test.
+
+[Unreleased]: https://github.com/martonpaulo/MacDatePicker/compare/1.0.0...HEAD
+[1.0.0]: https://github.com/martonpaulo/MacDatePicker/releases/tag/1.0.0
