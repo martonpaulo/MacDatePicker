@@ -26,6 +26,8 @@ What assistive technology reads, and how the control follows the accessibility s
 - **The keyboard.** The month is navigated with the arrow keys, by day and by week, and Full
   Keyboard Access works. The month draws its focus ring whenever it has the focus: on the
   selected day, or on today or the first day of the month when the month shows no selected day.
+  Tab and Shift-Tab move through the picker's parts and out of it in both directions, with Full
+  Keyboard Access on or off.
 
 The selection follows the system accent colour. Under Increase Contrast a pressed part of the
 stepper and the disabled look are stronger, as the system colours are, and the band of a range

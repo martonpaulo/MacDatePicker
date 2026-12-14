@@ -50,6 +50,15 @@ class PickerPartView: NSView {
         }
     }
 
+    /// Shift-Tab from a part never stops on a view that holds it. With Full Keyboard Access the
+    /// control is a key view of its own, just before its parts, and gives the focus straight back
+    /// to a part, which would keep the focus in the picker (#170).
+    override var previousValidKeyView: NSView? {
+        let previous = super.previousValidKeyView
+        guard let previous, isDescendant(of: previous) else { return previous }
+        return previous.previousValidKeyView
+    }
+
     /// Where the view posts what changed for assistive technology. A test records the
     /// notifications instead.
     var notificationPoster: (_ element: NSView, _ notification: NSAccessibility.Notification) -> Void = {
