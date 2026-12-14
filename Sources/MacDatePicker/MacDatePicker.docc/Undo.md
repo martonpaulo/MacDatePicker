@@ -15,6 +15,8 @@ has it, so it is off by default, as that property of a text view made in code.
   Redo sets the value again.
 - A value set in code, such as ``MacDatePickerControl/dateValue``, registers nothing, as Apple's
   controls do.
+- A picker that leaves its window takes its steps off the window's undo manager, so Command-Z
+  after a closed sheet or a removed view never reaches it.
 
 The step has no name of its own, so the Edit menu shows the system's «Undo» and «Redo».
 

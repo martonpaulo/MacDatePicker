@@ -184,6 +184,38 @@ import Testing
         #expect(desk.control.duration == 90)
     }
 
+    // MARK: A control that leaves its window
+
+    @Test func aControlRemovedFromItsWindowTakesItsStepsAlong() {
+        let desk = Desk()
+        desk.harness.field.select(.day)
+        desk.harness.press(.up)
+        #expect(desk.undo.canUndo)
+
+        desk.control.removeFromSuperview()
+
+        #expect(!desk.undo.canUndo)
+        #expect(desk.control.dateValue == Harness.date(2026, 12, 18))
+    }
+
+    @Test func undoAfterAFreedControlChangesNothing() {
+        weak var freed: MacDatePickerControl?
+        // The pool frees what AppKit autoreleased, so the control is gone after it.
+        let (undo, window) = autoreleasepool {
+            let desk = Desk()
+            freed = desk.control
+            desk.harness.field.select(.day)
+            desk.harness.press(.up)
+            desk.control.removeFromSuperview()
+            desk.window.delegate = nil
+            return (desk.undo, desk.window)
+        }
+
+        #expect(freed == nil && undo.steps == 1)
+        undo.undo()
+        #expect(!undo.canUndo && !undo.canRedo && window.contentView?.subviews.isEmpty == true)
+    }
+
     // MARK: Changes that register nothing
 
     @Test func aValueSetInCodeRegistersNothing() {

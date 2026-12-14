@@ -123,6 +123,7 @@ swift.method	MacDatePickerControl.isAccessibilityEnabled()	@MainActor override f
 swift.method	MacDatePickerControl.layout()	@MainActor override func layout()
 swift.method	MacDatePickerControl.reloadDayMarks(for:)	@MainActor func reloadDayMarks(for dates: [Date])
 swift.method	MacDatePickerControl.sizeToFit()	@MainActor override func sizeToFit()
+swift.method	MacDatePickerControl.viewWillMove(toWindow:)	@MainActor override func viewWillMove(toWindow newWindow: NSWindow?)
 swift.method	MacDatePickerDelegate.datePicker(_:validateProposedDateValue:timeInterval:)	@MainActor func datePicker(_ datePicker: MacDatePickerControl, validateProposedDateValue proposedDateValue: inout Date, timeInterval proposedTimeInterval: inout TimeInterval)
 swift.method	MacDatePickerStyle.makeBody(configuration:)	@ViewBuilder @MainActor func makeBody(configuration: Configuration) -> Body
 swift.method	MacDefaultDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View

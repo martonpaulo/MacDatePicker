@@ -51,6 +51,14 @@ extension MacDatePickerControl {
         undoManager.registerUndo(withTarget: self, selector: #selector(undoChange(_:)), object: UndoStep(before))
     }
 
+    /// The undo manager keeps its target unretained, so no step outlives the control's stay in a
+    /// window: its steps leave the window's undo manager with it, so Command-Z never reaches a
+    /// freed control (#166). A window holds its views, so a view is freed only out of a window.
+    public override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow !== window { undoManager?.removeAllActions(withTarget: self) }
+    }
+
     /// Undo or Redo: registers the opposite step, sets the value back and sends the action.
     @objc private func undoChange(_ step: UndoStep) {
         undoManager?.registerUndo(withTarget: self, selector: #selector(undoChange(_:)), object: UndoStep(undoState))
