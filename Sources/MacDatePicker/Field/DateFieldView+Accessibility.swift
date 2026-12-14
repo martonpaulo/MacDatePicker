@@ -4,7 +4,7 @@ import MacDatePickerKit
 /// A part of the text styles as assistive technology sees it: something to step up or down.
 ///
 /// AppKit declares the element outside the main actor and calls it on the main thread.
-nonisolated final class StepAccessibilityElement: NSAccessibilityElement {
+nonisolated final class StepAccessibilityElement: PickerPartElement {
     nonisolated(unsafe) var step: (@MainActor (DateFieldStep) -> Void)?
 
     override func accessibilityPerformIncrement() -> Bool { perform(.up) }
@@ -66,7 +66,6 @@ extension DateFieldView {
             element.setAccessibilityLabel(source.label(of: part))
             element.setAccessibilityValue(text(of: segment))
             element.setAccessibilityParent(self)
-            element.setAccessibilityEnabled(isEnabled)
             element.setAccessibilitySelected(part == selected)
             // The parent space has its origin at the bottom left; the view is flipped.
             let rect = rects[index]

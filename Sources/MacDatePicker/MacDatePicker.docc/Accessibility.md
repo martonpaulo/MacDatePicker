@@ -18,6 +18,8 @@ What assistive technology reads, and how the control follows the accessibility s
 - **The clock.** Its value is the time. It holds the hour and the minute, each an adjustable
   element with its own value, and the half of the day, a button that switches it, as the wheels
   of the iOS time picker.
+- **The disabled state.** A disabled picker reports each day, arrow, segment, stepper and clock
+  part as disabled, also when assistive technology read them before the change.
 - **The changes.** A stepped segment, a new day and a clock step post a value change, and a new
   month posts a layout change. The month reports the selected days as its selected children.
 - **The keyboard.** The month is navigated with the arrow keys, by day and by week, and Full

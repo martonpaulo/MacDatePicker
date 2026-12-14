@@ -4,7 +4,7 @@ import MacDatePickerKit
 /// A button of the month view as assistive technology sees it: one day or one navigation control.
 ///
 /// AppKit declares the element outside the main actor and calls it on the main thread.
-nonisolated final class MonthAccessibilityButton: NSAccessibilityElement {
+nonisolated final class MonthAccessibilityButton: PickerPartElement {
     nonisolated(unsafe) var press: (@MainActor () -> Void)?
     /// Clears the day, for the selected day of an optional date. `nil` offers no Delete action.
     nonisolated(unsafe) var delete: (@MainActor () -> Void)?
@@ -74,9 +74,9 @@ extension MonthView {
             if control != .today { element.setAccessibilityHelp(navigationMonth(control)) }
             // An arrow with no month to go to is reported disabled (#59).
             switch control {
-            case .previous: element.setAccessibilityEnabled(isEnabled && months.previous != nil)
-            case .next: element.setAccessibilityEnabled(isEnabled && months.next != nil)
-            case .today: element.setAccessibilityEnabled(isEnabled)
+            case .previous: element.isAllowed = months.previous != nil
+            case .next: element.isAllowed = months.next != nil
+            case .today: break
             }
             return element
         }
@@ -95,7 +95,7 @@ extension MonthView {
             if model.extras.kind == .optionalDate, day.rangePosition != nil {
                 element.delete = { [weak self] in _ = self?.clearOptionalDate() }
             }
-            element.setAccessibilityEnabled(day.isSelectable)
+            element.isAllowed = day.isSelectable
             element.setAccessibilitySelected(day.rangePosition != nil)
             return element
         }

@@ -176,6 +176,32 @@ import Testing
         }
     }
 
+    /// A disabled picker reports each of its parts disabled, also when assistive technology read
+    /// the parts before, and the parts report their own state again once it is enabled (#167).
+    @Test(arguments: [NSDatePicker.Style.textField, .textFieldAndStepper, .clockAndCalendar])
+    func everyPartOfADisabledPickerIsDisabled(style: NSDatePicker.Style) throws {
+        let control = Self.control(style)
+        control.allowsMonthYearJump = true
+        // Days before the 10th and the previous month cannot be chosen, so some parts start disabled.
+        control.minDate = Harness.date(2026, 12, 10)
+        let content = try Self.content(holding: control)
+        let roles: Set<NSAccessibility.Role> = [.button, .incrementor, .popUpButton]
+        let parts = { Self.walk(from: content).filter { $0.depth > 0 && $0.role.map(roles.contains) ?? false } }
+        let enabled = parts().map { $0.element.isAccessibilityEnabled() }
+        #expect(enabled.contains(true))
+        if style == .clockAndCalendar { #expect(enabled.contains(false)) }
+
+        control.isEnabled = false
+        let disabled = parts()
+        #expect(disabled.count == enabled.count)
+        for part in disabled {
+            #expect(!part.element.isAccessibilityEnabled(), "\(part.role?.rawValue ?? "") \(part.label)")
+        }
+
+        control.isEnabled = true
+        #expect(parts().map { $0.element.isAccessibilityEnabled() } == enabled)
+    }
+
     @Test func theMonthOfTheCalendarOverlayIsReachedFromTheViewThatHoldsIt() throws {
         let harness = Harness(.yearMonthDay)
         harness.control.datePickerStyle = .textField

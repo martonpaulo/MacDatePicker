@@ -220,3 +220,19 @@ class PickerPartView: NSView {
             respectFlipped: true, hints: nil)
     }
 }
+
+/// A part of a view as assistive technology sees it: a day, an arrow, a segment or a hand. It is
+/// enabled while its view is enabled and its own rule allows it, read when asked, so a later change
+/// of the view's `isEnabled` reaches an element that was read before, with no rebuild (#167).
+///
+/// AppKit declares the element outside the main actor and calls it on the main thread.
+nonisolated class PickerPartElement: NSAccessibilityElement {
+    /// Whether the part's own rule allows it, such as a day that can be chosen.
+    nonisolated(unsafe) var isAllowed = true
+
+    override func isAccessibilityEnabled() -> Bool {
+        guard isAllowed else { return false }
+        nonisolated(unsafe) let view = accessibilityParent()
+        return MainActor.assumeIsolated { (view as? PickerPartView)?.isEnabled ?? false }
+    }
+}

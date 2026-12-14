@@ -5,7 +5,7 @@ import MacDatePickerKit
 /// switch. Its value is read when asked for, so it follows the time with no rebuild.
 ///
 /// AppKit declares the element outside the main actor and calls it on the main thread.
-nonisolated final class ClockAccessibilityElement: NSAccessibilityElement {
+nonisolated final class ClockAccessibilityElement: PickerPartElement {
     nonisolated(unsafe) var value: (@MainActor () -> String)?
     /// Moves the part by a number of its units. `nil` offers no increment or decrement.
     nonisolated(unsafe) var step: (@MainActor (Int) -> Void)?
@@ -53,7 +53,6 @@ extension ClockView {
         ]
         for (part, frame) in zip(accessibilityParts, frames) {
             part.setAccessibilityFrameInParentSpace(frame)
-            part.setAccessibilityEnabled(isEnabled)
         }
         return accessibilityParts
     }
