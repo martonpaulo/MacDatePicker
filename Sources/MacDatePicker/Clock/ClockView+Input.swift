@@ -78,6 +78,13 @@ extension ClockView {
         if let moved { commit(moved) }
     }
 
+    /// Moves the time by seconds, which carry into the minute as minutes carry into the hour. The
+    /// clock has no hand the keys move for the seconds, so only assistive technology steps them.
+    func stepSeconds(by amount: Int) {
+        guard isEnabled else { return }
+        if let moved = ClockFace.date(model.date, steppingSecondsBy: amount, calendar: model.calendar) { commit(moved) }
+    }
+
     /// The first letter of the AM or PM symbol sets that half of the day, as in the field and in
     /// the iOS time control (#92). Any other text stays the next responder's.
     override func insertText(_ insertString: Any) {

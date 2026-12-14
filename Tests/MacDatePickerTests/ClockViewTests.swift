@@ -138,6 +138,25 @@ import Testing
         #expect(heard.posted == [.valueChanged, .valueChanged, .valueChanged])
     }
 
+    /// With seconds shown, the seconds are an element of their own, named in Foundation's word,
+    /// whose steps carry into the minute as a minute step carries into the hour (#168).
+    @Test func theClockOffersTheSecondsWhenItShowsThem() throws {
+        let view = Self.view(Self.date(hour: 15, minute: 30, second: 59), seconds: true)
+        view.frame.size = ClockMetrics.size
+        let parts = try #require(view.accessibilityChildren() as? [NSAccessibilityElement])
+
+        #expect(parts.map { $0.accessibilityRole() } == [.incrementor, .incrementor, .incrementor, .button])
+        #expect(parts.map { $0.accessibilityLabel() } == ["hour", "minute", "second", "AM/PM"])
+        #expect(parts[2].accessibilityValue() as? String == "59")
+
+        #expect(parts[2].accessibilityPerformIncrement())
+        #expect(view.model.date == Self.date(hour: 15, minute: 31, second: 0))
+        #expect(parts[2].accessibilityValue() as? String == "00")
+        #expect(parts[2].accessibilityPerformDecrement())
+        #expect(parts[2].accessibilityPerformDecrement())
+        #expect(view.model.date == Self.date(hour: 15, minute: 30, second: 58))
+    }
+
     @Test func theClockDrawsItsHands() throws {
         let view = Self.view(Self.date(hour: 10, minute: 9, second: 36), seconds: true)
         let bitmap = try Offscreen.picture(of: view)

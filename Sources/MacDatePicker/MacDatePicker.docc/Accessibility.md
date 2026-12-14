@@ -17,7 +17,8 @@ What assistive technology reads, and how the control follows the accessibility s
   ``MacDatePickerControl/selectedElement`` reads.
 - **The clock.** Its value is the time. It holds the hour and the minute, each an adjustable
   element with its own value, and the half of the day, a button that switches it, as the wheels
-  of the iOS time picker.
+  of the iOS time picker. With seconds shown, an adjustable second comes after the minute, as the
+  field's seconds segment does; its steps carry into the minute.
 - **The disabled state.** A disabled picker reports each day, arrow, segment, stepper and clock
   part as disabled, also when assistive technology read them before the change.
 - **The changes.** A stepped segment, a new day and a clock step post a value change, and a new

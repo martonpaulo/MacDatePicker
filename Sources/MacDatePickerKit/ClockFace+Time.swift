@@ -44,6 +44,12 @@ extension ClockFace {
         return calendar.date(byAdding: hand == .hour ? .hour : .minute, value: value, to: date)
     }
 
+    /// The date moved by `amount` seconds. Seconds carry into the minute, as minutes carry into
+    /// the hour; the clock has no seconds hand to turn, so only a step moves them (#168).
+    package static func date(_ date: Date, steppingSecondsBy amount: Int, calendar: Calendar) -> Date? {
+        calendar.date(byAdding: .second, value: amount, to: date)
+    }
+
     /// The same wall-clock time in the other half of the day. It is set, not added, so on the day
     /// of a daylight-saving change 00:30 becomes 12:30, not 13:30.
     package static func dateTogglingDayPeriod(_ date: Date, calendar: Calendar) -> Date? {

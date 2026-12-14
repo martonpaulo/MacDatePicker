@@ -36,7 +36,9 @@ nonisolated final class ClockAccessibilityElement: PickerPartElement {
 extension ClockView {
     /// The clock is a group whose value is the time. Its children are the hour and the minute,
     /// each adjustable, then the half of the day, a button that switches it: the hour, minute and
-    /// AM/PM wheels of the iOS time picker (#59). The value is formatted when asked for.
+    /// AM/PM wheels of the iOS time picker (#59). With seconds shown, an adjustable second comes
+    /// after the minute, as the field's seconds segment does (#168). The value is formatted when
+    /// asked for.
     override func accessibilityValue() -> Any? {
         let formatter = timeFormatter()
         formatter.timeStyle = model.showsSeconds ? .medium : .short
@@ -47,10 +49,9 @@ extension ClockView {
         if accessibilityParts.isEmpty { accessibilityParts = makeAccessibilityParts() }
         // The parent space has its origin at the bottom left; the view is flipped.
         let period = dayPeriodRect
-        let frames = [
-            bounds, bounds,
-            CGRect(x: period.minX, y: bounds.height - period.maxY, width: period.width, height: period.height),
-        ]
+        let periodFrame = CGRect(
+            x: period.minX, y: bounds.height - period.maxY, width: period.width, height: period.height)
+        let frames = Array(repeating: bounds, count: accessibilityParts.count - 1) + [periodFrame]
         for (part, frame) in zip(accessibilityParts, frames) {
             part.setAccessibilityFrameInParentSpace(frame)
         }
@@ -71,7 +72,12 @@ extension ClockView {
         let period = part(.button, label: [calendar.amSymbol, calendar.pmSymbol].joined(separator: "/"))
         period.value = { [weak self] in self?.face.dayPeriodSymbol ?? "" }
         period.press = { [weak self] in self?.toggleDayPeriod() }
-        return [hour, minute, period]
+        guard model.showsSeconds else { return [hour, minute, period] }
+        let secondName = DateComponentsFormatter.name(of: .second, one: DateComponents(second: 1), calendar: calendar)
+        let second = part(.incrementor, label: secondName)
+        second.value = { [weak self] in self?.text(of: "ss") ?? "" }
+        second.step = { [weak self] amount in self?.stepSeconds(by: amount) }
+        return [hour, minute, second, period]
     }
 
     private func part(_ role: NSAccessibility.Role, label: String?) -> ClockAccessibilityElement {
@@ -93,9 +99,12 @@ extension ClockView {
         face.hourNumerals[model.calendar.component(.hour, from: model.date) % ClockFace.hourCount]
     }
 
-    private var minuteText: String {
+    private var minuteText: String { text(of: "mm") }
+
+    /// One part of the time in the locale's digits, such as the minute for `mm`.
+    private func text(of format: String) -> String {
         let formatter = timeFormatter()
-        formatter.dateFormat = "mm"
+        formatter.dateFormat = format
         return formatter.string(from: model.date)
     }
 

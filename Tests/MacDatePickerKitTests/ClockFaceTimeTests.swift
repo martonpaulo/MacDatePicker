@@ -43,6 +43,15 @@ import Testing
         #expect(ClockFace.date(late, stepping: .hour, by: -1, calendar: utc) == Fixtures.date(2026, 12, 8, 9, 50))
     }
 
+    /// A step of the seconds carries into the minute both ways, as a minute step into the hour (#168).
+    @Test func aStepOfTheSecondsCarriesIntoTheMinute() {
+        let late = Fixtures.date(2026, 12, 8, 10, 50, 59)
+
+        #expect(ClockFace.date(late, steppingSecondsBy: 1, calendar: utc) == Fixtures.date(2026, 12, 8, 10, 51))
+        #expect(
+            ClockFace.date(Fixtures.date(2026, 12, 8, 10, 51), steppingSecondsBy: -1, calendar: utc) == late)
+    }
+
     @Test func theOtherHalfOfTheDayKeepsTheWallClockTimeOnTheDayOfAChange() throws {
         try #require(Fixtures.newYork != .gmt, "The zone is missing from the system's time zone data.")
         let newYork = Fixtures.calendar(timeZone: Fixtures.newYork)

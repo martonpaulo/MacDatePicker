@@ -137,6 +137,19 @@ import Testing
         #expect(timeOnly.filter { $0.depth == 1 }.map(\.role) == [.group])
     }
 
+    /// With seconds shown, the clock holds a seconds element between the minute and the half of
+    /// the day, as the field holds a seconds segment; without them it keeps three parts (#168).
+    @Test func theClockHasASecondsElementOnlyWhenItShowsSeconds() throws {
+        let clock = { (elements: NSDatePicker.ElementFlags) in
+            let found = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar, elements)))
+            return found.suffix(4).map(\.role)
+        }
+
+        #expect(try clock([.yearMonthDay, .hourMinuteSecond]) == [.incrementor, .incrementor, .incrementor, .button])
+        #expect(try clock([.yearMonthDay, .hourMinute]).suffix(3) == [.incrementor, .incrementor, .button])
+        #expect(try clock([.yearMonthDay, .hourMinute]).first != .incrementor)
+    }
+
     @Test func everyElementLeadsBackToTheWindow() throws {
         for style in [NSDatePicker.Style.textFieldAndStepper, .clockAndCalendar] {
             let content = try Self.content(holding: Self.control(style))
