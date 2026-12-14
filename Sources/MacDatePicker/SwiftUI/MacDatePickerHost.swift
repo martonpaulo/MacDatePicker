@@ -59,6 +59,9 @@ struct MacDatePickerHost: NSViewRepresentable {
         /// Whether the next update comes from the person's own change, which cannot have changed
         /// the tint: reading the tint costs a drawing, and a step or a drag must not pay for it.
         var wroteBinding = false
+        /// Runs the write of the visible month's binding after the update, as SwiftUI takes no
+        /// change of its state during one.
+        var scheduler = PickerScheduler.timer
 
         init(value: MacDatePickerValue) {
             self.value = value
@@ -103,14 +106,29 @@ struct MacDatePickerHost: NSViewRepresentable {
     func update(_ control: MacDatePickerControl, coordinator: Coordinator, environment: EnvironmentValues) {
         coordinator.value = value
         let byPerson = coordinator.wroteBinding
-        Self.configure(
+        let showedMonth = Self.configure(
             control, value: value, minDate: minDate, maxDate: maxDate, elements: elements,
             environment: environment, givesDayRules: !byPerson)
+        if showedMonth, let visible = environment.macDatePickerExtensions.visibleDateComponents {
+            Self.write(control.visibleDateComponents, to: visible, after: coordinator.scheduler)
+        }
         if !byPerson {
             let tint = Self.tint(in: environment)
             if control.tintColor != tint { control.tintColor = tint }
         }
         coordinator.wroteBinding = false
+    }
+
+    /// Writes the month that a date set in code showed to the binding of the visible month once
+    /// the update ends, so the binding and the grid agree, as `UICalendarView.visibleDateComponents`
+    /// does (#169). A binding the app changed in the meantime keeps its value.
+    private static func write(
+        _ month: DateComponents, to binding: Binding<DateComponents>, after scheduler: PickerScheduler
+    ) {
+        let stale = binding.wrappedValue
+        _ = scheduler.schedule(0, nil) {
+            if binding.wrappedValue == stale { binding.wrappedValue = month }
+        }
     }
 
     /// The tint of the environment, as `tint(_:)` set it, or `nil` when it is the accent colour.
@@ -130,11 +148,13 @@ struct MacDatePickerHost: NSViewRepresentable {
     }
 
     /// Copies the SwiftUI arguments and environment to the control. Each property is set only
-    /// when it differs, so an unrelated view update redraws nothing.
+    /// when it differs, so an unrelated view update redraws nothing. Returns whether the value
+    /// set here showed another month in the graphical style.
+    @discardableResult
     static func configure(
         _ control: MacDatePickerControl, value: MacDatePickerValue, minDate: Date?, maxDate: Date?,
         elements: NSDatePicker.ElementFlags, environment: EnvironmentValues, givesDayRules: Bool = true
-    ) {
+    ) -> Bool {
         let style = value.needsMonth ? .graphical : environment.macDatePickerLook
         if control.datePickerStyle != style.controlStyle { control.datePickerStyle = style.controlStyle }
         if control.presentsCalendarOverlay != style.presentsCalendarOverlay {
@@ -149,6 +169,8 @@ struct MacDatePickerHost: NSViewRepresentable {
         if control.maxDate != maxDate { control.maxDate = maxDate }
         environment.macDatePickerExtensions.apply(to: control, givesDayRules: givesDayRules)
         if control.selectionKind != value.kind { control.selectionKind = value.kind }
+        // Read only when the month view exists: a text style never builds it (#61).
+        let month = control.madeGraphical.map { _ in control.visibleDateComponents }
         switch value {
         case .date(let date): if control.dateValue != date.wrappedValue { control.dateValue = date.wrappedValue }
         case .optionalDate(let date):
@@ -169,6 +191,7 @@ struct MacDatePickerHost: NSViewRepresentable {
         if control.controlSize != size { control.controlSize = size }
         let font = PickerStyle.Font.field(for: size)
         if control.font != font { control.font = font }
+        return control.madeGraphical.map { _ in control.visibleDateComponents } != month
     }
 
     /// The AppKit control size of a SwiftUI one.

@@ -52,7 +52,9 @@ Setting it keeps the selection. A month outside ``MacDatePickerControl/minDate``
 exception. ``MacDatePickerControl/visibleDateComponentsDidChange`` is called when the person shows
 another month, and a month set in code calls nothing.
 
-In SwiftUI, `macDatePickerVisibleDateComponents(_:)` binds it:
+In SwiftUI, `macDatePickerVisibleDateComponents(_:)` binds it. The binding is written when the
+person shows another month, and when a selection the app sets shows another month, so the
+binding and the grid agree after every update:
 
 ```swift
 struct PlannerMonth: View {

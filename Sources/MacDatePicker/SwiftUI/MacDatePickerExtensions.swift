@@ -71,12 +71,23 @@ struct MacDatePickerExtensions {
             control.selectedElementDidChange = nil
         }
         if let visibleDateComponents {
-            // The control ignores components that name no month and shows a month it already
-            // shows without drawing again.
-            control.visibleDateComponents = visibleDateComponents.wrappedValue
-            control.visibleDateComponentsDidChange = { visibleDateComponents.wrappedValue = $0 }
+            // Only a value the app changed is shown: the binding still holds the month before a
+            // date set in code showed its own until the host writes it (#169). The control ignores
+            // components that name no month and shows a month it already shows without drawing
+            // again.
+            let wanted = visibleDateComponents.wrappedValue
+            if wanted != control.visibleMonthOfBinding {
+                control.visibleMonthOfBinding = wanted
+                control.visibleDateComponents = wanted
+            }
+            control.visibleDateComponentsDidChange = { [weak control] month in
+                // A binding that keeps no write, such as a constant, shows its month again.
+                control?.visibleMonthOfBinding = month
+                visibleDateComponents.wrappedValue = month
+            }
         } else if control.visibleDateComponentsDidChange != nil {
             control.visibleDateComponentsDidChange = nil
+            control.visibleMonthOfBinding = nil
         }
     }
 
@@ -197,8 +208,9 @@ extension View {
     /// Binds the month that the graphical style of the `MacDatePicker` views inside this view
     /// shows, as `MacDatePickerControl.visibleDateComponents` and `UICalendarView`'s: a month set
     /// here is shown, the nearest allowed one when it lies outside the range, and the binding is
-    /// written with the era, year and month when the person shows another month. Components with
-    /// no year and month leave the month to the selection.
+    /// written with the era, year and month when the person shows another month, or when a
+    /// selection the app sets shows another month, after that update. Components with no year and
+    /// month leave the month to the selection.
     public func macDatePickerVisibleDateComponents(_ components: Binding<DateComponents>) -> some View {
         macDatePickerExtension { $0.visibleDateComponents = components }
     }

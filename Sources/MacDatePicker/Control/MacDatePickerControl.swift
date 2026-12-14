@@ -595,15 +595,15 @@ open class MacDatePickerControl: NSControl {
     /// ``selectedElementDidChange``.
     open var visibleDateComponentsDidChange: (@MainActor (DateComponents) -> Void)?
 
+    /// The value of the SwiftUI binding of the visible month that the control last showed or
+    /// wrote, or `nil` with no binding. A binding that still holds it is not shown again, so a
+    /// month that a date set in code showed stays until the binding is written with it (#169).
+    var visibleMonthOfBinding: DateComponents?
+
     /// Whether the month the graphical style shows changes because of code, not the person.
     private var isShowingMonthByCode = false
     /// Whether the control is storing a change the person made.
     private var isStoringPersonsChange = false
-
-    private func displayedMonthChanged() {
-        guard !isShowingMonthByCode else { return }
-        visibleDateComponentsDidChange?(visibleDateComponents)
-    }
 
     /// Whether a click on the selected day of the `optionalDate` kind clears the date, as a
     /// second tap does on `UICalendarView` when its single-date delegate lets `nil` be selected.
@@ -1100,5 +1100,13 @@ extension MacDatePickerControl {
         let kept = current.date
         let keeps = current.isEmpty && resolvedCalendar.isDate(kept, inSameDayAs: today)
         return keeps && (allowed?.contains(kept) ?? true) ? kept : today
+    }
+}
+
+// The visible month's notice, apart from the class body so it stays within the lint's length.
+extension MacDatePickerControl {
+    private func displayedMonthChanged() {
+        guard !isShowingMonthByCode else { return }
+        visibleDateComponentsDidChange?(visibleDateComponents)
     }
 }

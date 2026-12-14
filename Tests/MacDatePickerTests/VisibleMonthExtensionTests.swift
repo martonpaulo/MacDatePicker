@@ -143,4 +143,82 @@ import Testing
         MacDatePickerExtensions().apply(to: harness.control)
         #expect(harness.control.visibleDateComponentsDidChange == nil)
     }
+
+    /// A SwiftUI picker of the graphical style whose date and visible month are bound, updated as
+    /// SwiftUI updates it, with the late work of its host run when a test chooses.
+    @MainActor private final class Bound {
+        var date = Harness.date(2026, 12, 17)
+        let visible = Box(VisibleMonthExtensionTests.month(2026, 12))
+        let time = ManualScheduler()
+        let control = MacDatePickerControl(frame: .zero)
+        private var host: MacDatePickerHost?
+        private var coordinator: MacDatePickerHost.Coordinator?
+        private var environment = EnvironmentValues()
+
+        init() {
+            // A control sends its action through the application object, which a test must create.
+            _ = NSApplication.shared
+            var extensions = MacDatePickerExtensions()
+            extensions.visibleDateComponents = Binding(
+                get: { self.visible.components }, set: { self.visible.components = $0 })
+            environment.calendar = FieldHarness(.yearMonthDay).calendar
+            environment.timeZone = .gmt
+            environment.locale = Locale(identifier: "en_US")
+            environment.macDatePickerLook = .graphical
+            environment.macDatePickerExtensions = extensions
+            let host = MacDatePickerHost(
+                value: .date(Binding(get: { self.date }, set: { self.date = $0 })), minDate: nil, maxDate: nil,
+                elements: .yearMonthDay)
+            let coordinator = host.makeCoordinator()
+            coordinator.scheduler = time.scheduler
+            control.target = coordinator
+            control.action = #selector(MacDatePickerHost.Coordinator.changed(_:))
+            self.host = host
+            self.coordinator = coordinator
+            update()
+        }
+
+        func update() {
+            guard let host, let coordinator else { return }
+            host.update(control, coordinator: coordinator, environment: environment)
+        }
+
+        /// The era, year and month the binding holds.
+        var bound: [Int?] { [visible.components.era, visible.components.year, visible.components.month] }
+    }
+
+    /// The app selects a day of another month: the grid shows that month, the binding is written
+    /// with it once the update ends, and updates that change nothing leave both there
+    /// ([#169](https://github.com/martonpaulo/MacDatePicker/issues/169)).
+    @Test func aDateTheAppSetsInAnotherMonthWritesTheBindingAndStays() {
+        let picker = Bound()
+        #expect(Self.shown(picker.control) == [1, 2026, 12])
+        #expect(picker.time.delays.isEmpty)
+
+        picker.date = Harness.date(2027, 3, 10)
+        picker.update()
+        picker.update()
+        #expect(Self.shown(picker.control) == [1, 2027, 3])
+
+        picker.time.fire()
+        picker.update()
+        #expect(Self.shown(picker.control) == [1, 2027, 3])
+        #expect(picker.bound == [1, 2027, 3])
+        #expect(picker.control.dateValue == Harness.date(2027, 3, 10))
+        #expect(picker.time.delays.isEmpty)
+    }
+
+    /// A month the app binds before the late write runs is the one shown and kept.
+    @Test func aMonthTheAppBindsBeforeTheLateWriteWins() {
+        let picker = Bound()
+
+        picker.date = Harness.date(2027, 3, 10)
+        picker.update()
+        picker.visible.components = Self.month(2027, 6)
+        picker.time.fire()
+        picker.update()
+
+        #expect(Self.shown(picker.control) == [1, 2027, 6])
+        #expect(picker.bound == [nil, 2027, 6])
+    }
 }
