@@ -38,7 +38,7 @@ lint: ## SwiftLint, then swift-format lint; read-only, fails on any finding
 format: ## Rewrite the sources with swift-format (the only target that edits sources)
 	@swift format format --in-place --recursive $(SWIFT_SOURCES) Package.swift Tools/Package.swift
 
-validate: ## Repository invariants and the text, link, DRY, sleep and shortcut checks; no compiler, seconds
+validate: ## Repository invariants and the text, link, DRY, sleep, shortcut and capture checks; no compiler, seconds
 	@scripts/validate.sh
 	@python3 -B scripts/import_check.py
 	@python3 scripts/text_check.py .
@@ -48,6 +48,7 @@ validate: ## Repository invariants and the text, link, DRY, sleep and shortcut c
 	@python3 scripts/shortcut_check.py .
 	@python3 -B scripts/doc_examples_check.py
 	@python3 -B scripts/picture_check.py
+	@python3 -B scripts/capture_check.py
 	@python3 -B -m unittest discover -q -s scripts -p 'test_*.py'
 	@python3 -B scripts/measurements.py check
 	@python3 -B scripts/comparison.py check

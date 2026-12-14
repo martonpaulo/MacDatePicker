@@ -49,6 +49,27 @@ every app that adds the package (owner, 2026-12-09,
 - A capture is evidence, never a tracked file. `make demo-check` and `make captures` write under
   `.scratch/demo/`, which Git ignores, and the Measure workflow attaches the same drawings to its
   run as the `captures` artifact. Cite the run, or attach the picture to the issue it proves.
+- No probe, test helper or tool makes macOS show a privacy prompt
+  ([#178](https://github.com/martonpaulo/MacDatePicker/issues/178)). A process that captures the
+  screen asks for the Screen Recording permission, and a helper with a bundle identifier of its
+  own has no grant, so the prompt reaches the Mac's owner with no context. A picture comes from
+  one of two paths:
+  1. **Offscreen, first choice.** The demo app draws a window that is not shown into a bitmap
+     (`DemoBitmap.draw`, in `make demo-check` and `make readme-pictures`). It needs no
+     permission. It shows no keyboard focus: a window that is not shown is never the key
+     window, and AppKit draws a focus ring only in the key window. A run of 2026-12-14 made the
+     month view first responder in such a window, and its drawing had the same bytes with and
+     without the focus.
+  2. **The real screen, for the keyboard focus or anything else the offscreen drawing cannot
+     show.** `screencapture -x -l<window id>` or `screencapture -R`, started from the agent's
+     own shell, whose client holds the permission once. The Mac's owner says yes to the use of
+     the screen first.
+
+  A helper never calls a screen-capture API from its own process, and never has a bundle
+  identifier of its own for that purpose. `scripts/capture_check.py`, in `make validate`,
+  refuses a Swift file under `Sources/`, `Tests/` or `Tools/` that names one.
+- A probe a lane builds stays under `.scratch/` of its worktree, with its source, until an issue
+  records its finding.
 
 ## Comparisons with the native control
 
