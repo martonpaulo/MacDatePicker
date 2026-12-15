@@ -85,11 +85,11 @@ class RenderTests(unittest.TestCase):
         text = measurements.render(sample())
         self.assertTrue(text.startswith(measurements.START))
         self.assertTrue(text.endswith(measurements.END + "\n"))
-        self.assertIn("| a new date, redrawn | graphical | 0.010&nbsp;ms | 0.012&nbsp;ms | $\\color{red}{\\textsf{▼}}$&nbsp;1.20×&nbsp;slower |",
+        self.assertIn("| a new date, redrawn | graphical | 0.010&nbsp;ms | 0.012&nbsp;ms | ▼&nbsp;1.20×&nbsp;slower |",
                       text)
-        self.assertIn("| `minuteInterval` | 0.001&nbsp;ms | 0.001&nbsp;ms | $\\color{green}{\\textsf{▲}}$&nbsp;1.25×&nbsp;faster |",
+        self.assertIn("| `minuteInterval` | 0.001&nbsp;ms | 0.001&nbsp;ms | ▲&nbsp;1.25×&nbsp;faster |",
                       text)
-        self.assertIn("| Sample app | 60&nbsp;KB | 460&nbsp;KB | $\\color{red}{\\textsf{▼▼}}$&nbsp;native is smaller by 400&nbsp;KB |", text)
+        self.assertIn("| Sample app | 60&nbsp;KB | 460&nbsp;KB | ▼▼&nbsp;native is smaller by 400&nbsp;KB |", text)
         self.assertIn("| graphical | 3 | 13 × 13 pt | 44 | 24 × 24 pt |", text)
         self.assertIn("| graphical | 7 | 51 |", text)
         self.assertIn("commit `abc1234`", text)
@@ -153,7 +153,7 @@ class RenderTests(unittest.TestCase):
     def test_the_size_row_has_no_raw_bytes_and_says_its_unit_once(self) -> None:
         data = sample()
         data["size"] = {"native_app_bytes": 51_208, "ours_app_bytes": 782_568}
-        text = measurements.render(data, coloured=False)
+        text = measurements.render(data)
         self.assertIn("| Sample app | 51&nbsp;KB | 783&nbsp;KB | ▼▼&nbsp;native is smaller by 731&nbsp;KB |", text)
         self.assertEqual(text.count("1 KB is 1,000 bytes"), 1)
         for raw in ("51,208", "782,568", "731,360", "in bytes"):
@@ -182,47 +182,33 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(size(50_000, 100_000), "▲▲&nbsp;MacDatePicker is smaller by 50&nbsp;KB")
         self.assertEqual(size(0, 4_000), "▲▲&nbsp;MacDatePicker is smaller by 4&nbsp;KB")
 
-    def test_a_coloured_mark_is_green_or_red_and_its_words_stay_plain(self) -> None:
+    def test_a_mark_is_plain_text_with_no_colour_expression(self) -> None:
         def speed(ours: float, native: float) -> str:
-            return measurements._speed_result({"ours_ns": ours, "native_ns": native, "spread": 0.05}, coloured=True)
+            return measurements._speed_result({"ours_ns": ours, "native_ns": native, "spread": 0.05})
 
-        self.assertEqual(speed(1_000, 3_000), "$\\color{green}{\\textsf{▲▲}}$&nbsp;3.0×&nbsp;faster")
-        self.assertEqual(speed(1_100, 1_000), "$\\color{red}{\\textsf{▼}}$&nbsp;1.10×&nbsp;slower")
+        self.assertEqual(speed(1_000, 3_000), "▲▲&nbsp;3.0×&nbsp;faster")
+        self.assertEqual(speed(1_100, 1_000), "▼&nbsp;1.10×&nbsp;slower")
         self.assertEqual(speed(1_020, 1_000), "–&nbsp;about&nbsp;the&nbsp;same")
-        self.assertEqual(measurements._size_result({"native_app_bytes": 51_208, "ours_app_bytes": 782_568}, coloured=True),
-                         "$\\color{red}{\\textsf{▼▼}}$&nbsp;native is smaller by 731&nbsp;KB")
-        self.assertEqual(measurements._size_result({"native_app_bytes": 5, "ours_app_bytes": 5}, coloured=True),
+        self.assertEqual(measurements._size_result({"native_app_bytes": 51_208, "ours_app_bytes": 782_568}),
+                         "▼▼&nbsp;native is smaller by 731&nbsp;KB")
+        self.assertEqual(measurements._size_result({"native_app_bytes": 5, "ours_app_bytes": 5}),
                          "–&nbsp;the same size")
-
-    def test_the_plain_section_is_the_coloured_one_without_its_colour(self) -> None:
-        coloured, plain = measurements.render(sample()), measurements.render(sample(), coloured=False)
-        for part in ("$", "\\color", "\\textsf"):
-            self.assertIn(part, coloured)
-            self.assertNotIn(part, plain)
-        self.assertIn("| a new date, redrawn | graphical | 0.010&nbsp;ms | 0.012&nbsp;ms | ▼&nbsp;1.20×&nbsp;slower |", plain)
-        self.assertIn("| Sample app | 60&nbsp;KB | 460&nbsp;KB | ▼▼&nbsp;native is smaller by 400&nbsp;KB |", plain)
+        text = measurements.render(sample())
+        for part in ("$", "\\color", "\\textsf", "🟢", "⚪", "🔴"):
+            self.assertNotIn(part, text)
         self.assertIn("▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles "
-                      "mean a factor of 2 or more", plain)
-        self.assertIn("$\\color{green}{\\textsf{▲}}$ MacDatePicker is better, – about the same, "
-                      "$\\color{red}{\\textsf{▼}}$ the native control is better", coloured)
-        stripped = coloured
-        for colour in (measurements.GREEN, measurements.RED):
-            stripped = stripped.replace(f"$\\color{{{colour}}}{{\\textsf{{", "")
-        self.assertEqual(stripped.replace("}}$", ""), plain)
-        for old in ("🟢", "⚪", "🔴"):
-            self.assertNotIn(old, coloured)
+                      "mean a factor of 2 or more", text)
 
     def test_a_narrow_page_never_breaks_a_time_or_a_speed_result(self) -> None:
         data = sample()
         data["extensions"].append({"name": "dayMark", "style": "graphical", "ours_ns": 1_000.0, "native_ns": 1_010.0,
                                    "spread": 0.05})
-        for coloured in (True, False):
-            rows = [line.split(" | ") for line in measurements.render(data, coloured=coloured).splitlines()
-                    if line.startswith("| ") and " ms" in line.replace(measurements.JOINED, " ")]
-            self.assertEqual(len(rows), 3)
-            for row in rows:
-                for cell in row[2:]:
-                    self.assertNotIn(" ", cell.removesuffix(" |"), row)
+        rows = [line.split(" | ") for line in measurements.render(data).splitlines()
+                if line.startswith("| ") and " ms" in line.replace(measurements.JOINED, " ")]
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            for cell in row[2:]:
+                self.assertNotIn(" ", cell.removesuffix(" |"), row)
 
     def test_an_extension_of_two_parts_takes_a_line_for_each(self) -> None:
         self.assertEqual(measurements._extension("minuteInterval"), "`minuteInterval`")
@@ -322,16 +308,14 @@ class CommandLineTests(unittest.TestCase):
             data.write_text("{", encoding="utf-8")
             self.assertEqual(measurements.main(["render", "--data", str(data)]), 1)
 
-    def test_render_prints_the_coloured_section_and_plain_prints_none_of_the_colour(self) -> None:
+    def test_render_prints_the_section(self) -> None:
         with tempfile.TemporaryDirectory() as folder:
             data = Path(folder) / "measurements.json"
             data.write_text(json.dumps(sample()), encoding="utf-8")
-            for arguments, text in (([], measurements.render(sample())),
-                                    (["--plain"], measurements.render(sample(), coloured=False))):
-                output = io.StringIO()
-                with contextlib.redirect_stdout(output):
-                    self.assertEqual(measurements.main(["render", "--data", str(data), *arguments]), 0)
-                self.assertEqual(output.getvalue(), text)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(measurements.main(["render", "--data", str(data)]), 0)
+            self.assertEqual(output.getvalue(), measurements.render(sample()))
 
 
 if __name__ == "__main__":

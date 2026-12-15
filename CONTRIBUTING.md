@@ -89,8 +89,7 @@ alone:
 - A factor is the slower value divided by the faster one, taken from the measured values and never
   from the rounded ones. «About the same» is for two values closer than the measured spread, and
   the text under the table says what that spread is.
-- Colour is in `README.md` only. Any other reader shows GitHub's colour expression as written, so
-  every other surface takes the plain triangles (`measurements.py render --plain`).
+- The marks are plain triangles with no colour, in the README and everywhere else (owner, 2026-12-15).
 - The extensions have one table for each style, with no Style column, so no table is wider than
   the page.
 - The size budget, 786,432 bytes in [`docs/product.md`](docs/product.md) and

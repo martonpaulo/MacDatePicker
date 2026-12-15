@@ -303,16 +303,16 @@ Measured on macOS 27.2.1 with Xcode 27.2, at commit `039e4d1`. `make measure` wr
 
 | Case | Style | Native | MacDatePicker | Result |
 | :--- | :--- | ---: | ---: | :--- |
-| a new date, redrawn | graphical | 1.639&nbsp;ms | 1.189&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.38×&nbsp;faster |
-| a new date, redrawn | text field | 1.538&nbsp;ms | 0.527&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.9×&nbsp;faster |
+| a new date, redrawn | graphical | 1.639&nbsp;ms | 1.189&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
+| a new date, redrawn | text field | 1.538&nbsp;ms | 0.527&nbsp;ms | ▲▲&nbsp;2.9×&nbsp;faster |
 
-$\color{green}{\textsf{▲}}$ MacDatePicker is better, – about the same, $\color{red}{\textsf{▼}}$ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 4% in this run.
+▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 4% in this run.
 
 ### Size
 
 | Measure | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| Sample app | 51&nbsp;KB | 798&nbsp;KB | $\color{red}{\textsf{▼▼}}$&nbsp;native is smaller by 747&nbsp;KB |
+| Sample app | 51&nbsp;KB | 798&nbsp;KB | ▼▼&nbsp;native is smaller by 747&nbsp;KB |
 
 Sizes are as Finder shows them: 1 KB is 1,000 bytes and 1 MB is 1,000 KB. The native control is part of AppKit and adds no bytes to an app.
 
@@ -324,21 +324,21 @@ In the graphical style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `minuteInterval` | 1.648&nbsp;ms | 1.197&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.38×&nbsp;faster |
-| `canSelectDate` | 1.634&nbsp;ms | 1.196&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.37×&nbsp;faster |
-| `dayMark` | 1.631&nbsp;ms | 1.470&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.11×&nbsp;faster |
-| `allowsMonthYearJump` | 1.621&nbsp;ms | 1.216&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.33×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 1.651&nbsp;ms | 1.196&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.38×&nbsp;faster |
-| `selectionKind:`<br />`multipleDates` | 1.608&nbsp;ms | 0.916&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.76×&nbsp;faster |
-| `selectionKind:`<br />`weekOfYear` | 1.666&nbsp;ms | 1.316&nbsp;ms | $\color{green}{\textsf{▲}}$&nbsp;1.27×&nbsp;faster |
+| `minuteInterval` | 1.648&nbsp;ms | 1.197&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
+| `canSelectDate` | 1.634&nbsp;ms | 1.196&nbsp;ms | ▲&nbsp;1.37×&nbsp;faster |
+| `dayMark` | 1.631&nbsp;ms | 1.470&nbsp;ms | ▲&nbsp;1.11×&nbsp;faster |
+| `allowsMonthYearJump` | 1.621&nbsp;ms | 1.216&nbsp;ms | ▲&nbsp;1.33×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 1.651&nbsp;ms | 1.196&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
+| `selectionKind:`<br />`multipleDates` | 1.608&nbsp;ms | 0.916&nbsp;ms | ▲&nbsp;1.76×&nbsp;faster |
+| `selectionKind:`<br />`weekOfYear` | 1.666&nbsp;ms | 1.316&nbsp;ms | ▲&nbsp;1.27×&nbsp;faster |
 
 In the text field style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `fieldFormat` | 1.558&nbsp;ms | 0.585&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.7×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 1.548&nbsp;ms | 0.528&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;2.9×&nbsp;faster |
-| `selectionKind:`<br />`duration` | 1.483&nbsp;ms | 0.265&nbsp;ms | $\color{green}{\textsf{▲▲}}$&nbsp;5.6×&nbsp;faster |
+| `fieldFormat` | 1.558&nbsp;ms | 0.585&nbsp;ms | ▲▲&nbsp;2.7×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 1.548&nbsp;ms | 0.528&nbsp;ms | ▲▲&nbsp;2.9×&nbsp;faster |
+| `selectionKind:`<br />`duration` | 1.483&nbsp;ms | 0.265&nbsp;ms | ▲▲&nbsp;5.6×&nbsp;faster |
 
 ### Hit targets
 
