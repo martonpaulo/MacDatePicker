@@ -10,6 +10,8 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dplatforms&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
 [![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
 
+**Listed on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker)**, with its [hosted documentation](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker).
+
 <img src="docs/readme/hero-light.png" width="640" alt="The native graphical date picker of macOS with its small month, and beside it MacDatePicker with the same date: a larger month grid in the look of the iOS calendar, the selected day in a filled circle of the accent colour and today in a light one.">
 
 </div>
@@ -96,6 +98,8 @@ In Xcode, choose File > Add Package Dependencies and enter
 ```
 
 Then add the `MacDatePicker` product to your target.
+
+The package is also listed on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker), which shows its releases, the Swift versions and platforms it builds on, and its documentation. Installing from the index uses the same URL.
 
 ---
 
@@ -228,6 +232,8 @@ native picker and its style modifier keep working beside it.
 <br />
 
 ## Documentation
+
+Read it online on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker), built from the latest release.
 
 The DocC catalog is in
 [`Sources/MacDatePicker/MacDatePicker.docc`](Sources/MacDatePicker/MacDatePicker.docc), and
