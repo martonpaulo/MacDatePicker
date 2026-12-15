@@ -6,7 +6,8 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml)
 
-[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-0a66c8?style=flat&labelColor=30363d)](https://swift.org/)
+[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dswift-versions&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dplatforms&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
 [![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
 
 <img src="docs/readme/hero-light.png" width="640" alt="The native graphical date picker of macOS with its small month, and beside it MacDatePicker with the same date: a larger month grid in the look of the iOS calendar, the selected day in a filled circle of the accent colour and today in a light one.">
