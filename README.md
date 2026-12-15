@@ -5,9 +5,10 @@
 Drop-in date and time picker for macOS: the native control's parameters and behaviour with an iOS-style month grid. SwiftUI and AppKit, no dependencies.
 
 [![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml)
-
+[![Documentation](https://img.shields.io/badge/documentation-gray?logo=swift&logoColor=white&style=flat&labelColor=30363d)](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker)
 [![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dswift-versions&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dplatforms&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
+
 [![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
 
 **Listed on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker)**, with its [hosted documentation](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker).
