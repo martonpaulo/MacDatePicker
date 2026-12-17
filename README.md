@@ -22,7 +22,8 @@ picker of macOS and wants a better month grid. **It changes the look, not the be
 
 - `MacDatePickerControl` has every property of `NSDatePicker`, with the same names, types and
   defaults. `MacDatePicker` has every initializer of SwiftUI's `DatePicker`.
-- The text styles stay an editable field with a stepper, as on the Mac. The month grid is drawn in
+- The text styles stay an editable field with a stepper, with the look of the native text field, and
+  the stepper moves inside the field in a grouped form. The month grid is drawn in
   the look of the iOS calendar: each day a circle, the selection in the accent colour, and today
   a light circle of it behind a number that stays readable.
 - Every word comes from a Foundation formatter, in the person's locale and calendar.
@@ -113,7 +114,7 @@ settings.
 
 **The text styles**
 
-<img src="docs/readme/styles-light.png" width="560" alt="The field and the field with a stepper of the native picker, and the same two styles of MacDatePicker, with the same date, time and size.">
+<img src="docs/readme/styles-light.png" width="560" alt="The field and the field with a stepper of the native picker, and the same two styles of MacDatePicker, with the same date and time, in the look of a native text field.">
 
 **Date and time**
 
@@ -130,13 +131,13 @@ settings.
 
 ## Capabilities
 
-Beyond the native control, each capability is a parameter with a default that turns it off, so a
-plain replacement changes nothing. Copy, Paste and Cut are the one exception: on by default, they
+Beyond the native control, each capability is a parameter with a default that turns it off. Two are
+on by default: the month and year jump of the calendar's title, and Copy, Paste and Cut, which
 change nothing until the person uses them.
 
 | Capability | AppKit, then SwiftUI |
 | :--- | :--- |
-| Month and year jump | `allowsMonthYearJump`<br />`macDatePickerMonthYearJump(_:)` |
+| Month and year jump, **on** by default | `allowsMonthYearJump`<br />`macDatePickerMonthYearJump(_:)` |
 | Visible month, the selection's month by default | `visibleDateComponents`, `visibleDateComponentsDidChange`<br />`macDatePickerVisibleDateComponents(_:)` |
 | A date that can be absent | `selectionKind = .optionalDate`, `selectedDate`<br />a `Binding<Date?>` |
 | A click on the selected day clears an absent-able date | `allowsDeselectingDate`<br />`macDatePickerDateDeselection(_:)` |
@@ -146,7 +147,7 @@ change nothing until the person uses them.
 | Marks on days | `dayMark`, `reloadDayMarks(for:)`<br />`macDatePickerDayMarks(_:)` |
 | Minute interval, 1 minute by default | `minuteInterval`, `roundsToMinuteInterval`<br />`macDatePickerMinuteInterval(_:rounds:)` |
 | A length of time | `selectionKind = .duration`, `duration`, `maxDuration`<br />`MacDatePicker(duration:)` |
-| Field format, the native layout by default | `fieldFormat`<br />`macDatePickerFieldFormat(_:)` |
+| Field format, the locale's own with a two-digit day and month by default | `fieldFormat`<br />`macDatePickerFieldFormat(_:)` |
 | Selected segment of the field, the first segment in reading order by default | `selectedElement`, `selectedElementDidChange`<br />`macDatePickerSelectedElement(_:)` |
 | Copy, Paste and Cut, **on** by default | `allowsCopyAndPaste`<br />`macDatePickerCopyAndPaste(_:)` |
 | Undo and Redo of the person's changes | `allowsUndo`<br />`macDatePickerUndo(_:)` |
@@ -155,7 +156,7 @@ change nothing until the person uses them.
 
 MacDatePicker alone: the native control of macOS has none of these.
 
-<img src="docs/readme/capabilities-light.png" width="560" alt="Three months of MacDatePicker side by side: one with several separate days selected and a dot or a star under some days, one with the weekends dimmed as unavailable, and one with the month and the year of its title as two pop-up buttons.">
+<img src="docs/readme/capabilities-light.png" width="560" alt="Three months of MacDatePicker side by side: one with several separate days selected and a dot or a star under some days, one with the weekends dimmed as unavailable, and one with the month and year jump off, so its title is plain text.">
 
 SwiftUI also gets what `DatePicker` lacks and `NSDatePicker` has:
 
@@ -298,7 +299,7 @@ On Linux, `make build test` builds and tests the date rules alone.
 <!-- measurements:start -->
 ## 📏 Measured against the native control
 
-Measured on macOS 27.2.1 with Xcode 27.2, at commit `039e4d1`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is off unless a row names one.
+Measured on macOS 27.2.1 with Xcode 27.2, at commit `039e4d1`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is as it is by default unless a row names one: off, except the month and year jump.
 
 ### Speed
 

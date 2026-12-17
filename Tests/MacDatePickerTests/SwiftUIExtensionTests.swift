@@ -56,7 +56,7 @@ import Testing
 
         #expect(extensions.minuteInterval == 1 && extensions.roundsToMinuteInterval)
         #expect(extensions.canSelectDate == nil && extensions.dayMark == nil)
-        #expect(!extensions.allowsMonthYearJump && !control.allowsMonthYearJump)
+        #expect(extensions.allowsMonthYearJump && control.allowsMonthYearJump)
         #expect(extensions.isBezeled && !extensions.isBordered)
         #expect(extensions.backgroundColor == nil && extensions.textColor == nil)
         #expect(control.isBezeled && !control.isBordered && !control.drawsBackground)

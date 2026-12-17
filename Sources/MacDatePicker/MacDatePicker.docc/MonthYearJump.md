@@ -4,7 +4,7 @@ Go to a distant month in one click.
 
 ## Overview
 
-With ``MacDatePickerControl/allowsMonthYearJump`` on, the month and the year of the title of the
+With ``MacDatePickerControl/allowsMonthYearJump`` on, as it is by default, the month and the year of the title of the
 graphical style are two pop-up buttons, the Mac form of the two wheels of the iOS calendar. A click
 on the month opens the months of the year shown, and a click on the year, or on the symbol beside
 it, opens the years. Each is a flat list of the months or years inside
@@ -14,7 +14,7 @@ with the full month and the year with its era, also where the title is drawn in 
 the list of years keeps the era. The
 calendar that a text style opens under its field with
 ``MacDatePickerControl/presentsCalendarOverlay`` has the same title, as the compact
-`UIDatePicker` opens the inline one. It is off by default, as the native control has no such menu.
+`UIDatePicker` opens the inline one. Turn it off for a plain title, as the native control has.
 
 With the month focused, the Space key opens the list of months, as Space opens a focused pop-up
 button.
@@ -24,7 +24,7 @@ removes the focused day.
 A field of a month and a year alone needs no extension: it is the native `.yearMonth` element set
 of ``MacDatePickerControl/datePickerElements``.
 
-### In SwiftUI
+### Without the jump, in SwiftUI
 
 ```swift
 struct BirthdayForm: View {
@@ -38,7 +38,7 @@ struct BirthdayForm: View {
             displayedComponents: .date
         )
         .macDatePickerStyle(.graphical)
-        .macDatePickerMonthYearJump()
+        .macDatePickerMonthYearJump(false)
     }
 }
 ```

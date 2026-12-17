@@ -244,7 +244,7 @@ open class MacDatePickerControl: NSControl {
         changed.reversed().forEach(didChangeValue(forKey:))
     }
 
-    // MARK: Extensions from the iOS controls, each off by default
+    // MARK: Extensions from the iOS controls, each off by default but the month and year jump
 
     /// The step between the minutes the control offers, as `UIDatePicker.minuteInterval`: a
     /// divisor of 60 from 1 to 30. The default of 1 is the native behaviour. Any other value is
@@ -544,8 +544,8 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// Whether a click on the month title opens a menu to jump to a month and year inside
-    /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. Off
-    /// by default. The title then shows the symbol of a pop-up button, and the Space key opens
+    /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. On
+    /// by default, as on iOS (#190). The title then shows the symbol of a pop-up button, and the Space key opens
     /// the menu of a focused month, as it opens a focused pop-up button, except in the
     /// `multipleDates` kind, where Space adds or removes the focused day.
     ///
@@ -557,7 +557,7 @@ open class MacDatePickerControl: NSControl {
     ///
     /// The month and the year of the title are two pop-up buttons, each a flat list that opens
     /// with the checked item over its part, as `NSPopUpButton` opens.
-    open var allowsMonthYearJump = false {
+    open var allowsMonthYearJump = true {
         didSet {
             madeGraphical?.monthView.model.jumps = allowsMonthYearJump
             overlay.jumps = allowsMonthYearJump

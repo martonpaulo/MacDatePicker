@@ -18,6 +18,9 @@ All notable changes to MacDatePicker are recorded here. The format follows
 - The day and the month of the field have two digits in every locale, such as «08/01/2027», so the
   date fills the field. `MacDatePickerFieldFormat(leadingZeros: false)` gives one digit
   ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
+- The month and year jump is on by default. `allowsMonthYearJump = false` and
+  `macDatePickerMonthYearJump(false)` give the plain title of 1.0.0
+  ([#190](https://github.com/martonpaulo/MacDatePicker/issues/190)).
 - The dot between the month's arrows is off while the selected date's month is shown
   ([#189](https://github.com/martonpaulo/MacDatePicker/issues/189)).
 

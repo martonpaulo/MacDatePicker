@@ -118,7 +118,7 @@ that changes Swift inputs, it also runs `make build test` on Linux and `make che
 ## Measurements
 
 The README's numbers against the native control come from `make measure`, on a Mac
-([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)). Every extension is off unless a
+([#15](https://github.com/martonpaulo/MacDatePicker/issues/15)). Every extension is as it is by default unless a
 line names one.
 
 | Part | Path | Does |

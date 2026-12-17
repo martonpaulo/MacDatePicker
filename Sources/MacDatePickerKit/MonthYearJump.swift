@@ -1,7 +1,7 @@
 import Foundation
 
 /// The years and months a picker can jump to from its month title, and the year-and-month value of
-/// `UIDatePicker.Mode.yearAndMonth`, both extensions that are off by default.
+/// `UIDatePicker.Mode.yearAndMonth`. The jump is on by default (#190).
 ///
 /// Years and months come from the calendar, not from counting: a Hebrew leap year has 13 months, an
 /// Ethiopic year always has 13, a Chinese leap month has its own entry, and a Japanese year that

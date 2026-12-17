@@ -20,7 +20,7 @@ struct MacDatePickerExtensions {
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
-    var allowsMonthYearJump = false
+    var allowsMonthYearJump = true
     var allowsDeselectingDate = false
     /// The selected segment of the field, read and written by the view.
     var selectedElement: Binding<MacDatePickerElement?>?

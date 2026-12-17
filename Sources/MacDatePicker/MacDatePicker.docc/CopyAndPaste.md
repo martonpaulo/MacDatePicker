@@ -6,8 +6,7 @@ Copy a date out of the field, and paste one into it.
 
 The text styles take Copy, Paste and Cut: Command with C, V and X, the app's Edit menu and a context
 menu on the field, with the system's own titles. Neither native control has them. They are on by
-default, the one exception to «off by default», because they change nothing until the person asks
-for them.
+default, because they change nothing until the person asks for them.
 
 - **Copy** writes the date as text, as the field shows it.
 - **Paste** reads a text in that format or in ISO 8601, such as `2026-12-08` or

@@ -10,8 +10,9 @@ and keep the same arguments: ``MacDatePickerControl`` has every property of `NSD
 ``MacDatePicker/MacDatePicker`` has every initializer of `DatePicker`.
 
 With no extension turned on, the control behaves as the native one. Each capability that the native
-macOS control lacks is an added parameter with a default that turns it off, except Copy, Paste and
-Cut, which are on and change nothing until the person uses them.
+macOS control lacks is an added parameter with a default that turns it off, except two: the month
+and year jump of the calendar's title, and Copy, Paste and Cut, which change nothing until the
+person uses them.
 
 Every word the control shows comes from a Foundation formatter, in the person's locale and
 calendar. The package has no dependency and bundles no image, font or other resource.

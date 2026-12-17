@@ -30,9 +30,12 @@ import Testing
         #expect(harness.control.selectionKind == .native)
         #expect(harness.control.canSelectDate == nil)
         #expect(harness.control.dayMark == nil)
-        #expect(!harness.control.allowsMonthYearJump)
-        #expect(
-            (month.accessibilityChildren() ?? []).count == MonthNavigationControl.allCases.count + MonthGrid.dayCount)
+        #expect(harness.control.allowsMonthYearJump)
+        // After the days, one pop-up button for the month and one for the year.
+        let parts = MonthNavigationControl.allCases.count + MonthGrid.dayCount
+        #expect((month.accessibilityChildren() ?? []).count == parts + 2)
+        harness.control.allowsMonthYearJump = false
+        #expect((month.accessibilityChildren() ?? []).count == parts)
         #expect(!month.grid.days.contains { $0.mark != nil })
         #expect(harness.control.selectedDates.isEmpty)
         #expect(harness.control.selectedDate == harness.control.dateValue)
