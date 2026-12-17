@@ -122,7 +122,7 @@ problem, or a custom calendar that loses the native control's behaviour.
        Delete clears the date.
      - A display format for the text styles: `fieldFormat`, a `MacDatePickerFieldFormat` (leading
        zeros, a weekday, the clock of the hour, the year alone).
-     - Copy, Paste and Cut in the text styles. The one exception to «off by default», by the
+     - Copy, Paste and Cut in the text styles. On by default, by the
        owner's decision: they change nothing until the person asks for them. `allowsCopyAndPaste`
        turns them off.
      - Undo and Redo of each change the person makes: `allowsUndo`, as `NSTextView.allowsUndo`,

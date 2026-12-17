@@ -7,6 +7,10 @@ import SwiftUI
 /// `LabeledContent` to the trailing edge through `multilineTextAlignment`, a public value. A
 /// `LabeledContent` with a hidden label, or in a style of the app's own, gives nothing, so this
 /// one, which takes no room, shows its label in the automatic style (#188).
+///
+/// shortcut: an app that sets `multilineTextAlignment(.trailing)` around a picker outside a form
+/// gets the stepper inside the box too, as a row inside a row of a form reads the same value; read
+/// the form itself when SwiftUI has a public value for it.
 struct GroupedFormReader: ViewModifier {
     @Binding var isInGroupedForm: Bool
 

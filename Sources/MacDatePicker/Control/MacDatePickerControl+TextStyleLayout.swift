@@ -17,12 +17,16 @@ extension MacDatePickerControl {
     /// stack keep the field on its label's line (#186). The graphical style has none.
     public override var firstBaselineOffsetFromTop: CGFloat {
         guard !isGraphical else { return super.firstBaselineOffsetFromTop }
-        let places = textStyleLayout()
-        return places.field.minY + field.baselineOffset - places.aligned.minY
+        let fitted = textStyleLayout().size
+        // A control made higher keeps its field in the middle.
+        let places = textStyleLayout(in: CGSize(width: fitted.width, height: max(fitted.height, bounds.height)))
+        return places.field.minY + field.baselineOffset - alignmentRectInsets.top
     }
 
     public override var lastBaselineOffsetFromBottom: CGFloat {
         guard !isGraphical else { return super.lastBaselineOffsetFromBottom }
-        return textStyleLayout().aligned.height - firstBaselineOffsetFromTop
+        let insets = alignmentRectInsets
+        let height = max(fittedSize.height, bounds.height) - insets.top - insets.bottom
+        return height - firstBaselineOffsetFromTop
     }
 }

@@ -244,7 +244,7 @@ open class MacDatePickerControl: NSControl {
         changed.reversed().forEach(didChangeValue(forKey:))
     }
 
-    // MARK: Extensions from the iOS controls, each off by default
+    // MARK: Extensions from the iOS controls, each off by default but the month and year jump
 
     /// The step between the minutes the control offers, as `UIDatePicker.minuteInterval`: a
     /// divisor of 60 from 1 to 30. The default of 1 is the native behaviour. Any other value is
@@ -544,8 +544,8 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// Whether a click on the month title opens a menu to jump to a month and year inside
-    /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. Off
-    /// by default. The title then shows the symbol of a pop-up button, and the Space key opens
+    /// `minDate` and `maxDate`: the Mac form of the month and year wheels of the iOS calendar. On
+    /// by default, as on iOS (#190). The title then shows the symbol of a pop-up button, and the Space key opens
     /// the menu of a focused month, as it opens a focused pop-up button, except in the
     /// `multipleDates` kind, where Space adds or removes the focused day.
     ///
@@ -757,6 +757,9 @@ open class MacDatePickerControl: NSControl {
             object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(calendarDayChanged(_:)), name: .NSCalendarDayChanged, object: nil)
+        // `NSControl` sets what an archive holds without calling the observers.
+        for part in [field, stepper] { part.isEnabled = isEnabled }
+        field.focusRingType = focusRingType
         applyModel()
         applyAppearance()
     }
@@ -797,7 +800,7 @@ open class MacDatePickerControl: NSControl {
 
     /// The fitting size of each style, with what the text styles draw outside their alignment
     /// rectangle.
-    private var fittedSize: NSSize { isGraphical ? graphical.intrinsicContentSize : textStyleLayout().size }
+    var fittedSize: NSSize { isGraphical ? graphical.intrinsicContentSize : textStyleLayout().size }
 
     /// A text style lines up by its box without the outline and by its stepper, as a native text
     /// field and a native stepper do: Auto Layout and SwiftUI place its alignment rectangle.

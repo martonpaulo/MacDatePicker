@@ -90,6 +90,12 @@ struct MacDatePickerSystemBody: View {
     /// with arrows (#188).
     @State private var isInGroupedForm = false
 
+    /// A duration is a field in every style, and some values only the month can show.
+    private var isField: Bool {
+        let value = configuration.value
+        return value.kind == .duration || look != .graphical && !value.needsMonth
+    }
+
     var body: some View {
         LabeledContent {
             MacDatePickerHost(
@@ -98,7 +104,7 @@ struct MacDatePickerSystemBody: View {
             )
             .environment(\.macDatePickerLook, look)
             .environment(\.macDatePickerIsInGroupedForm, isInGroupedForm)
-            .modifier(FieldBaseline(isField: look != .graphical))
+            .modifier(FieldBaseline(isField: isField))
         } label: {
             configuration.label
         }

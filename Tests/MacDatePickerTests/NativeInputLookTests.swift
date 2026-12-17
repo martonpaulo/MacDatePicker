@@ -57,6 +57,34 @@ import Testing
         #expect(ours.fittingSize.height == native.frame.height + 2)
     }
 
+    /// A control made higher keeps its text in the middle, and reports its baseline there.
+    @Test func theBaselineFollowsTheHeightOfTheControl() {
+        let control = Self.ours(.regular).control
+        let (fitted, height) = (control.firstBaselineOffsetFromTop, control.frame.height)
+
+        control.setFrameSize(CGSize(width: control.frame.width, height: height + 40))
+
+        #expect(control.firstBaselineOffsetFromTop == fitted + 20)
+        #expect(control.lastBaselineOffsetFromBottom == height + 40 - 2 - fitted - 20)
+    }
+
+    /// The box has the fill and the outline of the native text field on a screen, read from a
+    /// capture of macOS 27.2: an offscreen drawing gives the native field another outline.
+    @Test(arguments: [(false, 255, 235), (true, 23, 39)])
+    func theBoxHasTheColoursOfTheNativeTextFieldOnAScreen(dark: Bool, fill: Int, outline: Int) throws {
+        let field = Self.ours(.regular).field
+        let appearance = try #require(NSAppearance(named: dark ? .darkAqua : .aqua))
+        field.appearance = appearance
+        let page = try #require(Snapshot.page(of: field, on: appearance, scale: 1))
+        func grey(_ row: Int) throws -> Int {
+            Int((try #require(page.colorAt(x: 4 + page.pixelsWide / 2, y: row)).redComponent * 255).rounded())
+        }
+
+        let (drawnOutline, drawnFill) = (try grey(0), try grey(2))
+        #expect(abs(drawnOutline - outline) <= 3, "outline \(drawnOutline)")
+        #expect(abs(drawnFill - fill) <= 3, "fill \(drawnFill)")
+    }
+
     /// The control lines up by what it draws: its accessibility frame and its stepper end where
     /// its alignment rectangle ends (#187).
     @Test(arguments: 0..<5, ["en_US", "he_IL"])
@@ -239,6 +267,9 @@ import Testing
         Place(testDescription: "window", isInBox: false) { AnyView(picker) },
         Place(testDescription: "window, hidden label", isInBox: false) { AnyView(picker.labelsHidden()) },
         Place(testDescription: "columns form", isInBox: false) { AnyView(Form { picker }.formStyle(.columns)) },
+        Place(testDescription: "grouped form, text aligned to the leading edge", isInBox: true) {
+            AnyView(Form { picker }.formStyle(.grouped).multilineTextAlignment(.leading))
+        },
         Place(testDescription: "group box", isInBox: false) { AnyView(GroupBox { picker }) },
         Place(testDescription: "grouped form", isInBox: true) { AnyView(Form { picker }.formStyle(.grouped)) },
         Place(testDescription: "grouped form, hidden label", isInBox: true) {
@@ -287,6 +318,17 @@ import Testing
         let frame = try #require(control.superview).convert(control.alignmentRect(forFrame: control.frame), to: nil)
         let theirs = textField.convert(textField.bounds, to: nil)
         #expect(abs(frame.midY - theirs.midY) <= 1, "ours \(frame), native \(theirs)")
+    }
+
+    /// A duration is a field in the graphical style too, so it stands on its label's line.
+    @Test func aDurationKeepsItsLineInEveryStyle() throws {
+        func line(_ style: some MacDatePickerStyle) throws -> CGFloat {
+            let picker = MacDatePicker("Length", duration: .constant(90)).macDatePickerStyle(style)
+            let control = try Offscreen.control(hosting: Self.pinned(Form { picker }.formStyle(.grouped)))
+            return try #require(control.superview).convert(control.frame, to: nil).midY
+        }
+
+        #expect(try line(.graphical) == line(.automatic))
     }
 
     @Test func theFocusEffectModifierRemovesTheRing() throws {

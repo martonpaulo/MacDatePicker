@@ -11,7 +11,11 @@ set -euo pipefail
 
 usage() { sed -n '2,9p' "$0" >&2; exit 2; }
 [[ $# -eq 2 ]] || usage
-readonly folder=$2
+mkdir -p "$2"
+# Given the bundle's path in any place but the first, the helper runs no test and still exits with 0,
+# so `run` also asks for the line that counts the tests.
+folder=$(cd "$2" && pwd)
+readonly folder
 readonly suites=(MacDatePickerKitTests MacDatePickerTests)
 
 case $1 in
@@ -32,9 +36,14 @@ case $1 in
   run)
     sw_vers
     for suite in "${suites[@]}"; do
+      log="$folder/$suite.log"
+      status=0
       DYLD_FRAMEWORK_PATH="$folder/frameworks" DYLD_LIBRARY_PATH="$folder/libraries" \
-        "$folder/swiftpm-testing-helper" --testing-library swift-testing \
-        --test-bundle-path "$folder/$suite.xctest/Contents/MacOS/$suite"
+        "$folder/swiftpm-testing-helper" --test-bundle-path "$folder/$suite.xctest/Contents/MacOS/$suite" \
+        --testing-library swift-testing >"$log" 2>&1 || status=$?
+      grep -E 'recorded an issue|Test run with' "$log" || true
+      [[ $status -eq 0 ]] || { tail -40 "$log" >&2; echo "error: $suite failed" >&2; exit 1; }
+      grep -qE 'Test run with [1-9][0-9]* tests' "$log" || { cat "$log" >&2; echo "error: $suite ran no test" >&2; exit 1; }
     done
     ;;
   *) usage ;;

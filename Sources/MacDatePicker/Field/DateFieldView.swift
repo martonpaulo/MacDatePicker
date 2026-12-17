@@ -263,7 +263,7 @@ final class DateFieldView: PickerPartView {
     /// From the top of the view, at its own height, to the baseline of its text.
     var baselineOffset: CGFloat { lineTop(in: intrinsicContentSize.height) + font.ascender.rounded(.up) }
 
-    /// The rectangle of each segment before it is put on whole pixels: one after the other, each
+    /// The rectangle of each segment, its top not yet on a whole pixel: one after the other, each
     /// as wide as its widest text, in the middle of the field's height.
     private func unalignedSegmentRects() -> [CGRect] {
         let height = FieldMetrics.lineHeight(of: font)
