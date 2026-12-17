@@ -1,7 +1,7 @@
 name: Trial macOS 26
 on:
   push:
-    branches: [trial/macos-26]
+    branches: [wip/macos-26]
 permissions:
   contents: read
 jobs:

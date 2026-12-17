@@ -25,13 +25,15 @@ case $1 in
     products=$(swift build --build-tests --scratch-path "$scratch" --show-bin-path)
     developer=$(xcode-select -p)
     platform="$developer/Platforms/MacOSX.platform/Developer"
+    frameworks="$platform/Library/Frameworks"
+    private_frameworks="$platform/Library/PrivateFrameworks"
+    libraries="$platform/usr/lib"
     mkdir -p "$folder/frameworks" "$folder/libraries"
     for suite in "${suites[@]}"; do cp -R "$products/$suite.xctest" "$folder/"; done
     cp "$developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper" "$folder/"
-    cp -R "$platform/Library/Frameworks/Testing.framework" "$platform/Library/Frameworks/XCTest.framework" \
-      "$platform"/Library/Frameworks/_Testing_*.framework "$platform/Library/Frameworks/XCUIAutomation.framework" \
-      "$platform"/Library/PrivateFrameworks/*.framework "$folder/frameworks/"
-    cp "$platform"/usr/lib/*.dylib "$folder/libraries/"
+    cp -R "$frameworks"/{Testing,_Testing_*,XCTest,XCUIAutomation}.framework "$private_frameworks"/*.framework \
+      "$folder/frameworks/"
+    cp "$libraries"/*.dylib "$folder/libraries/"
     ;;
   run)
     sw_vers
