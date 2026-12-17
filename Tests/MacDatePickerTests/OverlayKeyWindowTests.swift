@@ -51,7 +51,7 @@ import Testing
 
         window.sendEvent(try Keys.down((characters: "5", code: 23)))
 
-        #expect(harness.field.selectedPart == .day && harness.text(of: .day) == "5")
+        #expect(harness.field.selectedPart == .day && harness.text(of: .day) == "05")
         #expect(harness.control.dateValue == Harness.date(2026, 12, 5) && harness.receiver.actions == 1)
         // The overlay stays open and shows the new day.
         #expect(harness.control.overlay.panel === panel)

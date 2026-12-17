@@ -55,21 +55,22 @@ import Testing
         #expect(plain != marked)
     }
 
-    /// The native text styles draw no ring around the field: their focus is the marked segment,
-    /// and their `focusRingMaskBounds` is empty, also as first responder (#37).
-    @Test func theFocusedFieldDrawsNoRingAsTheNativeField() throws {
+    /// The field in use has the system's ring around its box, without the outline, as a native
+    /// text field. A field with no bezel has none, and `focusRingType` removes it (#188).
+    @Test func theFocusedFieldHasTheRingOfItsBox() {
         let harness = Harness(.yearMonthDay)
         let window = Self.focused(harness)
-        let native = NSDatePicker(frame: CGRect(x: 0, y: 40, width: 160, height: 24))
-        native.datePickerStyle = .textFieldAndStepper
-        native.datePickerElements = .yearMonthDay
-        let nativeWindow = Offscreen.window(holding: native)
+        let box = harness.field.bounds.insetBy(dx: 1, dy: 1)
 
         #expect(window.firstResponder === harness.field)
-        #expect(nativeWindow.makeFirstResponder(native))
-        #expect(native.focusRingMaskBounds.isEmpty)
+        #expect(harness.field.focusRingMaskBounds == box)
+        #expect(harness.field.focusRingType != .none)
+
+        harness.control.focusRingType = .none
+        #expect(harness.field.focusRingType == .none)
+
+        harness.control.isBezeled = false
         #expect(harness.field.focusRingMaskBounds.isEmpty)
-        #expect(harness.control.focusRingMaskBounds.isEmpty)
     }
 
     @Test func theBezelOwnsTheFillAndTheBackgroundIsDrawnOnlyWithoutIt() throws {
@@ -84,6 +85,7 @@ import Testing
         #expect(try Self.colour(Self.bitmap(of: harness.control), at: corner).alphaComponent == 0)
 
         harness.control.isBezeled = false
+        harness.control.sizeToFit()
         let filled = try Self.colour(Self.bitmap(of: harness.control), at: corner)
         #expect(filled.alphaComponent == 1 && filled.redComponent > 0.8)
 

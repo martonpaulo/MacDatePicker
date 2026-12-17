@@ -44,54 +44,39 @@ import Testing
         return min(abs(last.maxX - neighbour.minX), abs(first.x - neighbour.maxX))
     }
 
-    /// Each segment stands on the pixels of its window, as on the native field: its left edge
-    /// goes down to a pixel, its width and its top edge go up to one. A number and a day period
-    /// that ends the line end at the right edge of their rectangle, and a fixed text starts at
-    /// the left edge of its own (#145). The text is drawn on the top edge of its rectangle, so
-    /// in a field of 21 points the line of 16 stands half a point higher on a screen of two
-    /// pixels a point than on a screen of one.
+    /// The line stands on a whole pixel, and the segments follow each other with no gap and no
+    /// shared pixel, as the glyphs of one laid-out text: a separator put on a whole pixel touched
+    /// the number before it (#188).
     @Test(arguments: [1, 2])
-    func eachSegmentStandsOnThePixelsOfItsWindow(scale: Int) throws {
-        let scale = CGFloat(scale)
+    func theSegmentsFollowEachOtherAsOneText(scale: Int) throws {
         let harness = Harness(
             [.yearMonthDay, .hourMinute], forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
-        _ = Offscreen.window(holding: harness.control, scale: scale)
+        _ = Offscreen.window(holding: harness.control, scale: CGFloat(scale))
         let field = Self.fitted(harness).field
         let rects = field.segmentRects()
         let runs = Self.runs(of: field)
 
-        try #require(field.bounds.height == 21 && FieldMetrics.lineHeight(of: field.font) == 16)
-        for (index, segment) in field.segments.segments.enumerated() {
-            let rect = rects[index]
-            let run = try #require(runs[index].first)
-            #expect(rect.minY == (scale == 2 ? 2.5 : 3), "\(segment.text)")
-            for edge in [rect.minX, rect.maxX] {
-                #expect((edge * scale).rounded() == edge * scale, "\(segment.text): \(edge)")
-            }
-            if segment.field == nil {
-                #expect(run.x == rect.minX, "\(segment.text)")
-            } else {
-                #expect(abs(run.maxX - rect.maxX) < Self.tolerance, "\(segment.text)")
-            }
+        try #require(field.bounds.height == 26 && FieldMetrics.lineHeight(of: field.font) == 16)
+        #expect(rects.first?.minX == 7 && rects.allSatisfy { $0.minY == 5 })
+        for (before, after) in zip(rects, rects.dropFirst()) {
+            #expect(abs(before.maxX - after.minX) < Self.tolerance)
         }
-        // The text of the day period is narrower than its room, so a text at the left edge fails.
-        let period = try #require(field.segments.segments.firstIndex { $0.field == .dayPeriod })
-        #expect(runs[period][0].x - rects[period].minX > Self.tolerance)
+        for (index, segment) in field.segments.segments.enumerated() where segment.field != nil {
+            let run = try #require(runs[index].first)
+            #expect(abs(run.maxX - rects[index].maxX) < Self.tolerance, "\(segment.text)")
+        }
 
-        // The mark of the month, as measured on the native field in a key window, which no test
-        // may have: a point past the month on each side, on the nearest pixels, and on a screen
-        // of one pixel a point a point above the text.
+        // The mark passes the month by a point on each side, on the nearest pixels.
         let mark = try #require(field.markRect(of: .month))
-        #expect(
-            mark
-                == (scale == 2
-                    ? CGRect(x: 1.5, y: 2.5, width: 18, height: 16) : CGRect(x: 2, y: 2, width: 18, height: 16)))
+        let month = rects[0].insetBy(dx: -1, dy: 0)
+        #expect(abs(mark.minX - month.minX) < 1 && abs(mark.maxX - month.maxX) < 1)
+        #expect(mark.minY == 5 && mark.height == 16)
     }
 
     @Test(arguments: ["en_US", "de_DE", "ja_JP", "ar"])
     func aWeekdayFormatReadsAsTheFormatterWritesIt(locale: String) throws {
         let harness = Harness(.yearMonthDay, locale: locale)
-        harness.control.fieldFormat = MacDatePickerFieldFormat(weekday: .abbreviated)
+        harness.control.fieldFormat = MacDatePickerFieldFormat(leadingZeros: false, weekday: .abbreviated)
         let field = Self.fitted(harness).field
         let formatter = DateFormatter()
         formatter.calendar = harness.calendar

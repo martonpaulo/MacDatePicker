@@ -185,13 +185,24 @@ struct MacDatePickerHost: NSViewRepresentable {
             if control.duration != seconds.wrappedValue { control.duration = seconds.wrappedValue }
         }
         if control.isEnabled != environment.isEnabled { control.isEnabled = environment.isEnabled }
+        configureLook(of: control, environment: environment)
+        return control.madeGraphical.map { _ in control.visibleDateComponents } != month
+    }
+
+    /// Copies the size, the font, the place of the stepper and the focus ring.
+    private static func configureLook(of control: MacDatePickerControl, environment: EnvironmentValues) {
         // As SwiftUI's `DatePicker`: the control size reaches the control, and the text styles take
         // the system font of that size; the graphical style ignores both (#95).
         let size = controlSize(environment.controlSize)
         if control.controlSize != size { control.controlSize = size }
+        if control.stepperStandsInField != environment.macDatePickerIsInGroupedForm {
+            control.stepperStandsInField = environment.macDatePickerIsInGroupedForm
+        }
+        // `focusEffectDisabled(_:)` removes the ring, as from a `TextField`.
+        let ring: NSFocusRingType = environment.isFocusEffectEnabled ? .default : .none
+        if control.focusRingType != ring { control.focusRingType = ring }
         let font = PickerStyle.Font.field(for: size)
         if control.font != font { control.font = font }
-        return control.madeGraphical.map { _ in control.visibleDateComponents } != month
     }
 
     /// The AppKit control size of a SwiftUI one.

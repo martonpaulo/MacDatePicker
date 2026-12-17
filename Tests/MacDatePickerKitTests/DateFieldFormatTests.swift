@@ -41,6 +41,18 @@ import Testing
         #expect(plain.segments.prefix(5).map(\.text) == ["2", ":", "05", ":", "09"])
     }
 
+    /// With nothing chosen the day and the month have two digits, also where the locale writes one,
+    /// so a date fills the field, and the hour keeps the locale's own (#188).
+    @Test func byDefaultTheDayAndTheMonthHaveTwoDigitsAndTheHourKeepsTheLocales() {
+        let early = Fixtures.date(2027, 1, 8, 5, 0, 0)
+
+        #expect(
+            field(.native, [.yearMonthDay, .hourMinute], date: early).segments.prefix(7).map(\.text) == [
+                "01", "/", "08", "/", "2027", ", ", "5",
+            ])
+        #expect(text(field(.native, locale: "es_ES", date: early)) == "08/01/2027")
+    }
+
     @Test func aMonthWrittenAsANameKeepsItsName() {
         // The Hebrew calendar writes its months as names in English.
         let named = DateFieldSegments(
@@ -54,8 +66,8 @@ import Testing
         let short = field(DateFieldFormat(weekday: .abbreviated))
         let long = field(DateFieldFormat(weekday: .wide))
 
-        #expect(text(short) == "Tue, 12/8/2026")
-        #expect(text(long) == "Tuesday, 12/8/2026")
+        #expect(text(short) == "Tue, 12/08/2026")
+        #expect(text(long) == "Tuesday, 12/08/2026")
         #expect(short.fields == [.weekday, .month, .day, .year])
         #expect(short.possibleTexts(of: .weekday) == ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])
         #expect(text(field(DateFieldFormat(weekday: .wide), locale: "pt_BR")).hasPrefix("terça-feira"))

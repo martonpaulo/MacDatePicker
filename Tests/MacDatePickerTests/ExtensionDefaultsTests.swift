@@ -4,8 +4,8 @@ import Testing
 
 @testable import MacDatePicker
 
-/// Every extension is off by default, so a plain replacement of `NSDatePicker` changes nothing:
-/// the values, the steps and the sizes are those of the control without the extensions.
+/// Every extension but the month and year jump is off by default (#190), so a plain replacement of
+/// `NSDatePicker` keeps the values, the steps and the sizes of the control without the extensions.
 @Suite struct ExtensionDefaultsTests {
     private typealias Harness = FieldHarness
 
@@ -54,9 +54,10 @@ import Testing
 
     @Test func theSizesAreThoseOfTheControlWithoutExtensions() {
         let harness = Harness()
+        // The stepper and the gap before it, less the outline the field has no more on that side.
         let text = harness.control.fittingSize
-        #expect(text.height == 24)
-        #expect(text.width == harness.field.intrinsicContentSize.width + 20)
+        #expect(text.height == 26)
+        #expect(text.width == harness.field.intrinsicContentSize.width + 22)
 
         harness.control.datePickerStyle = .clockAndCalendar
         #expect(harness.control.intrinsicContentSize == CGSize(width: 459, height: 256))

@@ -27,50 +27,43 @@ enum PickerPrimitive {
         static let pt180: CGFloat = 180
     }
 
-    /// Sizes measured on the native control's text styles, recorded in
+    /// Sizes measured on the native controls of macOS 27.2: the text field and the stepper for the
+    /// text styles with their bezel (#188), and the date picker for the rest, recorded in
     /// `docs/research/2026-12-native-picker-internals.md`.
     enum NativeField {
-        /// From the edge of the field to its text, on each of the four sides.
-        static let textInset: CGFloat = 2.5
-        /// How far the field passes a stepper higher than its own line, above and below, in a
-        /// window (#144).
-        static let fieldPastStepper: CGFloat = 1
+        /// From the edge of the text field, without its outline, to its text.
+        static let textInset = CGSize(width: 6, height: 4)
+        /// From the edge of a date picker with no bezel to its text, on each of the four sides.
+        static let plainTextInset = CGSize(width: 2.5, height: 2.5)
+        /// Between the text field and the stepper beside it.
+        static let stepperGap: CGFloat = 3
+        /// How much darker than the system's text background the text field is in dark.
+        static let darkShade: CGFloat = 0.2
         /// How far the mark of the selected segment passes the segment, left and right, in a key
         /// window (#145).
         static let segmentMarkOutset: CGFloat = 1
 
-        /// The stepper at one control size.
-        struct Stepper: Equatable {
-            /// The room the stepper takes beside the field, the gap included.
-            let cellWidth: CGFloat
-            /// The height the stepper is drawn with.
-            let height: CGFloat
-            /// The height of the control in the stepper style.
-            let controlHeight: CGFloat
-            /// The point size of the arrows: about 8 x 5 pt at the regular size, as the native
-            /// stepper draws them in the captures of #14 (#40).
+        /// What a control size sets: the stepper, and the corners it shares with the text field.
+        struct Size: Equatable {
+            let stepper: CGSize
+            /// The corners of the stepper and of the text field, without its outline.
+            let cornerRadius: CGFloat
+            /// The point size of the arrows.
             let glyphSize: CGFloat
         }
 
-        private static let regularStepper = Stepper(cellWidth: 20, height: 20, controlHeight: 24, glyphSize: 9)
+        private static let regular = Size(stepper: CGSize(width: 20, height: 24), cornerRadius: 6, glyphSize: 13)
 
-        /// The stepper of a control size, read by its name, so every size has its own values.
-        static func stepper(for size: NSControl.ControlSize) -> Stepper {
+        /// The values of a control size, read by its name, so every size has its own.
+        static func size(for size: NSControl.ControlSize) -> Size {
             switch size {
-            case .mini: Stepper(cellWidth: 13, height: 16, controlHeight: 16, glyphSize: 6)
-            case .small: Stepper(cellWidth: 17, height: 18, controlHeight: 20, glyphSize: 8)
-            case .regular: regularStepper
-            case .large: Stepper(cellWidth: 23, height: 28, controlHeight: 28, glyphSize: 12)
-            case .extraLarge: Stepper(cellWidth: 30, height: 36, controlHeight: 36, glyphSize: 14)
-            @unknown default: regularStepper
+            case .mini: Size(stepper: CGSize(width: 13, height: 20), cornerRadius: 4, glyphSize: 9)
+            case .small: Size(stepper: CGSize(width: 17, height: 20), cornerRadius: 5, glyphSize: 10.5)
+            case .regular: regular
+            case .large: Size(stepper: CGSize(width: 23, height: 28), cornerRadius: 7, glyphSize: 13)
+            case .extraLarge: Size(stepper: CGSize(width: 30, height: 36), cornerRadius: 9, glyphSize: 13)
+            @unknown default: regular
             }
-        }
-
-        /// The alignment insets of the stepper style, at the top and at the side of the stepper:
-        /// mini 0 and 2, small 2 and 2, from regular up 4 and 3. Constants, not a list, to keep
-        /// the package under its size limit.
-        static func stepperAlignment(_ size: NSControl.ControlSize) -> (top: CGFloat, side: CGFloat) {
-            size == .mini ? (0, 2) : size == .small ? (2, 2) : (4, 3)
         }
         /// The seconds a typed digit waits for a second one.
         static let pendingDigitDelay: TimeInterval = 1

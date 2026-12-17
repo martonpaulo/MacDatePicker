@@ -85,15 +85,15 @@ open class MacDatePickerControl: NSControl {
         }
     }
 
-    /// The control size. In the text styles it changes only the stepper, as natively; the text
-    /// follows `font`. In SwiftUI, `controlSize(_:)` sets both this and `font`, to the system font
-    /// of that size, as SwiftUI's `DatePicker` does. At the large and extra large sizes the field
-    /// beside the stepper is drawn one point past the control's frame above and below, as the
-    /// native field in a window, so a parent that clips to the frame cuts those two lines.
+    /// The control size. In the text styles it changes the stepper and the corners of the field,
+    /// as natively; the text and the height of the field follow `font`. In SwiftUI,
+    /// `controlSize(_:)` sets both this and `font`, to the system font of that size, as SwiftUI's
+    /// `DatePicker` does.
     open override var controlSize: NSControl.ControlSize {
         get { stepper.controlSize }
         set {
             stepper.controlSize = newValue
+            field.controlSize = newValue
             sizeChanged()
         }
     }
@@ -395,9 +395,9 @@ open class MacDatePickerControl: NSControl {
     /// Redo sets it again. A value set in code registers nothing, as Apple's controls do.
     public var allowsUndo = false
 
-    /// How the text styles write the date where the native layout is not what the app wants:
+    /// How the text styles write the date where the default layout is not what the app wants:
     /// leading zeros, a weekday, the clock of the hour, or the year alone. `nil`, the default, is
-    /// exactly the native layout, and the graphical style ignores it.
+    /// exactly the default layout, and the graphical style ignores it.
     ///
     /// Neither native control has it: `NSDatePicker` ignores its `formatter` for display. The
     /// order, the separators and the words stay those of the locale, every segment stays
@@ -757,6 +757,9 @@ open class MacDatePickerControl: NSControl {
             object: nil)
         NotificationCenter.default.addObserver(
             self, selector: #selector(calendarDayChanged(_:)), name: .NSCalendarDayChanged, object: nil)
+        // `NSControl` sets what an archive holds without calling the observers.
+        for part in [field, stepper] { part.isEnabled = isEnabled }
+        field.focusRingType = focusRingType
         applyModel()
         applyAppearance()
     }
@@ -783,27 +786,29 @@ open class MacDatePickerControl: NSControl {
     }
 
     /// A duration is a field in every style: it has no month and no clock.
-    private var isGraphical: Bool { datePickerStyle == .clockAndCalendar && extras.kind != .duration }
-    private var showsStepper: Bool { datePickerStyle != .textField && !isGraphical }
+    var isGraphical: Bool { datePickerStyle == .clockAndCalendar && extras.kind != .duration }
+    var showsStepper: Bool { datePickerStyle != .textField && !isGraphical }
 
-    /// The native fitting size of each text style: the field alone, or the field beside the room
-    /// of the stepper, as high as the higher of the two.
-    private var fittedSize: NSSize {
-        if isGraphical { return graphical.intrinsicContentSize }
-        let fieldSize = field.intrinsicContentSize
-        guard showsStepper else { return fieldSize }
-        let cell = FieldMetrics.stepperCell(for: controlSize)
-        return CGSize(width: fieldSize.width + cell.width, height: max(fieldSize.height, cell.height))
+    /// Whether the stepper stands inside the field's box, as the native number field with arrows
+    /// has it in a grouped form. SwiftUI's host sets it; AppKit has no such form (#188).
+    var stepperStandsInField = false {
+        didSet {
+            guard stepperStandsInField != oldValue else { return }
+            applyAppearance()
+        }
     }
 
-    /// The stepper style has the native alignment insets, so a layout lines it up and sizes it as
-    /// the native control: Auto Layout and SwiftUI place its alignment rectangle (#38).
+    /// The fitting size of each style, with what the text styles draw outside their alignment
+    /// rectangle.
+    var fittedSize: NSSize { isGraphical ? graphical.intrinsicContentSize : textStyleLayout().size }
+
+    /// A text style lines up by its box without the outline and by its stepper, as a native text
+    /// field and a native stepper do: Auto Layout and SwiftUI place its alignment rectangle.
     open override var alignmentRectInsets: NSEdgeInsets {
-        guard showsStepper else { return NSEdgeInsetsZero }
-        return PickerStyle.Stepper.alignmentInsets(for: controlSize, rightToLeft: field.source.isRightToLeft)
+        isGraphical ? NSEdgeInsetsZero : textStyleLayout().alignmentInsets
     }
 
-    /// The fitting size inside the alignment insets, as the native control reports it.
+    /// The fitting size inside the alignment insets, as a native control reports it.
     open override var intrinsicContentSize: NSSize {
         let size = fittedSize
         let insets = alignmentRectInsets
@@ -822,31 +827,14 @@ open class MacDatePickerControl: NSControl {
         if let madeGraphical { madeGraphical.frame = CGRect(origin: .zero, size: madeGraphical.intrinsicContentSize) }
         // The stepper is on the trailing side of the locale, whatever the layout direction, as
         // natively. The field takes the rest of the width and keeps its own height.
-        let rightToLeft = field.source.isRightToLeft
-        let cellWidth = showsStepper ? FieldMetrics.stepperCell(for: controlSize).width : 0
-        let size = FieldMetrics.stepperSize(for: controlSize)
-        // Beside a higher stepper the field passes the stepper by a point above and below, as
-        // natively at the large sizes, and its text stays centred. Beside a lower one it stands
-        // on the bottom edge of the fitted control, as the native field does (#144). A higher
-        // frame keeps the fitted control centred.
-        let ownHeight = field.intrinsicContentSize.height
-        let grows = showsStepper && size.height > ownHeight
-        let fieldHeight = grows ? size.height + FieldMetrics.fieldPastStepper * 2 : ownHeight
-        let fitted = fittedSize.height
-        let onBottomEdge = top(centering: fitted) + fitted - fieldHeight
-        field.frame = CGRect(
-            x: rightToLeft ? cellWidth : 0, y: max(top(centering: fieldHeight), onBottomEdge),
-            width: max(bounds.width - cellWidth, 0), height: fieldHeight)
-        // Without the bezel the stepper moves the gap's width toward the field.
-        let gap = isBezeled ? FieldMetrics.stepperGap : 0
-        stepper.frame = CGRect(
-            x: rightToLeft ? cellWidth - gap - size.width : bounds.maxX - cellWidth + gap,
-            y: top(centering: size.height), width: size.width, height: size.height)
+        let places = textStyleLayout(in: bounds.size)
+        field.frame = places.field
+        if let place = places.stepper { stepper.frame = place }
     }
 
-    /// The top of a part centred on the control's line, on a whole point.
-    private func top(centering height: CGFloat) -> CGFloat {
-        ((bounds.height - height) / 2).rounded(.down)
+    /// Whether the field in use shows the system's focus ring: `.none` removes it.
+    open override var focusRingType: NSFocusRingType {
+        didSet { field.focusRingType = focusRingType }
     }
 
     // MARK: Resolved settings
@@ -1023,6 +1011,7 @@ open class MacDatePickerControl: NSControl {
         madeGraphical?.isHidden = !isGraphical
         field.isHidden = isGraphical
         stepper.isHidden = !showsStepper
+        stepper.drawsGround = !fieldHoldsStepper
         madeGraphical?.isBezeled = isBezeled
         field.look = DateFieldView.Look(
             isBezeled: isBezeled, isBordered: isBordered, drawsBackground: drawsBackground,

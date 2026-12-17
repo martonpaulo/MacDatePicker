@@ -86,6 +86,15 @@ enum MacDatePickerLook: Hashable, Sendable {
 struct MacDatePickerSystemBody: View {
     let configuration: MacDatePickerStyleConfiguration
     let look: MacDatePickerLook
+    /// In a grouped form the stepper stands inside the field's box, as in the native number field
+    /// with arrows (#188).
+    @State private var isInGroupedForm = false
+
+    /// A duration is a field in every style, and some values only the month can show.
+    private var isField: Bool {
+        let value = configuration.value
+        return value.kind == .duration || look != .graphical && !value.needsMonth
+    }
 
     var body: some View {
         LabeledContent {
@@ -94,9 +103,12 @@ struct MacDatePickerSystemBody: View {
                 elements: MacDatePickerHost.elements(for: configuration.displayedComponents)
             )
             .environment(\.macDatePickerLook, look)
+            .environment(\.macDatePickerIsInGroupedForm, isInGroupedForm)
+            .modifier(FieldBaseline(isField: isField))
         } label: {
             configuration.label
         }
+        .modifier(GroupedFormReader(isInGroupedForm: $isInGroupedForm))
     }
 }
 
@@ -195,6 +207,8 @@ nonisolated extension EnvironmentValues {
 extension EnvironmentValues {
     /// The look a system style gives its control.
     @Entry var macDatePickerLook = MacDatePickerLook.automatic
+    /// Whether the picker stands in a grouped form.
+    @Entry var macDatePickerIsInGroupedForm = false
 }
 
 extension View {

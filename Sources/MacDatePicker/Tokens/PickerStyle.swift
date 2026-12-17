@@ -29,6 +29,21 @@ enum PickerStyle {
                 highContrast ? PickerPrimitive.Opacity.pressedHighContrast : PickerPrimitive.Opacity.pressed)
         }
         static var outline: NSColor { .separatorColor }
+        /// The box of the text styles, as the native text field draws it on a window and in a
+        /// grouped form: the system's text background, a little darker in dark (#188).
+        static func fieldSurface(dark: Bool) -> NSColor {
+            let background = NSColor.textBackgroundColor
+            guard dark else { return background }
+            return background.blended(withFraction: PickerPrimitive.NativeField.darkShade, of: .black) ?? background
+        }
+        /// The outline of that box. No one colour of the system gives it in both appearances;
+        /// under Increase Contrast it is the system's separator, which grows stronger there.
+        static func fieldOutline(dark: Bool, highContrast: Bool) -> NSColor {
+            if highContrast { return outline }
+            return dark ? .tertiarySystemFill : .secondarySystemFill
+        }
+        /// The arrows of the stepper, quiet in a window that is not key, as the native ones.
+        static func stepperGlyph(inKeyWindow: Bool) -> NSColor { inKeyWindow ? text : secondaryText }
         /// The ground of the stepper: the native stepper's grey, black at 8 % in light and white
         /// at 8 % in dark, measured in the captures of #14.
         static var stepperGround: NSColor { .secondarySystemFill }
@@ -70,9 +85,12 @@ enum PickerStyle {
         static func field(for size: NSControl.ControlSize) -> NSFont {
             .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize(for: size), weight: .regular)
         }
-        /// The arrows of the stepper, which grow with the control size.
+        /// The arrows of the stepper, which grow with the control size up to the regular one; the
+        /// two smallest are heavier, as natively.
         static func stepperGlyph(for size: NSControl.ControlSize) -> NSImage.SymbolConfiguration {
-            NSImage.SymbolConfiguration(pointSize: Stepper.native(size).glyphSize, weight: .heavy)
+            let isSmall = size == .mini || size == .small
+            return NSImage.SymbolConfiguration(
+                pointSize: PickerPrimitive.NativeField.size(for: size).glyphSize, weight: isSmall ? .semibold : .medium)
         }
         /// The dot of the month's title row and the symbol of the month and year menu.
         static var glyph: NSImage.SymbolConfiguration {
@@ -97,39 +115,23 @@ enum PickerStyle {
         static let dividerInset = PickerPrimitive.Points.pt14
         /// Around a part that shares a surface with another.
         static let partMargin = PickerPrimitive.Points.pt22
-        /// From the edge of the text styles' field to its text.
+        /// From the edge of the text styles' field, without its outline, to its text.
         static let fieldInset = PickerPrimitive.NativeField.textInset
-        /// Between the field and its stepper, when the field has its bezel.
-        static let stepperGap = PickerPrimitive.Points.pt4
+        /// The same for a field with no bezel.
+        static let plainFieldInset = PickerPrimitive.NativeField.plainTextInset
+        /// Between the field and its stepper.
+        static let stepperGap = PickerPrimitive.NativeField.stepperGap
         /// How far the mark of the selected segment passes the segment's text, left and right.
         static let segmentMarkOutset = PickerPrimitive.NativeField.segmentMarkOutset
-        /// How far the field passes a higher stepper, above and below.
-        static let fieldPastStepper = PickerPrimitive.NativeField.fieldPastStepper
         /// Between the field and the calendar overlay under it.
         static let overlayGap = PickerPrimitive.Points.pt4
     }
 
-    /// The stepper of the text styles, which alone follows the control size, as natively.
+    /// The stepper of the text styles, as the native stepper at each control size.
     enum Stepper {
-        fileprivate static func native(_ size: NSControl.ControlSize) -> PickerPrimitive.NativeField.Stepper {
-            PickerPrimitive.NativeField.stepper(for: size)
+        static func size(for size: NSControl.ControlSize) -> CGSize {
+            PickerPrimitive.NativeField.size(for: size).stepper
         }
-
-        /// The room the stepper takes beside the field, the gap included.
-        static func cellWidth(for size: NSControl.ControlSize) -> CGFloat { native(size).cellWidth }
-
-        /// The height the stepper is drawn with.
-        static func height(for size: NSControl.ControlSize) -> CGFloat { native(size).height }
-
-        /// The alignment insets of the control when it shows the stepper, on the side of the
-        /// stepper: the native control reports its intrinsic content size inside them (#38).
-        static func alignmentInsets(for size: NSControl.ControlSize, rightToLeft: Bool) -> NSEdgeInsets {
-            let (top, side) = PickerPrimitive.NativeField.stepperAlignment(size)
-            return NSEdgeInsets(top: top, left: rightToLeft ? side : 0, bottom: 0, right: rightToLeft ? 0 : side)
-        }
-
-        /// The height of the control when it shows the stepper.
-        static func controlHeight(for size: NSControl.ControlSize) -> CGFloat { native(size).controlHeight }
     }
 
     /// The tint SwiftUI gives, as the AppKit colour the control draws with.
@@ -160,8 +162,10 @@ enum PickerStyle {
 
     enum Radius {
         static let surface = PickerPrimitive.Points.pt14
-        /// The bezel of the text styles' field, and its stepper.
-        static let field = PickerPrimitive.Points.pt5
+        /// The stepper, and the text styles' field without its outline.
+        static func field(for size: NSControl.ControlSize) -> CGFloat {
+            PickerPrimitive.NativeField.size(for: size).cornerRadius
+        }
         /// The mark behind the selected segment.
         static let segment = PickerPrimitive.Points.pt3
     }
@@ -195,6 +199,9 @@ enum PickerStyle {
 }
 
 extension NSAppearance {
+    /// Whether the appearance is dark, whatever its contrast.
+    var isDark: Bool { bestMatch(from: [.aqua, .darkAqua]) == .darkAqua }
+
     /// Whether the appearance is one of Increase Contrast's, light or dark. AppKit gives a view
     /// such an appearance while the setting is on; one made by its name is the plain one, so the
     /// system's flag is read too.

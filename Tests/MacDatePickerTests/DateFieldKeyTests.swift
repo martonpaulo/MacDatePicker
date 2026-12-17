@@ -233,6 +233,6 @@ import Testing
 
         harness.press(.up)
 
-        #expect(harness.text == "12/3/2026")
+        #expect(harness.text == "12/03/2026")
     }
 }

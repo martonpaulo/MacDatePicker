@@ -15,6 +15,14 @@ final class StepperView: PickerPartView {
         }
     }
 
+    /// Whether the stepper draws its ground. Inside the field's box the box is the ground.
+    var drawsGround = true {
+        didSet { if drawsGround != oldValue { needsDisplay = true } }
+    }
+
+    /// The arrows are quiet in a window that is not key.
+    override var followsKeyWindow: Bool { true }
+
     override var isEnabled: Bool {
         didSet { if !isEnabled { release() } }
     }
@@ -39,7 +47,7 @@ final class StepperView: PickerPartView {
         setFrameSize(intrinsicContentSize)
     }
 
-    override var intrinsicContentSize: NSSize { FieldMetrics.stepperSize(for: controlSize) }
+    override var intrinsicContentSize: NSSize { PickerStyle.Stepper.size(for: controlSize) }
 
     // MARK: Geometry
 
@@ -96,17 +104,20 @@ final class StepperView: PickerPartView {
     // MARK: Drawing
 
     /// As the native stepper of macOS 27: a grey ground with no outline, a hairline between the
-    /// two halves, and arrows in the text colour (#40).
+    /// two halves, and arrows in the text colour, quiet in a window that is not key (#40, #188).
     override func draw(_ dirtyRect: NSRect) {
-        let radius = min(FieldMetrics.cornerRadius, bounds.width / 2)
+        let radius = PickerStyle.Radius.field(for: controlSize)
         let surface = NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius)
-        PickerStyle.Color.stepperGround.setFill()
-        surface.fill()
+        if drawsGround {
+            PickerStyle.Color.stepperGround.setFill()
+            surface.fill()
+        }
+        // The hairline is the first line of the lower half, and the arrows are centred around it.
         let inset = FieldMetrics.stepperDividerInset
         PickerStyle.Color.outline.setFill()
         backingAlignedRect(
             CGRect(
-                x: inset, y: bounds.midY - PickerStyle.Stroke.outlineInset, width: bounds.width - inset * 2,
+                x: inset, y: bounds.midY, width: bounds.width - inset * 2,
                 height: PickerStyle.Stroke.outline),
             options: .alignAllEdgesNearest
         ).fill()
@@ -117,11 +128,13 @@ final class StepperView: PickerPartView {
             rect(of: pressed).fill()
             NSGraphicsContext.restoreGraphicsState()
         }
+        // A view in no window is drawn for a picture, as natively with the arrows of a key window.
+        let color = PickerStyle.Color.stepperGlyph(inKeyWindow: window?.isKeyWindow ?? true)
         for step in [DateFieldStep.up, .down] {
             let rect = rect(of: step)
             draw(
                 symbol: step.symbolName, configuration: PickerStyle.Font.stepperGlyph(for: controlSize),
-                color: PickerStyle.Color.text, centeredAt: CGPoint(x: rect.midX, y: rect.midY))
+                color: color, centeredAt: CGPoint(x: rect.midX, y: rect.midY + PickerStyle.Stroke.outlineInset))
         }
     }
 

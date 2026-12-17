@@ -113,6 +113,7 @@ swift.init	MacMultiDatePicker.init(selection:label:)	init(selection: Binding<Set
 swift.init	MacStepperFieldDatePickerStyle.init()	init()
 swift.method	MacCompactDatePickerStyle.makeBody(configuration:)	@MainActor func makeBody(configuration: Configuration) -> some View
 swift.method	MacDatePickerControl.accessibilityChildren()	@MainActor override func accessibilityChildren() -> [Any]?
+swift.method	MacDatePickerControl.accessibilityFrame()	@MainActor override func accessibilityFrame() -> NSRect
 swift.method	MacDatePickerControl.accessibilityRole()	@MainActor override func accessibilityRole() -> NSAccessibility.Role?
 swift.method	MacDatePickerControl.accessibilityValue()	@MainActor override func accessibilityValue() -> Any?
 swift.method	MacDatePickerControl.accessibilityValueDescription()	@MainActor override func accessibilityValueDescription() -> String?
@@ -167,13 +168,16 @@ swift.property	MacDatePickerControl.drawsBackground	@MainActor var drawsBackgrou
 swift.property	MacDatePickerControl.duration	@objc @MainActor dynamic var duration: TimeInterval { get set }
 swift.property	MacDatePickerControl.exposedBindings	nonisolated override var exposedBindings: [NSBindingName] { get }
 swift.property	MacDatePickerControl.fieldFormat	@MainActor var fieldFormat: MacDatePickerFieldFormat? { get set }
+swift.property	MacDatePickerControl.firstBaselineOffsetFromTop	@MainActor override var firstBaselineOffsetFromTop: CGFloat { get }
 swift.property	MacDatePickerControl.fittingSize	@MainActor override var fittingSize: NSSize { get }
+swift.property	MacDatePickerControl.focusRingType	@MainActor override var focusRingType: NSFocusRingType { get set }
 swift.property	MacDatePickerControl.font	@MainActor override var font: NSFont? { get set }
 swift.property	MacDatePickerControl.intrinsicContentSize	@MainActor override var intrinsicContentSize: NSSize { get }
 swift.property	MacDatePickerControl.isBezeled	@MainActor var isBezeled: Bool { get set }
 swift.property	MacDatePickerControl.isBordered	@MainActor var isBordered: Bool { get set }
 swift.property	MacDatePickerControl.isEnabled	@MainActor override var isEnabled: Bool { get set }
 swift.property	MacDatePickerControl.isFlipped	@MainActor override var isFlipped: Bool { get }
+swift.property	MacDatePickerControl.lastBaselineOffsetFromBottom	@MainActor override var lastBaselineOffsetFromBottom: CGFloat { get }
 swift.property	MacDatePickerControl.locale	@MainActor var locale: Locale? { get set }
 swift.property	MacDatePickerControl.maxDate	@objc @MainActor dynamic var maxDate: Date? { get set }
 swift.property	MacDatePickerControl.maxDuration	@MainActor var maxDuration: TimeInterval { get set }

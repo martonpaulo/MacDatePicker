@@ -171,4 +171,19 @@ import Testing
         let graphical = try #require(control.subviews.first as? GraphicalPickerView)
         #expect(!graphical.isEnabled)
     }
+
+    /// What `NSControl` archives reaches the parts the control draws with.
+    @Test func anArchivedControlKeepsItsEnabledStateAndItsFocusRing() throws {
+        let original = MacDatePickerControl(frame: NSRect(x: 0, y: 0, width: 180, height: 26))
+        original.isEnabled = false
+        original.focusRingType = .none
+        let data = try NSKeyedArchiver.archivedData(withRootObject: original, requiringSecureCoding: false)
+        let unarchiver = try NSKeyedUnarchiver(forReadingFrom: data)
+        unarchiver.requiresSecureCoding = false
+        let loaded = try #require(
+            unarchiver.decodeObject(forKey: NSKeyedArchiveRootObjectKey) as? MacDatePickerControl)
+
+        #expect(!loaded.isEnabled && !loaded.field.isEnabled && !loaded.stepper.isEnabled)
+        #expect(loaded.focusRingType == .none && loaded.field.focusRingType == .none)
+    }
 }

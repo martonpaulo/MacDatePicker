@@ -36,6 +36,16 @@ extension MacDatePickerControl {
 
     public override func isAccessibilityEnabled() -> Bool { isEnabled }
 
+    /// The alignment rectangle, as a native control reports it, so the frames of a form's rows
+    /// end at one edge (#187).
+    public override func accessibilityFrame() -> NSRect {
+        let insets = alignmentRectInsets
+        let aligned = CGRect(
+            x: bounds.minX + insets.left, y: bounds.minY + insets.top,
+            width: bounds.width - insets.left - insets.right, height: bounds.height - insets.top - insets.bottom)
+        return NSAccessibility.screenRect(fromView: self, rect: aligned)
+    }
+
     /// The parts the style shows, in the order they are drawn: the month and the clock, or the
     /// field and its stepper.
     public override func accessibilityChildren() -> [Any]? {

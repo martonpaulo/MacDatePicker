@@ -43,8 +43,7 @@ extension DateFieldView {
         let text = text(of: segment)
         let width = width(of: text, font: font)
         guard showsPlaceholder(in: segment), !text.isEmpty else {
-            // A fixed text starts at the left edge of its rectangle, which is up to a pixel wider
-            // than the text, as on the native field (#145).
+            // A fixed text fills its rectangle.
             let endsAtRightEdge = segment.field != nil && textEndsAtRightEdge(at: index)
             return [TextRun(text: text, x: endsAtRightEdge ? rect.maxX - width : rect.minX, width: width)]
         }
@@ -77,7 +76,12 @@ extension DateFieldView {
     /// asked for, to the corners, as natively.
     private func drawFrame() {
         if look.isBezeled {
-            drawSurface(framePath)
+            let dark = effectiveAppearance.isDark
+            // The outline stands on the window, outside the fill, as around a native text field.
+            PickerStyle.Color.fieldSurface(dark: dark).setFill()
+            boxPath.fill()
+            strokeOutline(
+                outlinePath, color: PickerStyle.Color.fieldOutline(dark: dark, highContrast: increasesContrast))
             return
         }
         if look.drawsBackground {
