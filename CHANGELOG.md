@@ -6,6 +6,12 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+The date field now looks like the other inputs of the Mac, and the calendar opens on any month and
+year in two clicks. No code of an app has to change; the field is larger, so look at a tight layout
+after the update.
+
 ### Changed
 
 - The text styles look like the other native inputs of macOS: the height, the fill, the outline
@@ -138,5 +144,6 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
 - The accessibility tree is tested from the window down in AppKit. The speech of VoiceOver and the
   tree inside a SwiftUI host are checked by reading the code, not by a test.
 
-[Unreleased]: https://github.com/martonpaulo/MacDatePicker/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/martonpaulo/MacDatePicker/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/martonpaulo/MacDatePicker/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/martonpaulo/MacDatePicker/releases/tag/1.0.0
