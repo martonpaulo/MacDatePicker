@@ -64,6 +64,8 @@ import Testing
     @Test(arguments: [false, true])
     func theArrowsAndTheDotHaveTheValueOfTheirTokenAndAtLeastThreeToOne(dark: Bool) throws {
         let view = Self.view(dark: dark)
+        // Another month than the selected date's, so the dot has a month to go to (#189).
+        view.navigate(.next)
         let picture = try Self.picture(of: view)
         let previous = view.navigationRect(.previous)
         let surfacePixel = try #require(

@@ -72,11 +72,11 @@ extension MonthView {
             }
             // The month an arrow leads to stays available, as its help.
             if control != .today { element.setAccessibilityHelp(navigationMonth(control)) }
-            // An arrow with no month to go to is reported disabled (#59).
+            // A control with no other month to show is reported disabled (#59, #189).
             switch control {
             case .previous: element.isAllowed = months.previous != nil
             case .next: element.isAllowed = months.next != nil
-            case .today: break
+            case .today: element.isAllowed = !months.shows(homeDate, calendar: model.calendar)
             }
             return element
         }
@@ -158,7 +158,7 @@ extension MonthView {
         switch control {
         case .previous: return formatter.string(from: months.previous ?? months.displayed)
         case .next: return formatter.string(from: months.next ?? months.displayed)
-        case .today: return formatter.string(from: model.selection?.lowerBound ?? model.today)
+        case .today: return formatter.string(from: homeDate)
         }
     }
 }

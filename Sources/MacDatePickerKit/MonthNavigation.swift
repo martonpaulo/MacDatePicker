@@ -23,6 +23,12 @@ package struct MonthNavigation: Equatable, Sendable {
         next = Self.month(byAdding: 1, to: displayed, allowed: allowed, calendar: calendar)
     }
 
+    /// Whether the displayed month is the one that holds a date, so a control that leads to that
+    /// date's month has nothing to do (#189).
+    package func shows(_ date: Date, calendar: Calendar) -> Bool {
+        calendar.dateInterval(of: .month, for: date)?.start == displayed
+    }
+
     /// The first instant of the month to show for a date, such as today or the selection: the
     /// date's own month, or the nearest allowed month when that month holds no allowed date.
     package static func month(showing date: Date, allowed: ClosedRange<Date>? = nil, calendar: Calendar) -> Date {
