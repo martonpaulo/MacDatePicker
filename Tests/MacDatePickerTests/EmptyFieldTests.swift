@@ -167,12 +167,12 @@ import Testing
         harness.field.select(.year)
         harness.field.step(step)
         #expect(harness.control.selectedDate == Self.today)
-        #expect(harness.text == "3/3/2027")
+        #expect(harness.text == "03/03/2027")
         #expect(harness.receiver.actions == 1)
 
         // The next step is a step of the selected segment.
         harness.field.step(.up)
-        #expect(harness.text == "3/3/2028")
+        #expect(harness.text == "03/03/2028")
     }
 
     @Test func theStepperFillsTheFieldToo() {
@@ -195,7 +195,7 @@ import Testing
 
         harness.type("9")
         #expect(harness.control.selectedDate == Harness.date(2027, 3, 19, 9, 15, 0))
-        #expect(harness.text == "3/19/2027")
+        #expect(harness.text == "03/19/2027")
         #expect(harness.receiver.actions == 1)
     }
 
@@ -255,7 +255,7 @@ import Testing
 
         harness.control.selectedDate = Harness.date(2026, 12, 9)
         harness.control.datePickerStyle = .textField
-        #expect(harness.text == "12/9/2026")
+        #expect(harness.text == "12/09/2026")
     }
 
     // MARK: Assistive technology

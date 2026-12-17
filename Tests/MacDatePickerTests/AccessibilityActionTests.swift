@@ -63,7 +63,7 @@ import Testing
         let harness = Self.harness()
         let month = harness.control.graphical.monthView
         let arrows = { Self.elements(of: month).prefix(MonthNavigationControl.allCases.count) }
-        #expect(arrows().allSatisfy { $0.isAccessibilityEnabled() })
+        #expect(arrows().map { $0.isAccessibilityEnabled() } == [true, false, true])
 
         harness.control.minDate = Harness.date(2026, 12, 1, 0, 0, 0)
         harness.control.maxDate = Harness.date(2026, 12, 31, 0, 0, 0)
@@ -71,8 +71,29 @@ import Testing
         let enabled = arrows().map { $0.isAccessibilityEnabled() }
         #expect(enabled.count == 3)
         #expect(enabled[MonthNavigationControl.previous.rawValue] == false)
-        #expect(enabled[MonthNavigationControl.today.rawValue] == true)
+        #expect(enabled[MonthNavigationControl.today.rawValue] == false)
         #expect(enabled[MonthNavigationControl.next.rawValue] == false)
+    }
+
+    /// The dot has nothing to do while the selected date's month is shown, or today's month while
+    /// no date is selected (#189).
+    @Test func theDotIsAvailableOnlyWhileAnotherMonthIsShown() {
+        let harness = Self.harness()
+        let month = harness.control.graphical.monthView
+        let dot = { Self.elements(of: month)[MonthNavigationControl.today.rawValue] }
+        #expect(!dot().isAccessibilityEnabled())
+
+        month.navigate(.next)
+        #expect(dot().isAccessibilityEnabled())
+        #expect(dot().accessibilityPerformPress())
+        #expect(month.model.displayedMonth == harness.control.dateValue && !dot().isAccessibilityEnabled())
+
+        harness.control.selectionKind = .optionalDate
+        harness.control.selectedDate = nil
+        month.navigate(.today)
+        #expect(!dot().isAccessibilityEnabled())
+        month.navigate(.previous)
+        #expect(dot().isAccessibilityEnabled())
     }
 
     @Test func theMonthPostsANewMonthAndANewDayAndReportsTheSelectedDay() throws {

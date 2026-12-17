@@ -94,7 +94,7 @@ enum DemoReadmePictures {
                     $0.dayMark = { DemoData.mark(for: $0, in: gregorian) }
                 }),
                 Part(extend: { $0.canSelectDate = { !gregorian.isDateInWeekend($0) } }),
-                Part(extend: { $0.allowsMonthYearJump = true }),
+                Part(extend: { $0.allowsMonthYearJump = false }),
             ], isComparison: false),
     ]
 

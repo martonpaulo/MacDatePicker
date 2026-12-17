@@ -21,7 +21,7 @@ final class DateFieldView: PickerPartView {
         /// The minutes a step of the minute segment stops at: an extension, every minute by default.
         var minuteInterval = MinuteInterval.standard
         /// How the field writes the date where the app chose something else than the native
-        /// layout: an opt-in, the native layout by default.
+        /// layout: an opt-in, the default layout otherwise.
         var format = DateFieldFormat.native
         /// Whether the field holds no date and shows a placeholder in each segment. `date` is
         /// then the date a step or a typed value starts from.
@@ -46,7 +46,16 @@ final class DateFieldView: PickerPartView {
     }
 
     var look = Look() {
-        didSet { if look != oldValue { needsDisplay = true } }
+        didSet {
+            guard look != oldValue else { return }
+            if look.isBezeled != oldValue.isBezeled { frameChanged() }
+            needsDisplay = true
+        }
+    }
+
+    /// The control size, which sets the corners of the box.
+    var controlSize: NSControl.ControlSize = .regular {
+        didSet { if controlSize != oldValue { frameChanged() } }
     }
 
     /// The font of the text. Its size sets the size of the field, as natively.
@@ -226,35 +235,41 @@ final class DateFieldView: PickerPartView {
     // MARK: Geometry
 
     override var intrinsicContentSize: NSSize {
-        let inset = FieldMetrics.textInset * 2
+        let inset = textInset
         // Up to a whole pixel, as the native field: half a point on a screen of two pixels a point.
         let scale = backingScale
-        let width = ((contentWidth + inset) * scale).rounded(.up) / scale
-        return CGSize(width: width, height: FieldMetrics.lineHeight(of: font) + inset)
+        let width = ((contentWidth + inset.width * 2) * scale).rounded(.up) / scale
+        return CGSize(width: width, height: FieldMetrics.lineHeight(of: font) + inset.height * 2)
     }
 
     /// The rectangle of each segment, in the order of the segments. The text is pinned to the
     /// leading edge of the locale and centred vertically.
     ///
-    /// Each rectangle stands on whole pixels, as the native field's: its left edge goes down to a
-    /// pixel, its width and its top edge go up to one. So on a screen of two pixels a point a
-    /// line can stand on a half point, and two rectangles can share a pixel
-    /// ([#145](https://github.com/martonpaulo/MacDatePicker/issues/145)).
+    /// The line stands on a whole pixel, as in the native text field. From left to right each
+    /// rectangle keeps its own place, as the glyphs of one laid-out text do: put on whole pixels,
+    /// a separator touched the number before it
+    /// ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
     func segmentRects() -> [CGRect] {
-        let scale = backingScale
-        return unalignedSegmentRects().map { rect in
-            CGRect(
-                x: (rect.minX * scale).rounded(.down) / scale, y: (rect.minY * scale).rounded(.up) / scale,
-                width: (rect.width * scale).rounded(.up) / scale, height: rect.height)
-        }
+        let top = lineTop(in: bounds.height)
+        return unalignedSegmentRects().map { CGRect(x: $0.minX, y: top, width: $0.width, height: $0.height) }
     }
+
+    /// The top of the line of text in a height, on a whole pixel.
+    private func lineTop(in height: CGFloat) -> CGFloat {
+        let scale = backingScale
+        return ((height - FieldMetrics.lineHeight(of: font)) / 2 * scale).rounded(.up) / scale
+    }
+
+    /// From the top of the view, at its own height, to the baseline of its text.
+    var baselineOffset: CGFloat { lineTop(in: intrinsicContentSize.height) + font.ascender.rounded(.up) }
 
     /// The rectangle of each segment before it is put on whole pixels: one after the other, each
     /// as wide as its widest text, in the middle of the field's height.
     private func unalignedSegmentRects() -> [CGRect] {
         let height = FieldMetrics.lineHeight(of: font)
         let segments = source.segments
-        var x = source.isRightToLeft ? bounds.maxX - FieldMetrics.textInset - contentWidth : FieldMetrics.textInset
+        let inset = textInset.width
+        var x = source.isRightToLeft ? bounds.maxX - inset - contentWidth : inset
         var rects = [CGRect](repeating: .zero, count: segments.count)
         for index in drawnOrder {
             let width = width(of: segments[index])
@@ -356,26 +371,43 @@ final class DateFieldView: PickerPartView {
         // AppKit gives the focus to the window when the focused view leaves it, and does not
         // ask the view to resign.
         if isFocused, window?.firstResponder !== self { _ = resignFirstResponder() }
-        let center = NotificationCenter.default
-        center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
-        center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: nil)
-        guard let window else { return }
-        let changed = #selector(windowKeyChanged(_:))
-        center.addObserver(self, selector: changed, name: NSWindow.didBecomeKeyNotification, object: window)
-        center.addObserver(self, selector: changed, name: NSWindow.didResignKeyNotification, object: window)
     }
 
-    @objc private func windowKeyChanged(_ notification: Notification) {
+    /// The selected segment is marked only in a key window.
+    override var followsKeyWindow: Bool { true }
+
+    // MARK: Frame and focus ring
+
+    /// How far the box draws its outline outside the part a layout lines up.
+    var outline: CGFloat { FieldMetrics.outline(isBezeled: look.isBezeled) }
+
+    private var textInset: CGSize { FieldMetrics.textInset(isBezeled: look.isBezeled) }
+
+    private func frameChanged() {
+        invalidateIntrinsicContentSize()
+        noteFocusRingMaskChanged()
         needsDisplay = true
     }
 
-    // MARK: Focus ring
-
-    var framePath: NSBezierPath {
-        surfacePath(cornerRadius: FieldMetrics.cornerRadius)
+    /// The outline's own path, half its width inside the edge of the view.
+    var outlinePath: NSBezierPath {
+        surfacePath(cornerRadius: PickerStyle.Radius.field(for: controlSize) + PickerStyle.Stroke.outlineInset)
     }
 
-    /// No ring, as the native field: its focus is the marked segment, and `focusRingMaskBounds`
-    /// of the native text styles is empty, also as first responder (#37).
-    override var focusRingMaskBounds: NSRect { .zero }
+    /// The box without its outline: the part a layout lines up and the focus ring goes around.
+    private var box: CGRect { bounds.insetBy(dx: outline, dy: outline) }
+
+    var boxPath: NSBezierPath {
+        let radius = PickerStyle.Radius.field(for: controlSize)
+        return NSBezierPath(roundedRect: box, xRadius: radius, yRadius: radius)
+    }
+
+    /// The system's ring goes around the box without its outline, as around a native text field,
+    /// and the system animates it. A field with no bezel has no ring: the marked segment alone
+    /// shows its focus, as in the native date picker (#188).
+    override var focusRingMaskBounds: NSRect { look.isBezeled ? box : .zero }
+
+    override func drawFocusRingMask() {
+        boxPath.fill()
+    }
 }

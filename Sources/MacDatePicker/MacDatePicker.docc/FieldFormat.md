@@ -4,8 +4,8 @@ Write the date of the text styles in another layout, and let the field hold no d
 
 ## Overview
 
-Neither native control has these two capabilities. Both are off by default, so the field is the
-native one until you set them.
+Neither native control has these two capabilities, and both are off by default. The field then
+writes the locale's own date, with two digits for the day and the month.
 
 ### Field format
 
@@ -14,7 +14,7 @@ off by default:
 
 | Choice | Effect |
 | :--- | :--- |
-| `leadingZeros` | Two digits for the day, the month and the hour, such as «03/09». |
+| `leadingZeros` | Two digits for the day, the month and the hour, such as «03/09», or one with `false`. With `nil` the day and the month have two, and the hour keeps what the locale writes. |
 | `weekday` | The name of the day beside the date, `.abbreviated` or `.wide`. It is a segment: a step on it moves the day. |
 | `hourCycle` | A `.twelveHour` or `.twentyFourHour` clock, whatever the person's system setting. |
 | `showsYearAlone` | The year alone. For a month and a year, set `datePickerElements` to `.yearMonth` instead. |

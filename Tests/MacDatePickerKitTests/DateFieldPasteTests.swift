@@ -36,7 +36,7 @@ import Testing
         let dateOnly = field(.yearMonthDay)
         let timeOnly = field(.hourMinute)
 
-        #expect(dateOnly.text == "12/8/2026")
+        #expect(dateOnly.text == "12/08/2026")
         #expect(dateOnly.date(pasting: "3/9/2030") == Fixtures.date(2030, 3, 9, 14, 30, 15))
         #expect(dateOnly.date(pasting: "  3/9/2030\n") == Fixtures.date(2030, 3, 9, 14, 30, 15))
         #expect(timeOnly.date(pasting: "9:05\u{202F}AM") == Fixtures.date(2026, 12, 8, 9, 5, 15))

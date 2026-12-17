@@ -64,7 +64,7 @@ import Testing
 
         desk.paste("3/9/2030")
         #expect(desk.control.dateValue == Harness.date(2030, 3, 9))
-        #expect(desk.harness.text == "3/9/2030")
+        #expect(desk.harness.text == "03/09/2030")
         #expect(desk.harness.receiver.actions == 1)
 
         desk.paste("2031-01-02")
@@ -251,7 +251,7 @@ import Testing
 
         desk.control.selectionKind = .optionalDate
         #expect(try press("X"))
-        #expect(desk.control.selectedDate == nil && desk.copied == "3/9/2030")
+        #expect(desk.control.selectedDate == nil && desk.copied == "03/09/2030")
     }
 
     @Test func theModifierTurnsItOffInSwiftUI() {

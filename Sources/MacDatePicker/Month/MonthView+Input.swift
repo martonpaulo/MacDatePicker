@@ -167,6 +167,10 @@ extension MonthView {
 
     // MARK: Changes
 
+    /// The date whose month the dot between the arrows shows: the selected date, or today while
+    /// none is selected.
+    var homeDate: Date { model.selection?.lowerBound ?? model.today }
+
     /// The arrows stop at the first and the last month that hold an allowed date.
     func navigate(_ control: MonthNavigationControl) {
         let navigation = MonthNavigation(
@@ -174,7 +178,7 @@ extension MonthView {
         switch control {
         case .previous: model.displayedMonth = navigation.previous ?? model.displayedMonth
         case .next: model.displayedMonth = navigation.next ?? model.displayedMonth
-        case .today: model.displayedMonth = model.selection?.lowerBound ?? model.today
+        case .today: model.displayedMonth = homeDate
         }
     }
 

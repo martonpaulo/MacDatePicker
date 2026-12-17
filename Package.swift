@@ -64,7 +64,7 @@ if declaresControl {
 let package = Package(
     name: "MacDatePicker",
     platforms: [
-        .macOS(.v27)
+        .macOS(.v26)
     ],
     products: products,
     targets: targets

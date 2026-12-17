@@ -15,6 +15,9 @@ Choose one of the five system styles, or write a style of your own.
 | ``MacCompactDatePickerStyle`` | `.compact` | A field with a stepper, the same control as `.stepperField`, as natively. | `.textFieldAndStepper` |
 | ``MacGraphicalDatePickerStyle`` | `.graphical` | The month, the clock, or both. | `.clockAndCalendar` |
 
+The field looks like a native text field, and the stepper like the native one. In a `Form` of the
+grouped style the stepper stands inside the field's box, as in SwiftUI's number field with arrows.
+
 Each of the four text styles shows the month in a pop-up while a date part is selected, as the
 `NSDatePicker` that SwiftUI makes for the native style: SwiftUI turns
 ``MacDatePickerControl/presentsCalendarOverlay`` on in all of them.

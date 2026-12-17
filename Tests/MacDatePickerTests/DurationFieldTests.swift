@@ -61,7 +61,7 @@ import Testing
 
         #expect(!harness.field.isHidden && harness.control.graphical.isHidden)
         #expect(harness.control.stepper.isHidden == (style == .textField))
-        #expect(harness.control.intrinsicContentSize.width >= harness.field.intrinsicContentSize.width)
+        #expect(harness.control.fittingSize.width >= harness.field.intrinsicContentSize.width)
     }
 
     @Test func theValueStaysInsideZeroAndTheMaximumOnAWholeSecond() {

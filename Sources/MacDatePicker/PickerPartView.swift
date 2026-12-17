@@ -100,6 +100,28 @@ class PickerPartView: NSView {
 
     override var isFlipped: Bool { true }
 
+    // MARK: Key window
+
+    /// Whether the view draws something else in a window that is not key. A subclass that does
+    /// turns it on, and is drawn again when its window becomes the key window or stops being it.
+    var followsKeyWindow: Bool { false }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard followsKeyWindow else { return }
+        let center = NotificationCenter.default
+        let changes = [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification]
+        for change in changes { center.removeObserver(self, name: change, object: nil) }
+        guard let window else { return }
+        for change in changes {
+            center.addObserver(self, selector: #selector(windowKeyChanged(_:)), name: change, object: window)
+        }
+    }
+
+    @objc private func windowKeyChanged(_ notification: Notification) {
+        needsDisplay = true
+    }
+
     // MARK: Surface
 
     /// The view's bounds, inset so that a hairline outline sits on whole pixels.
@@ -120,8 +142,8 @@ class PickerPartView: NSView {
     }
 
     /// Outlines a shape with the hairline of a surface.
-    func strokeOutline(_ path: NSBezierPath) {
-        PickerStyle.Color.outline.setStroke()
+    func strokeOutline(_ path: NSBezierPath, color: NSColor = PickerStyle.Color.outline) {
+        color.setStroke()
         path.lineWidth = PickerStyle.Stroke.outline
         path.stroke()
     }

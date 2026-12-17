@@ -11,63 +11,18 @@ import Testing
 
     private static let dateAndTime: NSDatePicker.ElementFlags = [.yearMonthDay, .hourMinute]
 
-    private static func native(
-        _ elements: NSDatePicker.ElementFlags, _ style: NSDatePicker.Style, locale: String = "en_US",
-        calendar identifier: Calendar.Identifier = .gregorian, size: NSControl.ControlSize = .regular
-    ) -> NSDatePicker {
-        var calendar = Calendar(identifier: identifier)
-        calendar.timeZone = .gmt
-        let native = NSDatePicker(frame: .zero)
-        native.calendar = calendar
-        native.locale = Locale(identifier: locale)
-        native.datePickerStyle = style
-        native.datePickerElements = elements
-        native.controlSize = size
-        native.sizeToFit()
-        return native
-    }
-
-    /// A harness with the clock this process's system setting forces, as the native control in the
-    /// same process has, so a comparison with it holds on a Mac whose setting forces a clock
-    /// ([#63](https://github.com/martonpaulo/MacDatePicker/issues/63)).
-    private static func harnessBesideTheNative(_ elements: NSDatePicker.ElementFlags) -> Harness {
-        Harness(elements, forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
-    }
-
     // MARK: Sizes
 
-    @Test func theFieldFitsTheSizeOfTheNativeField() {
-        let sets: [NSDatePicker.ElementFlags] = [
-            .yearMonth, .yearMonthDay, .hourMinute, .hourMinuteSecond, Self.dateAndTime,
-            [.yearMonthDay, .hourMinuteSecond],
-        ]
-        for elements in sets {
-            let harness = Self.harnessBesideTheNative(elements)
-            harness.control.datePickerStyle = .textField
+    /// A field with an era keeps the room of the widest one: two ideographs for the Japanese
+    /// calendar in every locale (#42).
+    @Test func aFieldWithAnEraKeepsOneRoomForEveryEra() {
+        let harness = Harness(.yearMonthDay, locale: "ja_JP", calendar: .japanese)
+        harness.control.datePickerStyle = .textField
+        let size = harness.control.intrinsicContentSize
 
-            #expect(harness.control.intrinsicContentSize == Self.native(elements, .textField).frame.size)
-        }
-    }
-
-    /// A field with an era keeps the room the native field keeps for it: two ideographs for the
-    /// Japanese calendar in every locale, and the widest era for the Republic of China (#42).
-    @Test func aFieldWithAnEraFitsTheSizeOfTheNativeField() {
-        let cases: [(String, Calendar.Identifier, NSDatePicker.ElementFlags)] = [
-            ("ja_JP", .japanese, .yearMonthDay), ("ja_JP", .japanese, .yearMonth),
-            ("ja_JP", .japanese, Self.dateAndTime), ("en_US", .japanese, .yearMonthDay),
-            ("ja_JP", .gregorian, .yearMonthDay),
-            ("zh_TW", .republicOfChina, .yearMonthDay),
-        ]
-        for (locale, calendar, elements) in cases {
-            // The clock the Mac forces, as the native field beside it has (#63).
-            let harness = Harness(
-                elements, locale: locale, calendar: calendar,
-                forcedClock: DateFieldFormat.HourCycle.forced(by: .standard))
-            harness.control.datePickerStyle = .textField
-            let native = Self.native(elements, .textField, locale: locale, calendar: calendar)
-
-            let size = harness.control.intrinsicContentSize
-            #expect(size == native.frame.size, "\(locale), \(calendar), \(elements.rawValue)")
+        for year in [1900, 1920, 1950, 2000, 2026] {
+            harness.control.dateValue = Harness.date(year, 6, 1)
+            #expect(harness.control.intrinsicContentSize == size, "\(year)")
         }
     }
 
@@ -75,28 +30,11 @@ import Testing
     /// every size has values of its own and the sizes grow with the control size (#65).
     @Test func everyControlSizeHasAStepperOfItsOwn() {
         let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
-        let steppers = sizes.map(PickerPrimitive.NativeField.stepper(for:))
+        let steppers = sizes.map(PickerPrimitive.NativeField.size(for:))
 
-        #expect(Set(steppers.map(\.cellWidth)).count == sizes.count)
+        #expect(Set(steppers.map(\.stepper.width)).count == sizes.count)
         #expect(steppers.map(\.glyphSize) == steppers.map(\.glyphSize).sorted())
-        #expect(steppers.map(\.controlHeight) == steppers.map(\.controlHeight).sorted())
-    }
-
-    /// In AppKit, as natively, the control size changes the stepper and not the text (#95).
-    @Test func theStepperStyleFitsTheSizeOfTheNativeOneAtEveryControlSize() {
-        let sizes: [NSControl.ControlSize] = [.mini, .small, .regular, .large, .extraLarge]
-        let harness = Self.harnessBesideTheNative(Self.dateAndTime)
-
-        for size in sizes {
-            harness.control.controlSize = size
-            let stepper = Self.native(Self.dateAndTime, .textFieldAndStepper, size: size)
-            let field = Self.native(Self.dateAndTime, .textField, size: size)
-
-            harness.control.datePickerStyle = .textFieldAndStepper
-            #expect(harness.control.fittingSize == stepper.fittingSize, "stepper at \(size.rawValue)")
-            harness.control.datePickerStyle = .textField
-            #expect(harness.control.intrinsicContentSize == field.frame.size, "field at \(size.rawValue)")
-        }
+        #expect(steppers.map(\.stepper.height) == steppers.map(\.stepper.height).sorted())
     }
 
     @Test func theSizeDoesNotChangeWithTheDate() {
@@ -136,10 +74,8 @@ import Testing
         harness.control.layoutSubtreeIfNeeded()
 
         #expect(harness.field.rect(of: .month)?.minX == fitted.minX)
-        // The fitted control stays centred in the higher frame, and the field stands on its
-        // bottom edge, beside the stepper, as natively (#144).
-        let line = harness.control.fittingSize.height
-        #expect(harness.field.frame.maxY == ((40 - line) / 2).rounded(.down) + line)
+        // Both parts stay centred in the higher frame (#188).
+        #expect(harness.field.frame.midY == 20 && harness.control.stepper.frame.midY == 20)
     }
 
     // MARK: Styles
@@ -190,16 +126,17 @@ import Testing
         let harness = Harness()
         let stepper = harness.control.stepper
 
-        #expect(stepper.frame.minX == harness.field.frame.maxX + 4)
+        // The gap is counted from the box, and the outline takes one of its points.
+        #expect(stepper.frame.minX == harness.field.frame.maxX + 2)
         #expect(stepper.frame.maxX == harness.control.bounds.maxX)
-        #expect(stepper.frame.size == CGSize(width: 16, height: 20))
+        #expect(stepper.frame.size == CGSize(width: 20, height: 24))
 
-        // Without the bezel the stepper moves to the field and the size stays.
-        let size = harness.control.intrinsicContentSize
+        // Without the bezel there is no outline, and no box to hold the stepper.
         harness.control.isBezeled = false
+        harness.control.stepperStandsInField = true
+        harness.control.sizeToFit()
         harness.control.layoutSubtreeIfNeeded()
-        #expect(stepper.frame.minX == harness.field.frame.maxX)
-        #expect(harness.control.intrinsicContentSize == size)
+        #expect(stepper.frame.minX == harness.field.frame.maxX + 3 && stepper.drawsGround)
     }
 
     @Test func turningOneFrameSwitchOffTurnsTheOtherOff() {
@@ -342,7 +279,7 @@ import Testing
 
         #expect(harness.field.segments.isRightToLeft)
         #expect(harness.control.stepper.frame.minX == 0)
-        #expect(harness.field.frame.minX == harness.control.stepper.frame.maxX + 4)
+        #expect(harness.field.frame.minX == harness.control.stepper.frame.maxX + 2)
     }
 
     @Test func aRightToLeftFieldKeepsEachNumberLeftToRight() throws {
@@ -356,11 +293,11 @@ import Testing
         // The time is drawn to the left of the date, as natively, and reads left to right.
         #expect(hour < minute && minute < second && second < day)
         #expect(Set(drawn) == Set(harness.field.segments.fields))
-        // The text ends at the right edge, where the locale's reading starts, to a pixel: each
-        // segment stands on whole pixels (#145).
+        // The text ends at the right edge, where the locale's reading starts: the outline, then
+        // the room before the text.
         let rects = harness.field.segmentRects()
         let end = try #require(rects.map(\.maxX).max())
-        #expect(abs(end - (harness.field.bounds.maxX - 2.5)) < 1)
+        #expect(abs(end - (harness.field.bounds.maxX - 7)) < 0.01)
     }
 
     @Test func theArrowsFollowThePictureAndTheSelectionStartsInReadingOrder() {

@@ -244,7 +244,7 @@ def render(data: dict) -> str:
         f"Measured on macOS {environment['macos']} with {environment['xcode']}, at commit "
         f"`{environment['commit']}`. `make measure` writes the numbers to "
         "[`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. "
-        "Every extension is off unless a row names one.",
+        "Every extension is as it is by default unless a row names one: off, except the month and year jump.",
         "",
         "### Speed",
         "",

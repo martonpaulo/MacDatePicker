@@ -23,8 +23,9 @@ system accent colour without one. The native control ignores the tint in the fie
 graphical style, so this is an addition. In the month, the selected day is a filled circle of the
 tint, and today is a light circle of the tint behind its number, which keeps the text colour so
 that it reads at 4.5:1 or more with any tint, as in Apple's iOS calendar. `controlSize(_:)` gives
-the text styles the native font and size of that control size, stepper included, and changes
-nothing in the graphical style, as natively. `font(_:)` and the dynamic type size change only the
+the text styles the font and the size of a native text field of that control size, and the native
+stepper, and changes nothing in the graphical style, as natively. In a `Form` of the grouped style
+the stepper stands inside the field's box. `focusEffectDisabled()` removes the focus ring. `font(_:)` and the dynamic type size change only the
 label, and the layout direction changes nothing, as natively.
 
 ```swift

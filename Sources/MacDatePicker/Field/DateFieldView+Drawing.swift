@@ -77,7 +77,12 @@ extension DateFieldView {
     /// asked for, to the corners, as natively.
     private func drawFrame() {
         if look.isBezeled {
-            drawSurface(framePath)
+            let dark = effectiveAppearance.isDark
+            // The outline stands on the window, outside the fill, as around a native text field.
+            PickerStyle.Color.fieldSurface(dark: dark).setFill()
+            boxPath.fill()
+            strokeOutline(
+                outlinePath, color: PickerStyle.Color.fieldOutline(dark: dark, highContrast: increasesContrast))
             return
         }
         if look.drawsBackground {

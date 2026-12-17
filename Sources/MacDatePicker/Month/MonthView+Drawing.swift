@@ -51,7 +51,7 @@ extension MonthView {
                 switch control {
                 case .previous: months.previous != nil
                 case .next: months.next != nil
-                case .today: true
+                case .today: !months.shows(homeDate, calendar: model.calendar)
                 }
             draw(
                 symbol: control.symbolName(rightToLeft: isRightToLeft),

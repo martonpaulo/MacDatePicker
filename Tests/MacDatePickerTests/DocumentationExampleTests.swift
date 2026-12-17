@@ -217,7 +217,7 @@ private struct BirthdayForm: View {
             displayedComponents: .date
         )
         .macDatePickerStyle(.graphical)
-        .macDatePickerMonthYearJump()
+        .macDatePickerMonthYearJump(false)
     }
 }
 

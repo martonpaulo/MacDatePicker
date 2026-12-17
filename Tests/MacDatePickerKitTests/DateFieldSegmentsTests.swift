@@ -30,7 +30,7 @@ import Testing
         let field = Self.field(afternoon, .yearMonthDay)
 
         #expect(field.fields == [.month, .day, .year])
-        #expect(Self.texts(field) == ["12", "/", "8", "/", "2026"])
+        #expect(Self.texts(field) == ["12", "/", "08", "/", "2026"])
         #expect(field.isRightToLeft == false)
     }
 
@@ -105,7 +105,7 @@ import Testing
 
         #expect(field.isRightToLeft)
         #expect(field.fields == [.day, .month, .year])
-        #expect(field.segments.first?.text == "٨")
+        #expect(field.segments.first?.text == "٠٨")
     }
 
     @Test func aHebrewDateIsRightToLeft() {
@@ -234,8 +234,9 @@ import Testing
     @Test func everyTextOfASegmentIsListedForItsWidth() {
         let field = Self.field(afternoon, [.yearMonthDay, .hourMinuteSecond])
 
-        #expect(field.possibleTexts(of: .day) == Set((1...31).map(String.init)))
-        #expect(field.possibleTexts(of: .month) == Set((1...12).map(String.init)))
+        let twoDigits = { (value: Int) in value < 10 ? "0\(value)" : "\(value)" }
+        #expect(field.possibleTexts(of: .day) == Set((1...31).map(twoDigits)))
+        #expect(field.possibleTexts(of: .month) == Set((1...12).map(twoDigits)))
         #expect(field.possibleTexts(of: .hour) == Set((1...12).map(String.init)))
         #expect(field.possibleTexts(of: .minute).count == 60)
         #expect(field.possibleTexts(of: .dayPeriod) == ["AM", "PM"])

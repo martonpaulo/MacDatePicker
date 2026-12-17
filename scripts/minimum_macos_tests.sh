@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Runs the test suites on the oldest macOS the package supports, which has no Xcode that builds it
+# (#188): one Mac with the pinned Xcode packs the built tests, and a Mac with the older system runs
+# them. Both check the repository out at the same path, as some tests read the sources.
+#
+#   minimum_macos_tests.sh pack FOLDER   build the tests and copy them, with what runs them
+#   minimum_macos_tests.sh run FOLDER    run the packed tests
+#
+# Exit status: 0 the tests pass, 1 one fails or a part is missing, 2 wrong use.
+set -euo pipefail
+
+usage() { sed -n '2,9p' "$0" >&2; exit 2; }
+[[ $# -eq 2 ]] || usage
+readonly folder=$2
+readonly suites=(MacDatePickerKitTests MacDatePickerTests)
+
+case $1 in
+  pack)
+    scratch=${SWIFT_SCRATCH:-.build.noindex}
+    swift build --build-tests --scratch-path "$scratch"
+    products=$(swift build --build-tests --scratch-path "$scratch" --show-bin-path)
+    developer=$(xcode-select -p)
+    platform="$developer/Platforms/MacOSX.platform/Developer"
+    mkdir -p "$folder/frameworks" "$folder/libraries"
+    for suite in "${suites[@]}"; do cp -R "$products/$suite.xctest" "$folder/"; done
+    cp "$developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper" "$folder/"
+    cp -R "$platform/Library/Frameworks/Testing.framework" "$platform/Library/Frameworks/XCTest.framework" \
+      "$platform"/Library/Frameworks/_Testing_*.framework "$platform/Library/Frameworks/XCUIAutomation.framework" \
+      "$platform"/Library/PrivateFrameworks/*.framework "$folder/frameworks/"
+    cp "$platform"/usr/lib/*.dylib "$folder/libraries/"
+    ;;
+  run)
+    sw_vers
+    for suite in "${suites[@]}"; do
+      DYLD_FRAMEWORK_PATH="$folder/frameworks" DYLD_LIBRARY_PATH="$folder/libraries" \
+        "$folder/swiftpm-testing-helper" --testing-library swift-testing \
+        --test-bundle-path "$folder/$suite.xctest/Contents/MacOS/$suite"
+    done
+    ;;
+  *) usage ;;
+esac

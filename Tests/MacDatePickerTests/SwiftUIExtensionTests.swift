@@ -50,13 +50,13 @@ import Testing
         return (Binding(get: { box.value }, set: { box.value = $0 }), { box.value })
     }
 
-    @Test func theEnvironmentHasEveryExtensionOffByDefault() {
+    @Test func theEnvironmentHasEveryExtensionButTheJumpOffByDefault() {
         let extensions = EnvironmentValues().macDatePickerExtensions
         let control = Self.control(.date(.constant(Self.noon)))
 
         #expect(extensions.minuteInterval == 1 && extensions.roundsToMinuteInterval)
         #expect(extensions.canSelectDate == nil && extensions.dayMark == nil)
-        #expect(!extensions.allowsMonthYearJump)
+        #expect(extensions.allowsMonthYearJump && control.allowsMonthYearJump)
         #expect(extensions.isBezeled && !extensions.isBordered)
         #expect(extensions.backgroundColor == nil && extensions.textColor == nil)
         #expect(control.isBezeled && !control.isBordered && !control.drawsBackground)

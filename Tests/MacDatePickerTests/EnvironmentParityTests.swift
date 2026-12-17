@@ -6,7 +6,8 @@ import Testing
 
 /// Environment parity, as `docs/product.md` promises it: under each SwiftUI environment value and
 /// modifier kept as a promise, `MacDatePicker` reports what SwiftUI's `DatePicker` beside it
-/// reports, and each value is followed or ignored by both (#58). The pickers are hosted in a
+/// reports, its size aside, and each value is followed or ignored by both (#58). The size of a
+/// text style is that of the native text field, held by `NativeInputLookTests` (#188). The pickers are hosted in a
 /// window that is never shown; the locale, the time zone and the colour scheme are pinned, so
 /// the Mac's own settings change nothing.
 @Suite struct EnvironmentParityTests {
@@ -24,6 +25,13 @@ import Testing
         var picker: Report {
             var report = self
             report.hostSize = .zero
+            return report
+        }
+
+        /// The report without any size.
+        var settings: Report {
+            var report = picker
+            report.fittingSize = .zero
             return report
         }
 
@@ -89,22 +97,24 @@ import Testing
     }
 
     @Test func withNoValueBothPickersReportTheSame() throws {
-        #expect(try Self.ours(under: nil) == Self.native(under: nil))
+        #expect(try Self.ours(under: nil).settings == Self.native(under: nil).settings)
     }
 
     @Test(arguments: values)
     func underEachValueBothPickersReportTheSame(value: Value) throws {
         let native = try Self.native(under: value)
 
-        #expect(try Self.ours(under: value) == native, "native: \(native)")
+        let ours = try Self.ours(under: value)
+        #expect(ours.settings == native.settings, "native: \(native)")
         // The value is one the native picker follows, or one it ignores, as the product page says.
         // An ignored value may still change the label beside the picker, so the size of the whole
         // view is left out there.
-        let plain = try Self.native(under: nil)
+        let plain = (ours: try Self.ours(under: nil), native: try Self.native(under: nil))
         if value.isFollowed {
-            #expect(native != plain, "native: \(native)")
+            #expect(native != plain.native && ours != plain.ours, "native: \(native), ours: \(ours)")
         } else {
-            #expect(native.picker == plain.picker, "native: \(native)")
+            #expect(native.picker == plain.native.picker, "native: \(native)")
+            #expect(ours.picker == plain.ours.picker, "ours: \(ours)")
         }
     }
 }

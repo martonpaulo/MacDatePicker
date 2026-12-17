@@ -6,6 +6,33 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The text styles look like the other native inputs of macOS: the height, the fill, the outline
+  and the corners of the native text field, and the native stepper, at each control size. In a
+  grouped `Form` the stepper stands inside the field's box, as in the native number field with
+  arrows. A field with its stepper is wider and higher than in 1.0.0: 24 points high at the
+  regular size, as a `TextField` ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
+- The field in use shows the system's focus ring. `focusEffectDisabled()` in SwiftUI and
+  `focusRingType` in AppKit remove it ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
+- The day and the month of the field have two digits in every locale, such as «08/01/2027», so the
+  date fills the field. `MacDatePickerFieldFormat(leadingZeros: false)` gives one digit
+  ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
+- The month and year jump is on by default. `allowsMonthYearJump = false` and
+  `macDatePickerMonthYearJump(false)` give the plain title of 1.0.0
+  ([#190](https://github.com/martonpaulo/MacDatePicker/issues/190)).
+- The dot between the month's arrows is off while the selected date's month is shown
+  ([#189](https://github.com/martonpaulo/MacDatePicker/issues/189)).
+
+### Fixed
+
+- A separator of the date no longer touches the number before it
+  ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
+- In a grouped `Form`, the field stands on its label's line
+  ([#186](https://github.com/martonpaulo/MacDatePicker/issues/186)).
+- The control's accessibility frame and its stepper end where its alignment rectangle ends
+  ([#187](https://github.com/martonpaulo/MacDatePicker/issues/187)).
+
 ## [1.0.0] - 2026-12-14
 
 The first release, and the finished product. MacDatePicker is a drop-in date and time picker for

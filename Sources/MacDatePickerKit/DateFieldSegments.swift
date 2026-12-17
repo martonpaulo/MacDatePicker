@@ -28,7 +28,8 @@ package struct DateFieldFormat: Equatable, Sendable {
         case wide
     }
 
-    /// Whether the day, the month and the hour have two digits. `nil` keeps the locale's own.
+    /// Whether the day, the month and the hour have two digits. With `nil` the day and the month
+    /// have two, so a date always fills the field, and the hour keeps the locale's own (#188).
     package var leadingZeros: Bool?
     /// The weekday beside a date with its day, or `nil` for none.
     package var weekday: Weekday?
@@ -46,20 +47,23 @@ package struct DateFieldFormat: Equatable, Sendable {
         self.showsYearAlone = showsYearAlone
     }
 
-    /// The native layout: nothing chosen.
+    /// The default layout: nothing chosen.
     package static let native = Self()
 
     /// The symbols a leading zero applies to, when they are written in digits.
-    private static let zeroPadded = "dMLhHkK"
+    private static let paddedDate = "dML"
+    private static let paddedHour = "hHkK"
     private static let paddedLength = 2
 
     /// A symbol of the locale's pattern with the leading zero chosen: `d` or `dd`. A month's name
     /// (`MMM`) and the symbols that always have two digits stay as they are.
     func applied(to symbol: String) -> String {
-        guard let leadingZeros, let letter = symbol.first, Self.zeroPadded.contains(letter),
-            symbol.count <= Self.paddedLength
-        else { return symbol }
-        return String(repeating: letter, count: leadingZeros ? Self.paddedLength : 1)
+        guard let letter = symbol.first, symbol.count <= Self.paddedLength else { return symbol }
+        let isDate = Self.paddedDate.contains(letter)
+        guard isDate || Self.paddedHour.contains(letter), let pads = leadingZeros ?? (isDate ? true : nil) else {
+            return symbol
+        }
+        return String(repeating: letter, count: pads ? Self.paddedLength : 1)
     }
 }
 

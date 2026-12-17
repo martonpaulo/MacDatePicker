@@ -20,7 +20,7 @@ struct MacDatePickerExtensions {
     var roundsToMinuteInterval = true
     var canSelectDate: (@MainActor (Date) -> Bool)?
     var dayMark: (@MainActor (Date) -> MacDatePickerMark?)?
-    var allowsMonthYearJump = false
+    var allowsMonthYearJump = true
     var allowsDeselectingDate = false
     /// The selected segment of the field, read and written by the view.
     var selectedElement: Binding<MacDatePickerElement?>?
@@ -153,7 +153,7 @@ extension View {
     }
 
     /// Sets how the text styles of the `MacDatePicker` views inside this view write the date, as
-    /// `MacDatePickerControl.fieldFormat`. `nil` gives the native layout.
+    /// `MacDatePickerControl.fieldFormat`. `nil` gives the default layout.
     public func macDatePickerFieldFormat(_ format: MacDatePickerFieldFormat?) -> some View {
         macDatePickerExtension { $0.fieldFormat = format }
     }

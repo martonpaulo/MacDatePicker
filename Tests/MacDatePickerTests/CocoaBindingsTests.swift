@@ -47,7 +47,7 @@ import Testing
 
         model.date = Harness.date(2026, 12, 5)
         #expect(harness.control.dateValue == Harness.date(2026, 12, 5))
-        #expect(harness.text(of: .day) == "5")
+        #expect(harness.text(of: .day) == "05")
         // Only the test wrote the model, twice: the control writes nothing back.
         #expect(harness.receiver.actions == 0 && model.writes == 2)
 
