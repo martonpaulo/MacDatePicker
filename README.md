@@ -87,7 +87,7 @@ stores, so set the date picker's properties in code, in `awakeFromNib()`.
 
 ## Installation
 
-macOS 27 or later, Swift 6.4 (Xcode 27).
+macOS 26 or later, Swift 6.4 (Xcode 27).
 
 In Xcode, choose File > Add Package Dependencies and enter
 `https://github.com/martonpaulo/MacDatePicker`. In a `Package.swift`:
@@ -368,7 +368,8 @@ These counts are no score either. The native control is one element for its whol
 
 ## Limitations
 
-- macOS 27 or later only. There is no iOS version, and none is planned.
+- macOS 26 or later only. There is no iOS version, and none is planned.
+- On macOS 26 the control has no feature less. The native `NSStepper` draws nothing when it has no window there, SwiftUI places its own number field differently in a grouped form at the large and extra large sizes, and the native calendar does not report its three month buttons to accessibility. So the tests compare with the native control only on macOS 27 for those four points ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)).
 - It has no dependency and no colour or font of its own: every colour, font and word is the
   system's.
 - A capability the native control lacks is off until you turn it on, except Copy, Paste and Cut.

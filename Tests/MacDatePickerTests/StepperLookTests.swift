@@ -79,11 +79,14 @@ import Testing
     func theStepperHasTheGroundAndTheArrowsOfTheNativeOne(dark: Bool) throws {
         let harness = FieldHarness(.yearMonthDay)
         let ours = try Self.look(of: harness.control.stepper, dark: dark)
-        let native = try Self.look(of: Self.native(), dark: dark)
-
-        #expect(ours.background == native.background)
-        #expect(ours.ground.distance(to: native.ground) <= 4, "ground \(ours.ground), native \(native.ground)")
-        #expect(ours.arrow.distance(to: native.arrow) <= 12, "arrows \(ours.arrow), native \(native.arrow)")
+        // On macOS 26 the native `NSStepper` gives an empty picture when it is drawn with no window,
+        // so there is no reference to compare with there (#191); the comparison holds on macOS 27.
+        if #available(macOS 27, *) {
+            let native = try Self.look(of: Self.native(), dark: dark)
+            #expect(ours.background == native.background)
+            #expect(ours.ground.distance(to: native.ground) <= 4, "ground \(ours.ground), native \(native.ground)")
+            #expect(ours.arrow.distance(to: native.arrow) <= 12, "arrows \(ours.arrow), native \(native.arrow)")
+        }
         #expect(
             ours.arrow.contrast(with: ours.ground) >= Self.controlContrast,
             "arrows read \(ours.arrow.contrast(with: ours.ground)):1")

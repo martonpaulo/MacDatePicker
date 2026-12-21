@@ -127,9 +127,12 @@ import Testing
         #expect(buttons.contains { $0.label.contains("December 17, 2026") })
         #expect(buttons.allSatisfy { !$0.label.isEmpty && !$0.element.accessibilityFrame().isEmpty })
 
-        // The native area holds only the three buttons of its month.
-        let native = Self.walk(from: try Self.content(holding: Self.native(.clockAndCalendar)))
-        #expect(native.filter { $0.role == .button }.count == 3)
+        // The native area holds only the three buttons of its month on macOS 27; macOS 26 does not
+        // report them (#191).
+        if #available(macOS 27, *) {
+            let native = Self.walk(from: try Self.content(holding: Self.native(.clockAndCalendar)))
+            #expect(native.filter { $0.role == .button }.count == 3)
+        }
 
         let dateOnly = Self.walk(from: try Self.content(holding: Self.control(.clockAndCalendar, .yearMonthDay)))
         #expect(dateOnly.filter { $0.depth == 1 }.map(\.role) == [.group])

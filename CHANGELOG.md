@@ -6,6 +6,10 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum platform is macOS 26, and every push runs both test suites on a Mac with macOS 26 ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)).
+
 ## [1.1.0] - 2026-12-17
 
 The date field now looks like the other inputs of the Mac, and the calendar opens on any month and

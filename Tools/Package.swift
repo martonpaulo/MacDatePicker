@@ -14,7 +14,7 @@ let swiftSettings: [SwiftSetting] = [
 let package = Package(
     name: "MacDatePickerTools",
     platforms: [
-        .macOS(.v27)
+        .macOS(.v26)
     ],
     dependencies: [
         .package(name: "MacDatePicker", path: "..")
