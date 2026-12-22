@@ -1,4 +1,4 @@
-// swift-tools-version: 6.4
+// swift-tools-version: 6.3
 import PackageDescription
 
 // The released manifest: the library and its tests. It does not turn warnings into errors, so an
@@ -64,7 +64,7 @@ if declaresControl {
 let package = Package(
     name: "MacDatePicker",
     platforms: [
-        .macOS(.v27)
+        .macOS(.v26)
     ],
     products: products,
     targets: targets

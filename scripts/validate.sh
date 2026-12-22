@@ -15,6 +15,13 @@ fail() { echo "error: $1" >&2; failures=$((failures + 1)); }
 if grep -qF '.package(' Package.swift; then fail "Package.swift declares a package dependency; the product has none"; fi
 if grep -qF 'resources:' Package.swift; then fail "Package.swift bundles resources; the product ships no asset of its own"; fi
 
+# The minimum platform is macOS 26 (#191): both manifests say so, and no source asks for more.
+grep -qF '.macOS(.v26)' Package.swift || fail "Package.swift must declare platforms: .macOS(.v26) (#191)"
+grep -qF '.macOS(.v26)' Tools/Package.swift || fail "Tools/Package.swift must declare platforms: .macOS(.v26) (#191)"
+if grep -rnE '@available[(].*macOS[^)]*[^0-9.](2[7-9]|[3-9][0-9])' Sources Tools; then
+  fail "a source asks for more than macOS 26 (#191)"
+fi
+
 # .spi.yml: the Swift Package Index builds the documentation of targets that Package.swift
 # declares, and the control's targets build only on a Mac, so the build runs on macOS with SwiftPM
 # (#26). The index reads the manifest on Linux with SPI_PROCESSING set (#29), so Package.swift must

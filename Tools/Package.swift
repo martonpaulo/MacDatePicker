@@ -1,4 +1,4 @@
-// swift-tools-version: 6.4
+// swift-tools-version: 6.3
 import PackageDescription
 
 // The demo app and the measurement tools. They live in a package of their own, which depends on
@@ -14,7 +14,7 @@ let swiftSettings: [SwiftSetting] = [
 let package = Package(
     name: "MacDatePickerTools",
     platforms: [
-        .macOS(.v27)
+        .macOS(.v26)
     ],
     dependencies: [
         .package(name: "MacDatePicker", path: "..")

@@ -4,7 +4,7 @@ Add the package, then show a picker in SwiftUI or in AppKit.
 
 ## Overview
 
-MacDatePicker needs macOS 27 or later and Swift 6.4.
+MacDatePicker needs macOS 26 or later, on Apple silicon or Intel, and Swift 6.3 or later.
 
 ### Add the package
 

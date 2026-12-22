@@ -225,12 +225,12 @@ enum Snapshot {
         view.appearance = appearance
         defer { view.appearance = previous }
         view.layoutSubtreeIfNeeded()
-        let page = try #require(
+        let drawn = try #require(
             page(of: view, on: appearance, margin: margin, scale: scale), "\(name) has no size to draw")
-        #expect(drawsOnTheBackground(page), "\(name) draws no pixel on the window's background")
+        #expect(drawsOnTheBackground(drawn), "\(name) draws no pixel on the window's background")
         guard let folder = ProcessInfo.processInfo.environment["MDP_SNAPSHOT_DIR"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent("\(name).png")
-        try page.representation(using: .png, properties: [:])?.write(to: url)
+        try drawn.representation(using: .png, properties: [:])?.write(to: url)
     }
 }
 

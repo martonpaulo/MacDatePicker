@@ -113,7 +113,10 @@ A change that would break one of these, or set a new one, stops and asks the own
 | `make check` | Before every commit: build, lint, tests, the demo app's self-check, the DocC build (`make docs`: a warning in the catalog fails, the known warnings in the Swift sources may only go down, and the public symbols must match `docs/public-symbols.txt`), `make validate`, then `make speed` and `make size`. |
 
 The Validate workflow runs the same targets. It runs `make validate` for every push. For a push
-that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac.
+that changes Swift inputs, it also runs `make build test` on Linux and `make check` on a Mac. On
+macOS 26, the minimum, it runs both suites twice ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)):
+built by the pinned Xcode and carried there, as an app of today is, with
+`scripts/minimum_macos_tests.sh`; and built there by its own Xcode 26, on Apple silicon and on Intel.
 
 ## Measurements
 
@@ -198,7 +201,7 @@ Chosen on 2026-12-08, the newest stable of each, read from its official source.
 
 | Tool | Version | Where it is pinned |
 | :--- | :--- | :--- |
-| Swift tools (the anchor) | 6.4 | `Package.swift` |
+| Swift tools (the anchor) | 6.3, the Swift of the newest Xcode for macOS 26, so an app that builds there can use the package ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)) | `Package.swift` and `Tools/Package.swift` |
 | Xcode | 27.2, which carries Swift 6.4.2 | `XCODE_VERSION` in `validate.yml` and in `measure.yml` |
 | Swift on Linux | 6.4.2, the `swift:6.4.2-noble` image | the `rules` job in `validate.yml` |
 | SwiftLint | 0.65.1 | `SWIFTLINT_VERSION` in `validate.yml` |

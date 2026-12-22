@@ -191,7 +191,8 @@ baseline or target number exists yet.
 
 | Limit | Value | Owner of the rule | Decided | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Minimum platform | macOS 27 | `platforms` in `Package.swift` | owner, 2026-12-08 | current |
+| Minimum platform | macOS 27 | `platforms` in `Package.swift` | owner, 2026-12-08 | replaced |
+| Minimum platform | macOS 26, on Apple silicon and on Intel, with both test suites run on each by every push that changes Swift inputs ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)) | `platforms` in `Package.swift`, `scripts/validate.sh` and the `minimum` jobs of `validate.yml` | owner, 2026-12-21; Intel, 2026-12-22 | current |
 | Package dependencies | 0 | `scripts/validate.sh` | owner, 2026-12-08 | current |
 | Disabled look | The whole control dims: title, weekdays, days and clock. The native graphical style dims only the title. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
 | Graphical size | Larger than native: 13 pt text and 30 pt day cells, against the native 139 by 148 pt month. Date and time share one surface. | the graphical views in `Sources/MacDatePicker` | owner, 2026-12-08 | current |
