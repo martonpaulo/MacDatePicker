@@ -54,10 +54,13 @@ enum PickerPrimitive {
 
         private static let regular = Size(stepper: CGSize(width: 20, height: 24), cornerRadius: 6, glyphSize: 13)
 
+        /// The native stepper draws 20 points at the mini size, and 16 since macOS 27.3.
+        private static let miniStepperHeight: CGFloat = if #available(macOS 27.3, *) { 16 } else { 20 }
+
         /// The values of a control size, read by its name, so every size has its own.
         static func size(for size: NSControl.ControlSize) -> Size {
             switch size {
-            case .mini: Size(stepper: CGSize(width: 13, height: 20), cornerRadius: 4, glyphSize: 9)
+            case .mini: Size(stepper: CGSize(width: 13, height: miniStepperHeight), cornerRadius: 4, glyphSize: 9)
             case .small: Size(stepper: CGSize(width: 17, height: 20), cornerRadius: 5, glyphSize: 10.5)
             case .regular: regular
             case .large: Size(stepper: CGSize(width: 23, height: 28), cornerRadius: 7, glyphSize: 13)

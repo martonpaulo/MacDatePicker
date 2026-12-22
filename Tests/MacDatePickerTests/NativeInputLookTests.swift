@@ -116,7 +116,7 @@ import Testing
         let ours = Self.ours(size, style: .textFieldAndStepper).control.stepper
 
         #expect(ours.frame.width == native.frame.width)
-        // The native stepper draws past its frame at the mini size, so the drawn rows are compared.
+        // Before macOS 27.3 the native stepper draws past its frame at the mini size, so the drawn rows are compared.
         // On macOS 26 it gives an empty picture with no window, so the rows hold only on macOS 27 (#191).
         if #available(macOS 27, *) {
             let theirs = try Self.rows(of: native)

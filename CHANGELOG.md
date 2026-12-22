@@ -6,11 +6,22 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+The package now runs on macOS 26 too, and on Macs with an Intel processor. No code of an app has to
+change.
+
 ### Changed
 
 - The minimum platform is macOS 26, on Apple silicon and on Intel, and an app can build the package
   with Swift 6.3 (Xcode 26) too. Every push runs both test suites on macOS 26, on both kinds of Mac
   ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)).
+
+### Fixed
+
+- At the mini control size, the stepper is 16 points high on macOS 27.3 and later, as the native
+  stepper there. Before macOS 27.3 it stays 20 points high, as the native one draws it
+  ([#188](https://github.com/martonpaulo/MacDatePicker/issues/188)).
 
 ## [1.1.0] - 2026-12-17
 
@@ -150,6 +161,7 @@ and SwiftUI, with no dependency and no bundled image, font or other resource.
 - The accessibility tree is tested from the window down in AppKit. The speech of VoiceOver and the
   tree inside a SwiftUI host are checked by reading the code, not by a test.
 
-[Unreleased]: https://github.com/martonpaulo/MacDatePicker/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/martonpaulo/MacDatePicker/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/martonpaulo/MacDatePicker/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/martonpaulo/MacDatePicker/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/martonpaulo/MacDatePicker/releases/tag/1.0.0
