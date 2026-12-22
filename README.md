@@ -299,16 +299,16 @@ On Linux, `make build test` builds and tests the date rules alone.
 <!-- measurements:start -->
 ## 📏 Measured against the native control
 
-Measured on macOS 27.0.1 with Xcode 27.2, at commit `d06549a`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is as it is by default unless a row names one: off, except the month and year jump.
+Measured on macOS 27.0.1 with Xcode 27.2, at commit `98e093d`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is as it is by default unless a row names one: off, except the month and year jump.
 
 ### Speed
 
 | Case | Style | Native | MacDatePicker | Result |
 | :--- | :--- | ---: | ---: | :--- |
-| a new date, redrawn | graphical | 1.830&nbsp;ms | 1.328&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
-| a new date, redrawn | text field | 5.762&nbsp;ms | 1.038&nbsp;ms | ▲▲&nbsp;5.6×&nbsp;faster |
+| a new date, redrawn | graphical | 3.982&nbsp;ms | 3.147&nbsp;ms | ▲&nbsp;1.27×&nbsp;faster |
+| a new date, redrawn | text field | 6.923&nbsp;ms | 1.091&nbsp;ms | ▲▲&nbsp;6.3×&nbsp;faster |
 
-▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 26% in this run.
+▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 65% in this run.
 
 ### Size
 
@@ -326,21 +326,21 @@ In the graphical style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `minuteInterval` | 2.373&nbsp;ms | 1.705&nbsp;ms | ▲&nbsp;1.39×&nbsp;faster |
-| `canSelectDate` | 2.113&nbsp;ms | 1.529&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
-| `dayMark` | 2.225&nbsp;ms | 1.999&nbsp;ms | ▲&nbsp;1.11×&nbsp;faster |
-| `allowsMonthYearJump` | 2.045&nbsp;ms | 1.485&nbsp;ms | ▲&nbsp;1.38×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 2.324&nbsp;ms | 1.723&nbsp;ms | ▲&nbsp;1.35×&nbsp;faster |
-| `selectionKind:`<br />`multipleDates` | 1.981&nbsp;ms | 0.969&nbsp;ms | ▲▲&nbsp;2.0×&nbsp;faster |
-| `selectionKind:`<br />`weekOfYear` | 1.733&nbsp;ms | 1.433&nbsp;ms | ▲&nbsp;1.21×&nbsp;faster |
+| `minuteInterval` | 2.295&nbsp;ms | 1.617&nbsp;ms | ▲&nbsp;1.42×&nbsp;faster |
+| `canSelectDate` | 2.083&nbsp;ms | 1.491&nbsp;ms | ▲&nbsp;1.40×&nbsp;faster |
+| `dayMark` | 2.175&nbsp;ms | 1.947&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
+| `allowsMonthYearJump` | 2.222&nbsp;ms | 1.582&nbsp;ms | ▲&nbsp;1.40×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 2.413&nbsp;ms | 1.706&nbsp;ms | ▲&nbsp;1.41×&nbsp;faster |
+| `selectionKind:`<br />`multipleDates` | 2.308&nbsp;ms | 1.149&nbsp;ms | ▲▲&nbsp;2.0×&nbsp;faster |
+| `selectionKind:`<br />`weekOfYear` | 2.245&nbsp;ms | 1.909&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
 
 In the text field style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `fieldFormat` | 7.227&nbsp;ms | 1.267&nbsp;ms | ▲▲&nbsp;5.7×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 5.924&nbsp;ms | 1.058&nbsp;ms | ▲▲&nbsp;5.6×&nbsp;faster |
-| `selectionKind:`<br />`duration` | 4.985&nbsp;ms | 0.631&nbsp;ms | ▲▲&nbsp;7.9×&nbsp;faster |
+| `fieldFormat` | 7.506&nbsp;ms | 1.177&nbsp;ms | ▲▲&nbsp;6.4×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 7.040&nbsp;ms | 1.112&nbsp;ms | ▲▲&nbsp;6.3×&nbsp;faster |
+| `selectionKind:`<br />`duration` | 7.819&nbsp;ms | 0.812&nbsp;ms | ▲▲&nbsp;9.6×&nbsp;faster |
 
 ### Hit targets
 
