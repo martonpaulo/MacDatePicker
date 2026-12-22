@@ -370,7 +370,8 @@ These counts are no score either. The native control is one element for its whol
 
 - macOS 26 or later only. There is no iOS version, and none is planned.
 - On macOS 26 the control has every capability it has on macOS 27. Four tests compare with the
-  native controls on macOS 27 alone, because macOS 26 draws, places or reports those differently
+  native controls on macOS 27 alone, because macOS 26 draws, places or reports those differently.
+  In dark, the box of the field is as light there as the native text field of macOS 26
   ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)).
 - It has no dependency and no colour or font of its own: every colour, font and word is the
   system's.

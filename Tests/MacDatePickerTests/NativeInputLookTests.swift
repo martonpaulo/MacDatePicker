@@ -69,7 +69,8 @@ import Testing
     }
 
     /// The box has the fill and the outline of the native text field on a screen, read from a
-    /// capture of macOS 27.2: an offscreen drawing gives the native field another outline.
+    /// capture of macOS 27.2: an offscreen drawing gives the native field another outline. In dark
+    /// the native field of macOS 26 is not shaded, as a shown window of macOS 26.7 gives it (#191).
     @Test(arguments: [(false, 255, 235), (true, 23, 39)])
     func theBoxHasTheColoursOfTheNativeTextFieldOnAScreen(dark: Bool, fill: Int, outline: Int) throws {
         let field = Self.ours(.regular).field
@@ -80,6 +81,8 @@ import Testing
             Int((try #require(page.colorAt(x: 4 + page.pixelsWide / 2, y: row)).redComponent * 255).rounded())
         }
 
+        var fill = fill
+        if dark, #unavailable(macOS 27) { fill = 30 }
         let (drawnOutline, drawnFill) = (try grey(0), try grey(2))
         #expect(abs(drawnOutline - outline) <= 3, "outline \(drawnOutline)")
         #expect(abs(drawnFill - fill) <= 3, "fill \(drawnFill)")

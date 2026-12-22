@@ -30,10 +30,11 @@ enum PickerStyle {
         }
         static var outline: NSColor { .separatorColor }
         /// The box of the text styles, as the native text field draws it on a window and in a
-        /// grouped form: the system's text background, a little darker in dark (#188).
+        /// grouped form: the system's text background, on macOS 27 a little darker in dark (#188). The
+        /// native field of macOS 26 has no such shade, measured there in a shown window (#191).
         static func fieldSurface(dark: Bool) -> NSColor {
             let background = NSColor.textBackgroundColor
-            guard dark else { return background }
+            guard dark, #available(macOS 27, *) else { return background }
             return background.blended(withFraction: PickerPrimitive.NativeField.darkShade, of: .black) ?? background
         }
         /// The outline of that box. No one colour of the system gives it in both appearances;
