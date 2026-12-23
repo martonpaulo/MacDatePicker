@@ -35,6 +35,22 @@ class Rules(unittest.TestCase):
                          ["design/icon.svg: 80,001 bytes, over the 80,000 of one picture"])
         self.assertEqual(len(check.check({"design/other.png": 1, "design/social-card.png": 1})), 2)
 
+    def test_the_header_pictures_pass_outside_the_readme_count_and_no_other_file_of_the_folder_does(self) -> None:
+        header = {name: 9_000 for name in check.HEADER}
+        full = {f"docs/readme/picture-{index}-light.webp": LIGHT // 2 for index in range(check.COUNT_LIMIT)}
+        self.assertEqual(check.check(header | full), [])
+        self.assertEqual(check.check({"docs/readme/header/card.json": 1, "docs/readme/header/README.md": 1}), [])
+        other = "docs/readme/header/other-light.svg"
+        nested = "docs/readme/header/extra/documentation-light.svg"
+        message = "not a picture the README header draws (HEADER); a capture is a workflow artifact, never a tracked file"
+        self.assertEqual(check.check({other: 1, nested: 1}), [f"{nested}: {message}", f"{other}: {message}"])
+        heavy = sorted(check.HEADER)[0]
+        self.assertEqual(check.check({heavy: check.FILE_LIMIT + 1}), [f"{heavy}: 80,001 bytes, over the 80,000 of one picture"])
+
+    def test_every_header_picture_is_one_the_readme_shows(self) -> None:
+        readme = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
+        self.assertEqual([name for name in sorted(check.HEADER) if name not in readme], [])
+
     def test_a_picture_over_the_file_limit_is_refused_and_one_at_it_passes(self) -> None:
         one = {"docs/readme/hero-light.png": check.FILE_LIMIT}
         self.assertEqual(check.check(one), [])

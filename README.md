@@ -1,21 +1,24 @@
+<!-- header:start: written by readme_header.py from product.json; never edit by hand -->
+
 <div align="center">
+
+<img src="design/social-card.jpg" width="100%" alt="MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled purple circle.">
 
 # MacDatePicker
 
 Drop-in date and time picker for macOS: the native control's parameters and behaviour with an iOS-style month grid. SwiftUI and AppKit, no dependencies.
 
-[![Validate](https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&style=flat&labelColor=30363d&label=validate)](https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml)
-[![Documentation](https://img.shields.io/badge/documentation-gray?logo=swift&logoColor=white&style=flat&labelColor=30363d)](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker)
-[![Swift versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dswift-versions&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
-[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fmartonpaulo%2FMacDatePicker%2Fbadge%3Ftype%3Dplatforms&style=flat&labelColor=30363d&color=0a66c8)](https://swiftpackageindex.com/martonpaulo/MacDatePicker)
+<a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/swift-package-index-dark.svg"><img src="docs/readme/header/swift-package-index-light.svg" height="66" align="middle" alt="Available in the Swift Package Index"></picture></a> &nbsp; <a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/documentation-dark.svg"><img src="docs/readme/header/documentation-light.svg" height="56" align="middle" alt="Read the Documentation"></picture></a>
 
-[![License](https://img.shields.io/github/license/martonpaulo/MacDatePicker?style=flat&labelColor=30363d&color=0a66c8)](LICENSE)
+<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/MacDatePicker?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=5a31cc" height="20" alt="version"></a>
+<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/MacDatePicker?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=5a31cc" height="20" alt="released"></a>
+<a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker"><img src="https://img.shields.io/badge/Swift-6.3%20%7C%206.4-5a31cc?style=flat&amp;labelColor=30363d" height="20" alt="Swift 6.3 | 6.4"></a>
 
-**Listed on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker)**, with its [hosted documentation](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker).
-
-<img src="design/social-card.jpg" width="640" alt="MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled purple circle.">
+<a href="https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
 
 </div>
+
+<!-- header:end -->
 
 MacDatePicker is a Swift package with one component, for a developer who uses the native date
 picker of macOS and wants a better month grid. **It changes the look, not the behaviour.**
