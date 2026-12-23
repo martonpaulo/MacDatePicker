@@ -27,6 +27,14 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(errors), 3)
         self.assertIn("docs/screen-round/01-styles-light.png: a picture outside docs/readme/", errors[2])
 
+    def test_the_two_design_pictures_pass_within_their_own_limits_and_no_other_does(self) -> None:
+        self.assertEqual(check.check({"design/social-card.jpg": 300_000, "design/icon.svg": check.FILE_LIMIT}), [])
+        self.assertEqual(check.check({"design/social-card.jpg": 300_001}),
+                         ["design/social-card.jpg: 300,001 bytes, over the 300,000 of one picture"])
+        self.assertEqual(check.check({"design/icon.svg": check.FILE_LIMIT + 1}),
+                         ["design/icon.svg: 80,001 bytes, over the 80,000 of one picture"])
+        self.assertEqual(len(check.check({"design/other.png": 1, "design/social-card.png": 1})), 2)
+
     def test_a_picture_over_the_file_limit_is_refused_and_one_at_it_passes(self) -> None:
         one = {"docs/readme/hero-light.png": check.FILE_LIMIT}
         self.assertEqual(check.check(one), [])

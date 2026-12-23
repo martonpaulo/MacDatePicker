@@ -13,7 +13,7 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 
 **Listed on the [Swift Package Index](https://swiftpackageindex.com/martonpaulo/MacDatePicker)**, with its [hosted documentation](https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker).
 
-<img src="docs/readme/hero-light.png" width="640" alt="The native graphical date picker of macOS with its small month, and beside it MacDatePicker with the same date: a larger month grid in the look of the iOS calendar, the selected day in a filled circle of the accent colour and today in a light one.">
+<img src="design/social-card.jpg" width="640" alt="MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled purple circle.">
 
 </div>
 

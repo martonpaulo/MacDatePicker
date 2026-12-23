@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MacDatePicker social card</title>
+<!--
+  MacDatePicker's social card: 1200 x 630 px, a static drawing.
+
+  The month grid is drawn by hand from the approved picture of martonpaulo/MacDatePicker#185
+  (December 2026, the 17th selected). It is NOT a capture of the control, and no code of the
+  package draws it. Edit this file to change the card, never design/social-card.jpg.
+
+  Render: scripts/social-card.sh  (headless Chromium, then ImageMagick) -> design/social-card.jpg
+
+  Fonts are files beside this one, each with its OFL licence: Gabarito 700 (name and promise),
+  Figtree 600 (last line) and Adwaita Sans, an Inter derivative (the month grid). The Adwaita
+  file is cut down to the glyphs this drawing uses, so it weighs 15 KB.
+  Ground: the purple #5a31cc of the product, in a 135 degree gradient.
+-->
+<style>
+  @font-face { font-family: Gabarito; font-weight: 700; src: url(fonts/gabarito-latin-700-normal.woff2); }
+  @font-face { font-family: Figtree; font-weight: 600; src: url(fonts/figtree-latin-600-normal.woff2); }
+  @font-face { font-family: "Adwaita Sans"; font-weight: 100 900; src: url(fonts/adwaita-sans-subset.woff) format("woff"); }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { margin: 0; }
+
+  .card {
+    position: relative; width: 1200px; height: 630px; overflow: hidden;
+    background: linear-gradient(135deg, #43219e 0%, #5a31cc 55%, #7a52ea 100%);
+    color: #fff; font: 600 24px/1.3 Figtree, sans-serif;
+  }
+
+  /* The copy column: name at the top, promise in the middle, last line at the bottom. */
+  .copy {
+    position: absolute; left: 64px; top: 60px; width: 490px; height: 510px;
+    display: flex; flex-direction: column; z-index: 5;
+  }
+  .name { display: flex; align-items: center; font: 700 34px/1 Gabarito, sans-serif; }
+  h1 { margin: auto 0; font: 700 84px/.98 Gabarito, sans-serif; letter-spacing: -.02em; }
+  .stores { height: 46px; display: flex; align-items: center; font-size: 26px; white-space: nowrap; }
+
+  /* The month grid, a white sheet that runs off the card at the bottom. */
+  .month {
+    position: absolute; left: 604px; top: 64px; width: 552px; height: 700px;
+    padding: 36px 38px; border-radius: 44px; background: #fff; color: #1b1530;
+    box-shadow: 0 40px 90px #1c0a5599;
+    font-family: "Adwaita Sans", sans-serif;
+  }
+  .title { padding: 0 14px 15px; font-weight: 700; font-size: 38px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 68px); }
+  .grid span { display: grid; place-items: center; width: 68px; height: 70px; font-weight: 600; font-size: 33px; }
+  .grid .wd { height: auto; padding-bottom: 10px; font-weight: 600; font-size: 22px; color: #6f6985; }
+  .grid .out { color: #6f6985; }
+  .grid b {
+    display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%;
+    background: #6a3df0; color: #fff; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="copy">
+    <div class="name">MacDatePicker</div>
+    <h1>A better month grid for Mac apps</h1>
+    <!-- Last line: a store is named only while its page for this product is public. The Swift
+         Package Index page answered on 2026-12-23. Name only, no logo. A script will own this
+         element from the product's record (martonpaulo/workbench#3127). -->
+    <p class="stores" id="store-line" data-stores="Swift Package Index">Swift Package Index</p>
+  </div>
+
+  <div class="month" role="img" aria-label="December 2026 month grid, the 17th selected">
+    <div class="title">December 2026</div>
+    <div class="grid">
+      <span class="wd">Su</span>
+      <span class="wd">Mo</span>
+      <span class="wd">Tu</span>
+      <span class="wd">We</span>
+      <span class="wd">Th</span>
+      <span class="wd">Fr</span>
+      <span class="wd">Sa</span>
+      <span class="out">29</span>
+      <span class="out">30</span>
+      <span>1</span>
+      <span>2</span>
+      <span>3</span>
+      <span>4</span>
+      <span>5</span>
+      <span>6</span>
+      <span>7</span>
+      <span>8</span>
+      <span>9</span>
+      <span>10</span>
+      <span>11</span>
+      <span>12</span>
+      <span>13</span>
+      <span>14</span>
+      <span>15</span>
+      <span>16</span>
+      <span><b>17</b></span>
+      <span>18</span>
+      <span>19</span>
+      <span>20</span>
+      <span>21</span>
+      <span>22</span>
+      <span>23</span>
+      <span>24</span>
+      <span>25</span>
+      <span>26</span>
+      <span>27</span>
+      <span>28</span>
+      <span>29</span>
+      <span>30</span>
+      <span>31</span>
+      <span class="out">1</span>
+      <span class="out">2</span>
+      <span class="out">3</span>
+      <span class="out">4</span>
+      <span class="out">5</span>
+      <span class="out">6</span>
+      <span class="out">7</span>
+      <span class="out">8</span>
+      <span class="out">9</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

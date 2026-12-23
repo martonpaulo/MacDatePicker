@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="MacDatePicker">
+  <!-- MacDatePicker icon: a month grid in the look of the iOS calendar, the chosen day in a filled
+       circle. Plain vector shapes, drawn by hand, no text. Few and large shapes keep it readable at 32 px. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#43219e"/>
+      <stop offset=".55" stop-color="#5a31cc"/>
+      <stop offset="1" stop-color="#7a52ea"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#ground)"/>
+  <rect x="132" y="152" width="760" height="720" rx="116" fill="#fff"/>
+  <rect x="248" y="248" width="360" height="88" rx="44" fill="#1b1530"/>
+  <g fill="#6f6985">
+    <circle cx="300" cy="480" r="52"/>
+    <circle cx="512" cy="480" r="52"/>
+    <circle cx="724" cy="480" r="52"/>
+    <circle cx="300" cy="636" r="52"/>
+    <circle cx="512" cy="636" r="52"/>
+    <circle cx="300" cy="792" r="52"/>
+    <circle cx="512" cy="792" r="52"/>
+    <circle cx="724" cy="792" r="52"/>
+  </g>
+  <circle cx="724" cy="636" r="82" fill="#6a3df0"/>
+</svg>

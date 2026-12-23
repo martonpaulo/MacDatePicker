@@ -28,6 +28,7 @@
 - Minimum platform: macOS 26, on Apple silicon and on Intel ([#191](https://github.com/martonpaulo/MacDatePicker/issues/191)); `platforms` in `Package.swift` owns the value.
 - GitHub topics: `appkit`, `calendar`, `date-picker`, `datepicker`, `macos`, `nsdatepicker`, `spm`, `swift`, `swift-package`, `swiftui`, `time-picker`, `ui-component`.
 - Gate: `make check`
+- Asset folders: `design/social-card.jpg`
 - Gates on CI: `gate` by `.github/workflows/validate.yml`: its `validate` job runs `make validate` for every push, and for every Swift-relevant push its `rules` job runs `make build test` on Linux its `check` job runs `make check` on GitHub's hosted `xcode-27` runner, and its `minimum` jobs run both suites on macOS 26. Read the run's result after each push.
 - Default-branch protection: none, and no ruleset. Its one author commits to `main` directly, so no approving review and no required status check exist; do not add a pull-request-only rule without reopening the branch policy.
 - Secret protection: GitHub secret scanning and push protection enabled. These are backstops, not substitutes for inspecting the exact publication payload.

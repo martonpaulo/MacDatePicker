@@ -30,7 +30,10 @@ every app that adds the package (owner, 2026-12-09,
 [#152](https://github.com/martonpaulo/MacDatePicker/issues/152)).
 
 - The only tracked pictures are the README's, in `docs/readme/`: at most 6 files, 300 KB in all,
-  and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else.
+  and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else,
+  except two files of `design/`: the social card (`design/social-card.jpg`, at most 300 KB) and the
+  icon (`design/icon.svg`, at most 80 KB) ([#185](https://github.com/martonpaulo/MacDatePicker/issues/185)).
+  `scripts/social-card.sh` draws the card from `design/social-card/social-card.html`.
 - `make readme-pictures` writes the README's pictures on a Mac, from the running controls, with no
   window shown: each case in the light appearance, given to the window and never read from the
   Mac, as PNG with a palette of at most 256 colours. Two runs write the same bytes.
