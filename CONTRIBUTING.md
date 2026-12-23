@@ -33,7 +33,9 @@ every app that adds the package (owner, 2026-12-09,
   and no file over 80 KB. `scripts/picture_check.py`, in `make validate`, refuses anything else,
   except two files of `design/`: the social card (`design/social-card.jpg`, at most 300 KB) and the
   icon (`design/icon.svg`, at most 80 KB) ([#185](https://github.com/martonpaulo/MacDatePicker/issues/185)).
-  `scripts/social-card.sh` draws the card from `design/social-card/social-card.html`.
+  `scripts/social-card.sh` draws the card from `design/social-card/social-card.html`. The card and
+  `product.json` take their blue from the icon, and the icon draws its numbers as outlines of Inter,
+  never as text ([#198](https://github.com/martonpaulo/MacDatePicker/issues/198)).
 - The README header is written by `readme_header.py` of Workbench from `product.json`; never edit
   the part of `README.md` between its two `header:` lines, or `docs/readme/header/`, by hand. Those
   four SVG files (named in `HEADER` of `scripts/picture_check.py`) are the only pictures allowed there,

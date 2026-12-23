@@ -9,6 +9,8 @@ tree, and is never committed.
 - A tracked picture is under `docs/readme/`, and nowhere else. Two files of `design/` are the
   exception, each with its own limit: the social card (300 KB, the limit of its standard) and the
   icon (#185). They are not the README's and do not count toward its folder.
+- The icon draws its numbers as outlines: it has no text element and names no font, so every
+  computer shows the same icon (#198).
 - The README header's pictures are the files `readme_header.py` draws into `docs/readme/header/`
   (#197), named in `HEADER`, and no other file there. They are not the README's pictures: they
   do not count toward its six or its 300 KB, and a `-dark` name is the header's own theme pair.
@@ -28,6 +30,7 @@ Exit status: 0 every rule holds, 1 one does not (each printed), 2 DIR is no Git 
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -40,7 +43,10 @@ TOTAL_LIMIT = 300 * KB
 COUNT_LIMIT = 6
 DARK = "-dark"
 # The two pictures that GitHub and the portfolio read from `design/`, each with its own limit (#185).
-DESIGN = {"design/social-card.jpg": 300 * KB, "design/icon.svg": FILE_LIMIT}
+ICON = "design/icon.svg"
+DESIGN = {"design/social-card.jpg": 300 * KB, ICON: FILE_LIMIT}
+# What makes an SVG depend on a font: a text element, or a font named in an attribute or a style (#198).
+FONT_USE = re.compile(r"<text\b|font-family|@font-face")
 # The pictures `readme_header.py write` draws from `product.json`: a store piece and the documentation piece, each in
 # both themes (#197). Add a name here in the same commit that adds a listing or a way to the record.
 HEADER = frozenset(HEADER_FOLDER + name for name in (
@@ -74,6 +80,12 @@ def check(sizes: dict[str, int]) -> list[str]:
     return errors
 
 
+def icon_errors(svg: str) -> list[str]:
+    """One error line when the icon SVG needs a font to draw."""
+    return [f"{ICON}: has {found.group(0)!r}; draw text as outlines, so the icon needs no font"
+            for found in [FONT_USE.search(svg)] if found]
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -84,6 +96,8 @@ def main(argv: list[str]) -> int:
         print(f"picture-check: {root} is no Git checkout", file=sys.stderr)
         return 2
     errors = check({name: (root / name).stat().st_size for name in names})
+    if ICON in names:
+        errors += icon_errors((root / ICON).read_text(encoding="utf-8"))
     for error in errors:
         print(f"picture-check: {error}", file=sys.stderr)
     if not errors:

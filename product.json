@@ -1,11 +1,11 @@
 {
   "id": "macdatepicker",
   "model": "install",
-  "colors": {"action": {"fill": "#5a31cc", "text": "#ffffff"}, "brand": "#5a31cc"},
+  "colors": {"action": {"fill": "#0070f0", "text": "#ffffff"}, "brand": "#0070f0"},
   "sentence": "Drop-in date and time picker for macOS: the native control's parameters and behaviour with an iOS-style month grid. SwiftUI and AppKit, no dependencies.",
   "cover": {
     "path": "design/social-card.jpg",
-    "alt": "MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled purple circle.",
+    "alt": "MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled blue circle.",
     "offer": "Swift package for macOS 26"
   },
   "docs": "https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker",

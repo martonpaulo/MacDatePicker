@@ -35,6 +35,11 @@ class Rules(unittest.TestCase):
                          ["design/icon.svg: 80,001 bytes, over the 80,000 of one picture"])
         self.assertEqual(len(check.check({"design/other.png": 1, "design/social-card.png": 1})), 2)
 
+    def test_an_icon_that_needs_a_font_is_refused_and_outlines_pass(self) -> None:
+        self.assertEqual(check.icon_errors('<svg><path d="M0 0"/></svg>'), [])
+        for svg in ("<svg><text>17</text></svg>", '<svg><g font-family="Inter"/></svg>', "<svg><style>@font-face{}</style></svg>"):
+            self.assertEqual(len(check.icon_errors(svg)), 1, svg)
+
     def test_the_header_pictures_pass_outside_the_readme_count_and_no_other_file_of_the_folder_does(self) -> None:
         header = {name: 9_000 for name in check.HEADER}
         full = {f"docs/readme/picture-{index}-light.webp": LIGHT // 2 for index in range(check.COUNT_LIMIT)}
@@ -89,6 +94,11 @@ class Checkout(unittest.TestCase):
             (root / "capture.png").write_bytes(b"x")
             subprocess.run(["git", "-C", str(root), "add", "docs/readme"], check=True)
             self.assertEqual(self.run_check(root).returncode, 0)
+            (root / "design").mkdir()
+            (root / check.ICON).write_text("<svg><text>17</text></svg>", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "design"], check=True)
+            self.assertIn("draw text as outlines", self.run_check(root).stderr)
+            (root / check.ICON).write_text("<svg/>", encoding="utf-8")
             subprocess.run(["git", "-C", str(root), "add", "capture.png"], check=True)
             result = self.run_check(root)
             self.assertEqual(result.returncode, 1)

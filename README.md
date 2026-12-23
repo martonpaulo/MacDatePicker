@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="design/social-card.jpg" width="100%" alt="MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled purple circle.">
+<img src="design/social-card.jpg" width="100%" alt="MacDatePicker. A better month grid for Mac apps. Beside the promise, a month grid of December 2026 with the 17th selected in a filled blue circle.">
 
 # MacDatePicker
 
@@ -10,9 +10,9 @@ Drop-in date and time picker for macOS: the native control's parameters and beha
 
 <a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/swift-package-index-dark.svg"><img src="docs/readme/header/swift-package-index-light.svg" height="66" align="middle" alt="Available in the Swift Package Index"></picture></a> &nbsp; <a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker/documentation/macdatepicker"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/readme/header/documentation-dark.svg"><img src="docs/readme/header/documentation-light.svg" height="56" align="middle" alt="Read the Documentation"></picture></a>
 
-<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/MacDatePicker?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=5a31cc" height="20" alt="version"></a>
-<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/MacDatePicker?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=5a31cc" height="20" alt="released"></a>
-<a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker"><img src="https://img.shields.io/badge/Swift-6.3%20%7C%206.4-5a31cc?style=flat&amp;labelColor=30363d" height="20" alt="Swift 6.3 | 6.4"></a>
+<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/v/release/martonpaulo/MacDatePicker?label=version&amp;style=flat&amp;labelColor=30363d&amp;color=0070f0" height="20" alt="version"></a>
+<a href="https://github.com/martonpaulo/MacDatePicker/releases"><img src="https://img.shields.io/github/release-date/martonpaulo/MacDatePicker?label=released&amp;style=flat&amp;labelColor=30363d&amp;color=0070f0" height="20" alt="released"></a>
+<a href="https://swiftpackageindex.com/martonpaulo/MacDatePicker"><img src="https://img.shields.io/badge/Swift-6.3%20%7C%206.4-0070f0?style=flat&amp;labelColor=30363d" height="20" alt="Swift 6.3 | 6.4"></a>
 
 <a href="https://github.com/martonpaulo/MacDatePicker/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/martonpaulo/MacDatePicker/validate.yml?branch=main&amp;style=flat&amp;labelColor=30363d&amp;label=validate" height="20" alt="validate"></a>
 
