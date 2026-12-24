@@ -1,6 +1,5 @@
 {
- "stores": [
-  "swift-package-index"
- ],
- "picture": "a73395303f31763b87b19cc71a08fc29b512e80af1752b4e29f77f784eb33e7b"
+  "stores": ["swift-package-index"],
+  "line": "05a6304ead4cc4e47d58ad3c2b44175e8c608fa2c3d2832470c6a6c08c3acc6d",
+  "picture": "ba616a38bb5b6c874e3329e06b4438c2a1b1bb6d0b601faba9559cba3801c0e9"
 }
