@@ -2,43 +2,32 @@ import SwiftUI
 
 /// Tells whether a view stands in a grouped form.
 ///
-/// SwiftUI has no value that says so. In a grouped form, and in no other container measured on
-/// macOS 27 (a window, a form in columns, a list, a group box), it aligns the content of a
-/// `LabeledContent` to the trailing edge through `multilineTextAlignment`, a public value. A
-/// `LabeledContent` with a hidden label, or in a style of the app's own, gives nothing, so this
-/// one, which takes no room, shows its label in the automatic style (#188).
-///
-/// shortcut: an app that sets `multilineTextAlignment(.trailing)` around a picker outside a form
-/// gets the stepper inside the box too, as a row inside a row of a form reads the same value; read
-/// the form itself when SwiftUI has a public value for it.
+/// SwiftUI has no value that says so, but its own number field with arrows shows it: in a grouped
+/// form the arrows stand inside the box, and everywhere else beside it, which makes the control
+/// wider. So this reader measures a hidden one, which takes no room. Its value, size, font and
+/// locale are fixed, so only the container changes its width: on macOS 27, 80 points in every place
+/// of a grouped form and 103 in a window, a form in columns, a list and a group box, whatever text
+/// alignment, field style, font or control size the app sets (#193).
 struct GroupedFormReader: ViewModifier {
     @Binding var isInGroupedForm: Bool
 
     func body(content: Content) -> some View {
         content.background {
-            LabeledContent {
-                Reading()
-            } label: {
-                EmptyView()
-            }
-            .labelsVisibility(.visible)
-            .labeledContentStyle(.automatic)
-            .frame(width: 0, height: 0)
-            .hidden()
-            .onPreferenceChange(Answer.self) { isInGroupedForm = $0 }
-        }
-    }
-
-    private struct Answer: PreferenceKey {
-        static let defaultValue = false
-        static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
-    }
-
-    private struct Reading: View {
-        @Environment(\.multilineTextAlignment) private var alignment
-
-        var body: some View {
-            Text(verbatim: "").preference(key: Answer.self, value: alignment == .trailing)
+            Stepper(value: .constant(1), format: .number) { EmptyView() }
+                .labelsHidden()
+                .controlSize(.regular)
+                .environment(\.font, nil)
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .fixedSize()
+                .onGeometryChange(for: Bool.self) { proxy in
+                    proxy.size.width > 0 && proxy.size.width < PickerPrimitive.NativeField.widestWithArrowsInside
+                } action: {
+                    isInGroupedForm = $0
+                }
+                .frame(width: 0, height: 0)
+                .hidden()
+                .disabled(true)
+                .accessibilityHidden(true)
         }
     }
 }

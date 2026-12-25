@@ -31,6 +31,9 @@ enum PickerPrimitive {
     /// text styles with their bezel (#188), and the date picker for the rest, recorded in
     /// `docs/research/2026-12-native-picker-internals.md`.
     enum NativeField {
+        /// Between the widths of SwiftUI's number field with arrows on macOS 27: 80 with the arrows
+        /// inside the box, as in a grouped form, and 103 with them beside it (#193).
+        nonisolated static let widestWithArrowsInside: CGFloat = 92
         /// From the edge of the text field, without its outline, to its text.
         static let textInset = CGSize(width: 6, height: 4)
         /// From the edge of a date picker with no bezel to its text, on each of the four sides.

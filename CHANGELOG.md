@@ -6,6 +6,12 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In a window that aligns its text to the trailing edge, the stepper stays beside the field, as in
+  the native number field with arrows. Before, it moved inside the field, as in a grouped form
+  ([#193](https://github.com/martonpaulo/MacDatePicker/issues/193)).
+
 ## [1.2.0] - 2026-12-22
 
 The package now runs on macOS 26 too, and on Macs with an Intel processor. No code of an app has to

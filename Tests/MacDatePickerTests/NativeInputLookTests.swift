@@ -276,6 +276,18 @@ import Testing
         Place(testDescription: "grouped form, text aligned to the leading edge", isInBox: true) {
             AnyView(Form { picker }.formStyle(.grouped).multilineTextAlignment(.leading))
         },
+        Place(testDescription: "window, text aligned to the trailing edge", isInBox: false) {
+            AnyView(VStack { picker }.multilineTextAlignment(.trailing))
+        },
+        Place(testDescription: "columns form, text aligned to the trailing edge", isInBox: false) {
+            AnyView(Form { picker }.formStyle(.columns).multilineTextAlignment(.trailing))
+        },
+        Place(testDescription: "window with a large font", isInBox: false) {
+            AnyView(VStack { picker }.font(.largeTitle))
+        },
+        Place(testDescription: "grouped form with a large font", isInBox: true) {
+            AnyView(Form { picker }.formStyle(.grouped).font(.largeTitle))
+        },
         Place(testDescription: "group box", isInBox: false) { AnyView(GroupBox { picker }) },
         Place(testDescription: "grouped form", isInBox: true) { AnyView(Form { picker }.formStyle(.grouped)) },
         Place(testDescription: "grouped form, hidden label", isInBox: true) {
