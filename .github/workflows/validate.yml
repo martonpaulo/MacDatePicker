@@ -36,6 +36,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Repository validation
         run: make validate
+      - name: Check the README header
+        run: python3 scripts/header_check.py
 
   # A build costs runner minutes, most of all on macOS, so the two build jobs run only when
   # something they could observe changed. Documentation commits skip them.
