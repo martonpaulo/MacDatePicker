@@ -8,6 +8,7 @@
 - Identifier name: `macdatepicker`
 - Benefit-first description: Drop-in date and time picker for macOS: the native control's parameters and behaviour with an iOS-style month grid. SwiftUI and AppKit, no dependencies.
 - Repository: `martonpaulo/MacDatePicker` (public)
+- Icon: `design/icon.svg`
 - Public identifiers: SwiftPM package and library product `MacDatePicker`; module `MacDatePicker` (the control, macOS only) and target `MacDatePickerKit` (the date rules, Foundation only). No bundle identifier: it is a library.
 - Landing page: None. The repository `homepage` stays empty.
 - License: `MIT`
