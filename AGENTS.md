@@ -22,6 +22,7 @@
 - Product versioning: SemVer `MAJOR.MINOR.PATCH`. The canonical source is the Git tag `X.Y.Z`, which SwiftPM and the Swift Package Index read; `CHANGELOG.md` names the same version. The first version is `1.0.0`, made only when the owner asks for a release. Increments are never automatic; ordinary tasks add to `## [Unreleased]`.
 - Merge policy: merge commits only, every commit of the branch preserved; squash and rebase are disabled on GitHub. This applies to Dependabot and outside pull requests and does not authorize branches for ordinary work on the Mac.
 - Cloud landing: pull request
+- Rule questions: on
 - Commit subject: a commit made for an issue ends with `(#<issue number>)`, never the pull request's.
 - Delete branches after merge: enabled
 - Release, signing, and secret-storage policy: source only, through SwiftPM: a release is a signed `X.Y.Z` tag on `main` with its `CHANGELOG.md` section and a GitHub Release, made by `bench-release` on the owner's ask. `.spi.yml` configures the Swift Package Index documentation build; the package is listed there since 2026-12-15 (https://swiftpackageindex.com/martonpaulo/MacDatePicker, [#4](https://github.com/martonpaulo/MacDatePicker/issues/4)). No binary, no signing identity and no stored secret.
