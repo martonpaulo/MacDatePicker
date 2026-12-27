@@ -17,5 +17,9 @@
     {"label": "released"},
     {"label": "Swift", "value": "6.3 | 6.4", "url": "https://swiftpackageindex.com/martonpaulo/MacDatePicker"}
   ],
-  "states": [{"label": "validate"}]
+  "states": [{"label": "validate"}],
+  "frozen": [
+    {"what": "Swift package product and module name", "value": "MacDatePicker", "files": ["Package.swift"], "state": "kept", "reason": "Apps name this product in their Package.swift and import this module by it"},
+    {"what": "package address", "value": "github.com/martonpaulo/MacDatePicker", "files": ["README.md"], "state": "kept", "reason": "Apps fetch the package from this address, and the Swift Package Index lists it there"}
+  ]
 }
