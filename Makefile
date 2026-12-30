@@ -42,6 +42,7 @@ validate: ## Repository invariants and the text, link, DRY, sleep, shortcut and 
 	@scripts/validate.sh
 	@python3 -B scripts/import_check.py
 	@python3 scripts/text_check.py .
+	@python3 scripts/header_check.py
 	@python3 scripts/issue_links.py .
 	@python3 scripts/dry_check.py >/dev/null
 	@python3 scripts/sleep_guard.py .
