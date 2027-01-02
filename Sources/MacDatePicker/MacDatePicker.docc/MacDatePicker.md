@@ -26,7 +26,7 @@ calendar. The package has no dependency and bundles no image, font or other reso
 - ``MacDatePickerControl``
 - ``MacDatePicker/MacDatePicker``
 
-### Styles
+### The styles
 
 - <doc:Styles>
 - ``MacDatePickerStyle``

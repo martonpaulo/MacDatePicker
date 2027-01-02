@@ -9,7 +9,7 @@ import SwiftUI
 /// builds its view from the label and the binding of the configuration, or places a system
 /// style, as `MacGraphicalDatePickerStyle().makeBody(configuration: configuration)`. A style
 /// that places a `MacDatePicker` in its own body never ends.
-public protocol MacDatePickerStyle {
+@MainActor public protocol MacDatePickerStyle {
     /// The view of a picker in this style.
     associatedtype Body: View
 
