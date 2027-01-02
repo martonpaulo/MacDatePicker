@@ -6,6 +6,12 @@ All notable changes to MacDatePicker are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The package is built, tested and measured with Xcode 26.6 and Swift 6.3.3 everywhere, and its size
+  limit is 800 KiB, since Xcode 26.6 makes the same code larger than Xcode 27.2 did
+  ([martonpaulo/workbench#3649](https://github.com/martonpaulo/workbench/issues/3649)).
+
 ### Fixed
 
 - In a window that aligns its text to the trailing edge, the stepper stays beside the field, as in

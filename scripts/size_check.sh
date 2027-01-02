@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-readonly BUDGET_BYTES=786432 # 768 KiB; docs/product.md, "Size on disk"
+readonly BUDGET_BYTES=819200 # 800 KiB; docs/product.md, "Size on disk"
 scratch=${SWIFT_SCRATCH:-.build.noindex}
 part=$scratch/measure/parts/size.json
 

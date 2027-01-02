@@ -25,7 +25,7 @@ concurrency:
 
 # The same Xcode as validate.yml: change them together.
 env:
-  XCODE_VERSION: "27.2"
+  XCODE_VERSION: "26.6"
 
 jobs:
   packages:
@@ -40,7 +40,7 @@ jobs:
 
   measure:
     needs: packages
-    runs-on: xcode-27
+    runs-on: macos-26
     strategy:
       # A package that does not build is a result of its own; the others are still measured.
       fail-fast: false

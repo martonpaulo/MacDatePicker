@@ -263,7 +263,7 @@ compiled code to every app that links it: the growth of a sample app is in
 
 ## 🛠 Commands
 
-Xcode 27.2 with Swift 6.4, and SwiftLint 0.65.1.
+Xcode 26.6 with Swift 6.3, and SwiftLint 0.65.1.
 
 ```bash
 git clone https://github.com/martonpaulo/MacDatePicker.git
@@ -302,22 +302,22 @@ On Linux, `make build test` builds and tests the date rules alone.
 <!-- measurements:start -->
 ## 📏 Measured against the native control
 
-Measured on macOS 27.0.1 with Xcode 27.2, at commit `98e093d`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is as it is by default unless a row names one: off, except the month and year jump.
+Measured on macOS 26.7.4 with Xcode 26.6, at commit `19db99a`. `make measure` writes the numbers to [`docs/measurements.json`](docs/measurements.json), and this section is generated from that file. Every extension is as it is by default unless a row names one: off, except the month and year jump.
 
 ### Speed
 
 | Case | Style | Native | MacDatePicker | Result |
 | :--- | :--- | ---: | ---: | :--- |
-| a new date, redrawn | graphical | 3.982&nbsp;ms | 3.147&nbsp;ms | ▲&nbsp;1.27×&nbsp;faster |
-| a new date, redrawn | text field | 6.923&nbsp;ms | 1.091&nbsp;ms | ▲▲&nbsp;6.3×&nbsp;faster |
+| a new date, redrawn | graphical | 1.697&nbsp;ms | 1.361&nbsp;ms | ▲&nbsp;1.25×&nbsp;faster |
+| a new date, redrawn | text field | 2.105&nbsp;ms | 0.672&nbsp;ms | ▲▲&nbsp;3.1×&nbsp;faster |
 
-▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 65% in this run.
+▲ MacDatePicker is better, – about the same, ▼ the native control is better; two triangles mean a factor of 2 or more, and the words after a mark say the same. Times are in milliseconds (ms). A factor is the slower time divided by the faster one, taken before rounding. Each time is measured in five blocks of rounds, and two times are «about the same» when they differ by less than the blocks of that row differ among themselves: at most 15% in this run.
 
 ### Size
 
 | Measure | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| Sample app | 51&nbsp;KB | 823&nbsp;KB | ▼▼&nbsp;native is smaller by 772&nbsp;KB |
+| Sample app | 14&nbsp;KB | 812&nbsp;KB | ▼▼&nbsp;native is smaller by 798&nbsp;KB |
 
 Sizes are as Finder shows them: 1 KB is 1,000 bytes and 1 MB is 1,000 KB. The native control is part of AppKit and adds no bytes to an app.
 
@@ -329,21 +329,21 @@ In the graphical style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `minuteInterval` | 2.295&nbsp;ms | 1.617&nbsp;ms | ▲&nbsp;1.42×&nbsp;faster |
-| `canSelectDate` | 2.083&nbsp;ms | 1.491&nbsp;ms | ▲&nbsp;1.40×&nbsp;faster |
-| `dayMark` | 2.175&nbsp;ms | 1.947&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
-| `allowsMonthYearJump` | 2.222&nbsp;ms | 1.582&nbsp;ms | ▲&nbsp;1.40×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 2.413&nbsp;ms | 1.706&nbsp;ms | ▲&nbsp;1.41×&nbsp;faster |
-| `selectionKind:`<br />`multipleDates` | 2.308&nbsp;ms | 1.149&nbsp;ms | ▲▲&nbsp;2.0×&nbsp;faster |
-| `selectionKind:`<br />`weekOfYear` | 2.245&nbsp;ms | 1.909&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
+| `minuteInterval` | 1.702&nbsp;ms | 1.352&nbsp;ms | ▲&nbsp;1.26×&nbsp;faster |
+| `canSelectDate` | 1.710&nbsp;ms | 1.352&nbsp;ms | ▲&nbsp;1.26×&nbsp;faster |
+| `dayMark` | 1.714&nbsp;ms | 1.752&nbsp;ms | –&nbsp;about&nbsp;the&nbsp;same |
+| `allowsMonthYearJump` | 1.726&nbsp;ms | 1.374&nbsp;ms | ▲&nbsp;1.26×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 1.715&nbsp;ms | 1.376&nbsp;ms | ▲&nbsp;1.25×&nbsp;faster |
+| `selectionKind:`<br />`multipleDates` | 1.780&nbsp;ms | 0.955&nbsp;ms | ▲&nbsp;1.86×&nbsp;faster |
+| `selectionKind:`<br />`weekOfYear` | 1.710&nbsp;ms | 1.466&nbsp;ms | ▲&nbsp;1.17×&nbsp;faster |
 
 In the text field style:
 
 | Extension | Native | MacDatePicker | Result |
 | :--- | ---: | ---: | :--- |
-| `fieldFormat` | 7.506&nbsp;ms | 1.177&nbsp;ms | ▲▲&nbsp;6.4×&nbsp;faster |
-| `selectionKind:`<br />`optionalDate` | 7.040&nbsp;ms | 1.112&nbsp;ms | ▲▲&nbsp;6.3×&nbsp;faster |
-| `selectionKind:`<br />`duration` | 7.819&nbsp;ms | 0.812&nbsp;ms | ▲▲&nbsp;9.6×&nbsp;faster |
+| `fieldFormat` | 2.101&nbsp;ms | 0.703&nbsp;ms | ▲▲&nbsp;3.0×&nbsp;faster |
+| `selectionKind:`<br />`optionalDate` | 2.151&nbsp;ms | 0.701&nbsp;ms | ▲▲&nbsp;3.1×&nbsp;faster |
+| `selectionKind:`<br />`duration` | 2.134&nbsp;ms | 0.490&nbsp;ms | ▲▲&nbsp;4.4×&nbsp;faster |
 
 ### Hit targets
 
@@ -351,9 +351,9 @@ The controls a pointer acts on (buttons, steppers, pop-up buttons), as assistive
 
 | Style | Native | Smallest | MacDatePicker | Smallest |
 | :--- | ---: | ---: | ---: | ---: |
-| graphical | 3 | not reported | 51 | 28 × 28 pt |
-| text field | 3 | 20 × 10 pt | 8 | 16.2246 × 16 pt |
-| graphical, month and year jump | 3 | not reported | 51 | 28 × 28 pt |
+| graphical | 0 | none | 51 | 28 × 28 pt |
+| text field | 3 | 20 × 11 pt | 8 | 16.2246 × 16 pt |
+| graphical, month and year jump | 0 | none | 51 | 28 × 28 pt |
 
 The counts are no score. The native control reports its whole calendar as a few controls, and MacDatePicker reports each day as one, so a higher count means that a pointer and assistive technology reach more parts by name.
 
@@ -361,7 +361,7 @@ The counts are no score. The native control reports its whole calendar as a few 
 
 | Style | Native | MacDatePicker |
 | :--- | ---: | ---: |
-| graphical | 4 | 53 |
+| graphical | 1 | 53 |
 | text field | 4 | 9 |
 
 These counts are no score either. The native control is one element for its whole calendar; MacDatePicker gives each day, each segment of the field and the clock its own element, which is finer reach for assistive technology, not more of the same thing.

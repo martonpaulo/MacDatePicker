@@ -18,10 +18,12 @@ concurrency:
   group: ${{ github.workflow }}-validate-${{ github.ref }}
   cancel-in-progress: true
 
-# One Swift for the Mac job and the Linux job: Xcode 27.2 carries Swift 6.4.2, and the container
-# is the swift.org image of the same version. Change XCODE_VERSION and the container tag together.
+# One Swift for the Mac job and the Linux job: Xcode 26.6 carries Swift 6.3.3, and the container
+# is the swift.org image of the same version. Xcode 26.6 is the one Xcode of every place the package
+# builds, the macOS 26 guest on Intel too (martonpaulo/workbench#3649). Change XCODE_VERSION and the
+# container tag together.
 env:
-  XCODE_VERSION: "27.2"
+  XCODE_VERSION: "26.6"
   # The SwiftLint pin: a release binary with a verified checksum, so CI lints with the same
   # version as a local `brew install swiftlint` of that release. swift-format comes from Xcode.
   SWIFTLINT_VERSION: "0.65.1"
@@ -79,7 +81,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.swift == 'true'
     runs-on: ubuntu-latest
-    container: swift:6.4.2-noble
+    container: swift:6.3.3-noble
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install make when the image lacks it
@@ -102,7 +104,7 @@ jobs:
   check:
     needs: scope
     if: needs.scope.outputs.swift == 'true'
-    runs-on: xcode-27
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Select the pinned Xcode
@@ -125,21 +127,8 @@ jobs:
       - name: Check (build, lint, tests, invariants)
         run: make check CONFIGURATION=release
 
-  # Both suites on the minimum macOS (#191): GitHub's macOS 26 image has no Xcode 27 and the package
-  # needs Swift 6.4, so one runner builds and packs the tests and another runs them.
-  minimum-pack:
-    needs: scope
-    if: needs.scope.outputs.swift == 'true'
-    runs-on: xcode-27
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: echo "DEVELOPER_DIR=/Applications/Xcode_${XCODE_VERSION}.app/Contents/Developer" >> "$GITHUB_ENV"
-      - run: scripts/minimum_macos_tests.sh pack packed && tar -czf packed.tar.gz packed
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: packed, path: packed.tar.gz, retention-days: 1 }
-
-  # The same suites built there from the sources, as an app that builds on macOS 26 does, on both kinds
-  # of Mac.
+  # Both suites on the minimum macOS (#191), on both kinds of Mac, built there by the pinned Xcode
+  # as an app that builds on macOS 26 is.
   minimum-source:
     needs: scope
     if: needs.scope.outputs.swift == 'true'
@@ -148,16 +137,8 @@ jobs:
       matrix:
         runner: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.runner }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: swift --version && make build test
-
-  # `run` fails when a suite ran no test.
-  minimum-run:
-    needs: minimum-pack
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: packed }
-      - run: tar -xzf packed.tar.gz && scripts/minimum_macos_tests.sh run packed

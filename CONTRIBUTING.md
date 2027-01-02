@@ -102,7 +102,7 @@ alone:
 - The marks are plain triangles with no colour, in the README and everywhere else (owner, 2026-12-15).
 - The extensions have one table for each style, with no Style column, so no table is wider than
   the page.
-- The size budget, 786,432 bytes in [`docs/product.md`](docs/product.md) and
+- The size budget, 819,200 bytes in [`docs/product.md`](docs/product.md) and
   `scripts/size_check.sh`, stays in bytes: it is a gate value for maintainers, not reader copy.
 - A count that is no score, such as the hit targets and the accessibility elements, has no
   `Result` and no mark. A sentence under its table says what the count means.
